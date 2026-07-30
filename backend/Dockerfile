@@ -1,6 +1,6 @@
 FROM node:26-alpine
 
-WORKDIR /app
+WORKDIR /workspace/backend
 
 COPY package*.json ./
 RUN npm install

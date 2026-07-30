@@ -1,4 +1,16 @@
 services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    env_file: ./frontend/.env
+
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3001"
+    env_file: ./backend/.env
+
 #  nginx:
 #    build: ./nginx
 #    ports:
@@ -6,26 +18,6 @@ services:
 #    depends_on:
 #      - frontend
 #      - backend
-
-  frontend:
-    build: ./frontend
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    env_file: ./frontend/.env
-
-  backend:
-    build: ./backend
-    ports:
-      - "3001:3001"
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-    env_file: ./backend/.env
-#    depends_on:
-#      - db
 
 #  db:
 #    image: postgres:16-alpine
