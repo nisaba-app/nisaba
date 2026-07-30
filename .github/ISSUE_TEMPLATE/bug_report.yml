@@ -1,0 +1,93 @@
+name: "Bug Report"
+description: Report a bug, broken feature, or pipeline failure.
+title: "[Bug]: "
+labels: ["type: bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Provide clear details so the team can quickly reproduce and resolve the issue.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the issue.
+      placeholder: "Tell us what you were trying to do, and what actually happened instead..."
+    validations:
+      required: true
+
+  - type: input
+    id: branch
+    attributes:
+      label: Git Branch
+      placeholder: "e.g., main, feature/login-page"
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How to Reproduce
+      description: Steps to reproduce the bug.
+      placeholder: |
+        1. Go to the login page
+        2. Click on 'Submit' without entering a password
+        3. See an unhandled crash error instead of a validation message
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      description: You can select multiple components using Ctrl/Cmd + Click.
+      multiple: true
+      options:
+        - API / Backend
+        - Frontend / UI
+        - CI/CD Pipelines
+        - Infrastructure
+        - Database / Storage
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Low (Minor friction / Cosmetic)
+        - Medium (Non-critical bug, workaround exists)
+        - High (Core feature broken)
+        - Urgent (Production down / CI blocked)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Production
+        - Staging
+        - Local / Dev
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots & Visuals
+      description: Drag and drop files or paste images directly from your clipboard (Ctrl+V / Cmd+V).
+      placeholder: "Paste or drop screenshots, screen recordings, or diagrams here..."
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs or Stack Traces
+      description: Paste terminal logs or raw error stack traces below.
+      placeholder: "Paste terminal output, error logs, or stack traces here..."
+      render: shell
+    validations:
+      required: false

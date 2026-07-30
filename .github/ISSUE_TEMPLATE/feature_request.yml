@@ -1,0 +1,53 @@
+name: "Feature Request"
+description: Propose a new feature, enhancement, or technical capability.
+title: "[Feature]: "
+labels: ["type: enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Got an idea for a new feature or improvement? Let us know what you'd like to build!
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are we trying to solve?
+      description: What pain point, missing feature, or frustration does this address?
+      placeholder: "e.g., Currently, users have to manually re-enter their address every time they place an order, which causes friction..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: How should it work?
+      description: Describe your proposed solution and what success looks like when it's done.
+      placeholder: |
+        - Save the user's last-used shipping address to their profile
+        - Add a 'Use Saved Address' checkbox on checkout
+        - Allow users to edit saved addresses in account settings
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - API / Backend
+        - Frontend / UI
+        - Infrastructure / DevOps
+        - Database
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Suggested Priority
+      options:
+        - Nice to have
+        - Important
+        - Urgent
+    validations:
+      required: true
