@@ -9,7 +9,7 @@
     "../../docker-compose.dev.yml"
   ],
   "service": "backend",
-  "workspaceFolder": "/workspace/backend",
+  "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
   "features": {
     "ghcr.io/devcontainers/features/git:1": {
