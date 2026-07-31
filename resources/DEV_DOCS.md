@@ -5,7 +5,7 @@
 	- [Development](#development)
 		- [Launching a Dev Container](#launching-a-dev-container)
 	- [Production](#production)
-	- [nderstanding the Docker Configuration](#understanding-the-docker-configuration)
+	- [Understanding the Docker Configuration](#understanding-the-docker-configuration)
 
 ### Docker Setup
 
