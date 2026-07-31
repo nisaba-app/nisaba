@@ -1,22 +1,34 @@
 services:
   frontend:
+    build:
+      context: ./frontend
+
+      # Target the development stage that has git and openssh
+      target: development
+
     volumes:
       # Mount entire repository root to /workspace
-      # Uses cached optimization, for Windows/macOS because sharing files 
+      # Uses cached optimization, for Windows/macOS because sharing files
       # between hostOS and Docker has a performance penalty.
       - .:/workspace:cached
 
       # Prevent host OS node_modules from overwriting container node_modules.
-      # The method is called "Volume Masking" and prevents node modules from 
+      # The method is called "Volume Masking" and prevents node modules from
       # host that might have been compiled against a different standard library
-      # or node modules that where linked to a different Node version to leak 
-      # into the container (Important since we use Alpine with muslc). 
-      # It also solves linux file permission issues when a file is created by 
+      # or node modules that where linked to a different Node version to leak
+      # into the container (Important since we use Alpine with muslc).
+      # It also solves linux file permission issues when a file is created by
       # container root:root user on `npm install`, whithout volume masking
       # the host wouldn't be able to delete those modules without permissions.
       - /workspace/frontend/node_modules
 
   backend:
+    build:
+      context: ./backend
+
+      # Target the development stage that has git and openssh
+      target: development
+
     volumes:
       # Mount entire repository root to /workspace
       - .:/workspace:cached
