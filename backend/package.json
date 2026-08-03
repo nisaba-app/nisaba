@@ -1,14 +1,23 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "private": true,
-  "main": "server.js",
+  "name": "prueba-express-ts",
   "type": "module",
+  "version": "1.0.0",
+  "description": "",
+  "main": "./src/server.ts",
   "scripts": {
-    "dev": "node --watch server.js",
-    "start": "node server.js"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "tsc": "./node_modules/typescript/bin/tsc",
+    "start": "node ./src/server.ts",
+    "dev": "node --watch ./src/server.ts"
   },
+  "author": "",
+  "license": "ISC",
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.1.2",
+    "typescript": "^6.0.3"
   }
 }
