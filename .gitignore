@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# environment files
+.env
+.env.local
+.env.*.local
+!*.env.example
+
+# secrets
+secrets/*
+!secrets/.gitkeep
+
+# build output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# misc
+.DS_Store
+*.pem
