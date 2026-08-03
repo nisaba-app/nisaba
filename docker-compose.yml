@@ -8,7 +8,7 @@ services:
       - "3000:3000"
     networks:
       - frontend_network
-    env_file: ./frontend/.env
+    # env_file: ./frontend/.env
     depends_on:
       - backend
         # condition: service_healthy
@@ -21,7 +21,7 @@ services:
     ports:
       - "3001:3001"
     networks:
-      - postgres_network
+      - backend_network
       - frontend_network
     env_file: ./backend/.env
     depends_on:
@@ -31,23 +31,25 @@ services:
   db:
     image: postgres:16-alpine
     container_name: postgresql_db
+    secrets:
+      - postgres_password
     environment:
-      - POSTGRES_DB=test_db
-      - POSTGRES_USER=test_user
-      - POSTGRES_PASSWORD=test_password
+      - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
     volumes:
       - db_data:/var/lib/postgresql/data
       # - db/initdb.d:/docker-entrypoint-initdb.d
     ports:
       - "5432:5432"
     networks:
-      - postgres_network
+      - backend_network
     healthcheck:
-      test: pg_isready -U test_user -d test_db
-      interval: 1m30s
-      timeout: 30s
+      test: pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}
+      interval: 10s
+      timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 5s
 
 #  nginx:
 #    build: ./nginx
@@ -56,6 +58,10 @@ services:
 #    depends_on:
 #      - frontend
 #      - backend
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.sec
 
 volumes:
   db_data:
@@ -66,7 +72,4 @@ networks:
     driver: bridge
   backend_network:
     name: backend_network
-    driver: bridge
-  postgres_network:
-    name: postgres_network
     driver: bridge
