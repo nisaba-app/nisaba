@@ -1,4 +1,4 @@
-import { type Request, type Response } from "express"
+import { type Request, type Response } from "express";
 
 async function getAllBooks(req: Request, res: Response) {
   res.send("hello from getAllBooks");
@@ -23,4 +23,4 @@ async function updateBook(req: Request, res: Response) {
   res.send("hello from updateBooks id: " + id);
 }
 
-export default { getAllBooks, getBook, createBook, deleteBook, updateBook }
+export default { getAllBooks, getBook, createBook, deleteBook, updateBook };
