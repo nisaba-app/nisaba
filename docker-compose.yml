@@ -29,7 +29,7 @@ services:
         condition: service_healthy
 
   db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: postgresql_db
     secrets:
       - postgres_password
@@ -38,7 +38,7 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
       - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql
       # - db/initdb.d:/docker-entrypoint-initdb.d
     ports:
       - "5432:5432"
