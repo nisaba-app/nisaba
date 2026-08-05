@@ -1,5 +1,5 @@
 import express, { type Request, type Response, type Router } from "express";
-import bookControllers from "../controllers/book-controllers.ts";
+import bookControllers from "../controllers/book.controllers.ts";
 
 const router: Router = express.Router();
 
