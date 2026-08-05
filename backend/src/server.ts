@@ -1,10 +1,11 @@
 import express, { type Express, type Request, type Response } from "express";
-import bookRoutes from "./routes/book-routes.ts";
+import bookRoutes from "./routes/book.routes";
 
 const app: Express = express();
 
 const PORT = process.env.PORT || 3001;
 
+app.use(express.json());
 app.use("/api/books", bookRoutes);
 
 app.get("/", (req: Request, res: Response) => {
@@ -15,4 +16,8 @@ app.get("/ping", (req: Request, res: Response) => {
   res.send("OK");
 });
 
-app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
+app
+  .listen(PORT, () => console.log(`Server listening on port ${PORT}`))
+  .on("error", (err) => {
+    throw new Error(err.message);
+  });

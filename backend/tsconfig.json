@@ -1,15 +1,22 @@
 {
   "compilerOptions": {
-    "target": "esnext",
-    "module": "nodenext",
-    "rewriteRelativeImportExtensions": true,
-    "erasableSyntaxOnly": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "target": "es2022",
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "moduleDetection": "force",
+    "moduleResolution": "bundler",
+    "module": "es2022",
+    "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    "noEmit": true,
-    "outDir": "./dist",
-    "rootDir": "./src",
     "strict": true,
-    "skipLibCheck": true
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "rootDir": "./src",
+    "sourceMap": true,
+    "rewriteRelativeImportExtensions": true,
+    "noEmit": true
   },
   "exclude": ["node_modules"]
 }
