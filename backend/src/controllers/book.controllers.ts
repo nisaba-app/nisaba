@@ -1,7 +1,10 @@
 import { type Request, type Response } from "express";
+import { db } from "../db/db";
+import { books } from "../db/schema";
 
 async function getAllBooks(req: Request, res: Response) {
-  res.send("hello from getAllBooks");
+  const allBooks = await db.select().from(books);
+  res.json({ data: allBooks });
 }
 
 async function getBook(req: Request, res: Response) {
