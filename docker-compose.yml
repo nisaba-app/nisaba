@@ -23,7 +23,11 @@ services:
     networks:
       - backend_network
       - frontend_network
-    env_file: ./backend/.env
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+      - DATABASE_URL=${DATABASE_URL:?DATABASE_URL must be set in .env}
     depends_on:
       db:
         condition: service_healthy
