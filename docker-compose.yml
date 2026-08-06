@@ -10,8 +10,8 @@ services:
       - frontend_network
     # env_file: ./frontend/.env
     depends_on:
-      - backend
-        # condition: service_healthy
+      backend:
+        condition: service_healthy
 
   backend:
     build:
@@ -28,6 +28,12 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
       - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
       - DATABASE_URL=${DATABASE_URL:?DATABASE_URL must be set in .env}
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "http://localhost:3001/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     depends_on:
       db:
         condition: service_healthy

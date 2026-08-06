@@ -12,9 +12,12 @@ app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Hello world!" });
 });
 
-app.get("/ping", (req: Request, res: Response) => {
-  res.send("OK");
-});
+app.get(
+  ["/ping", "/ready", "/health", "/healthy", "/status", "/ok"],
+  (req: Request, res: Response) => {
+    res.sendStatus(200);
+  },
+);
 
 app
   .listen(PORT, () => console.log(`Server listening on port ${PORT}`))
