@@ -20,6 +20,7 @@ services:
     container_name: backend
     ports:
       - "3001:3001"
+      - "3002:3002"
     networks:
       - backend_network
       - frontend_network
@@ -28,6 +29,8 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
       - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
       - DATABASE_URL=${DATABASE_URL:?DATABASE_URL must be set in .env}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}
     healthcheck:
       test: ["CMD", "wget", "--spider", "http://localhost:3001/ping"]
       interval: 10s
