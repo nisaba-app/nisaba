@@ -4,7 +4,7 @@ import { books } from "../db/schema";
 
 async function getAllBooks(req: Request, res: Response) {
   const allBooks = await db.select().from(books);
-  res.json({ data: allBooks });
+  res.json({ data: allBooks ?? [] });
 }
 
 async function getBook(req: Request, res: Response) {

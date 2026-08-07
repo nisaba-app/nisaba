@@ -1,14 +1,19 @@
 import { primaryKey } from "drizzle-orm/pg-core";
-import { integer, pgTable } from "drizzle-orm/pg-core";
+import { integer, pgTable, text } from "drizzle-orm/pg-core";
 import { users } from "./users.ts";
 import { books } from "./books.ts";
 
-export const favourites = pgTable ( "favourites", {
-    user_id: integer().notNull().references(() => users.user_id, { onDelete: 'cascade'}),
-    book_id: integer().notNull().references(() => books.book_id, { onDelete: 'cascade'}),
- }, (table) => [
-    primaryKey({ columns: [table.user_id, table.book_id]}),
- ]
+export const favourites = pgTable(
+  "favourites",
+  {
+    id: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    book_id: integer()
+      .notNull()
+      .references(() => books.book_id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.id, table.book_id] })],
 );
 
- export type favouritesInsert = typeof favourites.$inferInsert;
+export type favouritesInsert = typeof favourites.$inferInsert;
