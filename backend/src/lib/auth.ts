@@ -1,0 +1,26 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { db } from "../db/db";
+
+export const auth = betterAuth({
+  database: drizzleAdapter(db, { provider: "pg", usePlural: true }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 3,
+  },
+  user: {
+    //modelName: "users",
+    additionalFields: {
+      full_name: {
+        type: "string",
+        required: true,
+      },
+      role: {
+        type: ["user", "admin"],
+        required: true,
+        defaultValue: "user",
+        input: false,
+      },
+    },
+  },
+});

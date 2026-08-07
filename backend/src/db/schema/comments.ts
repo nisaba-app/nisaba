@@ -11,9 +11,9 @@ import { sql } from "drizzle-orm";
 
 export const comments = pgTable("comments", {
   comment_id: integer().notNull().primaryKey().generatedAlwaysAsIdentity(),
-  user_id: integer()
+  id: text()
     .notNull()
-    .references(() => users.user_id, { onDelete: "cascade" }),
+    .references(() => users.id, { onDelete: "cascade" }),
   discussion_id: integer()
     .notNull()
     .references(() => discussion.discussion_id, { onDelete: "cascade" }),

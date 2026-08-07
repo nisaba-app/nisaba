@@ -18,8 +18,8 @@ import { booksTopics } from "./books-topic.ts";
 
 export const usersRelations = relations(users, ({ one, many }) => ({
   agent: one(agents, {
-    fields: [users.user_id],
-    references: [agents.user_id],
+    fields: [users.id],
+    references: [agents.id],
   }),
 
   comments: many(comments),
@@ -33,8 +33,8 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 
 export const agentsRelations = relations(agents, ({ one, many }) => ({
   user: one(users, {
-    fields: [agents.user_id],
-    references: [users.user_id],
+    fields: [agents.id],
+    references: [users.id],
   }),
 
   books: many(booksContributions),
@@ -106,8 +106,8 @@ export const bookGenresRelations = relations(book_genres, ({ one }) => ({
 
 export const favouritesRelations = relations(favourites, ({ one }) => ({
   user: one(users, {
-    fields: [favourites.user_id],
-    references: [users.user_id],
+    fields: [favourites.id],
+    references: [users.id],
   }),
 
   book: one(books, {
@@ -167,8 +167,8 @@ export const domainsRelations = relations(domains, ({ many }) => ({
 
 export const discussionRelations = relations(discussion, ({ one, many }) => ({
   user: one(users, {
-    fields: [discussion.user_id],
-    references: [users.user_id],
+    fields: [discussion.id],
+    references: [users.id],
   }),
   book: one(books, {
     fields: [discussion.book_id],
@@ -182,8 +182,8 @@ export const discussionRelations = relations(discussion, ({ one, many }) => ({
 
 export const commentRelations = relations(comments, ({ one, many }) => ({
   user: one(users, {
-    fields: [comments.user_id],
-    references: [users.user_id],
+    fields: [comments.id],
+    references: [users.id],
   }),
   discussion: one(discussion, {
     fields: [comments.discussion_id],

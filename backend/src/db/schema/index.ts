@@ -5,7 +5,7 @@
 export * from "./agents.ts";
 export * from "./book-genres.ts";
 export * from "./books.ts";
-export * from "./books-contributions.ts"
+export * from "./books-contributions.ts";
 export * from "./books-topic.ts";
 export * from "./comments.ts";
 export * from "./discussions.ts";
@@ -16,3 +16,6 @@ export * from "./genres.ts";
 export * from "./relations.ts";
 export * from "./topics.ts";
 export * from "./users.ts";
+export * from "./accounts.ts";
+export * from "./sessions.ts";
+export * from "./verifications.ts";
