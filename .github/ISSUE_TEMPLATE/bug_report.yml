@@ -1,93 +1,69 @@
-name: "Bug Report"
-description: Report a bug, broken feature, or pipeline failure.
+name: Bug Report
+description: Report an issue, unexpected behavior, or broken functionality.
 title: "[Bug]: "
 labels: ["type: bug", "triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Provide clear details so the team can quickly reproduce and resolve the issue.
-
-  - type: textarea
-    id: description
-    attributes:
-      label: What happened?
-      description: A clear and concise description of the issue.
-      placeholder: "Tell us what you were trying to do, and what actually happened instead..."
-    validations:
-      required: true
-
-  - type: input
-    id: branch
-    attributes:
-      label: Git Branch
-      placeholder: "e.g., main, feature/login-page"
-    validations:
-      required: false
-
-  - type: textarea
-    id: reproduction
-    attributes:
-      label: How to Reproduce
-      description: Steps to reproduce the bug.
-      placeholder: |
-        1. Go to the login page
-        2. Click on 'Submit' without entering a password
-        3. See an unhandled crash error instead of a validation message
-    validations:
-      required: true
+        Please provide a concise description of the bug. Add logs, screenshots, or reproduction steps where applicable.
 
   - type: dropdown
     id: component
     attributes:
-      label: Affected Component
-      description: You can select multiple components using Ctrl/Cmd + Click.
+      label: Affected Area / Environment
+      description: Where is this issue occurring?
       multiple: true
       options:
-        - API / Backend
         - Frontend / UI
-        - CI/CD Pipelines
-        - Infrastructure
-        - Database / Storage
+        - Backend / API
+        - Infrastructure / CI/CD
+        - Database / Data Pipeline
+        - Documentation / Other
     validations:
       required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary & Expected vs. Actual Behavior
+      description: What went wrong, and what should have happened instead?
+      placeholder: |
+        - Expected: User clicks "Save" and gets a 200 OK success toast.
+        - Actual: User clicks "Save" and receives a 500 Internal Server error.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: List steps or paste a minimal reproduction.
+      placeholder: |
+        1. Go to '/settings'
+        2. Click on 'API Keys'
+        3. Click 'Generate New Key'
+        4. See error
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs_context
+    attributes:
+      label: Logs, Screenshots, or Additional Context
+      description: Paste relevant stack traces, logs, or drop screenshots here. (Code blocks preferred for logs!)
+      render: shell
+    validations:
+      required: false
 
   - type: dropdown
     id: severity
     attributes:
-      label: Severity
+      label: Impact / Severity
       options:
-        - Low (Minor friction / Cosmetic)
-        - Medium (Non-critical bug, workaround exists)
-        - High (Core feature broken)
-        - Urgent (Production down / CI blocked)
+        - Critical (Production outage / Security vulnerability)
+        - High (Core functionality broken, no workaround)
+        - Medium (Functionality broken, workaround available)
+        - Low (Cosmetic / Minor friction)
     validations:
       required: true
-
-  - type: dropdown
-    id: environment
-    attributes:
-      label: Environment
-      options:
-        - Production
-        - Staging
-        - Local / Dev
-
-  - type: textarea
-    id: screenshots
-    attributes:
-      label: Screenshots & Visuals
-      description: Drag and drop files or paste images directly from your clipboard (Ctrl+V / Cmd+V).
-      placeholder: "Paste or drop screenshots, screen recordings, or diagrams here..."
-    validations:
-      required: false
-
-  - type: textarea
-    id: logs
-    attributes:
-      label: Relevant Logs or Stack Traces
-      description: Paste terminal logs or raw error stack traces below.
-      placeholder: "Paste terminal output, error logs, or stack traces here..."
-      render: shell
-    validations:
-      required: false

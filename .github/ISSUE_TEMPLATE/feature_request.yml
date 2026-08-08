@@ -1,53 +1,59 @@
-name: "Feature Request"
-description: Propose a new feature, enhancement, or technical capability.
-title: "[Feature]: "
+name: Feature, Enhancement, or Refactor
+description: Propose a new feature, technical improvement, architecture change, or refactor.
+title: "[Feat/Enhancement]: "
 labels: ["type: enhancement", "triage"]
 body:
-  - type: markdown
+  - type: dropdown
+    id: category
     attributes:
-      value: |
-        Got an idea for a new feature or improvement? Let us know what you'd like to build!
+      label: Request Type
+      description: What kind of work is this?
+      options:
+        - New Feature (Adds new capability)
+        - Enhancement (Improves existing capability)
+        - Code Refactor / Architecture Change (No functional user change)
+        - Performance / Scalability
+        - Security / Compliance
+    validations:
+      required: true
 
   - type: textarea
     id: problem
     attributes:
-      label: What problem are we trying to solve?
-      description: What pain point, missing feature, or frustration does this address?
-      placeholder: "e.g., Currently, users have to manually re-enter their address every time they place an order, which causes friction..."
+      label: Problem Statement / Business Justification
+      description: What problem does this solve? Why is this change necessary?
+      placeholder: "Users currently struggle to export large reports because..."
     validations:
       required: true
 
   - type: textarea
     id: proposed_solution
     attributes:
-      label: How should it work?
-      description: Describe your proposed solution and what success looks like when it's done.
+      label: Proposed Solution & Technical Details
+      description: Describe your proposed approach or design ideas if you have them.
+      placeholder: "Implement async background processing using Redis/Celery..."
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria / Definition of Done
+      description: What specific outcomes determine that this issue is complete?
       placeholder: |
-        - Save the user's last-used shipping address to their profile
-        - Add a 'Use Saved Address' checkbox on checkout
-        - Allow users to edit saved addresses in account settings
+        - [ ] API endpoint `/api/v1/export` returns a job ID
+        - [ ] Webhook triggers upon export completion
+        - [ ] Unit tests cover failure cases
     validations:
-      required: true
+      required: false
 
-  - type: dropdown
-    id: component
+  - type: checkboxes
+    id: considerations
     attributes:
-      label: Affected Component
+      label: Impact Considerations
+      description: Check any areas that will require updates/attention.
       options:
-        - API / Backend
-        - Frontend / UI
-        - Infrastructure / DevOps
-        - Database
-    validations:
-      required: true
-
-  - type: dropdown
-    id: priority
-    attributes:
-      label: Suggested Priority
-      options:
-        - Nice to have
-        - Important
-        - Urgent
-    validations:
-      required: true
+        - label: Requires database migration / schema changes
+        - label: Requires API documentation updates
+        - label: Impacts environment variables or secrets
+        - label: Requires CI/CD pipeline modifications
