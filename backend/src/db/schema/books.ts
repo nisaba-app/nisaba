@@ -6,7 +6,7 @@ export const books = pgTable("books", {
   book_id: integer().primaryKey().generatedAlwaysAsIdentity(),
   pg_id: integer().unique(),
   title: text().notNull(),
-  alternative_titles: text(),
+  alternative_titles: text().array(),
   description: text(),
   lang_code: varchar ( {length: 12} ).notNull(),
   domain_id: integer().references(() => domains.domain_id, { onDelete: 'cascade'}),

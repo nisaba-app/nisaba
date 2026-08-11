@@ -12,9 +12,9 @@ import { users } from "./users.ts";
 export const agents = pgTable("agents", {
   agent_id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: varchar({ length: 255 }).notNull(),
-  aliases: text(),
+  aliases: text().array(),
   bio: text(),
-  external_urls: text(),
+  external_urls: text().array(),
   id: text("id")
     .unique()
     .references(() => users.id, { onDelete: "cascade" }),
