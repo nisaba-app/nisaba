@@ -1,6 +1,7 @@
 import express, { type Express, type Request, type Response } from "express";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth";
+import { errorHandler } from "./middleware/error-handler";
 import bookRoutes from "./books/books.routes";
 
 const app: Express = express();
@@ -23,5 +24,7 @@ app.get(
     res.sendStatus(200);
   },
 );
+
+app.use(errorHandler);
 
 export default app;

@@ -1,20 +1,44 @@
 import z from "zod";
-import { createInsertSchema } from "drizzle-zod";
-import { agents, books } from "../db/schema";
+// import { createInsertSchema } from "drizzle-zod";
+// import { agents, books } from "../db/schema";
 
-const AgentSchema = createInsertSchema(agents).pick({
-  name: true,
+//const AgentFormSchema = createInsertSchema(agents)
+//  .pick({
+//    name: true,
+//  })
+//  .extend({ role: z.string() });
+
+//const BookFormSchema = createInsertSchema(books).pick({
+//  title: true,
+//  description: true,
+//});
+
+const AgentFormSchema = z.object({
+  name: z.string().min(1),
+  role: z.string().min(1),
 });
 
-const BookSchema = createInsertSchema(books).pick({
-  title: true,
-  description: true,
-});
+export type AgentFormSchema = z.infer<typeof AgentFormSchema>;
 
-export const BookFormSchema = z.object({
+const BookFormSchema = z.object({
   title: z.string().min(1),
-  description: z.string().optional(),
-  agents: AgentSchema.array(),
+  description: z.string(),
 });
 
 export type BookFormSchema = z.infer<typeof BookFormSchema>;
+
+export const BookWithAgentFormSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().optional(),
+  lang_code: z.string().min(1),
+  license_statement: z.string().default("unknown"),
+  agents: AgentFormSchema.array(),
+});
+
+export type BookWithAgentFormSchema = z.infer<typeof BookWithAgentFormSchema>;
+
+export const BookQueryParamsSchema = z.object({
+  lang_code: z.string().optional(),
+});
+
+export type BookQueryParamsSchema = z.infer<typeof BookQueryParamsSchema>;

@@ -1,17 +1,19 @@
 import type { NextFunction, Request, Response } from "express";
-import type { ZodType } from "zod";
+import { type ZodType } from "zod";
 
-export function validate<T>(schema: ZodType<T>) {
+type ValidationSource = "body" | "query" | "params";
+
+export function validate<T>(
+  schema: ZodType<T>,
+  source: ValidationSource = "body",
+) {
   return (req: Request, res: Response, next: NextFunction) => {
-    const result = schema.safeParse(req.body);
+    const result = schema.safeParse(req[source]);
     if (!result.success) {
-      return res.status(422).json({
-        error: {
-          success: false,
-          code: "VALIDATION_FAILED",
-          message: "Request validation failed",
-          details: result.error,
-        },
+      res.status(422).json({
+        data: null,
+        success: false,
+        error: result.error.flatten,
       });
     }
     next();
