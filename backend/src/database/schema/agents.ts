@@ -8,6 +8,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { users } from "./users.ts";
+//import { createInsertSchema } from "drizzle-zod";
+//import type z from "zod";
 
 export const agents = pgTable("agents", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),
@@ -26,5 +28,11 @@ export const agents = pgTable("agents", {
     .default(sql`CURRENT_TIMESTAMP`),
   updated_at: timestamp({ withTimezone: true }),
 });
+
+//export const insertAgentSchema = createInsertSchema(agents).pick({
+//  name: true,
+//});
+
+//export type InsertAgentSchema = z.infer<typeof insertAgentSchema>;
 
 export type agentInsert = typeof agents.$inferInsert;
