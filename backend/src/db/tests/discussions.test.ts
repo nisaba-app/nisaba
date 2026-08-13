@@ -78,7 +78,7 @@ export async function testDiscussions() {
         for (const comment of discussion.comments) {
 
             console.log(
-                `   ${comment.user.username}: ${comment.message}`
+                `   ${comment.user.username}: ${comment.content}`
             );
         }
 

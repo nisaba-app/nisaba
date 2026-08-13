@@ -256,13 +256,13 @@ export async function seed() {
         discussion_id: discRegenta.discussion_id,
         user_id: leopoldo.user_id,
         parent_id: null,
-        message: "Me encanta el personaje de Ana Ozores.",
+        content: "Me encanta el personaje de Ana Ozores.",
       },
       {
         discussion_id: discRegenta.discussion_id,
         user_id: benito.user_id,
         parent_id: null,
-        message: "Es una novela adelantada a su época.",
+        content: "Es una novela adelantada a su época.",
       },
     ])
     .returning();
@@ -274,7 +274,7 @@ export async function seed() {
         discussion_id: discRegenta.discussion_id,
         user_id: benito.user_id,
         parent_id: comentario1.comment_id,
-        message: "Totalmente de acuerdo contigo.",
+        content: "Totalmente de acuerdo contigo.",
       },
     ])
     .returning();
@@ -284,7 +284,7 @@ export async function seed() {
       discussion_id: discRegenta.discussion_id,
       user_id: leopoldo.user_id,
       parent_id: respuesta1.comment_id,
-      message: "¡Me alegra que pensemos igual!",
+      content: "¡Me alegra que pensemos igual!",
     },
   ]);
 }

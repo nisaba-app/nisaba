@@ -180,7 +180,7 @@ export const discussionRelations = relations(discussion, ({ one, many }) => ({
 
 export const commentRelations = relations(comments, ({ one, many }) => ({
   user: one(users, {
-    fields: [comments.id],
+    fields: [comments.user_id],
     references: [users.id],
   }),
   discussion: one(discussion, {
