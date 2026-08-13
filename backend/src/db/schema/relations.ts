@@ -165,7 +165,7 @@ export const domainsRelations = relations(domains, ({ many }) => ({
 
 export const discussionRelations = relations(discussion, ({ one, many }) => ({
   user: one(users, {
-    fields: [discussion.id],
+    fields: [discussion.user_id],
     references: [users.id],
   }),
   book: one(books, {
