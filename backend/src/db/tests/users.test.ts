@@ -21,128 +21,108 @@ Este fichero avisa rápidamente si, por ejemplo:
 
 */
 
-
-
 export async function testUsers() {
+  console.log("\n==========================================");
+  console.log("      TEST USERS");
+  console.log("==========================================");
 
-    console.log("\n==========================================");
-    console.log("      TEST USERS");
-    console.log("==========================================");
+  // ==========================================
+  // Usuarios con todas sus relaciones
+  // ==========================================
 
-    // ==========================================
-    // Usuarios con todas sus relaciones
-    // ==========================================
-
-    const users = await db.query.users.findMany({
+  const users = await db.query.users.findMany({
+    with: {
+      agent: true,
+      favourites: {
         with: {
-            agent: true,
-            favourites: {
-                with: {
-                    book: true,
-                },
-            },
-            discussions: true,
-            comments: true,
+          book: true,
         },
-    });
+      },
+      discussions: true,
+      comments: true,
+    },
+  });
 
-    console.log("\nUSUARIOS\n");
+  console.log("\nUSUARIOS\n");
 
-    for (const user of users) {
+  for (const user of users) {
+    console.log(` ${user.username} (${user.full_name})`);
 
-        console.log(` ${user.username} (${user.full_name})`);
+    console.log(`   Agente: ${user.agent ? "sí" : "no"}`);
 
-        console.log(
-            `   Agente: ${user.agent ? "sí" : "no"}`
-        );
+    console.log(`   Favoritos: ${user.favourites.length}`);
 
-        console.log(
-            `   Favoritos: ${user.favourites.length}`
-        );
+    console.log(`   Discusiones: ${user.discussions.length}`);
 
-        console.log(
-            `   Discusiones: ${user.discussions.length}`
-        );
+    console.log(`   Comentarios: ${user.comments.length}`);
 
-        console.log(
-            `   Comentarios: ${user.comments.length}`
-        );
+    console.log();
+  }
 
-        console.log();
+  // ==========================================
+  // Favoritos de cada usuario
+  // ==========================================
+
+  console.log("\nFAVORITOS POR USUARIO\n");
+
+  for (const user of users) {
+    console.log(`👤 ${user.username}`);
+
+    for (const favourite of user.favourites) {
+      console.log(`    ${favourite.book.title}`);
     }
 
-    // ==========================================
-    // Favoritos de cada usuario
-    // ==========================================
+    console.log();
+  }
 
-    console.log("\nFAVORITOS POR USUARIO\n");
+  // ==========================================
+  // Discusiones de cada usuario
+  // ==========================================
 
-    for (const user of users) {
+  console.log("\nDISCUSIONES POR USUARIO\n");
 
-        console.log(`👤 ${user.username}`);
+  for (const user of users) {
+    console.log(` ${user.username}`);
 
-        for (const favourite of user.favourites) {
-
-            console.log(`    ${favourite.book.title}`);
-        }
-
-        console.log();
+    for (const discussion of user.discussions) {
+      console.log(`    ${discussion.title}`);
     }
 
-    // ==========================================
-    // Discusiones de cada usuario
-    // ==========================================
+    console.log();
+  }
 
-    console.log("\nDISCUSIONES POR USUARIO\n");
+  // ==========================================
+  // Estadísticas
+  // ==========================================
 
-    for (const user of users) {
+  console.log("ESTADÍSTICAS\n");
 
-        console.log(` ${user.username}`);
+  console.log(`Usuarios totales: ${users.length}`);
 
-        for (const discussion of user.discussions) {
+  const usersWithAgent = users.filter((u) => u.agent !== null);
 
-            console.log(`    ${discussion.title}`);
-        }
+  console.log(`Usuarios con agente: ${usersWithAgent.length}`);
 
-        console.log();
-    }
+  const totalFavourites = users.reduce(
+    (acc, user) => acc + user.favourites.length,
+    0,
+  );
 
-    // ==========================================
-    // Estadísticas
-    // ==========================================
+  console.log(`Favoritos totales: ${totalFavourites}`);
 
-    console.log("ESTADÍSTICAS\n");
+  const totalDiscussions = users.reduce(
+    (acc, user) => acc + user.discussions.length,
+    0,
+  );
 
-    console.log(`Usuarios totales: ${users.length}`);
+  console.log(`Discusiones totales: ${totalDiscussions}`);
 
-    const usersWithAgent = users.filter(
-        u => u.agent !== null
-    );
+  const totalComments = users.reduce(
+    (acc, user) => acc + user.comments.length,
+    0,
+  );
 
-    console.log(
-        `Usuarios con agente: ${usersWithAgent.length}`
-    );
+  console.log(`Comentarios totales: ${totalComments}`);
 
-    const totalFavourites = users.reduce(
-        (acc, user) => acc + user.favourites.length,
-        0
-    );
-
-    console.log(`Favoritos totales: ${totalFavourites}`);
-
-    const totalDiscussions = users.reduce(
-        (acc, user) => acc + user.discussions.length,
-        0
-    );
-
-    console.log(`Discusiones totales: ${totalDiscussions}`);
-
-    const totalComments = users.reduce(
-        (acc, user) => acc + user.comments.length,
-        0
-    );
-
-    console.log(`Comentarios totales: ${totalComments}`);
-
-    console.log("\n✓ Test de usuarios finalizado.\n");
+  console.log("\n✓ Test de usuarios finalizado.\n");
 }

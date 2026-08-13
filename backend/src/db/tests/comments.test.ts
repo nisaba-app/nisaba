@@ -23,116 +23,91 @@ Este fichero avisa rápidamente si, por ejemplo:
 
 */
 
-
-
 export async function testComments() {
+  console.log("\n==========================================");
+  console.log("      TEST COMMENTS");
+  console.log("==========================================");
 
-    console.log("\n==========================================");
-    console.log("      TEST COMMENTS");
-    console.log("==========================================");
+  // ==========================================
+  // Comentarios de cada discusión
+  // ==========================================
 
-    // ==========================================
-    // Comentarios de cada discusión
-    // ==========================================
-
-    const discussions = await db.query.discussion.findMany({
+  const discussions = await db.query.discussion.findMany({
+    with: {
+      comments: {
         with: {
-            comments: {
-                with: {
-                    user: true,
-                    children: true,
-                },
-            },
+          user: true,
+          children: true,
         },
-    });
+      },
+    },
+  });
 
-    console.log("\nDISCUSIONES Y COMENTARIOS\n");
+  console.log("\nDISCUSIONES Y COMENTARIOS\n");
 
-    for (const discussion of discussions) {
+  for (const discussion of discussions) {
+    console.log(`📖 ${discussion.title}`);
 
-        console.log(`📖 ${discussion.title}`);
+    for (const comment of discussion.comments) {
+      console.log(`   ${comment.user.username}: ${comment.content}`);
 
-        for (const comment of discussion.comments) {
-
-            console.log(
-                `   ${comment.user.username}: ${comment.content}`
-            );
-
-            console.log(
-                `      Respuestas: ${comment.children.length}`
-            );
-        }
-
-        console.log();
+      console.log(`      Respuestas: ${comment.children.length}`);
     }
 
-    // ==========================================
-    // Árbol completo de comentarios
-    // ==========================================
+    console.log();
+  }
 
-    const comments = await db.query.comments.findMany({
+  // ==========================================
+  // Árbol completo de comentarios
+  // ==========================================
+
+  const comments = await db.query.comments.findMany({
+    with: {
+      user: true,
+      children: {
         with: {
-            user: true,
-            children: {
-                with: {
-                    user: true,
-                    children: {
-                        with: {
-                            user: true,
-                        },
-                    },
-                },
+          user: true,
+          children: {
+            with: {
+              user: true,
             },
+          },
         },
-    });
+      },
+    },
+  });
 
-    console.log("\nÁRBOL DE COMENTARIOS\n");
+  console.log("\nÁRBOL DE COMENTARIOS\n");
 
-    for (const comment of comments) {
+  for (const comment of comments) {
+    if (comment.parent_id !== null) continue;
 
-        if (comment.parent_id !== null)
-            continue;
+    console.log(`${comment.user.username}: ${comment.content}`);
 
-        console.log(
-            `${comment.user.username}: ${comment.content}`
-        );
+    for (const child of comment.children) {
+      console.log(`   ↳ ${child.user.username}: ${child.content}`);
 
-        for (const child of comment.children) {
-
-            console.log(
-                `   ↳ ${child.user.username}: ${child.content}`
-            );
-
-            for (const child2 of child.children) {
-
-                console.log(
-                    `      ↳ ${child2.user.username}: ${child2.content}`
-                );
-            }
-        }
-
-        console.log();
+      for (const child2 of child.children) {
+        console.log(`      ↳ ${child2.user.username}: ${child2.content}`);
+      }
     }
 
-    // ==========================================
-    // Estadísticas
-    // ==========================================
+    console.log();
+  }
 
-    console.log("ESTADÍSTICAS\n");
+  // ==========================================
+  // Estadísticas
+  // ==========================================
 
-    console.log(`Comentarios totales: ${comments.length}`);
+  console.log("ESTADÍSTICAS\n");
 
-    const rootComments = comments.filter(
-        c => c.parent_id === null
-    );
+  console.log(`Comentarios totales: ${comments.length}`);
 
-    console.log(
-        `Comentarios raíz: ${rootComments.length}`
-    );
+  const rootComments = comments.filter((c) => c.parent_id === null);
 
-    console.log(
-        `Respuestas: ${comments.length - rootComments.length}`
-    );
+  console.log(`Comentarios raíz: ${rootComments.length}`);
 
-    console.log("\n✓ Test de comentarios finalizado.\n");
+  console.log(`Respuestas: ${comments.length - rootComments.length}`);
+
+  console.log("\n✓ Test de comentarios finalizado.\n");
 }

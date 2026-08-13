@@ -7,52 +7,51 @@ import { testComments } from "./comments.test";
 import { testDomains } from "./domains.test";
 import { testTopics } from "./topics.test";
 import { testDeleteCascade } from "./cascade.test";
-import { seed } from "../seed"
+import { seed } from "../seed";
 import {
-    printTitle,
-    printCounters,
-    printTableSize,
-    resetDatabase,
+  printTitle,
+  printCounters,
+  printTableSize,
+  resetDatabase,
 } from "./helpers";
 
 async function main() {
+  console.clear();
 
-    console.clear();
+  printTitle("DRIZZLE DATABASE TEST SUITE");
 
-    printTitle("DRIZZLE DATABASE TEST SUITE");
+  await resetDatabase();
 
-    await resetDatabase();
+  await seed();
 
-    await seed();
+  await testDatabase();
 
-    await testDatabase();
+  await testUsers();
 
-    await testUsers();
+  await testAgents();
 
-    await testAgents();
+  await testBooks();
 
-    await testBooks();
+  await testDiscussions();
 
-    await testDiscussions();
+  await testComments();
 
-    await testComments();
+  await testDomains();
 
-    await testDomains();
+  await testTopics();
 
-    await testTopics();
+  await testDeleteCascade();
 
-    await testDeleteCascade();
-    
-    await testDatabase();
+  await testDatabase();
 
-    await printCounters();
+  await printCounters();
 
-    await printTableSize();
+  await printTableSize();
 
-    printTitle("Todos los tests finalizaron correctamente");
+  printTitle("Todos los tests finalizaron correctamente");
 }
 
 main().catch((error) => {
-    console.error(error);
-    process.exit(1);
+  console.error(error);
+  process.exit(1);
 });

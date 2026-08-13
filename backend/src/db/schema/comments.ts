@@ -11,15 +11,16 @@ import { sql } from "drizzle-orm";
 
 export const comments = pgTable("comments", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),
-  user_id: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+  user_id: integer("user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
   discussion_id: integer()
     .notNull()
     .references(() => discussion.id, { onDelete: "cascade" }),
   //Para poder referenciarse una tabla así misma Drizzle necesita que el tipo de retorno esté anotado.
-  parent_id: integer("parent_id").references(
-    (): AnyPgColumn => comments.id,
-    { onDelete: "set null" },
-  ),
+  parent_id: integer("parent_id").references((): AnyPgColumn => comments.id, {
+    onDelete: "set null",
+  }),
   content: text().notNull(),
   created_at: timestamp({ withTimezone: true })
     .notNull()

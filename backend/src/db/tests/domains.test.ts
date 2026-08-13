@@ -19,85 +19,75 @@ Este fichero avisa rápidamente si, por ejemplo:
 
 */
 
-
 export async function testDomains() {
+  console.log("\n==========================================");
+  console.log("      TEST DOMAINS");
+  console.log("==========================================");
 
-    console.log("\n==========================================");
-    console.log("      TEST DOMAINS");
-    console.log("==========================================");
+  // ==========================================
+  // Dominios con sus géneros y libros
+  // ==========================================
 
-    // ==========================================
-    // Dominios con sus géneros y libros
-    // ==========================================
+  const domains = await db.query.domains.findMany({
+    with: {
+      genres: true,
+      books: true,
+    },
+  });
 
-    const domains = await db.query.domains.findMany({
-        with: {
-            genres: true,
-            books: true,
-        },
-    });
+  console.log("\nDOMINIOS\n");
 
-    console.log("\nDOMINIOS\n");
+  for (const domain of domains) {
+    console.log(`${domain.name}`);
 
-    for (const domain of domains) {
+    console.log(`   Géneros: ${domain.genres.length}`);
 
-        console.log(`${domain.name}`);
+    console.log(`   Libros: ${domain.books.length}`);
 
-        console.log(
-            `   Géneros: ${domain.genres.length}`
-        );
+    console.log();
+  }
 
-        console.log(
-            `   Libros: ${domain.books.length}`
-        );
+  // ==========================================
+  // Jerarquía Domain -> Genre -> Book
+  // ==========================================
 
-        console.log();
+  console.log("\nJERARQUÍA DOMAIN -> GENRE -> BOOK\n");
+
+  for (const domain of domains) {
+    console.log(`${domain.name}`);
+
+    for (const genre of domain.genres) {
+      console.log(`   ${genre.name}`);
     }
 
-    // ==========================================
-    // Jerarquía Domain -> Genre -> Book
-    // ==========================================
-
-    console.log("\nJERARQUÍA DOMAIN -> GENRE -> BOOK\n");
-
-    for (const domain of domains) {
-
-        console.log(`${domain.name}`);
-
-        for (const genre of domain.genres) {
-
-            console.log(`   ${genre.category}`);
-        }
-
-        for (const book of domain.books) {
-
-            console.log(`   ${book.title}`);
-        }
-
-        console.log();
+    for (const book of domain.books) {
+      console.log(`   ${book.title}`);
     }
 
-    // ==========================================
-    // Estadísticas
-    // ==========================================
+    console.log();
+  }
 
-    console.log("ESTADÍSTICAS\n");
+  // ==========================================
+  // Estadísticas
+  // ==========================================
 
-    console.log(`Dominios totales: ${domains.length}`);
+  console.log("ESTADÍSTICAS\n");
 
-    const totalGenres = domains.reduce(
-        (acc, domain) => acc + domain.genres.length,
-        0
-    );
+  console.log(`Dominios totales: ${domains.length}`);
 
-    const totalBooks = domains.reduce(
-        (acc, domain) => acc + domain.books.length,
-        0
-    );
+  const totalGenres = domains.reduce(
+    (acc, domain) => acc + domain.genres.length,
+    0,
+  );
 
-    console.log(`Géneros totales: ${totalGenres}`);
+  const totalBooks = domains.reduce(
+    (acc, domain) => acc + domain.books.length,
+    0,
+  );
 
-    console.log(`Libros totales: ${totalBooks}`);
+  console.log(`Géneros totales: ${totalGenres}`);
 
-    console.log("\n✓ Test de dominios finalizado.\n");
+  console.log(`Libros totales: ${totalBooks}`);
+
+  console.log("\n✓ Test de dominios finalizado.\n");
 }

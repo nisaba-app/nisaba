@@ -1,20 +1,19 @@
 import { db } from "../db";
 
 import {
-    users,
-    agents,
-    books,
-    comments,
-    discussion,
-    favourites,
-    book_genres,
-    booksContributions,
-    booksTopics,
-    formats,
+  users,
+  agents,
+  books,
+  comments,
+  discussion,
+  favourites,
+  book_genres,
+  booksContributions,
+  booksTopics,
+  formats,
 } from "../schema";
 
 import { eq } from "drizzle-orm";
-
 
 /* Este test verifica:
 
@@ -22,10 +21,11 @@ import { eq } from "drizzle-orm";
 
 Comprueba que al borrar un usuario también desaparecen automáticamente:
 
-    - su agente (si existe);
     - sus comentarios;
     - sus discusiones;
     - sus favoritos.
+
+    Su agente (si existe) no se elimina: agents.user_id pasa a NULL (ON DELETE SET NULL).
 
 ✅ Eliminación de libros
 
@@ -48,170 +48,159 @@ Si cualquiera de los onDelete: 'cascade' deja de existir o una foreign key se mo
 
 */
 
-
 async function testDeleteUserCascade() {
+  console.log("\n--- DELETE USER CASCADE ---\n");
 
-    console.log("\n--- DELETE USER CASCADE ---\n");
+  const user = await db.query.users.findFirst({
+    where: eq(users.username, "Leopoldo"),
+  });
 
-    const user = await db.query.users.findFirst({
-        where: eq(users.username, "Leopoldo"),
-    });
+  if (!user) {
+    console.log("Usuario no encontrado.");
+    return;
+  }
 
-    if (!user) {
+  await db.delete(users).where(eq(users.id, user.id));
 
-        console.log("Usuario no encontrado.");
-        return;
-    }
+  console.log("Usuario eliminado.");
 
-    await db.delete(users)
-        .where(eq(users.id, user.id));
+  const deletedUser = await db.query.users.findFirst({
+    where: eq(users.id, user.id),
+  });
 
-    console.log("Usuario eliminado.");
+  console.log("Usuario:", deletedUser);
 
-    const deletedUser =
-        await db.query.users.findFirst({
-            where: eq(users.id, user.id),
-        });
+  const remainingAgent = await db.query.agents.findFirst({
+    where: eq(agents.user_id, user.id),
+  });
 
-    console.log("Usuario:", deletedUser);
+  console.log("Agente:", remainingAgent);
 
-    const remainingAgent =
-        await db.query.agents.findFirst({
-            where: eq(agents.user_id, user.id),
-        });
+  const remainingDiscussions = await db.query.discussion.findMany({
+    where: eq(discussion.user_id, user.id),
+  });
 
-    console.log("Agente:", remainingAgent);
+  console.log("Discusiones:", remainingDiscussions.length);
 
-    const remainingDiscussions =
-        await db.query.discussion.findMany({
-            where: eq(discussion.user_id, user.id),
-        });
+  const remainingComments = await db.query.comments.findMany({
+    where: eq(comments.user_id, user.id),
+  });
 
-    console.log("Discusiones:", remainingDiscussions.length);
+  console.log("Comentarios:", remainingComments.length);
 
-    const remainingComments =
-        await db.query.comments.findMany({
-            where: eq(comments.user_id, user.id),
-        });
+  const remainingFavourites = await db.query.favourites.findMany({
+    where: eq(favourites.user_id, user.id),
+  });
 
-    console.log("Comentarios:", remainingComments.length);
+  console.log("Favoritos:", remainingFavourites.length);
 
-    const remainingFavourites =
-        await db.query.favourites.findMany({
-            where: eq(favourites.user_id, user.id),
-        });
-
-    console.log("Favoritos:", remainingFavourites.length);
-
-    console.log("✔ Cascade User correcto.\n");
+  console.log("✔ Cascade User correcto.\n");
 }
 
-
 async function testDeleteBookCascade() {
+  console.log("\n--- DELETE BOOK CASCADE ---\n");
 
-    console.log("\n--- DELETE BOOK CASCADE ---\n");
+  const book = await db.query.books.findFirst({
+    where: eq(books.title, "La Regenta"),
+  });
 
-    const book = await db.query.books.findFirst({
-        where: eq(books.title, "La Regenta"),
-    });
+  if (!book) {
+    console.log("Libro no encontrado.");
+    return;
+  }
 
-    if (!book) {
+  await db.delete(books).where(eq(books.id, book.id));
 
-        console.log("Libro no encontrado.");
-        return;
-    }
+  console.log("Libro eliminado.");
 
-    await db.delete(books)
-        .where(eq(books.id, book.id));
+  console.log(
+    "Contribuciones:",
+    (
+      await db.query.booksContributions.findMany({
+        where: eq(booksContributions.book_id, book.id),
+      })
+    ).length,
+  );
 
-    console.log("Libro eliminado.");
+  console.log(
+    "Géneros:",
+    (
+      await db.query.book_genres.findMany({
+        where: eq(book_genres.book_id, book.id),
+      })
+    ).length,
+  );
 
-    console.log(
-        "Contribuciones:",
-        (await db.query.booksContributions.findMany({
-            where: eq(booksContributions.book_id, book.id),
-        })).length
-    );
+  console.log(
+    "Temas:",
+    (
+      await db.query.booksTopics.findMany({
+        where: eq(booksTopics.book_id, book.id),
+      })
+    ).length,
+  );
 
-    console.log(
-        "Géneros:",
-        (await db.query.book_genres.findMany({
-            where: eq(book_genres.book_id, book.id),
-        })).length
-    );
+  console.log(
+    "Favoritos:",
+    (
+      await db.query.favourites.findMany({
+        where: eq(favourites.book_id, book.id),
+      })
+    ).length,
+  );
 
-    console.log(
-        "Temas:",
-        (await db.query.booksTopics.findMany({
-            where: eq(booksTopics.book_id, book.id),
-        })).length
-    );
+  console.log(
+    "Discusiones:",
+    (
+      await db.query.discussion.findMany({
+        where: eq(discussion.book_id, book.id),
+      })
+    ).length,
+  );
 
-    console.log(
-        "Favoritos:",
-        (await db.query.favourites.findMany({
-            where: eq(favourites.book_id, book.id),
-        })).length
-    );
+  console.log(
+    "Formatos:",
+    (
+      await db.query.formats.findMany({
+        where: eq(formats.book_id, book.id),
+      })
+    ).length,
+  );
 
-    console.log(
-        "Discusiones:",
-        (await db.query.discussion.findMany({
-            where: eq(discussion.book_id, book.id),
-        })).length
-    );
-
-    console.log(
-        "Formatos:",
-        (await db.query.formats.findMany({
-            where: eq(formats.book_id, book.id),
-        })).length
-    );
-
-    console.log("✔ Cascade Book correcto.\n");
+  console.log("✔ Cascade Book correcto.\n");
 }
 
 async function testDeleteDiscussionCascade() {
+  console.log("\n--- DELETE DISCUSSION CASCADE ---\n");
 
-    console.log("\n--- DELETE DISCUSSION CASCADE ---\n");
+  const disc = await db.query.discussion.findFirst();
 
-    const disc =
-        await db.query.discussion.findFirst();
+  if (!disc) {
+    console.log("No hay discusiones.");
+    return;
+  }
 
-    if (!disc) {
+  await db.delete(discussion).where(eq(discussion.id, disc.id));
 
-        console.log("No hay discusiones.");
-        return;
-    }
+  const remainingComments = await db.query.comments.findMany({
+    where: eq(comments.discussion_id, disc.id),
+  });
 
-    await db.delete(discussion)
-        .where(eq(discussion.id, disc.id));
+  console.log("Comentarios restantes:", remainingComments.length);
 
-    const remainingComments =
-        await db.query.comments.findMany({
-            where: eq(comments.discussion_id, disc.id),
-        });
-
-    console.log(
-        "Comentarios restantes:",
-        remainingComments.length
-    );
-
-    console.log("✔ Cascade Discussion correcto.\n");
+  console.log("✔ Cascade Discussion correcto.\n");
 }
 
-
 export async function testDeleteCascade() {
+  console.log("\n========================================");
+  console.log("         TEST DELETE CASCADE");
+  console.log("========================================");
 
-    console.log("\n========================================");
-    console.log("         TEST DELETE CASCADE");
-    console.log("========================================");
+  await testDeleteUserCascade();
 
-    await testDeleteUserCascade();
+  await testDeleteBookCascade();
 
-    await testDeleteBookCascade();
+  await testDeleteDiscussionCascade();
 
-    await testDeleteDiscussionCascade();
-
-    console.log("\n✔ TEST DELETE CASCADE FINALIZADO\n");
+  console.log("\n✔ TEST DELETE CASCADE FINALIZADO\n");
 }

@@ -2,7 +2,6 @@ import { db } from "../db";
 import { books } from "../schema";
 import { eq } from "drizzle-orm";
 
-
 /* Este test verifica:
 
 ✅ Tabla books
@@ -49,276 +48,252 @@ Permite detectar rápidamente errores como:
 
 */
 
-
 export async function testBooks() {
+  console.log("\n========================================");
+  console.log("             TEST BOOKS");
+  console.log("========================================");
 
-    console.log("\n========================================");
-    console.log("             TEST BOOKS");
-    console.log("========================================");
+  //
+  // TABLA
+  //
 
-    //
-    // TABLA
-    //
+  const allBooks = await db.select().from(books);
 
-    const allBooks = await db.select().from(books);
+  console.log("\nTodos los libros\n");
+  console.table(allBooks);
 
-    console.log("\nTodos los libros\n");
-    console.table(allBooks);
+  console.log(`Total: ${allBooks.length}\n`);
 
-    console.log(`Total: ${allBooks.length}\n`);
+  //
+  // BÚSQUEDA
+  //
 
-    //
-    // BÚSQUEDA
-    //
+  const regenta = await db.query.books.findFirst({
+    where: eq(books.title, "La Regenta"),
+  });
 
-    const regenta = await db.query.books.findFirst({
-        where: eq(books.title, "La Regenta"),
-    });
+  if (!regenta) {
+    console.error("❌ No se encontró el libro.");
+    return;
+  }
 
-    if (!regenta) {
+  console.log("✔ Libro encontrado\n");
 
-        console.error("❌ No se encontró el libro.");
-        return;
-    }
+  console.log(regenta);
 
-    console.log("✔ Libro encontrado\n");
+  //
+  // CAMPOS IMPORTANTES
+  //
 
-    console.log(regenta);
+  console.log("\nDatos importantes\n");
 
-    //
-    // CAMPOS IMPORTANTES
-    //
+  console.log(`ID: ${regenta.id}`);
+  console.log(`Título: ${regenta.title}`);
+  console.log(`Idioma: ${regenta.lang_code}`);
+  console.log(`Dominio: ${regenta.domain_id}`);
+  console.log(`Project Gutenberg: ${regenta.pg_id}`);
+  console.log(`Visualizaciones: ${regenta.view_count}`);
+  console.log(`Descargas: ${regenta.download_count}`);
+  console.log(`Fecha publicación: ${regenta.issued_date}`);
+  console.log(`Creado: ${regenta.created_at}`);
+  console.log(`Actualizado: ${regenta.updated_at}`);
 
-    console.log("\nDatos importantes\n");
+  //
+  // RELACIÓN DOMAIN
+  //
 
-    console.log(`ID: ${regenta.id}`);
-    console.log(`Título: ${regenta.title}`);
-    console.log(`Idioma: ${regenta.lang_code}`);
-    console.log(`Dominio: ${regenta.domain_id}`);
-    console.log(`Project Gutenberg: ${regenta.pg_id}`);
-    console.log(`Visualizaciones: ${regenta.view_count}`);
-    console.log(`Descargas: ${regenta.download_count}`);
-    console.log(`Fecha publicación: ${regenta.issued_date}`);
-    console.log(`Creado: ${regenta.created_at}`);
-    console.log(`Actualizado: ${regenta.updated_at}`);
+  console.log("\nDominio\n");
 
-    //
-    // RELACIÓN DOMAIN
-    //
+  const booksWithDomain = await db.query.books.findMany({
+    with: {
+      domain: true,
+    },
+  });
 
-    console.log("\nDominio\n");
+  for (const book of booksWithDomain) {
+    console.log(book.title);
 
-    const booksWithDomain = await db.query.books.findMany({
+    if (book.domain) console.log(`   Dominio: ${book.domain.name}`);
+
+    console.log();
+  }
+
+  //
+  // RELACIÓN AGENTS
+  //
+
+  console.log("\nAutores y colaboradores\n");
+
+  const booksWithAgents = await db.query.books.findMany({
+    with: {
+      agents: {
         with: {
-            domain: true,
+          agent: true,
         },
-    });
+      },
+    },
+  });
 
-    for (const book of booksWithDomain) {
+  for (const book of booksWithAgents) {
+    console.log(book.title);
 
-        console.log(book.title);
-
-        if (book.domain)
-            console.log(`   Dominio: ${book.domain.name}`);
-
-        console.log();
+    for (const contribution of book.agents) {
+      console.log(`   • ${contribution.agent.name} (${contribution.role})`);
     }
 
-    //
-    // RELACIÓN AGENTS
-    //
+    console.log();
+  }
 
-    console.log("\nAutores y colaboradores\n");
+  //
+  // RELACIÓN GÉNEROS
+  //
 
-    const booksWithAgents = await db.query.books.findMany({
+  console.log("\nGéneros\n");
+
+  const booksWithGenres = await db.query.books.findMany({
+    with: {
+      genres: {
         with: {
-            agents: {
-                with: {
-                    agent: true,
-                },
-            },
+          genre: true,
         },
-    });
+      },
+    },
+  });
 
-    for (const book of booksWithAgents) {
+  for (const book of booksWithGenres) {
+    console.log(book.title);
 
-        console.log(book.title);
-
-        for (const contribution of book.agents) {
-
-            console.log(
-                `   • ${contribution.agent.name} (${contribution.role})`
-            );
-        }
-
-        console.log();
+    for (const genre of book.genres) {
+      console.log(`   • ${genre.genre.name}`);
     }
 
-    //
-    // RELACIÓN GÉNEROS
-    //
+    console.log();
+  }
 
-    console.log("\nGéneros\n");
+  //
+  // RELACIÓN TOPICS
+  //
 
-    const booksWithGenres = await db.query.books.findMany({
+  console.log("\nTemas\n");
+
+  const booksWithTopics = await db.query.books.findMany({
+    with: {
+      topics: {
         with: {
-            genres: {
-                with: {
-                    genre: true,
-                },
-            },
+          topic: true,
         },
-    });
+      },
+    },
+  });
 
-    for (const book of booksWithGenres) {
+  for (const book of booksWithTopics) {
+    console.log(book.title);
 
-        console.log(book.title);
-
-        for (const genre of book.genres) {
-
-            console.log(`   • ${genre.genre.category}`);
-        }
-
-        console.log();
+    for (const topic of book.topics) {
+      console.log(`   • ${topic.topic.name}`);
     }
 
-    //
-    // RELACIÓN TOPICS
-    //
+    console.log();
+  }
 
-    console.log("\nTemas\n");
+  //
+  // RELACIÓN FORMATS
+  //
 
-    const booksWithTopics = await db.query.books.findMany({
+  console.log("\nFormatos\n");
+
+  const booksWithFormats = await db.query.books.findMany({
+    with: {
+      formats: true,
+    },
+  });
+
+  for (const book of booksWithFormats) {
+    console.log(book.title);
+
+    for (const format of book.formats) {
+      console.log(`   • ${format.mime_type}`);
+    }
+
+    console.log();
+  }
+
+  //
+  // RELACIÓN FAVORITOS
+  //
+
+  console.log("\nUsuarios que lo tienen en favoritos\n");
+
+  const booksWithFavourites = await db.query.books.findMany({
+    with: {
+      favourites: {
         with: {
-            topics: {
-                with: {
-                    topic: true,
-                },
-            },
+          user: true,
         },
-    });
+      },
+    },
+  });
 
-    for (const book of booksWithTopics) {
+  for (const book of booksWithFavourites) {
+    console.log(book.title);
 
-        console.log(book.title);
-
-        for (const topic of book.topics) {
-
-            console.log(`   • ${topic.topic.name}`);
-        }
-
-        console.log();
+    for (const favourite of book.favourites) {
+      console.log(`   ★ ${favourite.user.username}`);
     }
 
-    //
-    // RELACIÓN FORMATS
-    //
+    console.log();
+  }
 
-    console.log("\nFormatos\n");
+  //
+  // RELACIÓN DISCUSIONES
+  //
 
-    const booksWithFormats = await db.query.books.findMany({
+  console.log("\nDiscusiones\n");
+
+  const booksWithDiscussions = await db.query.books.findMany({
+    with: {
+      discussions: {
         with: {
-            formats: true,
+          user: true,
         },
-    });
+      },
+    },
+  });
 
-    for (const book of booksWithFormats) {
+  for (const book of booksWithDiscussions) {
+    console.log(book.title);
 
-        console.log(book.title);
-
-        for (const format of book.formats) {
-
-            console.log(
-                `   • ${format.mime_type}`
-            );
-        }
-
-        console.log();
+    for (const discussion of book.discussions) {
+      console.log(`   • ${discussion.title} (${discussion.user.username})`);
     }
 
-    //
-    // RELACIÓN FAVORITOS
-    //
+    console.log();
+  }
 
-    console.log("\nUsuarios que lo tienen en favoritos\n");
+  //
+  // ESTADÍSTICAS
+  //
 
-    const booksWithFavourites = await db.query.books.findMany({
-        with: {
-            favourites: {
-                with: {
-                    user: true,
-                },
-            },
-        },
-    });
+  console.log("\nResumen\n");
 
-    for (const book of booksWithFavourites) {
+  const booksSummary = await db.query.books.findMany({
+    with: {
+      agents: true,
+      genres: true,
+      favourites: true,
+      discussions: true,
+    },
+  });
 
-        console.log(book.title);
+  for (const book of booksSummary) {
+    console.log(book.title);
 
-        for (const favourite of book.favourites) {
+    console.log(`   Autores: ${book.agents.length}`);
+    console.log(`   Géneros: ${book.genres.length}`);
+    console.log(`   Favoritos: ${book.favourites.length}`);
+    console.log(`   Discusiones: ${book.discussions.length}`);
+    console.log();
+  }
 
-            console.log(`   ★ ${favourite.user.username}`);
-        }
-
-        console.log();
-    }
-
-    //
-    // RELACIÓN DISCUSIONES
-    //
-
-    console.log("\nDiscusiones\n");
-
-    const booksWithDiscussions = await db.query.books.findMany({
-        with: {
-            discussions: {
-                with: {
-                    user: true,
-                },
-            },
-        },
-    });
-
-    for (const book of booksWithDiscussions) {
-
-        console.log(book.title);
-
-        for (const discussion of book.discussions) {
-
-            console.log(
-                `   • ${discussion.title} (${discussion.user.username})`
-            );
-        }
-
-        console.log();
-    }
-
-    //
-    // ESTADÍSTICAS
-    //
-
-     console.log("\nResumen\n");
-
-    const booksSummary = await db.query.books.findMany({
-        with: {
-            agents: true,
-            genres: true,
-            favourites: true,
-            discussions: true,
-        },
-    });
-
-    for (const book of booksSummary) {
-
-        console.log(book.title);
-
-        console.log(`   Autores: ${book.agents.length}`);
-        console.log(`   Géneros: ${book.genres.length}`);
-        console.log(`   Favoritos: ${book.favourites.length}`);
-        console.log(`   Discusiones: ${book.discussions.length}`);
-        console.log();
-    }
-
-    console.log("✔ TEST BOOKS FINALIZADO\n");
+  console.log("✔ TEST BOOKS FINALIZADO\n");
 }

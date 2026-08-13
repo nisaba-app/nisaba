@@ -119,7 +119,7 @@ export async function seed() {
       title: "La Regenta",
       description:
         "Obra fundamental de la narrativa española, La Regenta constituye una novela de una modernidad deslumbrante y de lectura inagotable.",
-      lang_code: "epub",
+      lang_code: "es",
       domain_id: literatura.id,
       license_statement: "La Regenta",
     },
@@ -127,7 +127,7 @@ export async function seed() {
       title: "Su único hijo",
       description:
         "En una triste y aburrida ciudad de provincias española, un hombre débil y sin fortuna, Bonifacio Reyes, vive sometido a la voluntad de su mujer, Emma, que lo tiraniza.",
-      lang_code: "epub",
+      lang_code: "es",
       domain_id: literatura.id,
       license_statement: "Su único hijo",
     },
@@ -135,7 +135,7 @@ export async function seed() {
       title: "Episodios nacionales",
       description:
         "Las memorias de Gabriel Araceli, héroe de la Independencia, nos permiten zambullirnos en los primeros años del siglo XIX y presenciar desde la primera fila uno de los períodos más dramáticos y apasionantes de nuestra historia.",
-      lang_code: "epub",
+      lang_code: "es",
       domain_id: literatura.id,
       license_statement: "Episodios Nacionales",
     },
@@ -175,11 +175,11 @@ export async function seed() {
 
   const Genres: genreInsert[] = [
     {
-      category: "Novela histórica",
+      name: "Novela histórica",
       domain_id: literatura.id,
     },
     {
-      category: "Drama",
+      name: "Drama",
       domain_id: literatura.id,
     },
   ];
@@ -281,9 +281,9 @@ export async function seed() {
 
   await db.insert(comments).values([
     {
-      discussion_id: discRegenta.discussion_id,
+      discussion_id: discRegenta.id,
       user_id: leopoldo.id,
-        parent_id: respuesta1.id,
+      parent_id: respuesta1.id,
       content: "¡Me alegra que pensemos igual!",
     },
   ]);
