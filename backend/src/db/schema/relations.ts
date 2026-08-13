@@ -4,7 +4,7 @@ import { users } from "./users.ts";
 import { agents } from "./agents.ts";
 import { books } from "./books.ts";
 import { booksContributions } from "./books-contributions.ts";
-import { book_genres } from "./book-genres.ts";
+import { book_genres } from "./books-genres.ts";
 import { genres } from "./genres.ts";
 import { comments } from "./comments.ts";
 import { favourites } from "./favourites.ts";
