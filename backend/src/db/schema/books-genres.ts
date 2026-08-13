@@ -4,8 +4,8 @@ import { books } from "./books.ts";
 import { genres } from "./genres.ts";
 
 export const book_genres = pgTable ("books_genres", {
-    book_id: integer().notNull().references(() => books.book_id, { onDelete: 'cascade'}),
-    genre_id: integer().notNull().references(() => genres.genre_id, { onDelete: 'cascade'}),
+    book_id: integer().notNull().references(() => books.id, { onDelete: 'cascade'}),
+    genre_id: integer().notNull().references(() => genres.id, { onDelete: 'cascade'}),
 }, (table) => [
     primaryKey({columns: [table.book_id, table.genre_id]}),
 ]

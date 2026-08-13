@@ -4,8 +4,8 @@ import { topics } from "./topics.ts";
 import { pgTable, integer} from "drizzle-orm/pg-core";
 
 export const booksTopics = pgTable("books_topics", {
-    book_id: integer().notNull().references(() => books.book_id, { onDelete: 'cascade'}),
-    topic_id: integer().notNull().references(() => topics.topic_id, { onDelete: 'cascade'}),
+    book_id: integer().notNull().references(() => books.id, { onDelete: 'cascade'}),
+    topic_id: integer().notNull().references(() => topics.id, { onDelete: 'cascade'}),
 },(table) => [
     primaryKey( {columns : [table.book_id, table.topic_id]}),
 ]

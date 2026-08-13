@@ -11,7 +11,7 @@ export const favourites = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     book_id: integer()
       .notNull()
-      .references(() => books.book_id, { onDelete: "cascade" }),
+      .references(() => books.id, { onDelete: "cascade" }),
   },
   (table) => [primaryKey({ columns: [table.user_id, table.book_id] })],
 );

@@ -6,7 +6,7 @@ export const formats = pgTable(
   {
     book_id: integer()
       .notNull()
-      .references(() => books.book_id, { onDelete: "cascade" }),
+      .references(() => books.id, { onDelete: "cascade" }),
     mime_type: varchar({ length: 255 }).notNull(),
     file_url: text().notNull(),
   },

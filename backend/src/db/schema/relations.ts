@@ -45,7 +45,7 @@ export const agentsRelations = relations(agents, ({ one, many }) => ({
 export const booksRelations = relations(books, ({ one, many }) => ({
   domain: one(domains, {
     fields: [books.domain_id],
-    references: [domains.domain_id],
+    references: [domains.id],
   }),
 
   topics: many(booksTopics),
@@ -76,12 +76,12 @@ export const booksContributionsRelations = relations(
   ({ one }) => ({
     agent: one(agents, {
       fields: [booksContributions.agent_id],
-      references: [agents.agent_id],
+      references: [agents.id],
     }),
 
     book: one(books, {
       fields: [booksContributions.book_id],
-      references: [books.book_id],
+      references: [books.id],
     }),
   }),
 );
@@ -91,12 +91,12 @@ export const booksContributionsRelations = relations(
 export const bookGenresRelations = relations(book_genres, ({ one }) => ({
   book: one(books, {
     fields: [book_genres.book_id],
-    references: [books.book_id],
+    references: [books.id],
   }),
 
   genre: one(genres, {
     fields: [book_genres.genre_id],
-    references: [genres.genre_id],
+    references: [genres.id],
   }),
 }));
 
@@ -110,7 +110,7 @@ export const favouritesRelations = relations(favourites, ({ one }) => ({
 
   book: one(books, {
     fields: [favourites.book_id],
-    references: [books.book_id],
+    references: [books.id],
   }),
 }));
 
@@ -119,7 +119,7 @@ export const favouritesRelations = relations(favourites, ({ one }) => ({
 export const formatsRelations = relations(formats, ({ one }) => ({
   book: one(books, {
     fields: [formats.book_id],
-    references: [books.book_id],
+    references: [books.id],
   }),
 }));
 
@@ -128,12 +128,12 @@ export const formatsRelations = relations(formats, ({ one }) => ({
 export const bookTopicsRelations = relations(booksTopics, ({ one }) => ({
   book: one(books, {
     fields: [booksTopics.book_id],
-    references: [books.book_id],
+    references: [books.id],
   }),
 
   topic: one(topics, {
     fields: [booksTopics.topic_id],
-    references: [topics.topic_id],
+    references: [topics.id],
   }),
 }));
 
@@ -144,7 +144,7 @@ export const topicsRelations = relations(topics, ({ one, many }) => ({
 
   parent: one(topics, {
     fields: [topics.parent_id],
-    references: [topics.topic_id],
+    references: [topics.id],
     relationName: "topicsReplies",
   }),
 
@@ -170,7 +170,7 @@ export const discussionRelations = relations(discussion, ({ one, many }) => ({
   }),
   book: one(books, {
     fields: [discussion.book_id],
-    references: [books.book_id],
+    references: [books.id],
   }),
 
   comments: many(comments),
@@ -185,11 +185,11 @@ export const commentRelations = relations(comments, ({ one, many }) => ({
   }),
   discussion: one(discussion, {
     fields: [comments.discussion_id],
-    references: [discussion.discussion_id],
+    references: [discussion.id],
   }),
   parent: one(comments, {
     fields: [comments.parent_id],
-    references: [comments.comment_id],
+    references: [comments.id],
     relationName: "commentReplies",
   }),
 

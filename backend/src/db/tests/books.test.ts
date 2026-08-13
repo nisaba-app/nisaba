@@ -91,7 +91,7 @@ export async function testBooks() {
 
     console.log("\nDatos importantes\n");
 
-    console.log(`ID: ${regenta.book_id}`);
+    console.log(`ID: ${regenta.id}`);
     console.log(`Título: ${regenta.title}`);
     console.log(`Idioma: ${regenta.lang_code}`);
     console.log(`Dominio: ${regenta.domain_id}`);

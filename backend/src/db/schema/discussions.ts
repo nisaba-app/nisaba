@@ -9,11 +9,11 @@ import { users } from "./users.ts";
 import { sql } from "drizzle-orm";
 
 export const discussion = pgTable("discussions", {
-  discussion_id: integer().primaryKey().generatedByDefaultAsIdentity(),
+  id: integer().primaryKey().generatedByDefaultAsIdentity(),
   title: varchar({ length: 255 }).notNull(),
   book_id: integer()
     .notNull()
-    .references(() => books.book_id, { onDelete: "cascade" }),
+    .references(() => books.id, { onDelete: "cascade" }),
   user_id: integer("user_id").references(() => users.id, { onDelete: "set null" }),
   created_at: timestamp({ withTimezone: true })
     .notNull()
