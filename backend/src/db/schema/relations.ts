@@ -19,7 +19,7 @@ import { booksTopics } from "./books-topic.ts";
 export const usersRelations = relations(users, ({ one, many }) => ({
   agent: one(agents, {
     fields: [users.id],
-    references: [agents.id],
+    references: [agents.user_id],
   }),
 
   comments: many(comments),
@@ -33,7 +33,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 
 export const agentsRelations = relations(agents, ({ one, many }) => ({
   user: one(users, {
-    fields: [agents.id],
+    fields: [agents.user_id],
     references: [users.id],
   }),
 
