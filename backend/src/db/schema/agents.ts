@@ -10,7 +10,7 @@ import { sql } from "drizzle-orm";
 import { users } from "./users.ts";
 
 export const agents = pgTable("agents", {
-  agent_id: integer().primaryKey().generatedByDefaultAsIdentity(),
+  id: integer().primaryKey().generatedByDefaultAsIdentity(),
   name: varchar({ length: 255 }).notNull(),
   aliases: text().array(),
   bio: text(),

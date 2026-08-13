@@ -120,7 +120,7 @@ export async function seed() {
       description:
         "Obra fundamental de la narrativa española, La Regenta constituye una novela de una modernidad deslumbrante y de lectura inagotable.",
       lang_code: "epub",
-      domain_id: literatura.domain_id,
+      domain_id: literatura.id,
       license_statement: "La Regenta",
     },
     {
@@ -128,7 +128,7 @@ export async function seed() {
       description:
         "En una triste y aburrida ciudad de provincias española, un hombre débil y sin fortuna, Bonifacio Reyes, vive sometido a la voluntad de su mujer, Emma, que lo tiraniza.",
       lang_code: "epub",
-      domain_id: literatura.domain_id,
+      domain_id: literatura.id,
       license_statement: "Su único hijo",
     },
     {
@@ -136,7 +136,7 @@ export async function seed() {
       description:
         "Las memorias de Gabriel Araceli, héroe de la Independencia, nos permiten zambullirnos en los primeros años del siglo XIX y presenciar desde la primera fila uno de los períodos más dramáticos y apasionantes de nuestra historia.",
       lang_code: "epub",
-      domain_id: literatura.domain_id,
+      domain_id: literatura.id,
       license_statement: "Episodios Nacionales",
     },
   ];
@@ -151,18 +151,18 @@ export async function seed() {
 
   const agentBooks: booksContributionsInsert[] = [
     {
-      agent_id: agent_Leopoldo.agent_id,
-      book_id: regenta.book_id,
+      agent_id: agent_Leopoldo.id,
+      book_id: regenta.id,
       role: "libro",
     },
     {
-      agent_id: agent_Leopoldo.agent_id,
-      book_id: hijo.book_id,
+      agent_id: agent_Leopoldo.id,
+      book_id: hijo.id,
       role: "libro",
     },
     {
-      agent_id: agent_Benito.agent_id,
-      book_id: episodios.book_id,
+      agent_id: agent_Benito.id,
+      book_id: episodios.id,
       role: "libro",
     },
   ];
@@ -176,11 +176,11 @@ export async function seed() {
   const Genres: genreInsert[] = [
     {
       category: "Novela histórica",
-      domain_id: literatura.domain_id,
+      domain_id: literatura.id,
     },
     {
       category: "Drama",
-      domain_id: literatura.domain_id,
+      domain_id: literatura.id,
     },
   ];
   const [novela, drama] = await db.insert(genres).values(Genres).returning();
@@ -191,16 +191,16 @@ export async function seed() {
 
   const genresBook: bookGenresInsertion[] = [
     {
-      book_id: regenta.book_id,
-      genre_id: drama.genre_id,
+      book_id: regenta.id,
+      genre_id: drama.id,
     },
     {
-      book_id: hijo.book_id,
-      genre_id: drama.genre_id,
+      book_id: hijo.id,
+      genre_id: drama.id,
     },
     {
-      book_id: episodios.book_id,
-      genre_id: novela.genre_id,
+      book_id: episodios.id,
+      genre_id: novela.id,
     },
   ];
   await db.insert(book_genres).values(genresBook);
@@ -211,15 +211,15 @@ export async function seed() {
   const Favourites: favouritesInsert[] = [
     {
       user_id: leopoldo.id,
-      book_id: regenta.book_id,
+      book_id: regenta.id,
     },
     {
       user_id: leopoldo.id,
-      book_id: episodios.book_id,
+      book_id: episodios.id,
     },
     {
       user_id: benito.id,
-      book_id: hijo.book_id,
+      book_id: hijo.id,
     },
   ];
 
@@ -232,12 +232,12 @@ export async function seed() {
     {
       title: "¿Qué os ha parecido La Regenta?",
       user_id: leopoldo.id,
-      book_id: regenta.book_id,
+      book_id: regenta.id,
     },
     {
       title: "Opiniones sobre Episodios Nacionales",
       user_id: benito.id,
-      book_id: episodios.book_id,
+      book_id: episodios.id,
     },
   ];
 
@@ -253,13 +253,13 @@ export async function seed() {
     .insert(comments)
     .values([
       {
-        discussion_id: discRegenta.discussion_id,
+        discussion_id: discRegenta.id,
         user_id: leopoldo.id,
         parent_id: null,
         content: "Me encanta el personaje de Ana Ozores.",
       },
       {
-        discussion_id: discRegenta.discussion_id,
+        discussion_id: discRegenta.id,
         user_id: benito.id,
         parent_id: null,
         content: "Es una novela adelantada a su época.",
@@ -271,9 +271,9 @@ export async function seed() {
     .insert(comments)
     .values([
       {
-        discussion_id: discRegenta.discussion_id,
+        discussion_id: discRegenta.id,
         user_id: benito.id,
-        parent_id: comentario1.comment_id,
+        parent_id: comentario1.id,
         content: "Totalmente de acuerdo contigo.",
       },
     ])
@@ -283,7 +283,7 @@ export async function seed() {
     {
       discussion_id: discRegenta.discussion_id,
       user_id: leopoldo.id,
-      parent_id: respuesta1.comment_id,
+        parent_id: respuesta1.id,
       content: "¡Me alegra que pensemos igual!",
     },
   ]);

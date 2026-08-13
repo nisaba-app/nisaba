@@ -9,10 +9,10 @@ import {
 export const topics = pgTable(
   "topics",
   {
-    topic_id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
     name: varchar({ length: 255 }).notNull(),
     parent_id: integer("parent_id").references(
-      (): AnyPgColumn => topics.topic_id,
+      (): AnyPgColumn => topics.id,
     ),
   },
   (table) => [unique("unique_topic").on(table.name, table.parent_id)],

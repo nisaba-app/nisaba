@@ -122,49 +122,49 @@ async function testDeleteBookCascade() {
     }
 
     await db.delete(books)
-        .where(eq(books.book_id, book.book_id));
+        .where(eq(books.id, book.id));
 
     console.log("Libro eliminado.");
 
     console.log(
         "Contribuciones:",
         (await db.query.booksContributions.findMany({
-            where: eq(booksContributions.book_id, book.book_id),
+            where: eq(booksContributions.book_id, book.id),
         })).length
     );
 
     console.log(
         "Géneros:",
         (await db.query.book_genres.findMany({
-            where: eq(book_genres.book_id, book.book_id),
+            where: eq(book_genres.book_id, book.id),
         })).length
     );
 
     console.log(
         "Temas:",
         (await db.query.booksTopics.findMany({
-            where: eq(booksTopics.book_id, book.book_id),
+            where: eq(booksTopics.book_id, book.id),
         })).length
     );
 
     console.log(
         "Favoritos:",
         (await db.query.favourites.findMany({
-            where: eq(favourites.book_id, book.book_id),
+            where: eq(favourites.book_id, book.id),
         })).length
     );
 
     console.log(
         "Discusiones:",
         (await db.query.discussion.findMany({
-            where: eq(discussion.book_id, book.book_id),
+            where: eq(discussion.book_id, book.id),
         })).length
     );
 
     console.log(
         "Formatos:",
         (await db.query.formats.findMany({
-            where: eq(formats.book_id, book.book_id),
+            where: eq(formats.book_id, book.id),
         })).length
     );
 
@@ -185,11 +185,11 @@ async function testDeleteDiscussionCascade() {
     }
 
     await db.delete(discussion)
-        .where(eq(discussion.discussion_id, disc.discussion_id));
+        .where(eq(discussion.id, disc.id));
 
     const remainingComments =
         await db.query.comments.findMany({
-            where: eq(comments.discussion_id, disc.discussion_id),
+            where: eq(comments.discussion_id, disc.id),
         });
 
     console.log(

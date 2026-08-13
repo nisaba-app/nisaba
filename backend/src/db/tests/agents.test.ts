@@ -54,7 +54,7 @@ export async function testAgents() {
 
   console.log("\nDatos importantes\n");
 
-  console.log(`ID: ${leopoldo.agent_id}`);
+  console.log(`ID: ${leopoldo.id}`);
   console.log(`Nombre: ${leopoldo.name}`);
   console.log(`Alias: ${leopoldo.aliases}`);
   console.log(`Project Gutenberg: ${leopoldo.pg_id}`);

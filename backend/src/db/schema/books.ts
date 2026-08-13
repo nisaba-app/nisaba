@@ -10,13 +10,13 @@ import { sql } from "drizzle-orm";
 import { domains } from "./domains.ts";
 
 export const books = pgTable("books", {
-  book_id: integer().primaryKey().generatedByDefaultAsIdentity(),
+  id: integer().primaryKey().generatedByDefaultAsIdentity(),
   pg_id: integer().unique(),
   title: text().notNull(),
   alternative_titles: text().array(),
   description: text(),
   lang_code: varchar({ length: 12 }).notNull(),
-  domain_id: integer().references(() => domains.domain_id, {
+  domain_id: integer().references(() => domains.id, {
     onDelete: "cascade",
   }),
   issued_date: date(),

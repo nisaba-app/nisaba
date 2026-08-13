@@ -1,7 +1,7 @@
 import { pgTable, integer, text } from "drizzle-orm/pg-core";
 
 export const domains = pgTable("domains", {
-  domain_id: integer().primaryKey().generatedByDefaultAsIdentity(),
+  id: integer().primaryKey().generatedByDefaultAsIdentity(),
   name: text().notNull().unique(),
 });
 
