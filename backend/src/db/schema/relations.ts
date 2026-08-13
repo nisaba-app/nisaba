@@ -104,7 +104,7 @@ export const bookGenresRelations = relations(book_genres, ({ one }) => ({
 
 export const favouritesRelations = relations(favourites, ({ one }) => ({
   user: one(users, {
-    fields: [favourites.id],
+    fields: [favourites.user_id],
     references: [users.id],
   }),
 

@@ -6,14 +6,14 @@ import { books } from "./books.ts";
 export const favourites = pgTable(
   "favourites",
   {
-    id: text()
+    user_id: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     book_id: integer()
       .notNull()
       .references(() => books.book_id, { onDelete: "cascade" }),
   },
-  (table) => [primaryKey({ columns: [table.id, table.book_id] })],
+  (table) => [primaryKey({ columns: [table.user_id, table.book_id] })],
 );
 
 export type favouritesInsert = typeof favourites.$inferInsert;
