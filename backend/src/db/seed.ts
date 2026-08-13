@@ -10,8 +10,8 @@ import {
   users,
   genres,
   type genreInsert,
-  type bookGenresInsertion,
-  book_genres,
+  type booksGenresInsert,
+  booksGenres,
   type booksContributionsInsert,
   favourites,
   type domainsInsert,
@@ -189,7 +189,7 @@ export async function seed() {
   /*              INSERCIÓN DE LOS GÉNEROS EN LAS OBRAS                    */
   /*************************************************************************/
 
-  const genresBook: bookGenresInsertion[] = [
+  const genresBook: booksGenresInsert[] = [
     {
       book_id: regenta.id,
       genre_id: drama.id,
@@ -203,7 +203,7 @@ export async function seed() {
       genre_id: novela.id,
     },
   ];
-  await db.insert(book_genres).values(genresBook);
+  await db.insert(booksGenres).values(genresBook);
 
   /*************************************************************************/
   /*                  INSERCIÓN DE LOS FAVORITOS                           */

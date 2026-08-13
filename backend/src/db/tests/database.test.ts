@@ -13,7 +13,7 @@ import {
   formats,
   booksContributions,
   booksTopics,
-  book_genres,
+  booksGenres,
 } from "../schema";
 
 /* El objetivo es comprobar que la base de datos está en el estado esperado antes de empezar el resto de pruebas.
@@ -49,7 +49,7 @@ export async function testDatabase() {
   const formatsData = await db.select().from(formats);
   const contributionsData = await db.select().from(booksContributions);
   const booksTopicsData = await db.select().from(booksTopics);
-  const bookGenresData = await db.select().from(book_genres);
+  const bookGenresData = await db.select().from(booksGenres);
 
   //--------------------------------------------------
   // Mostrar tablas
@@ -115,7 +115,7 @@ export async function testDatabase() {
     formats: formatsData.length,
     booksContributions: contributionsData.length,
     booksTopics: booksTopicsData.length,
-    bookGenres: bookGenresData.length,
+    booksGenres: bookGenresData.length,
   });
 
   console.log("\n✓ Test de base de datos finalizado.\n");
