@@ -7,7 +7,7 @@ import {
   comments,
   discussion,
   favourites,
-  book_genres,
+  booksGenres,
   booksContributions,
   booksTopics,
   formats,
@@ -32,7 +32,7 @@ Comprueba que al borrar un usuario también desaparecen automáticamente:
 Comprueba que al borrar un libro también desaparecen automáticamente:
 
     - sus contribuciones (books_contributions);
-    - sus géneros (book_genres);
+    - sus géneros (booksGenres);
     - sus temas (books_topics);
     - sus formatos;
     - los favoritos asociados;
@@ -125,8 +125,8 @@ async function testDeleteBookCascade() {
   console.log(
     "Géneros:",
     (
-      await db.query.book_genres.findMany({
-        where: eq(book_genres.book_id, book.id),
+      await db.query.booksGenres.findMany({
+        where: eq(booksGenres.book_id, book.id),
       })
     ).length,
   );

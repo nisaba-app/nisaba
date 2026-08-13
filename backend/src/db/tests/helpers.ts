@@ -11,7 +11,7 @@ import {
   topics,
   books,
   booksContributions,
-  book_genres,
+  booksGenres,
   booksTopics,
   formats,
   favourites,
@@ -58,7 +58,7 @@ export async function printCounters() {
     { name: "topics", table: topics },
     { name: "books", table: books },
     { name: "books_contributions", table: booksContributions },
-    { name: "books_genres", table: book_genres },
+    { name: "books_genres", table: booksGenres },
     { name: "books_topics", table: booksTopics },
     { name: "formats", table: formats },
     { name: "favourites", table: favourites },
@@ -163,8 +163,8 @@ export async function resetDatabase() {
   await db.delete(booksTopics);
   console.log("✓ books_topics vaciada");
 
-  await db.delete(book_genres);
-  console.log("✓ book_genres vaciada");
+  await db.delete(booksGenres);
+  console.log("✓ books_genres vaciada");
 
   await db.delete(booksContributions);
   console.log("✓ books_contributions vaciada");

@@ -3,7 +3,7 @@ import { pgTable, integer } from "drizzle-orm/pg-core";
 import { books } from "./books.ts";
 import { genres } from "./genres.ts";
 
-export const book_genres = pgTable(
+export const booksGenres = pgTable(
   "books_genres",
   {
     book_id: integer()
@@ -16,4 +16,4 @@ export const book_genres = pgTable(
   (table) => [primaryKey({ columns: [table.book_id, table.genre_id] })],
 );
 
-export type bookGenresInsertion = typeof book_genres.$inferInsert;
+export type booksGenresInsert = typeof booksGenres.$inferInsert;

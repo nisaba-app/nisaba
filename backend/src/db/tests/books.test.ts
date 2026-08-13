@@ -27,7 +27,7 @@ Comprueba que funcionan correctamente todas las relaciones declaradas en relatio
 
     - books → domain
     - books → books_contributions → agents
-    - books → book_genres → genres
+    - books → booksGenres → genres
     - books → books_topics → topics
     - books → formats
     - books → favourites → users

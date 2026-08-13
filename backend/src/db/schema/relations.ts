@@ -4,7 +4,7 @@ import { users } from "./users.ts";
 import { agents } from "./agents.ts";
 import { books } from "./books.ts";
 import { booksContributions } from "./books-contributions.ts";
-import { book_genres } from "./books-genres.ts";
+import { booksGenres } from "./books-genres.ts";
 import { genres } from "./genres.ts";
 import { comments } from "./comments.ts";
 import { favourites } from "./favourites.ts";
@@ -52,7 +52,7 @@ export const booksRelations = relations(books, ({ one, many }) => ({
 
   agents: many(booksContributions),
 
-  genres: many(book_genres),
+  genres: many(booksGenres),
 
   favourites: many(favourites),
 
@@ -66,7 +66,7 @@ export const booksRelations = relations(books, ({ one, many }) => ({
 export const genresRelations = relations(genres, ({ many }) => ({
   domains: many(domains),
 
-  books: many(book_genres),
+  books: many(booksGenres),
 }));
 
 // Relación bookContributions.
@@ -88,14 +88,14 @@ export const booksContributionsRelations = relations(
 
 // Relación género de los libros con los libros.
 
-export const bookGenresRelations = relations(book_genres, ({ one }) => ({
+export const booksGenresRelations = relations(booksGenres, ({ one }) => ({
   book: one(books, {
-    fields: [book_genres.book_id],
+    fields: [booksGenres.book_id],
     references: [books.id],
   }),
 
   genre: one(genres, {
-    fields: [book_genres.genre_id],
+    fields: [booksGenres.genre_id],
     references: [genres.id],
   }),
 }));
