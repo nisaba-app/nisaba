@@ -55,7 +55,7 @@ export async function testComments() {
         for (const comment of discussion.comments) {
 
             console.log(
-                `   ${comment.user.username}: ${comment.message}`
+                `   ${comment.user.username}: ${comment.content}`
             );
 
             console.log(
@@ -94,19 +94,19 @@ export async function testComments() {
             continue;
 
         console.log(
-            `${comment.user.username}: ${comment.message}`
+            `${comment.user.username}: ${comment.content}`
         );
 
         for (const child of comment.children) {
 
             console.log(
-                `   ↳ ${child.user.username}: ${child.message}`
+                `   ↳ ${child.user.username}: ${child.content}`
             );
 
             for (const child2 of child.children) {
 
                 console.log(
-                    `      ↳ ${child2.user.username}: ${child2.message}`
+                    `      ↳ ${child2.user.username}: ${child2.content}`
                 );
             }
         }

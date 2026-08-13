@@ -10,10 +10,8 @@ import { discussion } from "./discussions.ts";
 import { sql } from "drizzle-orm";
 
 export const comments = pgTable("comments", {
-  comment_id: integer().notNull().primaryKey().generatedAlwaysAsIdentity(),
-  id: text()
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
+  comment_id: integer().primaryKey().generatedByDefaultAsIdentity(),
+  user_id: text("user_id").references(() => users.id, { onDelete: "set null" }),
   discussion_id: integer()
     .notNull()
     .references(() => discussion.discussion_id, { onDelete: "cascade" }),
@@ -22,13 +20,11 @@ export const comments = pgTable("comments", {
     (): AnyPgColumn => comments.comment_id,
     { onDelete: "set null" },
   ),
-  message: text().notNull(),
+  content: text().notNull(),
   created_at: timestamp({ withTimezone: true })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`), // Dejamos que SQL rellene la hora del mensaje.
-  updated_at: timestamp({ withTimezone: true })
-    .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
+  updated_at: timestamp({ withTimezone: true }),
 });
 
 export type commentInsert = typeof comments.$inferInsert;
