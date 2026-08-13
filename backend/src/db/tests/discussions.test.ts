@@ -1,6 +1,5 @@
 import { db } from "../db";
 
-
 /* Este test verifica:
 
     - La tabla agents.
@@ -26,89 +25,78 @@ Este test descubriría rápidamente errores como:
 */
 
 export async function testDiscussions() {
+  console.log("\n==========================================");
+  console.log("      TEST DISCUSSIONS");
+  console.log("==========================================");
 
-    console.log("\n==========================================");
-    console.log("      TEST DISCUSSIONS");
-    console.log("==========================================");
+  //--------------------------------------------------
+  // Discusiones con toda su información
+  //--------------------------------------------------
 
-    //--------------------------------------------------
-    // Discusiones con toda su información
-    //--------------------------------------------------
-
-    const discussions = await db.query.discussion.findMany({
+  const discussions = await db.query.discussion.findMany({
+    with: {
+      user: true,
+      book: true,
+      comments: {
         with: {
-            user: true,
-            book: true,
-            comments: {
-                with: {
-                    user: true,
-                },
-            },
+          user: true,
         },
-    });
+      },
+    },
+  });
 
-    console.log("\nDISCUSIONES\n");
+  console.log("\nDISCUSIONES\n");
 
-    for (const discussion of discussions) {
+  for (const discussion of discussions) {
+    console.log(`Título : ${discussion.title}`);
+    console.log(`Libro  : ${discussion.book.title}`);
+    console.log(`Autor  : ${discussion.user.username}`);
+    console.log(`Comentarios: ${discussion.comments.length}`);
 
-        console.log(`Título : ${discussion.title}`);
-        console.log(`Libro  : ${discussion.book.title}`);
-        console.log(`Autor  : ${discussion.user.username}`);
-        console.log(`Comentarios: ${discussion.comments.length}`);
+    console.log();
+  }
 
-        console.log();
+  //--------------------------------------------------
+  // Mostrar comentarios de cada discusión
+  //--------------------------------------------------
+
+  console.log("\nCOMENTARIOS POR DISCUSIÓN\n");
+
+  for (const discussion of discussions) {
+    console.log(`📖 ${discussion.title}`);
+
+    if (discussion.comments.length === 0) {
+      console.log("   (Sin comentarios)");
+      console.log();
+      continue;
     }
 
-    //--------------------------------------------------
-    // Mostrar comentarios de cada discusión
-    //--------------------------------------------------
-
-    console.log("\nCOMENTARIOS POR DISCUSIÓN\n");
-
-    for (const discussion of discussions) {
-
-        console.log(`📖 ${discussion.title}`);
-
-        if (discussion.comments.length === 0) {
-            console.log("   (Sin comentarios)");
-            console.log();
-            continue;
-        }
-
-        for (const comment of discussion.comments) {
-
-            console.log(
-                `   ${comment.user.username}: ${comment.content}`
-            );
-        }
-
-        console.log();
+    for (const comment of discussion.comments) {
+      console.log(`   ${comment.user.username}: ${comment.content}`);
     }
 
-    //--------------------------------------------------
-    // Estadísticas
-    //--------------------------------------------------
+    console.log();
+  }
 
-    console.log("ESTADÍSTICAS\n");
+  //--------------------------------------------------
+  // Estadísticas
+  //--------------------------------------------------
 
-    console.log(`Discusiones totales: ${discussions.length}`);
+  console.log("ESTADÍSTICAS\n");
 
-    const totalComments =
-        discussions.reduce(
-            (sum, discussion) => sum + discussion.comments.length,
-            0,
-        );
+  console.log(`Discusiones totales: ${discussions.length}`);
 
-    console.log(`Comentarios totales: ${totalComments}`);
+  const totalComments = discussions.reduce(
+    (sum, discussion) => sum + discussion.comments.length,
+    0,
+  );
 
-    const average =
-        discussions.length === 0
-            ? 0
-            : totalComments / discussions.length;
+  console.log(`Comentarios totales: ${totalComments}`);
 
-    console.log(
-        `Media comentarios/discusión: ${average.toFixed(2)}`
-    );
+  const average =
+    discussions.length === 0 ? 0 : totalComments / discussions.length;
 
-    console.log("\n✓ Test de discusiones finalizado.\n");
+  console.log(`Media comentarios/discusión: ${average.toFixed(2)}`);
+
+  console.log("\n✓ Test de discusiones finalizado.\n");
 }

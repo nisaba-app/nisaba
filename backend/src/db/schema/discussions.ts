@@ -1,9 +1,4 @@
-import {
-  integer,
-  pgTable,
-  varchar,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { integer, pgTable, varchar, timestamp } from "drizzle-orm/pg-core";
 import { books } from "./books.ts";
 import { users } from "./users.ts";
 import { sql } from "drizzle-orm";
@@ -14,7 +9,9 @@ export const discussion = pgTable("discussions", {
   book_id: integer()
     .notNull()
     .references(() => books.id, { onDelete: "cascade" }),
-  user_id: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+  user_id: integer("user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
   created_at: timestamp({ withTimezone: true })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
