@@ -15,7 +15,7 @@ export const agents = pgTable("agents", {
   aliases: text().array(),
   bio: text(),
   external_urls: text().array(),
-  user_id: text("user_id")
+  user_id: integer("user_id")
     .unique()
     .references(() => users.id, { onDelete: "cascade" }),
   pg_id: integer().unique(),

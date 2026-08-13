@@ -32,7 +32,7 @@ export async function seed() {
             discussions,
             favourites,
             books_contributions,
-            book_genres,
+            books_genres,
             books_topics,
             agents,
             books,
@@ -73,14 +73,14 @@ export async function seed() {
     {
       name: "Leopoldo",
       bio: "Escritor generacion del 98",
-      user_id: leopoldo.user_id,
+      user_id: leopoldo.id,
       birth_date: "1852-04-25",
       death_date: "1901-06-13",
     },
     {
       name: "Benito",
       bio: "Escritor español",
-      user_id: benito.user_id,
+      user_id: benito.id,
       birth_date: "1843-02-10",
       death_date: "1920-01-04",
     },
@@ -210,15 +210,15 @@ export async function seed() {
   /*************************************************************************/
   const Favourites: favouritesInsert[] = [
     {
-      user_id: leopoldo.user_id,
+      user_id: leopoldo.id,
       book_id: regenta.book_id,
     },
     {
-      user_id: leopoldo.user_id,
+      user_id: leopoldo.id,
       book_id: episodios.book_id,
     },
     {
-      user_id: benito.user_id,
+      user_id: benito.id,
       book_id: hijo.book_id,
     },
   ];
@@ -231,12 +231,12 @@ export async function seed() {
   const Discussions: discussionInsert[] = [
     {
       title: "¿Qué os ha parecido La Regenta?",
-      user_id: leopoldo.user_id,
+      user_id: leopoldo.id,
       book_id: regenta.book_id,
     },
     {
       title: "Opiniones sobre Episodios Nacionales",
-      user_id: benito.user_id,
+      user_id: benito.id,
       book_id: episodios.book_id,
     },
   ];
@@ -254,13 +254,13 @@ export async function seed() {
     .values([
       {
         discussion_id: discRegenta.discussion_id,
-        user_id: leopoldo.user_id,
+        user_id: leopoldo.id,
         parent_id: null,
         content: "Me encanta el personaje de Ana Ozores.",
       },
       {
         discussion_id: discRegenta.discussion_id,
-        user_id: benito.user_id,
+        user_id: benito.id,
         parent_id: null,
         content: "Es una novela adelantada a su época.",
       },
@@ -272,7 +272,7 @@ export async function seed() {
     .values([
       {
         discussion_id: discRegenta.discussion_id,
-        user_id: benito.user_id,
+        user_id: benito.id,
         parent_id: comentario1.comment_id,
         content: "Totalmente de acuerdo contigo.",
       },
@@ -282,7 +282,7 @@ export async function seed() {
   await db.insert(comments).values([
     {
       discussion_id: discRegenta.discussion_id,
-      user_id: leopoldo.user_id,
+      user_id: leopoldo.id,
       parent_id: respuesta1.comment_id,
       content: "¡Me alegra que pensemos igual!",
     },

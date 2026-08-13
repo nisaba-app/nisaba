@@ -64,41 +64,41 @@ async function testDeleteUserCascade() {
     }
 
     await db.delete(users)
-        .where(eq(users.user_id, user.user_id));
+        .where(eq(users.id, user.id));
 
     console.log("Usuario eliminado.");
 
     const deletedUser =
         await db.query.users.findFirst({
-            where: eq(users.user_id, user.user_id),
+            where: eq(users.id, user.id),
         });
 
     console.log("Usuario:", deletedUser);
 
     const remainingAgent =
         await db.query.agents.findFirst({
-            where: eq(agents.user_id, user.user_id),
+            where: eq(agents.user_id, user.id),
         });
 
     console.log("Agente:", remainingAgent);
 
     const remainingDiscussions =
         await db.query.discussion.findMany({
-            where: eq(discussion.user_id, user.user_id),
+            where: eq(discussion.user_id, user.id),
         });
 
     console.log("Discusiones:", remainingDiscussions.length);
 
     const remainingComments =
         await db.query.comments.findMany({
-            where: eq(comments.user_id, user.user_id),
+            where: eq(comments.user_id, user.id),
         });
 
     console.log("Comentarios:", remainingComments.length);
 
     const remainingFavourites =
         await db.query.favourites.findMany({
-            where: eq(favourites.user_id, user.user_id),
+            where: eq(favourites.user_id, user.id),
         });
 
     console.log("Favoritos:", remainingFavourites.length);

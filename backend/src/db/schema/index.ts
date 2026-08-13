@@ -3,7 +3,7 @@
 // % npx drizzle-kit migrate
 
 export * from "./agents.ts";
-export * from "./book-genres.ts";
+export * from "./books-genres.ts";
 export * from "./books.ts";
 export * from "./books-contributions.ts";
 export * from "./books-topic.ts";

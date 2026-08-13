@@ -3,7 +3,7 @@ import { pgTable, integer } from "drizzle-orm/pg-core";
 import { books } from "./books.ts";
 import { genres } from "./genres.ts";
 
-export const book_genres = pgTable ("book_genres", {
+export const book_genres = pgTable ("books_genres", {
     book_id: integer().notNull().references(() => books.book_id, { onDelete: 'cascade'}),
     genre_id: integer().notNull().references(() => genres.genre_id, { onDelete: 'cascade'}),
 }, (table) => [
