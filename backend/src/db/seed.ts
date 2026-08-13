@@ -121,7 +121,7 @@ export async function seed() {
         "Obra fundamental de la narrativa española, La Regenta constituye una novela de una modernidad deslumbrante y de lectura inagotable.",
       lang_code: "epub",
       domain_id: literatura.domain_id,
-      liscence_statement: "La Regenta",
+      license_statement: "La Regenta",
     },
     {
       title: "Su único hijo",
@@ -129,7 +129,7 @@ export async function seed() {
         "En una triste y aburrida ciudad de provincias española, un hombre débil y sin fortuna, Bonifacio Reyes, vive sometido a la voluntad de su mujer, Emma, que lo tiraniza.",
       lang_code: "epub",
       domain_id: literatura.domain_id,
-      liscence_statement: "Su único hijo",
+      license_statement: "Su único hijo",
     },
     {
       title: "Episodios nacionales",
@@ -137,7 +137,7 @@ export async function seed() {
         "Las memorias de Gabriel Araceli, héroe de la Independencia, nos permiten zambullirnos en los primeros años del siglo XIX y presenciar desde la primera fila uno de los períodos más dramáticos y apasionantes de nuestra historia.",
       lang_code: "epub",
       domain_id: literatura.domain_id,
-      liscence_statement: "Episodios Nacionales",
+      license_statement: "Episodios Nacionales",
     },
   ];
   const [regenta, hijo, episodios] = await db
