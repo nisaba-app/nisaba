@@ -58,8 +58,8 @@ export async function testAgents() {
   console.log(`Nombre: ${leopoldo.name}`);
   console.log(`Alias: ${leopoldo.aliases}`);
   console.log(`Project Gutenberg: ${leopoldo.pg_id}`);
-  console.log(`Fecha inicio: ${leopoldo.date_start}`);
-  console.log(`Fecha fin: ${leopoldo.date_end}`);
+  console.log(`Fecha nacimiento: ${leopoldo.birth_date}`);
+  console.log(`Fecha defunción: ${leopoldo.death_date}`);
   console.log(`Creado: ${leopoldo.created_at}`);
   console.log(`Actualizado: ${leopoldo.updated_at}`);
 

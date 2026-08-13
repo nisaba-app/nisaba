@@ -74,15 +74,15 @@ export async function seed() {
       name: "Leopoldo",
       bio: "Escritor generacion del 98",
       user_id: leopoldo.user_id,
-      date_start: "1852-04-25",
-      date_end: "1901-06-13",
+      birth_date: "1852-04-25",
+      death_date: "1901-06-13",
     },
     {
       name: "Benito",
       bio: "Escritor español",
       user_id: benito.user_id,
-      date_start: "1843-02-10",
-      date_end: "1920-01-04",
+      birth_date: "1843-02-10",
+      death_date: "1920-01-04",
     },
   ];
   const [agent_Leopoldo, agent_Benito] = await db
