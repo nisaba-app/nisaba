@@ -5,26 +5,28 @@ import {
   BookWithAgentFormSchema,
   BookQueryParamsSchema,
 } from "../validation/books.validationSchema.ts";
+import { validateSession } from "../middleware/authorization.ts";
 
 const router: Router = express.Router();
+
+// GET methods don't require session validation
 
 router.get(
   "/",
   validate(BookQueryParamsSchema, "query"),
   bookControllers.getAllBooks,
 );
-//(req: Request, res: Response) => bookControllers.getAllBooks(req, res)
-
-router.post("/", validate(BookWithAgentFormSchema), bookControllers.createBook);
-//(req: Request, res: Response) => bookControllers.createBook(req, res)
 
 router.get("/:id", bookControllers.getBook);
-//(req: Request, res: Response) => bookControllers.getBook(req, res)
+
+// POST, DELETE and PUT methods require session validation
+
+router.use(validateSession);
+
+router.post("/", validate(BookWithAgentFormSchema), bookControllers.createBook);
 
 router.delete("/:id", bookControllers.deleteBook);
-// (req: Request, res: Response) => bookControllers.deleteBook(req, res)
 
 router.put("/:id", bookControllers.updateBook);
-// (req: Request, res: Response) => bookControllers.updateBook(req, res)
 
 export default router;

@@ -35,4 +35,4 @@ async function updateBook(req: Request, res: Response) {
   res.send("hello from updateBooks id: " + id);
 }
 
-export { getAllBooks, getBook, createBook, deleteBook, updateBook };
+export default { getAllBooks, getBook, createBook, deleteBook, updateBook };
