@@ -1,4 +1,5 @@
-import { db } from "../db";
+import { db } from "../../database/db";
+import { discussion } from "../../database/schema";
 
 /* Este test verifica:
 
@@ -50,7 +51,7 @@ export async function testDiscussions() {
   for (const discussion of discussions) {
     console.log(`Título : ${discussion.title}`);
     console.log(`Libro  : ${discussion.book.title}`);
-    console.log(`Autor  : ${discussion.user.username}`);
+    console.log(`Autor  : ${discussion.user?.username ?? "Unknown"}`);
     console.log(`Comentarios: ${discussion.comments.length}`);
 
     console.log();
@@ -72,7 +73,7 @@ export async function testDiscussions() {
     }
 
     for (const comment of discussion.comments) {
-      console.log(`   ${comment.user.username}: ${comment.content}`);
+      console.log(`   ${comment.user?.username ?? "Unknown"}: ${comment.content}`);
     }
 
     console.log();
@@ -87,7 +88,7 @@ export async function testDiscussions() {
   console.log(`Discusiones totales: ${discussions.length}`);
 
   const totalComments = discussions.reduce(
-    (sum, discussion) => sum + discussion.comments.length,
+    (sum, d) => sum + d.comments.length,
     0,
   );
 

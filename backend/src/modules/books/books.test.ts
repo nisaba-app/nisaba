@@ -1,5 +1,5 @@
-import { db } from "../db";
-import { books } from "../schema";
+import { db } from "../../database/db";
+import { books } from "../../database/schema";
 import { eq } from "drizzle-orm";
 
 /* Este test verifica:
@@ -264,7 +264,7 @@ export async function testBooks() {
     console.log(book.title);
 
     for (const discussion of book.discussions) {
-      console.log(`   • ${discussion.title} (${discussion.user.username})`);
+      console.log(`   • ${discussion.title} (${discussion.user?.username ?? "Unknown"})`);
     }
 
     console.log();

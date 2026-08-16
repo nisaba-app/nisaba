@@ -1,4 +1,5 @@
-import { db } from "../db";
+import { db } from "../../database/db";
+import { domains as domainsTable } from "../../database/schema";
 
 /* Este test verifica:
 

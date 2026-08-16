@@ -7,7 +7,7 @@ import { testComments } from "./comments.test";
 import { testDomains } from "./domains.test";
 import { testTopics } from "./topics.test";
 import { testDeleteCascade } from "./cascade.test";
-import { seed } from "../seed";
+import { seed } from "../../database/.needreview/seed";
 import {
   printTitle,
   printCounters,

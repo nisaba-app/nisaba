@@ -7,11 +7,6 @@ services:
       target: development
 
     volumes:
-      # Mount entire repository root to /workspace
-      # Uses cached optimization, for Windows/macOS because sharing files
-      # between hostOS and Docker has a performance penalty.
-      - .:/workspace:cached
-
       # Prevent host OS node_modules from overwriting container node_modules.
       # The method is called "Volume Masking" and prevents node modules from
       # host that might have been compiled against a different standard library
@@ -30,8 +25,5 @@ services:
       target: development
 
     volumes:
-      # Mount entire repository root to /workspace
-      - .:/workspace:cached
-
       # Prevent host OS node_modules from overwriting container node_modules
       - /workspace/backend/node_modules
