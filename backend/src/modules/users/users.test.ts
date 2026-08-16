@@ -1,4 +1,5 @@
-import { db } from "../db";
+import { db } from "../../database/db";
+import { users as usersTable } from "../../database/schema";
 
 /* Este test verifica:
 

@@ -1,16 +1,18 @@
 import express, { type Express, type Request, type Response } from "express";
-import bookRoutes from "./routes/book.routes";
 import { toNodeHandler } from "better-auth/node";
-import { auth } from "./lib/auth";
+import { auth } from "../lib/auth";
+import bookRoutes from "./books/books.routes";
 
 const app: Express = express();
 
-const PORT = process.env.PORT || 3001;
-
+// Catch-alls & Parsers
 app.all("/api/auth/*splat", toNodeHandler(auth));
-app.use(express.json());
+app.use(express.json({ limit: "200mb" }));
+
+// Feature-First API Routes
 app.use("/api/books", bookRoutes);
 
+// Base Diagnostics
 app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Hello world!" });
 });
@@ -22,8 +24,4 @@ app.get(
   },
 );
 
-app
-  .listen(PORT, () => console.log(`Server listening on port ${PORT}`))
-  .on("error", (err) => {
-    throw new Error(err.message);
-  });
+export default app;

@@ -31,6 +31,7 @@ services:
       - DATABASE_URL=${DATABASE_URL:?DATABASE_URL must be set in .env}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}
+      - SEED_API_KEY=${SEED_API_KEY:?SEED_API_KEY must be set in .env}
     healthcheck:
       test: ["CMD", "wget", "--spider", "http://localhost:3001/ping"]
       interval: 10s
@@ -40,6 +41,26 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  seeder:
+    build:
+      context: ./seeder
+    profiles:
+      - seed
+    restart: "no"
+    environment:
+      - BACKEND_URL=${BACKEND_URL:?BACKEND_URL must be set in .env}
+      - SEED_API_KEY=${SEED_API_KEY:?SEED_API_KEY must be set in .env}
+      - CHUNK_SIZE=${CHUNK_SIZE:-500}
+      - MAX_RESULTS=${MAX_RESULTS:-}
+      - MIRROR=${MIRROR:-gutenberg}
+      - INCLUDE_LICENSED=${INCLUDE_LICENSED:-false}
+      - CONTINUE_ON_ERROR=${CONTINUE_ON_ERROR:-false}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - backend_network
 
   db:
     image: postgres:18-alpine

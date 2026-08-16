@@ -1,4 +1,4 @@
-import { db } from "../db";
+import { db } from "../../database/db";
 
 import {
   users,
@@ -11,7 +11,7 @@ import {
   booksContributions,
   booksTopics,
   formats,
-} from "../schema";
+} from "../../database/schema";
 
 import { eq } from "drizzle-orm";
 

@@ -1,4 +1,5 @@
-import { db } from "../db";
+import { db } from "../../database/db";
+import { comments } from "../../database/schema";
 
 /* Este test verifica:
 
@@ -49,7 +50,7 @@ export async function testComments() {
     console.log(`📖 ${discussion.title}`);
 
     for (const comment of discussion.comments) {
-      console.log(`   ${comment.user.username}: ${comment.content}`);
+      console.log(`   ${comment.user?.username ?? "Unknown"}: ${comment.content}`);
 
       console.log(`      Respuestas: ${comment.children.length}`);
     }
@@ -82,13 +83,13 @@ export async function testComments() {
   for (const comment of comments) {
     if (comment.parent_id !== null) continue;
 
-    console.log(`${comment.user.username}: ${comment.content}`);
+    console.log(`${comment.user?.username ?? "Unknown"}: ${comment.content}`);
 
     for (const child of comment.children) {
-      console.log(`   ↳ ${child.user.username}: ${child.content}`);
+      console.log(`   ↳ ${child.user?.username ?? "Unknown"}: ${child.content}`);
 
       for (const child2 of child.children) {
-        console.log(`      ↳ ${child2.user.username}: ${child2.content}`);
+        console.log(`      ↳ ${child2.user?.username ?? "Unknown"}: ${child2.content}`);
       }
     }
 

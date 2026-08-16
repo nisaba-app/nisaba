@@ -1,5 +1,5 @@
-import { db } from "../db";
-import { agents } from "../schema";
+import { db } from "../../database/db";
+import { agents } from "../../database/schema";
 import { eq } from "drizzle-orm";
 
 /* Este test verifica:

@@ -1,4 +1,4 @@
-import { db } from "./db.ts";
+import { db } from "../db.ts";
 import { sql } from "drizzle-orm";
 import {
   type agentInsert,
@@ -16,14 +16,14 @@ import {
   favourites,
   type domainsInsert,
   domains,
-} from "../db/schema/index.ts";
+} from "../schema/index.ts";
 import {
   type favouritesInsert,
   type commentInsert,
   type discussionInsert,
   comments,
   discussion,
-} from "../db/schema";
+} from "../schema/index.ts";
 
 export async function seed() {
   await db.execute(sql`

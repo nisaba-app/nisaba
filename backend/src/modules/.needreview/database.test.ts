@@ -1,4 +1,4 @@
-import { db } from "../db";
+import { db } from "../../database/db";
 
 import {
   users,
@@ -14,7 +14,7 @@ import {
   booksContributions,
   booksTopics,
   booksGenres,
-} from "../schema";
+} from "../../database/schema";
 
 /* El objetivo es comprobar que la base de datos está en el estado esperado antes de empezar el resto de pruebas.
 

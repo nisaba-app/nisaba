@@ -1,6 +1,6 @@
 // Este archivo contiene funciones auxiliares reutilizables por todos los tests.
 
-import { db } from "../db";
+import { db } from "../../database/db";
 import { sql, count } from "drizzle-orm";
 import * as readline from "readline/promises";
 import {
@@ -17,7 +17,7 @@ import {
   favourites,
   discussion,
   comments,
-} from "../schema";
+} from "../../database/schema";
 
 // ==========================================
 // printTitle

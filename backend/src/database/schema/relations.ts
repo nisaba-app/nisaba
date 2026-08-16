@@ -63,8 +63,11 @@ export const booksRelations = relations(books, ({ one, many }) => ({
 
 // Relación géneros.
 
-export const genresRelations = relations(genres, ({ many }) => ({
-  domains: many(domains),
+export const genresRelations = relations(genres, ({ one, many }) => ({
+  domain: one(domains, {
+    fields: [genres.domain_id],
+    references: [domains.id],
+  }),
 
   books: many(booksGenres),
 }));
