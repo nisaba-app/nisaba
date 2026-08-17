@@ -9,8 +9,14 @@ import { db } from "../../database/db";
 import { books } from "../../database/schema";
 import { upsertBooks } from "./books-gutenberg-seed.service";
 import type { Book } from "./books.types";
+import type {
+  BookQueryParamsSchema,
+  BookWithAgentFormSchema,
+} from "../../validation/books.validationSchema";
 
 async function getAllBooks(req: Request, res: Response) {
+  console.log("req.query", req.query);
+  const query: BookQueryParamsSchema = req.query;
   const allBooks = await db.select().from(books);
   res.json({ data: allBooks ?? [] });
 }
@@ -21,7 +27,10 @@ async function getBook(req: Request, res: Response) {
 }
 
 async function createBook(req: Request, res: Response) {
-  res.send("hello from createBook");
+  // TO DO: For a future book creation form
+  //const body: BookWithAgentFormSchema = req.body;
+  //const { book, agents } = await createBookWithAgents(body);
+  //res.status(201).json({ data: { agents, ...book } });
 }
 
 async function importPGBooks(req: Request, res: Response) {
