@@ -8,8 +8,8 @@ interface bookFilters {
     lang_code?: string;
     domain_id?: number;
     view_count?: number;
-    date_s?: Date;
-    date_e?: Date; 
+    date_s?: string;
+    date_e?: string; 
     agent_name?: string;
 }
 
@@ -43,10 +43,10 @@ export async function searchBooks(filters: bookFilters) {
     if (filters.agent_name){
         const booksByAgents = db.select( {bookId: booksContributions.book_id })
         .from(booksContributions)
-        .innerJoin(agents, eq(booksContributions.agent_id, agents.agent_id))
+        .innerJoin(agents, eq(booksContributions.agent_id, agents.id))
         .where(ilike(agents.name, `%${filters.agent_name}%`))
 
-        conditions.push(inArray(books.book_id, booksByAgents ))
+        conditions.push(inArray(books.id, booksByAgents ))
     }
 
     return db.select().from(books).where(conditions.length ? and(...conditions) : undefined);
