@@ -2,6 +2,8 @@ import { db } from "../db"
 import { agents, booksContributions, books } from "../schema"
 import { type SearchableField, buildConditions} from "./search-engine"
 import { and } from "drizzle-orm"
+import { seed } from "../seed"
+import { testAgents } from "../../modules/agents/agents.test"
 
 
  // Actualización del mapa con el operador de cada campo.

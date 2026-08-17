@@ -1,4 +1,4 @@
-import { db } from "../db.ts";
+import { db } from "./db.ts";
 import { sql } from "drizzle-orm";
 import {
   type agentInsert,
@@ -16,14 +16,14 @@ import {
   favourites,
   type domainsInsert,
   domains,
-} from "../schema/index.ts";
+} from "../database/schema/index.ts";
 import {
   type favouritesInsert,
   type commentInsert,
   type discussionInsert,
   comments,
   discussion,
-} from "../schema/index.ts";
+} from "../database/schema";
 
 export async function seed() {
   await db.execute(sql`
@@ -50,18 +50,26 @@ export async function seed() {
 
   const Users: userInsert[] = [
     {
+      id: 1,
       full_name: "Leopoldo Alas Clarín",
       username: "Leopoldo",
       email: "Leopoldo@gmail.com",
-      password: "xxxxxxx",
+      role: "agent",
+      created_at: new Date("2015-01-01T00:00:00Z"),
+      updated_at: new Date("2025-01-01T00:00:00Z"),
     },
     {
+      id: 2,
       full_name: "Benito Pérez Galdos",
       username: "Benito",
       email: "Benito@gmail.com",
-      password: "oooooooo",
+      role: "agent",
+      created_at: new Date("2015-01-01T00:00:00Z"),
+      updated_at: new Date("2025-01-01T00:00:00Z"),
     },
   ];
+
+  console.log("SEEDING WITH:", JSON.stringify(Users, null, 2));
 
   const [leopoldo, benito] = await db.insert(users).values(Users).returning();
 
@@ -73,16 +81,20 @@ export async function seed() {
     {
       name: "Leopoldo",
       bio: "Escritor generacion del 98",
-      user_id: leopoldo.id,
+      id: leopoldo.id,
+      pg_id: 1,
       birth_date: "1852-04-25",
       death_date: "1901-06-13",
+      created_at: new Date("2015-01-01T00:00:00Z"),
     },
     {
       name: "Benito",
       bio: "Escritor español",
-      user_id: benito.id,
+      id: benito.id,
+      pg_id: 2,
       birth_date: "1843-02-10",
       death_date: "1920-01-04",
+      created_at: new Date("2015-01-01T00:00:00Z"),
     },
   ];
   const [agent_Leopoldo, agent_Benito] = await db
@@ -119,7 +131,7 @@ export async function seed() {
       title: "La Regenta",
       description:
         "Obra fundamental de la narrativa española, La Regenta constituye una novela de una modernidad deslumbrante y de lectura inagotable.",
-      lang_code: "es",
+      lang_code: "epub",
       domain_id: literatura.id,
       license_statement: "La Regenta",
     },
@@ -127,7 +139,7 @@ export async function seed() {
       title: "Su único hijo",
       description:
         "En una triste y aburrida ciudad de provincias española, un hombre débil y sin fortuna, Bonifacio Reyes, vive sometido a la voluntad de su mujer, Emma, que lo tiraniza.",
-      lang_code: "es",
+      lang_code: "epub",
       domain_id: literatura.id,
       license_statement: "Su único hijo",
     },
@@ -135,7 +147,7 @@ export async function seed() {
       title: "Episodios nacionales",
       description:
         "Las memorias de Gabriel Araceli, héroe de la Independencia, nos permiten zambullirnos en los primeros años del siglo XIX y presenciar desde la primera fila uno de los períodos más dramáticos y apasionantes de nuestra historia.",
-      lang_code: "es",
+      lang_code: "epub",
       domain_id: literatura.id,
       license_statement: "Episodios Nacionales",
     },
@@ -231,12 +243,12 @@ export async function seed() {
   const Discussions: discussionInsert[] = [
     {
       title: "¿Qué os ha parecido La Regenta?",
-      user_id: leopoldo.id,
+      id: leopoldo.id,
       book_id: regenta.id,
     },
     {
       title: "Opiniones sobre Episodios Nacionales",
-      user_id: benito.id,
+      id: benito.id,
       book_id: episodios.id,
     },
   ];
@@ -249,20 +261,23 @@ export async function seed() {
   /*************************************************************************/
   /*                  INSERCIÓN DE COMENTARIOS                             */
   /*************************************************************************/
+
   const [comentario1, comentario2] = await db
     .insert(comments)
     .values([
       {
-        discussion_id: discRegenta.id,
+        discussion_id: discRegenta.id, 
         user_id: leopoldo.id,
         parent_id: null,
         content: "Me encanta el personaje de Ana Ozores.",
+        created_at: new Date("2015-01-01T00:00:00Z"),
       },
       {
-        discussion_id: discRegenta.id,
+        discussion_id: discEpisodios.id,
         user_id: benito.id,
         parent_id: null,
-        content: "Es una novela adelantada a su época.",
+        content: "Es una novela adelantada a su época",
+        created_at: new Date("2015-01-01T00:00:00Z"),
       },
     ])
     .returning();
@@ -275,6 +290,7 @@ export async function seed() {
         user_id: benito.id,
         parent_id: comentario1.id,
         content: "Totalmente de acuerdo contigo.",
+        created_at: new Date("2015-01-01T00:00:00Z"),
       },
     ])
     .returning();
@@ -285,6 +301,7 @@ export async function seed() {
       user_id: leopoldo.id,
       parent_id: respuesta1.id,
       content: "¡Me alegra que pensemos igual!",
+      created_at: new Date("2015-01-01T00:00:00Z"),
     },
   ]);
 }
