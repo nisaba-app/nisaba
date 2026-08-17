@@ -16,9 +16,9 @@ import { and } from "drizzle-orm"
 
     pg_id: { type: "direct", column: agents.pg_id, operator: "eq"},
 
-    date_start_after: { type: "direct", column: agents.date_start, operator: "gte"},
+    date_start_after: { type: "direct", column: agents.birth_date, operator: "gte"},
 
-    date_end_before: { type: "direct", column: agents.date_end, operator: "lte"},
+    date_end_before: { type: "direct", column: agents.death_date, operator: "lte"},
 
     created_at: { type: "direct", column: agents.created_at, operator: "eq"},
     
@@ -27,8 +27,8 @@ import { and } from "drizzle-orm"
     books_name: {
         type: "relation",
         path: [
-            { table: booksContributions, on: [agents.agent_id, booksContributions.agent_id] },
-            { table: books, on: [booksContributions.book_id, books.book_id]},
+            { table: booksContributions, on: [agents.id, booksContributions.agent_id] },
+            { table: books, on: [booksContributions.book_id, books.id]},
         ],
         column: books.title,
         operator: "ilike",

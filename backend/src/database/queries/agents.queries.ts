@@ -56,20 +56,20 @@ export async function searchAgents(filters: agentFilter){
     }
 
     if(filters.date_start_after){
-        conditions.push(gte(agents.date_start, filters.date_start_after));
+        conditions.push(gte(agents.birth_date, filters.date_start_after));
     }
 
     if(filters.date_end_before){
-        conditions.push(lte(agents.date_end, filters.date_end_before));
+        conditions.push(lte(agents.death_date, filters.date_end_before));
     }
 
     if(filters.book_title){
          const agentsIdWithBooks = db.select({ agentId: booksContributions.agent_id })
         .from(booksContributions)
-        .innerJoin(books, eq(booksContributions.book_id, books.book_id))
+        .innerJoin(books, eq(booksContributions.book_id, books.id))
         .where(ilike(books.title, `%${filters.book_title}%`));
 
-        conditions.push(inArray(agents.agent_id, agentsIdWithBooks));
+        conditions.push(inArray(agents.id, agentsIdWithBooks));
     }
 
     return db.select().from(agents).where(conditions.length ? and(...conditions) : undefined);
