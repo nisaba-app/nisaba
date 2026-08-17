@@ -10,8 +10,9 @@ import booksController from "./books.controllers";
 import {
   BookQueryParamsSchema,
   BookWithAgentFormSchema,
-} from "../../validation/books.validationSchema";
+} from "./books.validationSchema";
 import { validate } from "../../middleware/validate";
+import { validateSession } from "../../middleware/authorization";
 
 const router: Router = express.Router();
 
@@ -19,14 +20,21 @@ router.post("/import", requireImportKey, (req: Request, res: Response) =>
   booksController.importPGBooks(req, res),
 );
 
+// GET methods don't require session validation
+
 router.get(
   "/",
   validate(BookQueryParamsSchema, "query"),
   booksController.getAllBooks,
 );
-router.post("/", validate(BookWithAgentFormSchema), booksController.createBook);
 
 router.get("/:id", booksController.getBook);
+
+// POST, DELETE and PUT methods require session validation
+
+router.use(validateSession);
+
+router.post("/", validate(BookWithAgentFormSchema), booksController.createBook);
 
 router.delete("/:id", booksController.deleteBook);
 
