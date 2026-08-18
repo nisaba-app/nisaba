@@ -5,7 +5,7 @@ import { users } from "./users";
 export const sessions = pgTable("sessions", {
   id: t.text("id").primaryKey(),
   userId: t
-    .integer("user_id")
+    .text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   token: t.varchar("token", { length: 255 }).notNull().unique(),

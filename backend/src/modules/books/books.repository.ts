@@ -5,7 +5,7 @@ import { agents, books, booksContributions } from "../../database/schema";
 import type {
   AgentFormSchema,
   BookWithAgentFormSchema,
-} from "../../validation/books.validationSchema";
+} from "./books.validationSchema";
 import type { PgTransaction } from "drizzle-orm/pg-core";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import { db } from "../../database/db";
