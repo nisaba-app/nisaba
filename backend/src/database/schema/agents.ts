@@ -21,8 +21,8 @@ export const agents = pgTable("agents", {
     .unique()
     .references(() => users.id, { onDelete: "set null" }),
   pg_id: integer().unique(),
-  birth_date: date(),
-  death_date: date(),
+  birth_date: integer(),
+  death_date: integer(),
   created_at: timestamp({ withTimezone: true })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
