@@ -55,10 +55,10 @@ async function deleteAgent(id: AgentId): Promise<agentSelect | undefined> {
 }
 
 async function getAgent(id: AgentId): Promise<agentSelect | undefined> {
-  const [newAgent] = await db
+  const [agent] = await db
     .select()
-    .from(comments)
+    .from(agents)
     .where(eq(agents.id, id))
-    .returning();
-  return newAgent;
+    .limit(1);
+  return agent;
 }
