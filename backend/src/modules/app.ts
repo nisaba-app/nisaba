@@ -1,10 +1,21 @@
 import express, { type Express, type Request, type Response } from "express";
+import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
 
 const app: Express = express();
+
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
+    credentials: true,
+    preflightContinue: false,
+    optionsSuccessStatus: 204,
+  }),
+);
 
 // Catch-alls & Parsers
 app.all("/api/auth/*splat", toNodeHandler(auth));
