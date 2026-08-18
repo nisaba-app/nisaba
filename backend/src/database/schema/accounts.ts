@@ -5,7 +5,7 @@ import { users } from "./users";
 export const accounts = pgTable("accounts", {
   id: t.text("id").primaryKey(),
   userId: t
-    .integer("user_id")
+    .text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   accountId: t.text("account_id").notNull(),

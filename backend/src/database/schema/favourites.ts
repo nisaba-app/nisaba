@@ -1,12 +1,11 @@
-import { primaryKey } from "drizzle-orm/pg-core";
-import { integer, pgTable } from "drizzle-orm/pg-core";
+import { primaryKey, integer, pgTable, text } from "drizzle-orm/pg-core";
 import { users } from "./users.ts";
 import { books } from "./books.ts";
 
 export const favourites = pgTable(
   "favourites",
   {
-    user_id: integer("user_id")
+    user_id: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     book_id: integer()

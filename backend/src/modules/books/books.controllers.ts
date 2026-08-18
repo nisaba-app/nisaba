@@ -12,7 +12,7 @@ import type { Book } from "./books.types";
 import type {
   BookQueryParamsSchema,
   BookWithAgentFormSchema,
-} from "../../validation/books.validationSchema";
+} from "./books.validationSchema";
 
 async function getAllBooks(req: Request, res: Response) {
   console.log("req.query", req.query);
