@@ -36,3 +36,4 @@ export const agents = pgTable("agents", {
 //export type InsertAgentSchema = z.infer<typeof insertAgentSchema>;
 
 export type agentInsert = typeof agents.$inferInsert;
+export type agentSelect = typeof agents.$inferSelect;
