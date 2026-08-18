@@ -4,6 +4,7 @@ import { comments } from "../../database/schema";
 import type { commentInsert, commentSelect } from "../../database/schema";
 
 type CommentId = commentSelect["id"];
+type CommentUpdate = Partial<Omit<commentInsert, "id" | "createdAt">>;
 
 // Basic CRUD operations
 // =============================================================================
@@ -40,7 +41,7 @@ export async function upsertComment(
 
 export async function updateComment(
   id: CommentId,
-  data: Partial<Omit<commentInsert, "id" | "createdAt">>,
+  data: CommentUpdate,
 ): Promise<commentSelect | undefined> {
   const [updatedComment] = await db
     .update(comments)
