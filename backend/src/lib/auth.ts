@@ -4,6 +4,7 @@ import { db } from "../database/db";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", usePlural: true }),
+  trustedOrigins: ["http://localhost:3000"],
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 3,
