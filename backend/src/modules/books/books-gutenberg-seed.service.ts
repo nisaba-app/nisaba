@@ -38,7 +38,7 @@ import type {
   BookFormat,
   BookTopic,
   UpsertResult,
-} from "./books.types";
+} from "./dto/books.types";
 
 type Tx = PgTransaction<any, any, any>;
 
@@ -137,6 +137,8 @@ async function insertContributions(
         name: agent.name,
         aliases: agent.aliases ?? [],
         external_urls: agent.external_urls ?? [],
+        birth_date: agent.birth_date,
+        death_date: agent.death_date,
         pg_id: agent.pg_id,
       },
       conflictTarget: agents.pg_id,
@@ -144,6 +146,8 @@ async function insertContributions(
         name: agent.name,
         aliases: agent.aliases ?? [],
         external_urls: agent.external_urls ?? [],
+        birth_date: agent.birth_date,
+        death_date: agent.death_date,
       },
     });
     await tx

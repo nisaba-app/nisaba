@@ -8,11 +8,11 @@ import type { Request, Response } from "express";
 import { db } from "../../database/db";
 import { books } from "../../database/schema";
 import { upsertBooks } from "./books-gutenberg-seed.service";
-import type { Book } from "./books.types";
+import type { Book } from "./dto/books.types";
 import type {
   BookQueryParamsSchema,
   BookWithAgentFormSchema,
-} from "../../validation/books.validationSchema";
+} from "./books.validationSchema";
 
 async function getAllBooks(req: Request, res: Response) {
   console.log("req.query", req.query);

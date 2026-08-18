@@ -9,6 +9,8 @@ export interface BookAgent {
   pg_id: number;
   name: string;
   aliases?: string[];
+  birth_date?: string;
+  death_date?: string;
   external_urls?: string[];
 }
 
