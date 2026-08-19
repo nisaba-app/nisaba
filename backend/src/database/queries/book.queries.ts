@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { books, booksContributions, agents, booksTopics, topics, domains, genres, formats, discussion, comments, booksGenres } from "../schema";
-import { buildConditions, type SearchableField } from "./search-engine";
+import { type PaginationParams, buildConditions, type SearchableField, applyPagination, applySorting } from "./search-engine";
 import { and } from "drizzle-orm";
 
 
@@ -104,8 +104,17 @@ const boookSearchFields: Record<string, SearchableField> = {
     },
 }
 
-export async function searchBooks(filters: Record<string, unknown>) {
+export async function searchBooks(
+    filters: Record<string, unknown>,
+    pagination: PaginationParams = {},
+    sort?: { by?: string; dir?: "asc" | "desc" } 
+) {
     const conditions = buildConditions(boookSearchFields, filters);
 
-    return db.select().from(books).where(conditions.length ? and(...conditions) : undefined);
+    let query = db.select().from(books).where(conditions.length ? and(...conditions) : undefined).$dynamic();  //dynamic es necesario para encadenar límites dinámicamente.
+
+    query.applySorting(query, boookSearchFields, sort?.by, sort?.dir);
+    query.applyPagination(query, pagination);
+    
+    return query;
 }
