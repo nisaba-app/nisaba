@@ -1,7 +1,7 @@
 import { db } from "../db";
 import { books, booksContributions, agents, booksTopics, topics, domains, genres, formats, discussion, comments, booksGenres } from "../schema";
-import { ilike, and, eq, gte, lte } from "drizzle-orm";
 import { buildConditions, type SearchableField } from "./search-engine";
+import { and } from "drizzle-orm";
 
 
 const boookSearchFields: Record<string, SearchableField> = {
@@ -27,6 +27,14 @@ const boookSearchFields: Record<string, SearchableField> = {
     
     pg_download_count_min: { type: "direct", column: books.pg_download_count, operator: "gte"},
     pg_download_count_max: { type: "direct", column: books.pg_download_count, operator: "lte"},
+
+    license_statement: { type: "direct", column: books.license_statement, operator: "eq"},
+    
+    created_at_min: { type: "direct", column: books.created_at, operator: "gte"},
+    created_at_max: { type: "direct", column: books.created_at, operator: "lte"},
+
+    updated_at_min: { type: "direct", column: books.updated_at, operator: "gte"},
+    updated_at_max: { type: "direct", column: books.updated_at, operator: "lte"},
 
     topics: {
         type: "relation",
