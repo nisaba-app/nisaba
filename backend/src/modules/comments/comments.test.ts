@@ -33,7 +33,7 @@ export async function testComments() {
   // Comentarios de cada discusión
   // ==========================================
 
-  const discussions = await db.query.discussion.findMany({
+  const discussions = await db.query.discussions.findMany({
     with: {
       comments: {
         with: {
