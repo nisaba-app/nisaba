@@ -3,10 +3,9 @@ import { agents, booksContributions, books, booksGenres, genres, users, discussi
 import { type SearchableField, buildConditions} from "./search-engine"
 import { and } from "drizzle-orm"
 
-
  // Actualización del mapa con el operador de cada campo.
 
- const AgentSearchFields: Record<string, SearchableField> = {
+ const agentSearchFields: Record<string, SearchableField> = {
     
     name: { type: "direct", column: agents.name, operator: "ilike"},
 
@@ -16,13 +15,17 @@ import { and } from "drizzle-orm"
 
     pg_id: { type: "direct", column: agents.pg_id, operator: "eq"},
 
+    user_id: {type: "direct", column: agents.user_id, operator: "eq"},
+
     date_start_after: { type: "direct", column: agents.birth_date, operator: "gte"},
 
     date_end_before: { type: "direct", column: agents.death_date, operator: "lte"},
 
-    created_at: { type: "direct", column: agents.created_at, operator: "eq"},
-    
-    updated_at: { type: "direct", column: agents.updated_at, operator: "eq"},
+    created_at_min: { type: "direct", column: agents.created_at, operator: "gte"},
+    created_at_max: { type: "direct", column: agents.created_at, operator: "lte"},
+
+    updated_at_min: { type: "direct", column: agents.updated_at, operator: "gte"},
+    updated_at_max: { type: "direct", column: agents.updated_at, operator: "lte"},
 
     books_name: {
         type: "relation",
@@ -64,7 +67,7 @@ import { and } from "drizzle-orm"
 
 
  export async function searchAgents(filters: Record<string, unknown>) {
-    const conditions = buildConditions(AgentSearchFields, filters);
+    const conditions = buildConditions(agentSearchFields, filters);
     
     return db.select().from(agents).where(conditions.length ? and(...conditions) : undefined);
  }
