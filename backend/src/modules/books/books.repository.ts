@@ -1,14 +1,35 @@
-// WHERE ALL DRIZZLE CRUD OPERATIONS ARE
-
-import { eq, type ExtractTablesWithRelations } from "drizzle-orm";
-import { agents, books, booksContributions } from "../../database/schema";
-import type {
-  AgentFormSchema,
-  BookWithAgentFormSchema,
-} from "./books.validationSchema";
-import type { PgTransaction } from "drizzle-orm/pg-core";
-import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import { db } from "../../database/db";
+import { books } from "../../database/schema";
+import type { booksInsert, booksSelect } from "../../database/schema";
+import { eq, sql } from "drizzle-orm";
+import { createBaseRepository } from "../../lib/repository/base";
+
+const base = createBaseRepository(books);
+
+export const booksRepository = {
+  ...base,
+
+  async getByPgId(pgId: number): Promise<booksSelect | undefined> {
+    const [row] = await db
+      .select()
+      .from(books)
+      .where(eq(books.pg_id, pgId))
+      .limit(1);
+    return row;
+  },
+
+  async upsertByPgId(values: booksInsert): Promise<booksSelect | undefined> {
+    const [row] = await db
+      .insert(books)
+      .values(values)
+      .onConflictDoUpdate({
+        target: books.pg_id,
+        set: { ...values, updatedAt: sql`NOW()` },
+      })
+      .returning();
+    return row;
+  },
+};
 
 // TO DO: For a future book creation form
 
