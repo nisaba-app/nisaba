@@ -21,12 +21,14 @@
 // Entity-specific methods (unique keys, relations) live in each repository.
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
-import { eq, sql, type AnyPgColumn, type PgTable } from "drizzle-orm";
+import { type AnyPgColumn, type PgTable } from "drizzle-orm/pg-core";
+import { eq, sql } from "drizzle-orm";
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 
-type TableSelect<T> = InferSelectModel<T>;
-type TableInsert<T> = InferInsertModel<T>;
-type TableId<T> = TableSelect<T>["id"];
+export type TableSelect<T extends PgTable> = InferSelectModel<T>;
+export type TableInsert<T extends PgTable> = InferInsertModel<T>;
+export type TableId<T extends PgTable> =
+  TableSelect<T> extends { id: infer IdType } ? IdType : never;
 
 export interface BaseRepository<
   TTable extends PgTable & { id: AnyPgColumn },
@@ -70,7 +72,12 @@ export function createBaseRepository<
     },
 
     async getById(id) {
-      const [row] = await db.select().from(table).where(eq(idCol, id)).limit(1).returning();
+      const [row] = await db
+        .select()
+        .from(table)
+        .where(eq(idCol, id))
+        .limit(1)
+        .returning();
       return row;
     },
 

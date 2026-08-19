@@ -35,12 +35,20 @@ const base = createBaseRepository(comments);
 export const commentsRepository = {
   ...base,
 
+  // TODO: change
+  async getByUserId(userId: number): Promise<commentSelect[]> {
+    const [rows] = await db
+      .select()
+      .from(comments)
+      .where(eq(comments.user_id, userId));
+    return rows;
+  },
+
   async getByDiscussionId(discussionId: number): Promise<commentSelect[]> {
     const [rows] = await db
       .select()
       .from(comments)
-      .where(eq(comments.discussion_id, discussionId))
-      .returning();
+      .where(eq(comments.discussion_id, discussionId));
     return rows;
   },
 
@@ -48,8 +56,7 @@ export const commentsRepository = {
     const [rows] = await db
       .select()
       .from(comments)
-      .where(eq(comments.parent_id, parentId))
-      .returning();
+      .where(eq(comments.parent_id, parentId));
     return rows;
   },
 };
