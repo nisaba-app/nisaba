@@ -8,7 +8,7 @@ import { booksGenres } from "./books-genres.ts";
 import { genres } from "./genres.ts";
 import { comments } from "./comments.ts";
 import { favourites } from "./favourites.ts";
-import { discussion } from "./discussions.ts";
+import { discussions } from "./discussions.ts";
 import { formats } from "./formats.ts";
 import { domains } from "./domains.ts";
 import { topics } from "./topics.ts";
@@ -24,7 +24,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 
   comments: many(comments),
 
-  discussions: many(discussion),
+  discussions: many(discussions),
 
   favourites: many(favourites),
 }));
@@ -56,7 +56,7 @@ export const booksRelations = relations(books, ({ one, many }) => ({
 
   favourites: many(favourites),
 
-  discussions: many(discussion),
+  discussions: many(discussions),
 
   formats: many(formats),
 }));
@@ -166,7 +166,7 @@ export const domainsRelations = relations(domains, ({ many }) => ({
 
 // Relación Discussion
 
-export const discussionRelations = relations(discussion, ({ one, many }) => ({
+export const discussionsRelations = relations(discussions, ({ one, many }) => ({
   user: one(users, {
     fields: [discussion.userId],
     references: [users.id],
