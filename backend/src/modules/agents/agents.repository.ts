@@ -28,20 +28,13 @@ import type { agentInsert, agentSelect } from "../../database/schema";
 import { eq, sql } from "drizzle-orm";
 import { createBaseRepository } from "../../lib/repository/base";
 
-type AgentId = agentSelect["id"];
-type AgentUpdate = Partial<Omit<agentInsert, "id" | "createdAt">>;
-
 const base = createBaseRepository(agents);
 
 export const agentsRepository = {
   ...base,
 
   async getByPgId(pgId: number): Promise<agentSelect | undefined> {
-    const [row] = await db
-      .select()
-      .from(agents)
-      .where(eq(agents.pg_id, pgId))
-      .returning();
+    const [row] = await db.select().from(agents).where(eq(agents.pg_id, pgId));
     return row;
   },
 
@@ -58,11 +51,7 @@ export const agentsRepository = {
   },
 
   async findByName(name: string): Promise<agentSelect[]> {
-    const [rows] = await db
-      .select()
-      .from(agents)
-      .where(eq(agents.name, name))
-      .returning();
+    const rows = await db.select().from(agents).where(eq(agents.name, name));
     return rows;
   },
 };

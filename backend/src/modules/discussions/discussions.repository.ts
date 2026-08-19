@@ -4,9 +4,6 @@ import type { discussionInsert, discussionSelect } from "../../database/schema";
 import { eq, sql } from "drizzle-orm";
 import { createBaseRepository } from "../../lib/repository/base";
 
-type DiscussionId = discussionSelect["id"];
-type DiscussionUpdate = Partial<Omit<discussionInsert, "id" | "createdAt">>;
-
 const base = createBaseRepository(discussions);
 
 export const discussionsRepository = {
