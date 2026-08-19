@@ -9,7 +9,7 @@ import { books } from "./books.ts";
 import { users } from "./users.ts";
 import { sql } from "drizzle-orm";
 
-export const discussion = pgTable("discussions", {
+export const discussions = pgTable("discussions", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),
   title: varchar({ length: 255 }).notNull(),
   bookId: integer("book_id")
@@ -24,4 +24,5 @@ export const discussion = pgTable("discussions", {
   updatedAt: timestamp("updated_at", { withTimezone: true }),
 });
 
-export type discussionInsert = typeof discussion.$inferInsert;
+export type discussionInsert = typeof discussions.$inferInsert;
+export type discussionSelect = typeof discussions.$inferSelect;
