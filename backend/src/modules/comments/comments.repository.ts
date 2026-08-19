@@ -27,9 +27,6 @@ import type { commentInsert, commentSelect } from "../../database/schema";
 import { eq, sql } from "drizzle-orm";
 import { createBaseRepository } from "../../lib/repository/base";
 
-type CommentId = commentSelect["id"];
-type CommentUpdate = Partial<Omit<commentInsert, "id" | "createdAt">>;
-
 const base = createBaseRepository(comments);
 
 export const commentsRepository = {
