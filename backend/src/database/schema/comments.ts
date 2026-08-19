@@ -6,7 +6,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { users } from "./users.ts";
-import { discussion } from "./discussions.ts";
+import { discussions } from "./discussions.ts";
 import { sql } from "drizzle-orm";
 
 export const comments = pgTable("comments", {
@@ -16,7 +16,7 @@ export const comments = pgTable("comments", {
   }),
   discussionId: integer("discussion_id")
     .notNull()
-    .references(() => discussion.id, { onDelete: "cascade" }),
+    .references(() => discussions.id, { onDelete: "cascade" }),
   //Para poder referenciarse una tabla así misma Drizzle necesita que el tipo de retorno esté anotado.
   parentId: integer("parent_id").references((): AnyPgColumn => comments.id, {
     onDelete: "set null",

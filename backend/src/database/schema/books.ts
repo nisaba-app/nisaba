@@ -37,3 +37,4 @@ export const books = pgTable(
 );
 
 export type booksInsert = typeof books.$inferInsert;
+export type booksSelect = typeof books.$inferSelect;
