@@ -1,5 +1,5 @@
 import { db } from "../../database/db";
-import { discussion } from "../../database/schema";
+import { discussions } from "../../database/schema";
 
 /* Este test verifica:
 
@@ -34,7 +34,7 @@ export async function testDiscussions() {
   // Discusiones con toda su información
   //--------------------------------------------------
 
-  const discussions = await db.query.discussion.findMany({
+  const discussions = await db.query.discussions.findMany({
     with: {
       user: true,
       book: true,
