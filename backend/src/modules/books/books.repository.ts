@@ -1,13 +1,71 @@
+// -----------------------------------------------------------------------------
+// Book Repository
+//
+// Repository pattern for book entities. CRUD and lookup methods are implemented
+// explicitly against the books table. All mutating methods use .returning() so
+// the affected row is returned.
+//
+// Core CRUD (by primary key id):
+//   - insert(values)           → create new row, return row
+//   - update(id, values)       → update by primary key, return row
+//   - delete(id)               → delete by primary key, return row
+//   - getById(id)              → fetch by primary key, return row
+//   - upsertById(values)       → insert or update by primary key, return row
+//
+// Entity-specific methods (Project Gutenberg unique key):
+//   - getByPgId(pgId)          → fetch by pg_id, return row
+//   - upsertByPgId(values)     → insert or update by pg_id, return row
+// -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import { books } from "../../database/schema";
 import type { booksInsert, booksSelect } from "../../database/schema";
 import { eq, sql } from "drizzle-orm";
-import { createBaseRepository } from "../../lib/repository/base";
-
-const base = createBaseRepository(books);
 
 export const booksRepository = {
-  ...base,
+  async getById(id: number): Promise<booksSelect | undefined> {
+    const [row] = await db
+      .select()
+      .from(books)
+      .where(eq(books.id, id))
+      .limit(1);
+    return row;
+  },
+
+  async insert(values: booksInsert): Promise<booksSelect | undefined> {
+    const [row] = await db.insert(books).values(values).returning();
+    return row;
+  },
+
+  async update(
+    id: number,
+    values: Partial<Omit<booksInsert, "id">>,
+  ): Promise<booksSelect | undefined> {
+    const [row] = await db
+      .update(books)
+      .set(values)
+      .where(eq(books.id, id))
+      .returning();
+    return row;
+  },
+
+  async delete(id: number): Promise<booksSelect | undefined> {
+    const [row] = await db.delete(books).where(eq(books.id, id)).returning();
+    return row;
+  },
+
+  async upsertById(
+    values: booksInsert & { id: number },
+  ): Promise<booksSelect | undefined> {
+    const [row] = await db
+      .insert(books)
+      .values(values)
+      .onConflictDoUpdate({
+        target: books.id,
+        set: { ...values, updatedAt: sql`NOW()` },
+      })
+      .returning();
+    return row;
+  },
 
   async getByPgId(pgId: number): Promise<booksSelect | undefined> {
     const [row] = await db

@@ -1,58 +1,85 @@
 // -----------------------------------------------------------------------------
 // Comment Repository
 //
-// Repository pattern for comment entities using composition with a shared base.
-// Core CRUD (insert, update, delete, getById, upsertById) is provided by
-// createBaseRepository, imported from @/lib/repository/base.
-// Entity-specific methods handle unique key lookups and relations.
+// Repository pattern for comment entities. CRUD and lookup methods are
+// implemented explicitly against the comments table. All mutating methods use
+// .returning() so the affected row is returned.
 //
-// Composition structure:
-//   1. const base = createBaseRepository(table)  ← Core CRUD
-//   2. export const entityRepository = { ...base, ... }  ← + entity methods
-//
-// Methods provided by base (all use .returning()):
+// Core CRUD (by primary key id):
 //   - insert(values)           → create new row, return row
 //   - update(id, values)       → update by primary key, return row
 //   - delete(id)               → delete by primary key, return row
 //   - getById(id)              → fetch by primary key, return row
 //   - upsertById(values)       → insert or update by primary key, return row
 //
-// Entity-specific methods (written per-repository):
-//   - getByDiscussionId(discussionId)  → fetch comments for a discussion
-//   - getByParentId(parentId)          → fetch replies to a comment
+// Entity-specific methods (relations and hierarchy):
+//   - getByUserId(userId)             → fetch comments by user
+//   - getByDiscussionId(discussionId) → fetch comments for a discussion
+//   - getByParentId(parentId)         → fetch replies to a comment
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import { comments } from "../../database/schema";
 import type { commentInsert, commentSelect } from "../../database/schema";
-import { eq, sql } from "drizzle-orm";
-import { createBaseRepository } from "../../lib/repository/base";
-
-const base = createBaseRepository(comments);
+import { eq } from "drizzle-orm";
 
 export const commentsRepository = {
-  ...base,
-
-  async getByUserId(userId: string): Promise<commentSelect[]> {
-    const rows = await db
+  async getById(id: number): Promise<commentSelect | undefined> {
+    const [row] = await db
       .select()
       .from(comments)
-      .where(eq(comments.user_id, userId));
-    return rows;
+      .where(eq(comments.id, id))
+      .limit(1);
+    return row;
+  },
+
+  async insert(values: commentInsert): Promise<commentSelect | undefined> {
+    const [row] = await db.insert(comments).values(values).returning();
+    return row;
+  },
+
+  async update(
+    id: number,
+    values: Partial<Omit<commentInsert, "id">>,
+  ): Promise<commentSelect | undefined> {
+    const [row] = await db
+      .update(comments)
+      .set(values)
+      .where(eq(comments.id, id))
+      .returning();
+    return row;
+  },
+
+  async delete(id: number): Promise<commentSelect | undefined> {
+    const [row] = await db.delete(comments).where(eq(comments.id, id)).returning();
+    return row;
+  },
+
+  async upsertById(
+    values: commentInsert & { id: number },
+  ): Promise<commentSelect | undefined> {
+    const [row] = await db
+      .insert(comments)
+      .values(values)
+      .onConflictDoUpdate({
+        target: comments.id,
+        set: values,
+      })
+      .returning();
+    return row;
+  },
+
+  async getByUserId(userId: string): Promise<commentSelect[]> {
+    return db.select().from(comments).where(eq(comments.user_id, userId));
   },
 
   async getByDiscussionId(discussionId: number): Promise<commentSelect[]> {
-    const rows = await db
+    return db
       .select()
       .from(comments)
       .where(eq(comments.discussion_id, discussionId));
-    return rows;
   },
 
   async getByParentId(parentId: number): Promise<commentSelect[]> {
-    const rows = await db
-      .select()
-      .from(comments)
-      .where(eq(comments.parent_id, parentId));
-    return rows;
+    return db.select().from(comments).where(eq(comments.parent_id, parentId));
   },
 };
