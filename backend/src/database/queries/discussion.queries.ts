@@ -24,7 +24,7 @@ const discussionSearchFields: Record<string, SearchableField> = {
         path: [
             { table: users, on: [discussion.user_id, users.id] },
         ],
-        column: users.username,
+        column: users.name,
         operator: "ilike",
     },
 

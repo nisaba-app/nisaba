@@ -26,7 +26,7 @@ const commentsSearchFields: Record<string, SearchableField> = {
         path: [
             { table: users, on: [ comments.user_id, users.id] },
         ],
-        column: users.username,
+        column: users.name,
         operator: "ilike",
     },
 

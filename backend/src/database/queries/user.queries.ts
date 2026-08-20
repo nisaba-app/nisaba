@@ -8,20 +8,17 @@ const userSearchFields: Record<string, SearchableField> = {
 
     full_name: {type: "direct", column: users.full_name, operator: "ilike"},
    
-    username: {type: "direct", column: users.username, operator: "ilike"},
+    username: {type: "direct", column: users.name, operator: "ilike"},
 
     email: {type: "direct", column: users.email, operator: "eq"},
 
     role: {type: "direct", column: users.role, operator: "eq"},
-
-    last_login_at_min: { type: "direct", column: users.last_login_at, operator: "gte"},
-    last_login_at_max: { type: "direct", column: users.last_login_at, operator: "lte"},
     
-    created_at_min: { type: "direct", column: users.created_at, operator: "gte"},
-    created_at_max: { type: "direct", column: users.created_at, operator: "lte"},
+    created_at_min: { type: "direct", column: users.createdAt, operator: "gte"},
+    created_at_max: { type: "direct", column: users.createdAt, operator: "lte"},
 
-    updated_at_min: { type: "direct", column: users.updated_at, operator: "gte"},
-    updated_at_max: { type: "direct", column: users.updated_at, operator: "lte"},
+    updated_at_min: { type: "direct", column: users.updatedAt, operator: "gte"},
+    updated_at_max: { type: "direct", column: users.updatedAt, operator: "lte"},
 
     agents: {
       type: "relation",
