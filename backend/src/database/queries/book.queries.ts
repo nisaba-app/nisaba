@@ -104,10 +104,19 @@ const bookSearchFields: Record<string, SearchableField> = {
     },
 }
 
-export async function searchBookss(filters: Record<string, unknown> ) {
-    
+
+export async function searchBooks(
+    filters: Record<string, unknown>,
+    pagination: PaginationParams = {},
+    sort?: { by?: string; dir?: "asc" | "desc" } 
+) {
     const conditions = buildConditions(bookSearchFields, filters);
+
+    let query = db.select().from(books).where(conditions.length ? and(...conditions) : undefined).$dynamic();  //dynamic es necesario para encadenar límites dinámicamente.
+
+    query = applySorting(query, bookSearchFields, sort?.by, sort?.dir);
+    query = applyPagination(query, pagination);
     
-    return db.select().from(agents).where(conditions.length ? and(...conditions) : undefined);
- }
+    return query;
+}
 

@@ -1,6 +1,6 @@
 import { db } from "../db"
 import { agents, booksContributions, books, booksGenres, genres, users, discussion, comments } from "../schema"
-import { type SearchableField, buildConditions} from "./search-engine"
+import { type SearchableField, buildConditions, type PaginationParams, applySorting, applyPagination} from "./search-engine"
 import { and } from "drizzle-orm"
 
  // Actualización del mapa con el operador de cada campo.
@@ -66,9 +66,17 @@ import { and } from "drizzle-orm"
  }
 
 
- export async function searchAgents(filters: Record<string, unknown> ) {
+ export async function searchAgents(
+        filters: Record<string, unknown>,
+        pagination: PaginationParams = {},
+        sort?: { by?: string; dir?: "asc" | "desc" } 
+    ) {
+        const conditions = buildConditions(agentSearchFields, filters);
     
-    const conditions = buildConditions(agentSearchFields, filters);
+        let query = db.select().from(agents).where(conditions.length ? and(...conditions) : undefined).$dynamic();
     
-    return db.select().from(agents).where(conditions.length ? and(...conditions) : undefined);
+        query = applySorting(query, agentSearchFields, sort?.by, sort?.dir);
+        query = applyPagination(query, pagination);
+        
+        return query;
  }
