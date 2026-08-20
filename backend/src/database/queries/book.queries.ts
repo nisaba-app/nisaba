@@ -4,7 +4,7 @@ import { type PaginationParams, buildConditions, type SearchableField, applyPagi
 import { and } from "drizzle-orm";
 
 
-const boookSearchFields: Record<string, SearchableField> = {
+const bookSearchFields: Record<string, SearchableField> = {
 
     id: { type: "direct", column: books.id, operator: "eq"},
     pg_id: { type: "direct", column: books.pg_id, operator: "eq"},
@@ -104,17 +104,10 @@ const boookSearchFields: Record<string, SearchableField> = {
     },
 }
 
-export async function searchBooks(
-    filters: Record<string, unknown>,
-    pagination: PaginationParams = {},
-    sort?: { by?: string; dir?: "asc" | "desc" } 
-) {
-    const conditions = buildConditions(boookSearchFields, filters);
-
-    let query = db.select().from(books).where(conditions.length ? and(...conditions) : undefined).$dynamic();  //dynamic es necesario para encadenar límites dinámicamente.
-
-    query.applySorting(query, boookSearchFields, sort?.by, sort?.dir);
-    query.applyPagination(query, pagination);
+export async function searchBookss(filters: Record<string, unknown> ) {
     
-    return query;
-}
+    const conditions = buildConditions(bookSearchFields, filters);
+    
+    return db.select().from(agents).where(conditions.length ? and(...conditions) : undefined);
+ }
+

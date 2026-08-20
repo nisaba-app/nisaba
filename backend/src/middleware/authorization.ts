@@ -7,6 +7,9 @@ const PERMISSIONS = {
   admin: ["read", "create", "update", "delete"],
 };
 
+
+
+
 //type User = typeof auth.$Infer.Session.user;
 //
 //export function isAuthorized(user: User, action: string) {

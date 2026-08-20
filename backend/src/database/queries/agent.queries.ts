@@ -66,7 +66,8 @@ import { and } from "drizzle-orm"
  }
 
 
- export async function searchAgents(filters: Record<string, unknown>) {
+ export async function searchAgents(filters: Record<string, unknown> ) {
+    
     const conditions = buildConditions(agentSearchFields, filters);
     
     return db.select().from(agents).where(conditions.length ? and(...conditions) : undefined);
