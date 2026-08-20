@@ -1,3 +1,37 @@
+// -----------------------------------------------------------------------------
+// Express Application
+//
+// Assembles the Express app with middleware, routes, and error handling.
+// This file only creates and configures the app — it does NOT start the
+// server. See main.ts for that.
+//
+// Middleware stack (applied in order):
+//   1. CORS                     → allows cross-origin requests from the
+//                                  frontend (localhost:3000) with credentials
+//   2. better-auth handler      → intercepts all /api/auth/* requests and
+//                                  delegates them to better-auth's built-in
+//                                  endpoints (sign-up, sign-in, sign-out,
+//                                  session, etc.)
+//   3. JSON body parser         → parses request bodies (200mb limit)
+//   4. Feature routes           → application-specific API endpoints
+//   5. Diagnostics              → health-check and root endpoints
+//   6. Error handler            → catches and formats unhandled errors
+//
+// API routes:
+//   /api/auth/*                 → better-auth (sign-up, sign-in, sign-out,
+//                                  get-session, update-user, etc.)
+//   /api/books                  → book CRUD and import (books.routes.ts)
+//   /                           → hello-world greeting
+//   /ping /ready /health ...    → health checks (returns 200)
+//
+// Notes:
+//   - The better-auth handler MUST be registered before the JSON parser so
+//     it can manage its own request body parsing for webhook-style endpoints.
+//   - The error handler MUST be last to catch errors from all previous
+//     middleware and routes.
+//   - CORS origin is hardcoded to localhost:3000 (the Next.js frontend).
+// -----------------------------------------------------------------------------
+
 import express, { type Express, type Request, type Response } from "express";
 import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
