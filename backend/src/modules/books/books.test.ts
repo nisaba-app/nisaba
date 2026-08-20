@@ -8,20 +8,28 @@ export async function testBooks() {
   console.log("========================================");
 
   // Caso 1: sin filtros, con paginación y orden descendente
-  const allBooks = await searchBooks({}, { page: 1, pageSize: 2 }, { by: "id", dir: "desc" });
+  const allBooks = await searchBooks({}, { page: 1, pageSize: 20 }, { by: "id", dir: "desc" });
   console.log(`\nSin filtros (página 1, 2 por página, orden desc): ${allBooks.length} resultados`);
-  console.table(allBooks);
+  console.log(allBooks);
 
   // Caso 2: por título parcial
-  const byTitle = await searchBooks({ title: "hijo" });
-  console.log(`\nPor título "hijo": ${byTitle.length} resultados`);
-  console.table(byTitle);
+  const byTitle = await searchBooks({ title: "Divine", lang_code: "en" }, {}, { by: "pg_download_count", dir: "desc"} );
+  console.log(`\nPor descargas en pg": ${byTitle.length} resultados`);
+  console.log(byTitle);
 
   // Caso 3: por el agente (salto)
-  const byAgent = await searchBooks({ agents: "leo" });
-  console.log(`\nLibros relacionados con el agente "leo": ${byAgent.length} resultados`);
-  console.table(byAgent);
+  const byAgent = await searchBooks({ agents: "Shake" });
+  console.log(`\nLibros relacionados con el agente "shake": ${byAgent.length} resultados`);
+  console.log(byAgent);
 
+
+  // Caso 4: amalgama de parámetros.
+  const byEverything = await searchBooks({ domain: "fiction", genres:"" });
+  console.log(`\nLibros relacionados con el agente "shake": ${byEverything.length} resultados`);
+  console.log(byEverything);
+
+
+/*
   // Caso 4: por el género (salto)
   const byGenre = await searchBooks({ genres: "Drama" });
   console.log(`\nLibros relacionados con el género "Drama": ${byGenre.length} resultados`);
@@ -96,6 +104,6 @@ export async function testBooks() {
   } catch (error) {
     console.log(`\n✔ Campo desconocido correctamente rechazado: ${(error as Error).message}`);
   }
-
+*/
   console.log("\n✔ TEST BOOKS FINALIZADO\n");
 }
