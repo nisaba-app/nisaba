@@ -1,8 +1,4 @@
-import { db } from "../../database/db";
-import { agents } from "../../database/schema";
 import { searchAgents } from "../../database/queries/agent.queries";
-import { eq } from "drizzle-orm";
-
 
 
 export async function testAgents() {

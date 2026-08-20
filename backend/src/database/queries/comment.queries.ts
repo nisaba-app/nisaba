@@ -1,6 +1,6 @@
 import { db } from "../db"
 import { comments, users, agents, discussion, books } from "../schema"
-import { buildConditions, type SearchableField } from "./search-engine";
+import { type PaginationParams, buildConditions, type SearchableField, applyPagination, applySorting } from "./search-engine";
 import { and } from "drizzle-orm";
 
 const commentsSearchFields: Record<string, SearchableField> = {
@@ -61,8 +61,17 @@ const commentsSearchFields: Record<string, SearchableField> = {
 
 }
 
- export async function searchComments(filters: Record<string, unknown>) {
+ export async function searchComments(
+    filters: Record<string, unknown>,
+    pagination: PaginationParams = {},
+    sort?: { by?: string; dir?: "asc" | "desc" } 
+) {
     const conditions = buildConditions(commentsSearchFields, filters);
+
+    let query = db.select().from(comments).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+
+    query = applySorting(query, commentsSearchFields, sort?.by, sort?.dir);
+    query = applyPagination(query, pagination);
     
-    return db.select().from(comments).where(conditions.length ? and(...conditions) : undefined);
- }
+    return query;
+}

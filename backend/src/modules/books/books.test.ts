@@ -1,299 +1,101 @@
-import { db } from "../../database/db";
-import { books } from "../../database/schema";
-import { eq } from "drizzle-orm";
+import { searchBooks } from "../../database/queries/book.queries";
 
-/* Este test verifica:
 
-✅ Tabla books
-    - Inserción correcta de libros.
-    - Consulta completa de todos los registros.
-    - Búsqueda de un libro concreto mediante findFirst().
-
-✅ Integridad de los datos
-    - book_id
-    - pg_id
-    - title
-    - lang_code
-    - issued_date
-    - domain_id
-    - view_count
-    - download_count
-    - created_at
-    - updated_at
-
-✅ Relaciones
-
-Comprueba que funcionan correctamente todas las relaciones declaradas en relations.ts:
-
-    - books → domain
-    - books → books_contributions → agents
-    - books → booksGenres → genres
-    - books → books_topics → topics
-    - books → formats
-    - books → favourites → users
-    - books → discussions → users
-
-✅ Consistencia de los datos
-
-Permite detectar rápidamente errores como:
-
-    - una foreign key mal definida;
-    - una relación olvidada en relations.ts;
-    - un seed incompleto;
-    - un libro sin autor;
-    - un libro sin dominio;
-    - un formato mal asociado;
-    - una discusión huérfana;
-    - un favorito sin usuario.
-
-*/
 
 export async function testBooks() {
   console.log("\n========================================");
   console.log("             TEST BOOKS");
   console.log("========================================");
 
-  //
-  // TABLA
-  //
-
-  const allBooks = await db.select().from(books);
-
-  console.log("\nTodos los libros\n");
+  // Caso 1: sin filtros, con paginación y orden descendente
+  const allBooks = await searchBooks({}, { page: 1, pageSize: 2 }, { by: "id", dir: "desc" });
+  console.log(`\nSin filtros (página 1, 2 por página, orden desc): ${allBooks.length} resultados`);
   console.table(allBooks);
 
-  console.log(`Total: ${allBooks.length}\n`);
+  // Caso 2: por título parcial
+  const byTitle = await searchBooks({ title: "hijo" });
+  console.log(`\nPor título "hijo": ${byTitle.length} resultados`);
+  console.table(byTitle);
 
-  //
-  // BÚSQUEDA
-  //
+  // Caso 3: por el agente (salto)
+  const byAgent = await searchBooks({ agents: "leo" });
+  console.log(`\nLibros relacionados con el agente "leo": ${byAgent.length} resultados`);
+  console.table(byAgent);
 
-  const regenta = await db.query.books.findFirst({
-    where: eq(books.title, "La Regenta"),
+  // Caso 4: por el género (salto)
+  const byGenre = await searchBooks({ genres: "Drama" });
+  console.log(`\nLibros relacionados con el género "Drama": ${byGenre.length} resultados`);
+  console.table(byGenre);
+
+  // Caso 5: combinando varios filtros directos a la vez
+  const combinedDirect = await searchBooks({
+    lang_code: "epub",
+    view_count_min: 0,
   });
+  console.log(`\nCombinado (lang_code + view_count_min): ${combinedDirect.length} resultados`);
+  console.table(combinedDirect);
 
-  if (!regenta) {
-    console.error("❌ No se encontró el libro.");
-    return;
+  // Caso 6: combinando un filtro directo con un salto (agente + género)
+  const combinedRelations = await searchBooks({
+    agents: "leo",
+    genres: "Drama",
+  });
+  console.log(`\nCombinado (agente "leo" + género "Drama"): ${combinedRelations.length} resultados`);
+  console.table(combinedRelations);
+
+  // Caso 7: rango de fechas de publicación
+  const byDateRange = await searchBooks({
+    issued_date_after: new Date("1800-01-01"),
+    issued_date_before: new Date("2000-01-01"),
+  });
+  console.log(`\nPublicados entre 1800-2000: ${byDateRange.length} resultados`);
+  console.table(byDateRange);
+
+  // Caso 8: array (alternative_titles) - ajusta el valor a uno real de tu seed si lo usas
+  const byAltTitle = await searchBooks({ alternative_titles: "algún título alternativo real" });
+  console.log(`\nPor título alternativo: ${byAltTitle.length} resultados`);
+  console.table(byAltTitle);
+
+  // Caso 9: por formato (salto, operador eq)
+  const byFormat = await searchBooks({ formats: "application/epub+zip" }); // ajusta al mime_type real de tu seed
+  console.log(`\nPor formato: ${byFormat.length} resultados`);
+  console.table(byFormat);
+
+  // Caso 10: por discusión (salto)
+  const byDiscussion = await searchBooks({ discussions: "Regenta" });
+  console.log(`\nLibros con discusiones sobre "Regenta": ${byDiscussion.length} resultados`);
+  console.table(byDiscussion);
+
+  // Caso 11: por comentario (2 saltos: discussion -> comments)
+  const byComment = await searchBooks({ comments: "acuerdo" });
+  console.log(`\nLibros con comentarios que contienen "acuerdo": ${byComment.length} resultados`);
+  console.table(byComment);
+
+  // Caso 12: combinación de 3 filtros de distinto tipo (directo + 2 saltos)
+  const triple = await searchBooks({
+    lang_code: "epub",
+    agents: "leo",
+    discussions: "Regenta",
+  });
+  console.log(`\nCombinado triple (lang_code + agente + discusión): ${triple.length} resultados`);
+  console.table(triple);
+
+  // Caso 13: sin coincidencias esperado
+  const noMatch = await searchBooks({ title: "xxxxxxxxxxxxxxxx" });
+  console.log(`\nSin coincidencias esperado: ${noMatch.length} resultados (debería ser 0)`);
+
+  // Caso 14: paginación - página 2, tamaño 1, para comprobar que offset funciona
+  const page2 = await searchBooks({}, { page: 2, pageSize: 1 }, { by: "id", dir: "asc" });
+  console.log(`\nPágina 2 (tamaño 1, orden asc por id): ${page2.length} resultado(s)`);
+  console.table(page2);
+
+  // Caso 15: campo de filtro inexistente -> debe lanzar error (buildConditions lo valida)
+  try {
+    await searchBooks({ campo_que_no_existe: "valor" });
+    console.error("Se esperaba un error por campo desconocido, pero no se lanzó ninguno.");
+  } catch (error) {
+    console.log(`\n✔ Campo desconocido correctamente rechazado: ${(error as Error).message}`);
   }
 
-  console.log("✔ Libro encontrado\n");
-
-  console.log(regenta);
-
-  //
-  // CAMPOS IMPORTANTES
-  //
-
-  console.log("\nDatos importantes\n");
-
-  console.log(`ID: ${regenta.id}`);
-  console.log(`Título: ${regenta.title}`);
-  console.log(`Idioma: ${regenta.lang_code}`);
-  console.log(`Dominio: ${regenta.domain_id}`);
-  console.log(`Project Gutenberg: ${regenta.pg_id}`);
-  console.log(`Visualizaciones: ${regenta.view_count}`);
-  console.log(`Descargas: ${regenta.download_count}`);
-  console.log(`Fecha publicación: ${regenta.issued_date}`);
-  console.log(`Creado: ${regenta.created_at}`);
-  console.log(`Actualizado: ${regenta.updated_at}`);
-
-  //
-  // RELACIÓN DOMAIN
-  //
-
-  console.log("\nDominio\n");
-
-  const booksWithDomain = await db.query.books.findMany({
-    with: {
-      domain: true,
-    },
-  });
-
-  for (const book of booksWithDomain) {
-    console.log(book.title);
-
-    if (book.domain) console.log(`   Dominio: ${book.domain.name}`);
-
-    console.log();
-  }
-
-  //
-  // RELACIÓN AGENTS
-  //
-
-  console.log("\nAutores y colaboradores\n");
-
-  const booksWithAgents = await db.query.books.findMany({
-    with: {
-      agents: {
-        with: {
-          agent: true,
-        },
-      },
-    },
-  });
-
-  for (const book of booksWithAgents) {
-    console.log(book.title);
-
-    for (const contribution of book.agents) {
-      console.log(`   • ${contribution.agent.name} (${contribution.role})`);
-    }
-
-    console.log();
-  }
-
-  //
-  // RELACIÓN GÉNEROS
-  //
-
-  console.log("\nGéneros\n");
-
-  const booksWithGenres = await db.query.books.findMany({
-    with: {
-      genres: {
-        with: {
-          genre: true,
-        },
-      },
-    },
-  });
-
-  for (const book of booksWithGenres) {
-    console.log(book.title);
-
-    for (const genre of book.genres) {
-      console.log(`   • ${genre.genre.name}`);
-    }
-
-    console.log();
-  }
-
-  //
-  // RELACIÓN TOPICS
-  //
-
-  console.log("\nTemas\n");
-
-  const booksWithTopics = await db.query.books.findMany({
-    with: {
-      topics: {
-        with: {
-          topic: true,
-        },
-      },
-    },
-  });
-
-  for (const book of booksWithTopics) {
-    console.log(book.title);
-
-    for (const topic of book.topics) {
-      console.log(`   • ${topic.topic.name}`);
-    }
-
-    console.log();
-  }
-
-  //
-  // RELACIÓN FORMATS
-  //
-
-  console.log("\nFormatos\n");
-
-  const booksWithFormats = await db.query.books.findMany({
-    with: {
-      formats: true,
-    },
-  });
-
-  for (const book of booksWithFormats) {
-    console.log(book.title);
-
-    for (const format of book.formats) {
-      console.log(`   • ${format.mime_type}`);
-    }
-
-    console.log();
-  }
-
-  //
-  // RELACIÓN FAVORITOS
-  //
-
-  console.log("\nUsuarios que lo tienen en favoritos\n");
-
-  const booksWithFavourites = await db.query.books.findMany({
-    with: {
-      favourites: {
-        with: {
-          user: true,
-        },
-      },
-    },
-  });
-
-  for (const book of booksWithFavourites) {
-    console.log(book.title);
-
-    for (const favourite of book.favourites) {
-      console.log(`   ★ ${favourite.user.username}`);
-    }
-
-    console.log();
-  }
-
-  //
-  // RELACIÓN DISCUSIONES
-  //
-
-  console.log("\nDiscusiones\n");
-
-  const booksWithDiscussions = await db.query.books.findMany({
-    with: {
-      discussions: {
-        with: {
-          user: true,
-        },
-      },
-    },
-  });
-
-  for (const book of booksWithDiscussions) {
-    console.log(book.title);
-
-    for (const discussion of book.discussions) {
-      console.log(`   • ${discussion.title} (${discussion.user?.username ?? "Unknown"})`);
-    }
-
-    console.log();
-  }
-
-  //
-  // ESTADÍSTICAS
-  //
-
-  console.log("\nResumen\n");
-
-  const booksSummary = await db.query.books.findMany({
-    with: {
-      agents: true,
-      genres: true,
-      favourites: true,
-      discussions: true,
-    },
-  });
-
-  for (const book of booksSummary) {
-    console.log(book.title);
-
-    console.log(`   Autores: ${book.agents.length}`);
-    console.log(`   Géneros: ${book.genres.length}`);
-    console.log(`   Favoritos: ${book.favourites.length}`);
-    console.log(`   Discusiones: ${book.discussions.length}`);
-    console.log();
-  }
-
-  console.log("✔ TEST BOOKS FINALIZADO\n");
+  console.log("\n✔ TEST BOOKS FINALIZADO\n");
 }

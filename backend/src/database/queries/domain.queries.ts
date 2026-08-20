@@ -1,6 +1,6 @@
 import { db } from "../db"
 import { domains, genres, books } from "../schema"
-import { type SearchableField, buildConditions} from "./search-engine"
+import { type PaginationParams, buildConditions, type SearchableField, applyPagination, applySorting } from "./search-engine";
 import { and } from "drizzle-orm"
 
 
@@ -30,8 +30,17 @@ const domainSearchFields: Record <string, SearchableField> = {
 }
 
 
- export async function searchDomains(filters: Record<string, unknown>) {
+ export async function searchDomains(
+    filters: Record<string, unknown>,
+    pagination: PaginationParams = {},
+    sort?: { by?: string; dir?: "asc" | "desc" } 
+) {
     const conditions = buildConditions(domainSearchFields, filters);
+
+    let query = db.select().from(domains).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+
+    query = applySorting(query, domainSearchFields, sort?.by, sort?.dir);
+    query = applyPagination(query, pagination);
     
-    return db.select().from(domains).where(conditions.length ? and(...conditions) : undefined);
- }
+    return query;
+}
