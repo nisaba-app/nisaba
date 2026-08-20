@@ -18,7 +18,7 @@
 
 import { and, eq, isNull, type SQL } from "drizzle-orm";
 import pLimit from "p-limit";
-import { db } from "../../database/db";
+import { db } from "../../../../database/db";
 import type { PgTable, PgTransaction, AnyPgColumn } from "drizzle-orm/pg-core";
 import type { InferInsertModel } from "drizzle-orm";
 import {
@@ -31,14 +31,14 @@ import {
   booksContributions,
   booksGenres,
   booksTopics,
-} from "../../database/schema";
+} from "../../../../database/schema";
 import type {
   Book,
   BookAgent,
   BookFormat,
   BookTopic,
   UpsertResult,
-} from "./dto/books.types";
+} from "../dto/books.types";
 
 type Tx = PgTransaction<any, any, any>;
 

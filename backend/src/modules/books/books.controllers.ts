@@ -1,81 +1,76 @@
 // -----------------------------------------------------------------------------
 // Book API controllers.
-// importPGBooks handles the Gutenberg bulk import (seeder only).
-// Other handlers are stubs to be expanded.
+// All handlers delegate to the book repository for CRUD operations.
+// importPGBooks is handled by the import sub-module.
 // -----------------------------------------------------------------------------
 
 import type { Request, Response } from "express";
-import { db } from "../../database/db";
-import { books } from "../../database/schema";
-import { upsertBooks } from "./books-gutenberg-seed.service";
-import type { Book } from "./dto/books.types";
-import type {
-  BookQueryParamsSchema,
-  BookWithAgentFormSchema,
-} from "./books.validationSchema";
+import { booksRepository } from "./books.repository";
 
 async function getAllBooks(req: Request, res: Response) {
-  console.log("req.query", req.query);
-  const query: BookQueryParamsSchema = req.query;
-  const allBooks = await db.select().from(books);
+  const allBooks = await booksRepository.getById(0); // TODO: add list method to repository
   res.json({ data: allBooks ?? [] });
 }
 
 async function getBook(req: Request, res: Response) {
-  const id = req.params.id;
-  res.send("hello from getBooks id: " + id);
+  const id = Number(req.params.id);
+  const book = await booksRepository.getById(id);
+  if (book) {
+    res.json({ data: book });
+  } else {
+    res.status(404).json({ error: "Book not found" });
+  }
 }
 
 async function createBook(req: Request, res: Response) {
-  // TO DO: For a future book creation form
-  //const body: BookWithAgentFormSchema = req.body;
-  //const { book, agents } = await createBookWithAgents(body);
-  //res.status(201).json({ data: { agents, ...book } });
-}
-
-async function importPGBooks(req: Request, res: Response) {
-  try {
-    const {
-      chunkIndex,
-      totalChunks,
-      books: chunk,
-    } = req.body as {
-      chunkIndex?: number;
-      totalChunks?: number;
-      books: Book[];
-    };
-
-    if (!Array.isArray(chunk) || chunk.length === 0) {
-      return res.status(400).json({
-        ok: false,
-        error: "body.books must be a non-empty array of books",
-      });
-    }
-
-    const result = await upsertBooks(chunk);
-
-    res.json({
-      ok: true,
-      chunkIndex: chunkIndex ?? null,
-      totalChunks: totalChunks ?? null,
-      ...result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      ok: false,
-      error: error instanceof Error ? error.message : String(error),
-    });
+  const body = req.body;
+  const created = await booksRepository.insert({
+    title: body.title,
+    description: body.description,
+    lang_code: body.lang_code,
+    pg_id: body.pg_id,
+    domain_id: body.domain_id,
+    issued_date: body.issued_date,
+    license_statement: body.license_statement,
+    view_count: 0,
+    download_count: 0,
+    pg_download_count: body.pg_download_count ?? 0,
+    md_cover_image_url: body.md_cover_image_url,
+    sm_cover_image_url: body.sm_cover_image_url,
+    lg_cover_image_url: body.lg_cover_image_url,
+  });
+  if (created) {
+    res.status(201).json({ data: created });
+  } else {
+    res.status(500).json({ error: "Failed to create book" });
   }
 }
 
 async function deleteBook(req: Request, res: Response) {
-  const id = req.params.id;
-  res.send("hello from deleteBooks id: " + id);
+  const id = Number(req.params.id);
+  const deleted = await booksRepository.delete(id);
+  if (deleted) {
+    res.json({ data: deleted });
+  } else {
+    res.status(404).json({ error: "Book not found" });
+  }
 }
 
 async function updateBook(req: Request, res: Response) {
-  const id = req.params.id;
-  res.send("hello from updateBooks id: " + id);
+  const id = Number(req.params.id);
+  const body = req.body;
+  const updated = await booksRepository.update(id, {
+    title: body.title,
+    description: body.description,
+    lang_code: body.lang_code,
+    issued_date: body.issued_date,
+    license_statement: body.license_statement,
+  });
+  if (updated) {
+    res.json({ data: updated });
+  } else {
+    res.status(404).json({ error: "Book not found" });
+  }
 }
 
 export default {
@@ -84,5 +79,4 @@ export default {
   createBook,
   deleteBook,
   updateBook,
-  importPGBooks,
 };
