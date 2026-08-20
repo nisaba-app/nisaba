@@ -1,30 +1,22 @@
 // -----------------------------------------------------------------------------
 // Book API routes.
-// POST /import is protected by the shared-secret middleware (seeder only).
-// Other routes are public CRUD endpoints (stubs for future expansion).
+// POST /import is handled by the import sub-module (mounted via compose).
+// Other routes are public CRUD endpoints.
 // -----------------------------------------------------------------------------
 
 import express, { type Request, type Response, type Router } from "express";
-import { requireImportKey } from "./middleware/require-import-key.middleware";
 import booksController from "./books.controllers";
-import {
-  BookQueryParamsSchema,
-  BookWithAgentFormSchema,
-} from "./books.validationSchema";
-import { validate } from "../../middleware/validate";
+import importRouter from "./import/import.routes";
 import { validateSession } from "../../middleware/authorization";
 
 const router: Router = express.Router();
 
-router.post("/import", requireImportKey, (req: Request, res: Response) =>
-  booksController.importPGBooks(req, res),
-);
+// Core CRUD routes (public or session-protected via validateSession below)
 
 // GET methods don't require session validation
 
 router.get(
   "/",
-  validate(BookQueryParamsSchema, "query"),
   booksController.getAllBooks,
 );
 
@@ -34,10 +26,14 @@ router.get("/:id", booksController.getBook);
 
 router.use(validateSession);
 
-router.post("/", validate(BookWithAgentFormSchema), booksController.createBook);
+router.post("/", booksController.createBook);
 
 router.delete("/:id", booksController.deleteBook);
 
 router.put("/:id", booksController.updateBook);
+
+// Import routes are composed from the import sub-module
+// These are mounted under /api/books, so import routes prefix accordingly
+router.use("/import", importRouter);
 
 export default router;
