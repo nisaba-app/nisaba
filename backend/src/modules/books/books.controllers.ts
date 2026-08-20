@@ -7,8 +7,9 @@
 import type { Request, Response } from "express";
 import { booksRepository } from "./books.repository";
 
+// TODO: Limit with pagination getAllBooks
 async function getAllBooks(req: Request, res: Response) {
-  const allBooks = await booksRepository.getById(0); // TODO: add list method to repository
+  const allBooks = await booksRepository.list();
   res.json({ data: allBooks ?? [] });
 }
 

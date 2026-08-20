@@ -15,6 +15,7 @@ const router: Router = express.Router();
 
 // GET methods don't require session validation
 
+// TODO: Limit with pagination getAllBooks
 router.get("/", booksController.getAllBooks);
 
 router.get("/:id", booksController.getBook);

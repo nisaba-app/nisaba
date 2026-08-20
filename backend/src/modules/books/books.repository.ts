@@ -76,6 +76,10 @@ export const booksRepository = {
     return row;
   },
 
+  async list(): Promise<booksSelect[]> {
+    return db.select().from(books);
+  },
+
   async upsertByPgId(values: booksInsert): Promise<booksSelect | undefined> {
     const [row] = await db
       .insert(books)
