@@ -15,10 +15,7 @@ const router: Router = express.Router();
 
 // GET methods don't require session validation
 
-router.get(
-  "/",
-  booksController.getAllBooks,
-);
+router.get("/", booksController.getAllBooks);
 
 router.get("/:id", booksController.getBook);
 
