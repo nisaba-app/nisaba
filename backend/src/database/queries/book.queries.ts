@@ -24,6 +24,8 @@ const bookSearchFields: Record<string, SearchableField> = {
     view_count_max: { type: "direct", column: books.view_count, operator: "lte"},
 
     download_count: { type: "direct", column: books.download_count, operator: "eq"},
+
+    pg_download_count: { type: "direct", column: books.pg_download_count, operator: "eq"},
     
     pg_download_count_min: { type: "direct", column: books.pg_download_count, operator: "gte"},
     pg_download_count_max: { type: "direct", column: books.pg_download_count, operator: "lte"},

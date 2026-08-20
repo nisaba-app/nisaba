@@ -33,8 +33,8 @@ async function main(...args: string[]) {
 
   printTitle("DRIZZLE DATABASE TEST SUITE");
   
-  await resetDatabase();
-  await seed();
+  //await resetDatabase();
+  //await seed();
 
   // Bucle que recorre los argumentso uno a uno mientras existan.
   for(const arg of args){

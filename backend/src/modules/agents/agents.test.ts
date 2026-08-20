@@ -6,7 +6,7 @@ export async function testAgents() {
   console.log("             TEST AGENTS");
   console.log("========================================");
 
-
+/*
   // Caso 1: sin filtros -> todos los agentes
   const allAgents = await searchAgents({});
   console.log(`\nSin filtros: ${allAgents.length} resultados`);
@@ -22,12 +22,13 @@ export async function testAgents() {
   console.log(`\nAgentes relacionados con libro "regenta": ${byBook.length} resultados`);
   console.table(byBook);
 
-  console.log("\n✔ TEST AGENTS FINALIZADO\n");
+  console.log("\n✔ TEST AGENTS FINALIZADO\n");*/
+
 
   // Caso 4: por el género de un libro relacionado (salto)
-  const byGenre = await searchAgents({ genres: "Drama", name: "leopoldo", books_name: "hijo" });
-  console.log(`\nAgentes relacionados el género "Drama": ${byGenre.length} resultados`);
-  console.table(byGenre);
+  const byALot = await searchAgents({ domain: "fiction", genres: "poetry", topic: "England", date_start_before: "1863", date_end_after: "1850" }, {page: 1, pageSize: 100}, {by: "death_date" , dir: "asc"});
+  console.log(`\nAgentes relacionados el género "Drama": ${byALot.length} resultados`);
+  console.log(byALot);
 
   console.log("\n✔ TEST AGENTS FINALIZADO\n");
 
