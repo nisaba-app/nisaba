@@ -20,6 +20,8 @@ router.get("/", booksController.getAllBooks);
 
 router.get("/:id", booksController.getBook);
 
+router.use("/import", importRouter);
+
 // POST, DELETE and PUT methods require session validation
 
 router.use(validateSession);
@@ -29,9 +31,5 @@ router.post("/", booksController.createBook);
 router.delete("/:id", booksController.deleteBook);
 
 router.put("/:id", booksController.updateBook);
-
-// Import routes are composed from the import sub-module
-// These are mounted under /api/books, so import routes prefix accordingly
-router.use("/import", importRouter);
 
 export default router;
