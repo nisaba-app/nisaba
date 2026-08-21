@@ -117,16 +117,32 @@ export function applyPagination<T extends { limit: Function; offset: Function }>
 // Función para ordenar la salida de datos.
 
 export function applySorting<T extends { orderBy: Function }>(
-    query: T,                                                       
-    fieldsMap: Record<string, SearchableField>,
+    query: T,
+    sortableFields: Record<string, PgColumn>,
     sortBy?: string,
     sortDir: "asc" | "desc" = "asc"
 ): T {
     if (!sortBy) return query;
 
-    const field = fieldsMap[sortBy];
+    const column = sortableFields[sortBy];
+    if (!column) return query;
 
-    if( !field || field.type != "direct") return query;  // No tiene sentido ordenar campos que no sean directos, ya que, como ordenas en caso de relaciones "one to many" o "many to many"
+    return query.orderBy(sortDir === "desc" ? desc(column) : asc(column));
+}
 
-    return query.orderBy(sortDir === "desc" ? desc(field.column) : asc(field.column));
+
+// Función para que la base de datos sepa correctamente que columna escoger en base a SearchFields.
+
+export function getSortableColumns(fieldsMap: Record<string, SearchableField>): Record<string, PgColumn> {
+
+    const sortable: Record<string, PgColumn> = {};
+
+    for (const key in fieldsMap) {
+        const field = fieldsMap[key];
+        if (field.type === "direct") {
+            sortable[key] = field.column;
+        }
+    }
+
+    return sortable;
 }

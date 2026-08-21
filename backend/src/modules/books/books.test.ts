@@ -13,7 +13,7 @@ export async function testBooks() {
   console.log(allBooks);
 
   // Caso 2: por título parcial
-  const byTitle = await searchBooks({ title: "Divine", lang_code: "en" }, {}, { by: "pg_download_count", dir: "desc"} );
+  const byTitle = await searchBooks({ title: "Divine", langCode: "en" }, {}, { by: "pg_download_count", dir: "desc"} );
   console.log(`\nPor descargas en pg": ${byTitle.length} resultados`);
   console.log(byTitle);
 

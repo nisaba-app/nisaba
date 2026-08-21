@@ -50,22 +50,24 @@ export async function seed() {
 
   const Users: userInsert[] = [
     {
-      id: 1,
-      full_name: "Leopoldo Alas Clarín",
-      username: "Leopoldo",
+      id: "1",
+      fullName: "Leopoldo Alas Clarín",
+      name: "Leopoldo",
       email: "Leopoldo@gmail.com",
+      emailVerified: true,
       role: "agent",
-      created_at: new Date("2015-01-01T00:00:00Z"),
-      updated_at: new Date("2025-01-01T00:00:00Z"),
+      createdAt: new Date("2015-01-01T00:00:00Z"),
+      updatedAt: new Date("2025-01-01T00:00:00Z"),
     },
     {
-      id: 2,
-      full_name: "Benito Pérez Galdos",
-      username: "Benito",
+      id: "2",
+      fullName: "Benito Pérez Galdos",
+      name: "Benito",
       email: "Benito@gmail.com",
+      emailVerified: true,
       role: "agent",
-      created_at: new Date("2015-01-01T00:00:00Z"),
-      updated_at: new Date("2025-01-01T00:00:00Z"),
+      createdAt: new Date("2015-01-01T00:00:00Z"),
+      updatedAt: new Date("2025-01-01T00:00:00Z"),
     },
   ];
 
@@ -81,20 +83,20 @@ export async function seed() {
     {
       name: "Leopoldo",
       bio: "Escritor generacion del 98",
-      id: leopoldo.id,
-      pg_id: 1,
-      birth_date: "1852-04-25",
-      death_date: "1901-06-13",
-      created_at: new Date("2015-01-01T00:00:00Z"),
+      id: Number(leopoldo.id),
+      pgId: 1,
+      birthDate: 1852,
+      deathDate: 1901,
+      createdAt: new Date("2015-01-01T00:00:00Z"),
     },
     {
       name: "Benito",
       bio: "Escritor español",
-      id: benito.id,
-      pg_id: 2,
-      birth_date: "1843-02-10",
-      death_date: "1920-01-04",
-      created_at: new Date("2015-01-01T00:00:00Z"),
+      id: Number(benito.id),
+      pgId: 2,
+      birthDate: 1843,
+      deathDate: 1920,
+      createdAt: new Date("2015-01-01T00:00:00Z"),
     },
   ];
   const [agent_Leopoldo, agent_Benito] = await db
@@ -131,25 +133,25 @@ export async function seed() {
       title: "La Regenta",
       description:
         "Obra fundamental de la narrativa española, La Regenta constituye una novela de una modernidad deslumbrante y de lectura inagotable.",
-      lang_code: "epub",
-      domain_id: literatura.id,
-      license_statement: "La Regenta",
+      langCode: "epub",
+      domainId: literatura.id,
+      licenseStatement: "La Regenta",
     },
     {
       title: "Su único hijo",
       description:
         "En una triste y aburrida ciudad de provincias española, un hombre débil y sin fortuna, Bonifacio Reyes, vive sometido a la voluntad de su mujer, Emma, que lo tiraniza.",
-      lang_code: "epub",
-      domain_id: literatura.id,
-      license_statement: "Su único hijo",
+      langCode: "epub",
+      domainId: literatura.id,
+      licenseStatement: "Su único hijo",
     },
     {
       title: "Episodios nacionales",
       description:
         "Las memorias de Gabriel Araceli, héroe de la Independencia, nos permiten zambullirnos en los primeros años del siglo XIX y presenciar desde la primera fila uno de los períodos más dramáticos y apasionantes de nuestra historia.",
-      lang_code: "epub",
-      domain_id: literatura.id,
-      license_statement: "Episodios Nacionales",
+      langCode: "epub",
+      domainId: literatura.id,
+      licenseStatement: "Episodios Nacionales",
     },
   ];
   const [regenta, hijo, episodios] = await db
@@ -163,18 +165,18 @@ export async function seed() {
 
   const agentBooks: booksContributionsInsert[] = [
     {
-      agent_id: agent_Leopoldo.id,
-      book_id: regenta.id,
+      agentId: agent_Leopoldo.id,
+      bookId: regenta.id,
       role: "libro",
     },
     {
-      agent_id: agent_Leopoldo.id,
-      book_id: hijo.id,
+      agentId: agent_Leopoldo.id,
+      bookId: hijo.id,
       role: "libro",
     },
     {
-      agent_id: agent_Benito.id,
-      book_id: episodios.id,
+      agentId: agent_Benito.id,
+      bookId: episodios.id,
       role: "libro",
     },
   ];
@@ -188,11 +190,11 @@ export async function seed() {
   const Genres: genreInsert[] = [
     {
       name: "Novela histórica",
-      domain_id: literatura.id,
+      domainId: literatura.id,
     },
     {
       name: "Drama",
-      domain_id: literatura.id,
+      domainId: literatura.id,
     },
   ];
   const [novela, drama] = await db.insert(genres).values(Genres).returning();
@@ -203,16 +205,16 @@ export async function seed() {
 
   const genresBook: booksGenresInsert[] = [
     {
-      book_id: regenta.id,
-      genre_id: drama.id,
+      bookId: regenta.id,
+      genreId: drama.id,
     },
     {
-      book_id: hijo.id,
-      genre_id: drama.id,
+      bookId: hijo.id,
+      genreId: drama.id,
     },
     {
-      book_id: episodios.id,
-      genre_id: novela.id,
+      bookId: episodios.id,
+      genreId: novela.id,
     },
   ];
   await db.insert(booksGenres).values(genresBook);
@@ -222,16 +224,16 @@ export async function seed() {
   /*************************************************************************/
   const Favourites: favouritesInsert[] = [
     {
-      user_id: leopoldo.id,
-      book_id: regenta.id,
+      userId: leopoldo.id,
+      bookId: regenta.id,
     },
     {
-      user_id: leopoldo.id,
-      book_id: episodios.id,
+      userId: leopoldo.id,
+      bookId: episodios.id,
     },
     {
-      user_id: benito.id,
-      book_id: hijo.id,
+      userId: benito.id,
+      bookId: hijo.id,
     },
   ];
 
@@ -243,13 +245,13 @@ export async function seed() {
   const Discussions: discussionInsert[] = [
     {
       title: "¿Qué os ha parecido La Regenta?",
-      id: leopoldo.id,
-      book_id: regenta.id,
+      id: Number(leopoldo.id),
+      bookId: regenta.id,
     },
     {
       title: "Opiniones sobre Episodios Nacionales",
-      id: benito.id,
-      book_id: episodios.id,
+      id: Number(benito.id),
+      bookId: episodios.id,
     },
   ];
 
@@ -266,18 +268,18 @@ export async function seed() {
     .insert(comments)
     .values([
       {
-        discussion_id: discRegenta.id, 
-        user_id: leopoldo.id,
-        parent_id: null,
+        discussionId: discRegenta.id,
+        userId: leopoldo.id,
+        parentId: null,
         content: "Me encanta el personaje de Ana Ozores.",
-        created_at: new Date("2015-01-01T00:00:00Z"),
+        createdAt: new Date("2015-01-01T00:00:00Z"),
       },
       {
-        discussion_id: discEpisodios.id,
-        user_id: benito.id,
-        parent_id: null,
+        discussionId: discEpisodios.id,
+        userId: benito.id,
+        parentId: null,
         content: "Es una novela adelantada a su época",
-        created_at: new Date("2015-01-01T00:00:00Z"),
+        createdAt: new Date("2015-01-01T00:00:00Z"),
       },
     ])
     .returning();
@@ -286,22 +288,22 @@ export async function seed() {
     .insert(comments)
     .values([
       {
-        discussion_id: discRegenta.id,
-        user_id: benito.id,
-        parent_id: comentario1.id,
+        discussionId: discRegenta.id,
+        userId: benito.id,
+        parentId: comentario1.id,
         content: "Totalmente de acuerdo contigo.",
-        created_at: new Date("2015-01-01T00:00:00Z"),
+        createdAt: new Date("2015-01-01T00:00:00Z"),
       },
     ])
     .returning();
 
   await db.insert(comments).values([
     {
-      discussion_id: discRegenta.id,
-      user_id: leopoldo.id,
-      parent_id: respuesta1.id,
+      discussionId: discRegenta.id,
+      userId: leopoldo.id,
+      parentId: respuesta1.id,
       content: "¡Me alegra que pensemos igual!",
-      created_at: new Date("2015-01-01T00:00:00Z"),
+      createdAt: new Date("2015-01-01T00:00:00Z"),
     },
   ]);
 }

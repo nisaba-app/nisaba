@@ -6,14 +6,14 @@ import { pgTable, integer } from "drizzle-orm/pg-core";
 export const booksTopics = pgTable(
   "books_topics",
   {
-    book_id: integer()
+    bookId: integer("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
-    topic_id: integer()
+    topicId: integer("topic_id")
       .notNull()
       .references(() => topics.id, { onDelete: "cascade" }),
   },
-  (table) => [primaryKey({ columns: [table.book_id, table.topic_id] })],
+  (table) => [primaryKey({ columns: [table.bookId, table.topicId] })],
 );
 
 export type booksTopicsInsert = typeof booksTopics.$inferInsert;

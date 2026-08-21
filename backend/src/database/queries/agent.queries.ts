@@ -14,6 +14,7 @@ import {
 import {
   type SearchableField,
   buildConditions,
+  getSortableColumns,
   type PaginationParams,
   applySorting,
   applyPagination,
@@ -33,62 +34,72 @@ const agentSearchFields: Record<string, SearchableField> = {
 
   id: { type: "direct", column: agents.id, operator: "eq" },
 
-  pg_id: { type: "direct", column: agents.pg_id, operator: "eq" },
+  pgId: { type: "direct", column: agents.pgId, operator: "eq" },
 
-  user_id: { type: "direct", column: agents.user_id, operator: "eq" },
+  userId: { type: "direct", column: agents.userId, operator: "eq" },
 
-  date_start_after: {
+  birthDate: { type: "direct", column: agents.birthDate, operator: "eq"},
+
+  deathDate: { type: "direct", column: agents.deathDate, operator: "eq"},
+
+  externaUrls: { type: "direct", column: agents.externaUrls, operator: "eq"},
+
+  createdAt: { type: "direct", column: agents.createdAt, operator: "eq"},
+
+  updatedAt: { type: "direct", column: agents.updatedAt, operator: "eq"},
+
+  dateStartAfter: {
     type: "direct",
-    column: agents.birth_date,
+    column: agents.birthDate,
     operator: "gte",
   },
-  date_start_before: {
+  dateStartBefore: {
     type: "direct",
-    column: agents.birth_date,
+    column: agents.birthDate,
     operator: "lte",
   },
 
-  date_end_before: {
+  dateEndBefore: {
     type: "direct",
-    column: agents.death_date,
+    column: agents.deathDate,
     operator: "lte",
   },
-  date_end_after: {
+  dateEndAfter: {
     type: "direct",
-    column: agents.death_date,
+    column: agents.deathDate,
     operator: "gte",
   },
 
-  created_at_min: {
+  createdAtMin: {
     type: "direct",
-    column: agents.created_at,
+    column: agents.createdAt,
     operator: "gte",
   },
-  created_at_max: {
+  createdAtMax: {
     type: "direct",
-    column: agents.created_at,
+    column: agents.createdAt,
     operator: "lte",
   },
 
-  updated_at_min: {
+  updatedAtMin: {
     type: "direct",
-    column: agents.updated_at,
+    column: agents.updatedAt,
     operator: "gte",
   },
-  updated_at_max: {
+  updatedAtMax: {
     type: "direct",
-    column: agents.updated_at,
+    column: agents.updatedAt,
     operator: "lte",
   },
 
-  books_name: {
+  booksTitle: {
     type: "relation",
     path: [
       {
         table: booksContributions,
-        on: [agents.id, booksContributions.agent_id],
+        on: [agents.id, booksContributions.agentId],
       },
-      { table: books, on: [booksContributions.book_id, books.id] },
+      { table: books, on: [booksContributions.bookId, books.id] },
     ],
     column: books.title,
     operator: "ilike",
@@ -98,11 +109,11 @@ const agentSearchFields: Record<string, SearchableField> = {
     path: [
       {
         table: booksContributions,
-        on: [agents.id, booksContributions.agent_id],
+        on: [agents.id, booksContributions.agentId],
       },
-      { table: books, on: [booksContributions.book_id, books.id] },
-      { table: booksGenres, on: [books.id, booksGenres.book_id] },
-      { table: genres, on: [booksGenres.genre_id, genres.id] },
+      { table: books, on: [booksContributions.bookId, books.id] },
+      { table: booksGenres, on: [books.id, booksGenres.bookId] },
+      { table: genres, on: [booksGenres.genreId, genres.id] },
     ],
     column: genres.name,
     operator: "ilike",
@@ -113,10 +124,10 @@ const agentSearchFields: Record<string, SearchableField> = {
     path: [
       {
         table: booksContributions,
-        on: [agents.id, booksContributions.agent_id],
+        on: [agents.id, booksContributions.agentId],
       },
-      { table: books, on: [booksContributions.book_id, books.id] },
-      { table: domains, on: [books.domain_id, domains.id] },
+      { table: books, on: [booksContributions.bookId, books.id] },
+      { table: domains, on: [books.domainId, domains.id] },
     ],
     column: domains.name,
     operator: "ilike",
@@ -124,13 +135,13 @@ const agentSearchFields: Record<string, SearchableField> = {
 
   discussions: {
     type: "relation",
-    path: [{ table: discussion, on: [agents.user_id, discussion.user_id] }],
+    path: [{ table: discussion, on: [agents.userId, discussion.userId] }],
     column: discussion.title,
     operator: "ilike",
   },
   comments: {
     type: "relation",
-    path: [{ table: comments, on: [agents.user_id, comments.user_id] }],
+    path: [{ table: comments, on: [agents.userId, comments.userId] }],
     column: comments.content,
     operator: "ilike",
   },
@@ -139,31 +150,29 @@ const agentSearchFields: Record<string, SearchableField> = {
     path: [
       {
         table: booksContributions,
-        on: [agents.id, booksContributions.agent_id],
+        on: [agents.id, booksContributions.agentId],
       },
-      { table: books, on: [booksContributions.book_id, books.id] },
-      { table: booksTopics, on: [books.id, booksTopics.book_id] },
-      { table: topics, on: [booksTopics.topic_id, topics.id] },
+      { table: books, on: [booksContributions.bookId, books.id] },
+      { table: booksTopics, on: [books.id, booksTopics.bookId] },
+      { table: topics, on: [booksTopics.topicId, topics.id] },
     ],
     column: topics.name,
     operator: "ilike",
   },
 };
 
+
 export async function searchAgents(
   filters: Record<string, unknown>,
   pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: "asc" | "desc" },
+  sort?: { by?: string; dir?: "asc" | "desc" }
 ) {
   const conditions = buildConditions(agentSearchFields, filters);
+  const agentSortableFields = getSortableColumns(agentSearchFields);
 
-  let query = db
-    .select()
-    .from(agents)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .$dynamic();
+  let query = db.select().from(agents).where(conditions.length ? and(...conditions) : undefined).$dynamic();
 
-  query = applySorting(query, agentSearchFields, sort?.by, sort?.dir);
+  query = applySorting(query, agentSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);
 
   return query;

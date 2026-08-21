@@ -11,21 +11,21 @@ import { sql } from "drizzle-orm";
 
 export const comments = pgTable("comments", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),
-  user_id: text("user_id").references(() => users.id, {
+  userId: text("user_id").references(() => users.id, {
     onDelete: "set null",
   }),
-  discussion_id: integer()
+  discussionId: integer("discussion_id")
     .notNull()
     .references(() => discussion.id, { onDelete: "cascade" }),
   //Para poder referenciarse una tabla así misma Drizzle necesita que el tipo de retorno esté anotado.
-  parent_id: integer("parent_id").references((): AnyPgColumn => comments.id, {
+  parentId: integer("parent_id").references((): AnyPgColumn => comments.id, {
     onDelete: "set null",
   }),
   content: text().notNull(),
-  created_at: timestamp({ withTimezone: true })
+  createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`), // Dejamos que SQL rellene la hora del mensaje.
-  updated_at: timestamp({ withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
 });
 
 export type commentInsert = typeof comments.$inferInsert;

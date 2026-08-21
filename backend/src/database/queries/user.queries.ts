@@ -1,74 +1,83 @@
-import { db } from "../db"
-import { favourites, users, books, discussion, comments, agents } from "../schema"
-import { type PaginationParams, buildConditions, type SearchableField, applyPagination, applySorting } from "./search-engine";
+import { db } from "../db";
+import {
+  favourites,
+  users,
+  books,
+  discussion,
+  comments,
+  agents,
+} from "../schema";
+import {
+  type PaginationParams,
+  buildConditions,
+  type SearchableField,
+  getSortableColumns,
+  applyPagination,
+  applySorting,
+} from "./search-engine";
 import { and } from "drizzle-orm";
 
 const userSearchFields: Record<string, SearchableField> = {
-    id: {type: "direct", column: users.id, operator: "eq"},
+  id: { type: "direct", column: users.id, operator: "eq" },
 
-    full_name: {type: "direct", column: users.full_name, operator: "ilike"},
-   
-    username: {type: "direct", column: users.name, operator: "ilike"},
+  fullName: { type: "direct", column: users.fullName, operator: "ilike" },
 
-    email: {type: "direct", column: users.email, operator: "eq"},
+  username: { type: "direct", column: users.name, operator: "ilike" },
 
-    role: {type: "direct", column: users.role, operator: "eq"},
-    
-    created_at_min: { type: "direct", column: users.createdAt, operator: "gte"},
-    created_at_max: { type: "direct", column: users.createdAt, operator: "lte"},
+  email: { type: "direct", column: users.email, operator: "eq" },
 
-    updated_at_min: { type: "direct", column: users.updatedAt, operator: "gte"},
-    updated_at_max: { type: "direct", column: users.updatedAt, operator: "lte"},
+  role: { type: "direct", column: users.role, operator: "eq" },
 
-    agents: {
-      type: "relation",
-      path: [
-        { table: agents, on: [users.id, agents.user_id] },
-      ],
-      column: agents.name,
-      operator: "ilike",
-    },
+  created_at_min: { type: "direct", column: users.createdAt, operator: "gte" },
+  created_at_max: { type: "direct", column: users.createdAt, operator: "lte" },
 
-    favourites_books: {
-      type: "relation",
-      path: [
-        { table: favourites, on: [users.id, favourites.user_id] },
-        { table: books, on: [favourites.book_id, books.id] },
-      ],
-      column: books.title,
-      operator: "ilike",
-    },
-    
-    discussions: {
-      type: "relation",
-      path: [
-        { table: discussion, on: [users.id, discussion.user_id] },
-      ],
-      column: discussion.title,
-      operator: "ilike",
-    },
-    
-    comments: {
-      type: "relation",
-      path: [
-        { table: comments, on: [users.id, comments.user_id] },
-      ],
-      column: comments.content,
-      operator: "ilike",
-    },
-}
+  updated_at_min: { type: "direct", column: users.updatedAt, operator: "gte" },
+  updated_at_max: { type: "direct", column: users.updatedAt, operator: "lte" },
+
+  agents: {
+    type: "relation",
+    path: [{ table: agents, on: [users.id, agents.userId] }],
+    column: agents.name,
+    operator: "ilike",
+  },
+
+  favouritesBooks: {
+    type: "relation",
+    path: [
+      { table: favourites, on: [users.id, favourites.userId] },
+      { table: books, on: [favourites.bookId, books.id] },
+    ],
+    column: books.title,
+    operator: "ilike",
+  },
+
+  discussions: {
+    type: "relation",
+    path: [{ table: discussion, on: [users.id, discussion.userId] }],
+    column: discussion.title,
+    operator: "ilike",
+  },
+
+  comments: {
+    type: "relation",
+    path: [{ table: comments, on: [users.id, comments.userId] }],
+    column: comments.content,
+    operator: "ilike",
+  },
+};
 
 export async function searchUsers(
-    filters: Record<string, unknown>,
-    pagination: PaginationParams = {},
-    sort?: { by?: string; dir?: "asc" | "desc" } 
+  filters: Record<string, unknown>,
+  pagination: PaginationParams = {},
+  sort?: { by?: string; dir?: "asc" | "desc" },
 ) {
-    const conditions = buildConditions(userSearchFields, filters);
+  const conditions = buildConditions(userSearchFields, filters);
+  const userSortableFields = getSortableColumns(userSearchFields);
 
-    let query = db.select().from(users).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db.select().from(users).where(conditions.length ? and(...conditions) : undefined).$dynamic();
 
-    query = applySorting(query, userSearchFields, sort?.by, sort?.dir);
-    query = applyPagination(query, pagination);
-    
-    return query;
+  query = applySorting(query, userSortableFields, sort?.by, sort?.dir);
+  query = applyPagination(query, pagination);
+
+  return query;
 }

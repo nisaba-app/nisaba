@@ -6,14 +6,14 @@ import { genres } from "./genres.ts";
 export const booksGenres = pgTable(
   "books_genres",
   {
-    book_id: integer()
+    bookId: integer("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
-    genre_id: integer()
+    genreId: integer("genre_id")
       .notNull()
       .references(() => genres.id, { onDelete: "cascade" }),
   },
-  (table) => [primaryKey({ columns: [table.book_id, table.genre_id] })],
+  (table) => [primaryKey({ columns: [table.bookId, table.genreId] })],
 );
 
 export type booksGenresInsert = typeof booksGenres.$inferInsert;

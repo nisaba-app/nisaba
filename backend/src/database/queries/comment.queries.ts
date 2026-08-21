@@ -1,77 +1,100 @@
-import { db } from "../db"
-import { comments, users, agents, discussion, books } from "../schema"
-import { type PaginationParams, buildConditions, type SearchableField, applyPagination, applySorting } from "./search-engine";
+import { db } from "../db";
+import { comments, users, agents, discussion, books } from "../schema";
+import {
+  type PaginationParams,
+  buildConditions,
+  getSortableColumns,
+  type SearchableField,
+  applyPagination,
+  applySorting,
+} from "./search-engine";
 import { and } from "drizzle-orm";
 
 const commentsSearchFields: Record<string, SearchableField> = {
+  id: { type: "direct", column: comments.id, operator: "eq" },
 
-    id: { type: "direct", column: comments.id, operator: "eq" },
+  userId: { type: "direct", column: comments.userId, operator: "eq" },
 
-    user_id: { type: "direct", column: comments.user_id, operator: "eq" },
+  discussionId: {
+    type: "direct",
+    column: comments.discussionId,
+    operator: "eq",
+  },
 
-    discussion_id: { type: "direct", column: comments.discussion_id, operator: "eq" },
+  parentId: { type: "direct", column: comments.parentId, operator: "eq" },
 
-    parent_id: { type: "direct", column: comments.parent_id, operator: "eq" },
+  content: { type: "direct", column: comments.content, operator: "ilike" },
 
-    content: { type: "direct", column: comments.content, operator: "ilike"},
+  createdAtMin: {
+    type: "direct",
+    column: comments.createdAt,
+    operator: "gte",
+  },
+  createdAtMax: {
+    type: "direct",
+    column: comments.createdAt,
+    operator: "lte",
+  },
 
-    created_at_min: { type: "direct", column: comments.created_at, operator: "gte"},
-    created_at_max: { type: "direct", column: comments.created_at, operator: "lte"},
+  updatedAtMin: {
+    type: "direct",
+    column: comments.updatedAt,
+    operator: "gte",
+  },
+  updatedAtMax: {
+    type: "direct",
+    column: comments.updatedAt,
+    operator: "lte",
+  },
 
-    updated_at_min: { type: "direct", column: comments.updated_at, operator: "gte"},
-    updated_at_max: { type: "direct", column: comments.updated_at, operator: "lte"},
+  users: {
+    type: "relation",
+    path: [{ table: users, on: [comments.userId, users.id] }],
+    column: users.name,
+    operator: "ilike",
+  },
 
-    users: {
-        type: "relation",
-        path: [
-            { table: users, on: [ comments.user_id, users.id] },
-        ],
-        column: users.name,
-        operator: "ilike",
-    },
+  agents: {
+    type: "relation",
+    path: [
+      { table: users, on: [comments.userId, users.id] },
+      { table: agents, on: [users.id, agents.userId] },
+    ],
+    column: agents.name,
+    operator: "ilike",
+  },
 
-    agents: {
-        type: "relation",
-        path: [
-            { table: users, on: [ comments.user_id, users.id] },
-            { table: agents, on: [ users.id, agents.user_id] },
-        ],
-        column: agents.name,
-        operator: "ilike",
-    },
+  discussion: {
+    type: "relation",
+    path: [{ table: discussion, on: [comments.discussionId, discussion.id] }],
+    column: discussion.title,
+    operator: "ilike",
+  },
 
-    discussion: {
-        type: "relation",
-        path: [
-            { table: discussion, on: [comments.discussion_id, discussion.id] },
-        ],
-        column: discussion.title,
-        operator: "ilike",
-    },
+  book_title: {
+    type: "relation",
+    path: [
+      { table: discussion, on: [comments.discussionId, discussion.id] },
+      { table: books, on: [discussion.bookId, books.id] },
+    ],
+    column: books.title,
+    operator: "ilike",
+  },
+};
 
-    book_title: {
-        type: "relation",
-        path: [
-            { table: discussion, on: [comments.discussion_id, discussion.id] },
-            { table: books, on: [discussion.book_id, books.id] },
-        ],
-        column: books.title,
-        operator: "ilike",
-    },
-
-}
-
- export async function searchComments(
-    filters: Record<string, unknown>,
-    pagination: PaginationParams = {},
-    sort?: { by?: string; dir?: "asc" | "desc" } 
+export async function searchComments(
+  filters: Record<string, unknown>,
+  pagination: PaginationParams = {},
+  sort?: { by?: string; dir?: "asc" | "desc" },
 ) {
-    const conditions = buildConditions(commentsSearchFields, filters);
+  const conditions = buildConditions(commentsSearchFields, filters);
+  const commentSortableFields = getSortableColumns(commentsSearchFields);
 
-    let query = db.select().from(comments).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db.select().from(comments).where(conditions.length ? and(...conditions) : undefined).$dynamic();
 
-    query = applySorting(query, commentsSearchFields, sort?.by, sort?.dir);
-    query = applyPagination(query, pagination);
-    
-    return query;
+  query = applySorting(query, commentSortableFields, sort?.by, sort?.dir);
+  query = applyPagination(query, pagination);
+
+  return query;
 }
+

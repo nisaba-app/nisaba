@@ -6,16 +6,16 @@ import { books } from "./books.ts";
 export const booksContributions = pgTable(
   "books_contributions",
   {
-    agent_id: integer()
+    agentId: integer("agent_id")
       .notNull()
       .references(() => agents.id, { onDelete: "cascade" }),
-    book_id: integer()
+    bookId: integer("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
     role: varchar({ length: 255 }).notNull(),
   },
   (table) => [
-    primaryKey({ columns: [table.book_id, table.agent_id, table.role] }),
+    primaryKey({ columns: [table.bookId, table.agentId, table.role] }),
   ],
 );
 

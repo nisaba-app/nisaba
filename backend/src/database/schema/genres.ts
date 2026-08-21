@@ -3,7 +3,7 @@ import { domains } from "./domains.ts";
 
 export const genres = pgTable("genres", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),
-  domain_id: integer()
+  domainId: integer("domain_id")
     .notNull()
     .references(() => domains.id, { onDelete: "restrict" }),
   name: varchar({ length: 255 }).notNull().unique(),
