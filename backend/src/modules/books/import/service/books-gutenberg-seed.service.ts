@@ -18,7 +18,7 @@
 
 import { and, eq, isNull, type SQL } from "drizzle-orm";
 import pLimit from "p-limit";
-import { db } from "../../../../database/db";
+import { db } from "@/database/db";
 import type { PgTable, PgTransaction, AnyPgColumn } from "drizzle-orm/pg-core";
 import type { InferInsertModel } from "drizzle-orm";
 import {
@@ -31,7 +31,7 @@ import {
   booksContributions,
   booksGenres,
   booksTopics,
-} from "../../../../database/schema";
+} from "@/database/schema";
 import type {
   Book,
   BookAgent,
@@ -115,12 +115,12 @@ async function getOrCreate<T extends TableWithId>(
 // Child rows are fully re-synced per book so re-imports never accumulate
 // stale formats/contributions/taxonomy links.
 async function deleteChildRows(tx: Tx, bookId: number): Promise<void> {
-  await tx.delete(formats).where(eq(formats.book_id, bookId));
+  await tx.delete(formats).where(eq(formats.bookId, bookId));
   await tx
     .delete(booksContributions)
-    .where(eq(booksContributions.book_id, bookId));
-  await tx.delete(booksGenres).where(eq(booksGenres.book_id, bookId));
-  await tx.delete(booksTopics).where(eq(booksTopics.book_id, bookId));
+    .where(eq(booksContributions.bookId, bookId));
+  await tx.delete(booksGenres).where(eq(booksGenres.bookId, bookId));
+  await tx.delete(booksTopics).where(eq(booksTopics.bookId, bookId));
 }
 
 async function insertContributions(
@@ -132,27 +132,27 @@ async function insertContributions(
   for (const agent of sortedAgents) {
     const agentId = await getOrCreate(tx, {
       table: agents,
-      lookup: eq(agents.pg_id, agent.pg_id),
+      lookup: eq(agents.pgId, agent.pg_id),
       values: {
         name: agent.name,
         aliases: agent.aliases ?? [],
-        external_urls: agent.external_urls ?? [],
-        birth_date: agent.birth_date,
-        death_date: agent.death_date,
-        pg_id: agent.pg_id,
+        externalUrls: agent.external_urls ?? [],
+        birthDate: agent.birth_date,
+        deathDate: agent.death_date,
+        pgId: agent.pg_id,
       },
-      conflictTarget: agents.pg_id,
+      conflictTarget: agents.pgId,
       update: {
         name: agent.name,
         aliases: agent.aliases ?? [],
-        external_urls: agent.external_urls ?? [],
-        birth_date: agent.birth_date,
-        death_date: agent.death_date,
+        externalUrls: agent.external_urls ?? [],
+        birthDate: agent.birth_date,
+        deathDate: agent.death_date,
       },
     });
     await tx
       .insert(booksContributions)
-      .values({ book_id: bookId, agent_id: agentId, role: agent.role })
+      .values({ bookId: bookId, agentId: agentId, role: agent.role })
       .onConflictDoNothing();
   }
 }
@@ -166,9 +166,9 @@ async function insertFormats(
     await tx
       .insert(formats)
       .values({
-        book_id: bookId,
-        mime_type: format.mime_type,
-        file_url: format.file_url,
+        bookId: bookId,
+        mimeType: format.mime_type,
+        fileUrl: format.file_url,
       })
       .onConflictDoNothing();
   }
@@ -184,12 +184,12 @@ async function insertGenres(
     const genreId = await getOrCreate(tx, {
       table: genres,
       lookup: eq(genres.name, genreName),
-      values: { name: genreName, domain_id: domainId },
+      values: { name: genreName, domainId: domainId },
       conflictTarget: genres.name,
     });
     await tx
       .insert(booksGenres)
-      .values({ book_id: bookId, genre_id: genreId })
+      .values({ bookId: bookId, genreId: genreId })
       .onConflictDoNothing();
   }
 }
@@ -202,25 +202,25 @@ async function insertTopics(
   for (const topic of bookTopics) {
     const topicId = await getOrCreate(tx, {
       table: topics,
-      lookup: and(eq(topics.name, topic.heading), isNull(topics.parent_id)),
-      values: { name: topic.heading, parent_id: null },
-      conflictTarget: [topics.name, topics.parent_id],
+      lookup: and(eq(topics.name, topic.heading), isNull(topics.parentId)),
+      values: { name: topic.heading, parentId: null },
+      conflictTarget: [topics.name, topics.parentId],
     });
     await tx
       .insert(booksTopics)
-      .values({ book_id: bookId, topic_id: topicId })
+      .values({ bookId: bookId, topicId: topicId })
       .onConflictDoNothing();
 
     for (const subtopic of topic.subtopics ?? []) {
       const subtopicId = await getOrCreate(tx, {
         table: topics,
-        lookup: and(eq(topics.name, subtopic), eq(topics.parent_id, topicId)),
-        values: { name: subtopic, parent_id: topicId },
-        conflictTarget: [topics.name, topics.parent_id],
+        lookup: and(eq(topics.name, subtopic), eq(topics.parentId, topicId)),
+        values: { name: subtopic, parentId: topicId },
+        conflictTarget: [topics.name, topics.parentId],
       });
       await tx
         .insert(booksTopics)
-        .values({ book_id: bookId, topic_id: subtopicId })
+        .values({ bookId: bookId, topicId: subtopicId })
         .onConflictDoNothing();
     }
   }
@@ -239,23 +239,23 @@ async function upsertBook(tx: Tx, book: Book): Promise<void> {
   });
 
   const bookValues = {
-    pg_id: book.pg_id,
+    pgId: book.pg_id,
     title: book.title,
-    alternative_titles: book.alternative_titles,
+    alternativeTitles: book.alternative_titles,
     description: book.description,
-    lang_code: book.lang_code,
-    domain_id: domainId,
-    issued_date: book.issued_date,
-    pg_download_count: book.pg_download_count,
-    md_cover_image_url: book.md_cover_image_url,
-    license_statement: book.license_statement,
+    langCode: book.lang_code,
+    domainId: domainId,
+    issuedDate: book.issued_date,
+    pgDownloadCount: book.pg_download_count,
+    mdCoverImageUrl: book.md_cover_image_url,
+    licenseStatement: book.license_statement,
   };
 
   const bookId = await getOrCreate(tx, {
     table: books,
-    lookup: eq(books.pg_id, book.pg_id),
+    lookup: eq(books.pgId, book.pg_id),
     values: bookValues,
-    conflictTarget: books.pg_id,
+    conflictTarget: books.pgId,
     update: bookValues,
   });
 

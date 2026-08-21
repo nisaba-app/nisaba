@@ -13,7 +13,7 @@ export const agents = pgTable("agents", {
   name: varchar({ length: 255 }).notNull(),
   aliases: text().array(),
   bio: text(),
-  externaUrls: text("external_urls").array(),
+  externalUrls: text("external_urls").array(),
   userId: text("user_id")
     .unique()
     .references(() => users.id, { onDelete: "set null" }),

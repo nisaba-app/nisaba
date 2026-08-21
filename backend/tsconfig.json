@@ -16,7 +16,11 @@
     "rootDir": ".",
     "sourceMap": true,
     "rewriteRelativeImportExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "$/*": ["../*"],
+    }
   },
   "exclude": ["node_modules"]
 }

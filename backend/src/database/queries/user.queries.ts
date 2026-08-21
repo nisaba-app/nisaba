@@ -3,7 +3,7 @@ import {
   favourites,
   users,
   books,
-  discussion,
+  discussions,
   comments,
   agents,
 } from "../schema";
@@ -53,8 +53,8 @@ const userSearchFields: Record<string, SearchableField> = {
 
   discussions: {
     type: "relation",
-    path: [{ table: discussion, on: [users.id, discussion.userId] }],
-    column: discussion.title,
+    path: [{ table: discussions, on: [users.id, discussions.userId] }],
+    column: discussions.title,
     operator: "ilike",
   },
 
@@ -74,7 +74,11 @@ export async function searchUsers(
   const conditions = buildConditions(userSearchFields, filters);
   const userSortableFields = getSortableColumns(userSearchFields);
 
-  let query = db.select().from(users).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db
+    .select()
+    .from(users)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .$dynamic();
 
   query = applySorting(query, userSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);

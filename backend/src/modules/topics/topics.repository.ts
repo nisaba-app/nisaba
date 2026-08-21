@@ -73,10 +73,10 @@ export const topicsRepository = {
   },
 
   async getByParentId(parentId: number): Promise<topicsSelect[]> {
-    return db.select().from(topics).where(eq(topics.parent_id, parentId));
+    return db.select().from(topics).where(eq(topics.parentId, parentId));
   },
 
   async getRootTopics(): Promise<topicsSelect[]> {
-    return db.select().from(topics).where(isNull(topics.parent_id));
+    return db.select().from(topics).where(isNull(topics.parentId));
   },
 };

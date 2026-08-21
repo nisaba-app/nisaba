@@ -77,6 +77,6 @@ export const genresRepository = {
   },
 
   async getByDomainId(domainId: number): Promise<genreSelect[]> {
-    return db.select().from(genres).where(eq(genres.domain_id, domainId));
+    return db.select().from(genres).where(eq(genres.domainId, domainId));
   },
 };

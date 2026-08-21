@@ -47,7 +47,7 @@ export async function testUsers() {
   console.log("\nUSUARIOS\n");
 
   for (const user of users) {
-    console.log(` ${user.username} (${user.full_name})`);
+    console.log(` ${user.name} (${user.fullName})`);
 
     console.log(`   Agente: ${user.agent ? "sí" : "no"}`);
 
@@ -67,7 +67,7 @@ export async function testUsers() {
   console.log("\nFAVORITOS POR USUARIO\n");
 
   for (const user of users) {
-    console.log(`👤 ${user.username}`);
+    console.log(`👤 ${user.name}`);
 
     for (const favourite of user.favourites) {
       console.log(`    ${favourite.book.title}`);
@@ -83,7 +83,7 @@ export async function testUsers() {
   console.log("\nDISCUSIONES POR USUARIO\n");
 
   for (const user of users) {
-    console.log(` ${user.username}`);
+    console.log(` ${user.name}`);
 
     for (const discussion of user.discussions) {
       console.log(`    ${discussion.title}`);

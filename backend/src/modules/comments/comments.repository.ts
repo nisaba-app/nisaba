@@ -50,7 +50,10 @@ export const commentsRepository = {
   },
 
   async delete(id: number): Promise<commentSelect | undefined> {
-    const [row] = await db.delete(comments).where(eq(comments.id, id)).returning();
+    const [row] = await db
+      .delete(comments)
+      .where(eq(comments.id, id))
+      .returning();
     return row;
   },
 
@@ -69,17 +72,17 @@ export const commentsRepository = {
   },
 
   async getByUserId(userId: string): Promise<commentSelect[]> {
-    return db.select().from(comments).where(eq(comments.user_id, userId));
+    return db.select().from(comments).where(eq(comments.userId, userId));
   },
 
   async getByDiscussionId(discussionId: number): Promise<commentSelect[]> {
     return db
       .select()
       .from(comments)
-      .where(eq(comments.discussion_id, discussionId));
+      .where(eq(comments.discussionId, discussionId));
   },
 
   async getByParentId(parentId: number): Promise<commentSelect[]> {
-    return db.select().from(comments).where(eq(comments.parent_id, parentId));
+    return db.select().from(comments).where(eq(comments.parentId, parentId));
   },
 };

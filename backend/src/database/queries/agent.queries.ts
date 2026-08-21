@@ -6,7 +6,7 @@ import {
   booksGenres,
   genres,
   domains,
-  discussion,
+  discussions,
   comments,
   booksTopics,
   topics,
@@ -38,15 +38,15 @@ const agentSearchFields: Record<string, SearchableField> = {
 
   userId: { type: "direct", column: agents.userId, operator: "eq" },
 
-  birthDate: { type: "direct", column: agents.birthDate, operator: "eq"},
+  birthDate: { type: "direct", column: agents.birthDate, operator: "eq" },
 
-  deathDate: { type: "direct", column: agents.deathDate, operator: "eq"},
+  deathDate: { type: "direct", column: agents.deathDate, operator: "eq" },
 
-  externaUrls: { type: "direct", column: agents.externaUrls, operator: "eq"},
+  externaUrls: { type: "direct", column: agents.externalUrls, operator: "eq" },
 
-  createdAt: { type: "direct", column: agents.createdAt, operator: "eq"},
+  createdAt: { type: "direct", column: agents.createdAt, operator: "eq" },
 
-  updatedAt: { type: "direct", column: agents.updatedAt, operator: "eq"},
+  updatedAt: { type: "direct", column: agents.updatedAt, operator: "eq" },
 
   dateStartAfter: {
     type: "direct",
@@ -135,8 +135,8 @@ const agentSearchFields: Record<string, SearchableField> = {
 
   discussions: {
     type: "relation",
-    path: [{ table: discussion, on: [agents.userId, discussion.userId] }],
-    column: discussion.title,
+    path: [{ table: discussions, on: [agents.userId, discussions.userId] }],
+    column: discussions.title,
     operator: "ilike",
   },
   comments: {
@@ -161,16 +161,19 @@ const agentSearchFields: Record<string, SearchableField> = {
   },
 };
 
-
 export async function searchAgents(
   filters: Record<string, unknown>,
   pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: "asc" | "desc" }
+  sort?: { by?: string; dir?: "asc" | "desc" },
 ) {
   const conditions = buildConditions(agentSearchFields, filters);
   const agentSortableFields = getSortableColumns(agentSearchFields);
 
-  let query = db.select().from(agents).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db
+    .select()
+    .from(agents)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .$dynamic();
 
   query = applySorting(query, agentSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);

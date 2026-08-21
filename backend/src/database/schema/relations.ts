@@ -168,11 +168,11 @@ export const domainsRelations = relations(domains, ({ many }) => ({
 
 export const discussionsRelations = relations(discussions, ({ one, many }) => ({
   user: one(users, {
-    fields: [discussion.userId],
+    fields: [discussions.userId],
     references: [users.id],
   }),
   book: one(books, {
-    fields: [discussion.bookId],
+    fields: [discussions.bookId],
     references: [books.id],
   }),
 
@@ -186,9 +186,9 @@ export const commentRelations = relations(comments, ({ one, many }) => ({
     fields: [comments.userId],
     references: [users.id],
   }),
-  discussion: one(discussion, {
+  discussion: one(discussions, {
     fields: [comments.discussionId],
-    references: [discussion.id],
+    references: [discussions.id],
   }),
   parent: one(comments, {
     fields: [comments.parentId],
