@@ -5,7 +5,7 @@ import {
   agents,
   books,
   comments,
-  discussion,
+  discussions,
   favourites,
   booksGenres,
   booksContributions,
@@ -37,7 +37,7 @@ Comprueba que al borrar un libro también desaparecen automáticamente:
     - sus formatos;
     - los favoritos asociados;
     - las discusiones del libro.
-    
+
 ✅ Eliminación de discusiones
 
 Comprueba que al borrar una discusión desaparecen todos los comentarios pertenecientes a ella.
@@ -52,7 +52,7 @@ async function testDeleteUserCascade() {
   console.log("\n--- DELETE USER CASCADE ---\n");
 
   const user = await db.query.users.findFirst({
-    where: eq(users.username, "Leopoldo"),
+    where: eq(users.name, "Leopoldo"),
   });
 
   if (!user) {
@@ -71,25 +71,25 @@ async function testDeleteUserCascade() {
   console.log("Usuario:", deletedUser);
 
   const remainingAgent = await db.query.agents.findFirst({
-    where: eq(agents.user_id, user.id),
+    where: eq(agents.userId, user.id),
   });
 
   console.log("Agente:", remainingAgent);
 
-  const remainingDiscussions = await db.query.discussion.findMany({
-    where: eq(discussion.user_id, user.id),
+  const remainingDiscussions = await db.query.discussions.findMany({
+    where: eq(discussions.userId, user.id),
   });
 
   console.log("Discusiones:", remainingDiscussions.length);
 
   const remainingComments = await db.query.comments.findMany({
-    where: eq(comments.user_id, user.id),
+    where: eq(comments.userId, user.id),
   });
 
   console.log("Comentarios:", remainingComments.length);
 
   const remainingFavourites = await db.query.favourites.findMany({
-    where: eq(favourites.user_id, user.id),
+    where: eq(favourites.userId, user.id),
   });
 
   console.log("Favoritos:", remainingFavourites.length);
@@ -117,7 +117,7 @@ async function testDeleteBookCascade() {
     "Contribuciones:",
     (
       await db.query.booksContributions.findMany({
-        where: eq(booksContributions.book_id, book.id),
+        where: eq(booksContributions.bookId, book.id),
       })
     ).length,
   );
@@ -126,7 +126,7 @@ async function testDeleteBookCascade() {
     "Géneros:",
     (
       await db.query.booksGenres.findMany({
-        where: eq(booksGenres.book_id, book.id),
+        where: eq(booksGenres.bookId, book.id),
       })
     ).length,
   );
@@ -135,7 +135,7 @@ async function testDeleteBookCascade() {
     "Temas:",
     (
       await db.query.booksTopics.findMany({
-        where: eq(booksTopics.book_id, book.id),
+        where: eq(booksTopics.bookId, book.id),
       })
     ).length,
   );
@@ -144,7 +144,7 @@ async function testDeleteBookCascade() {
     "Favoritos:",
     (
       await db.query.favourites.findMany({
-        where: eq(favourites.book_id, book.id),
+        where: eq(favourites.bookId, book.id),
       })
     ).length,
   );
@@ -152,8 +152,8 @@ async function testDeleteBookCascade() {
   console.log(
     "Discusiones:",
     (
-      await db.query.discussion.findMany({
-        where: eq(discussion.book_id, book.id),
+      await db.query.discussions.findMany({
+        where: eq(discussions.bookId, book.id),
       })
     ).length,
   );
@@ -162,7 +162,7 @@ async function testDeleteBookCascade() {
     "Formatos:",
     (
       await db.query.formats.findMany({
-        where: eq(formats.book_id, book.id),
+        where: eq(formats.bookId, book.id),
       })
     ).length,
   );
@@ -173,17 +173,17 @@ async function testDeleteBookCascade() {
 async function testDeleteDiscussionCascade() {
   console.log("\n--- DELETE DISCUSSION CASCADE ---\n");
 
-  const disc = await db.query.discussion.findFirst();
+  const disc = await db.query.discussions.findFirst();
 
   if (!disc) {
     console.log("No hay discusiones.");
     return;
   }
 
-  await db.delete(discussion).where(eq(discussion.id, disc.id));
+  await db.delete(discussions).where(eq(discussions.id, disc.id));
 
   const remainingComments = await db.query.comments.findMany({
-    where: eq(comments.discussion_id, disc.id),
+    where: eq(comments.discussionId, disc.id),
   });
 
   console.log("Comentarios restantes:", remainingComments.length);

@@ -7,7 +7,7 @@ import {
   domains,
   genres,
   topics,
-  discussion,
+  discussions,
   comments,
   favourites,
   formats,
@@ -43,7 +43,7 @@ export async function testDatabase() {
   const domainsData = await db.select().from(domains);
   const genresData = await db.select().from(genres);
   const topicsData = await db.select().from(topics);
-  const discussionsData = await db.select().from(discussion);
+  const discussionsData = await db.select().from(discussions);
   const commentsData = await db.select().from(comments);
   const favouritesData = await db.select().from(favourites);
   const formatsData = await db.select().from(formats);

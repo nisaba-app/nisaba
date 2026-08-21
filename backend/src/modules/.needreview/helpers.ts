@@ -15,7 +15,7 @@ import {
   booksTopics,
   formats,
   favourites,
-  discussion,
+  discussions,
   comments,
 } from "../../database/schema";
 
@@ -62,7 +62,7 @@ export async function printCounters() {
     { name: "books_topics", table: booksTopics },
     { name: "formats", table: formats },
     { name: "favourites", table: favourites },
-    { name: "discussions", table: discussion },
+    { name: "discussions", table: discussions },
     { name: "comments", table: comments },
   ];
 
@@ -151,7 +151,7 @@ export async function resetDatabase() {
   await db.delete(comments);
   console.log("✓ comments vaciada");
 
-  await db.delete(discussion);
+  await db.delete(discussions);
   console.log("✓ discussions vaciada");
 
   await db.delete(favourites);
