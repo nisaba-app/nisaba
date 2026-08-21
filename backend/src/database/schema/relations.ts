@@ -19,7 +19,7 @@ import { booksTopics } from "./books-topic.ts";
 export const usersRelations = relations(users, ({ one, many }) => ({
   agent: one(agents, {
     fields: [users.id],
-    references: [agents.user_id],
+    references: [agents.userId],
   }),
 
   comments: many(comments),
@@ -33,7 +33,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 
 export const agentsRelations = relations(agents, ({ one, many }) => ({
   user: one(users, {
-    fields: [agents.user_id],
+    fields: [agents.userId],
     references: [users.id],
   }),
 
@@ -44,7 +44,7 @@ export const agentsRelations = relations(agents, ({ one, many }) => ({
 
 export const booksRelations = relations(books, ({ one, many }) => ({
   domain: one(domains, {
-    fields: [books.domain_id],
+    fields: [books.domainId],
     references: [domains.id],
   }),
 
@@ -65,7 +65,7 @@ export const booksRelations = relations(books, ({ one, many }) => ({
 
 export const genresRelations = relations(genres, ({ one, many }) => ({
   domain: one(domains, {
-    fields: [genres.domain_id],
+    fields: [genres.domainId],
     references: [domains.id],
   }),
 
@@ -78,12 +78,12 @@ export const booksContributionsRelations = relations(
   booksContributions,
   ({ one }) => ({
     agent: one(agents, {
-      fields: [booksContributions.agent_id],
+      fields: [booksContributions.agentId],
       references: [agents.id],
     }),
 
     book: one(books, {
-      fields: [booksContributions.book_id],
+      fields: [booksContributions.bookId],
       references: [books.id],
     }),
   }),
@@ -93,12 +93,12 @@ export const booksContributionsRelations = relations(
 
 export const booksGenresRelations = relations(booksGenres, ({ one }) => ({
   book: one(books, {
-    fields: [booksGenres.book_id],
+    fields: [booksGenres.bookId],
     references: [books.id],
   }),
 
   genre: one(genres, {
-    fields: [booksGenres.genre_id],
+    fields: [booksGenres.genreId],
     references: [genres.id],
   }),
 }));
@@ -107,12 +107,12 @@ export const booksGenresRelations = relations(booksGenres, ({ one }) => ({
 
 export const favouritesRelations = relations(favourites, ({ one }) => ({
   user: one(users, {
-    fields: [favourites.user_id],
+    fields: [favourites.userId],
     references: [users.id],
   }),
 
   book: one(books, {
-    fields: [favourites.book_id],
+    fields: [favourites.bookId],
     references: [books.id],
   }),
 }));
@@ -121,7 +121,7 @@ export const favouritesRelations = relations(favourites, ({ one }) => ({
 
 export const formatsRelations = relations(formats, ({ one }) => ({
   book: one(books, {
-    fields: [formats.book_id],
+    fields: [formats.bookId],
     references: [books.id],
   }),
 }));
@@ -130,12 +130,12 @@ export const formatsRelations = relations(formats, ({ one }) => ({
 
 export const bookTopicsRelations = relations(booksTopics, ({ one }) => ({
   book: one(books, {
-    fields: [booksTopics.book_id],
+    fields: [booksTopics.bookId],
     references: [books.id],
   }),
 
   topic: one(topics, {
-    fields: [booksTopics.topic_id],
+    fields: [booksTopics.topicId],
     references: [topics.id],
   }),
 }));
@@ -146,7 +146,7 @@ export const topicsRelations = relations(topics, ({ one, many }) => ({
   books: many(booksTopics),
 
   parent: one(topics, {
-    fields: [topics.parent_id],
+    fields: [topics.parentId],
     references: [topics.id],
     relationName: "topicsReplies",
   }),
@@ -168,11 +168,11 @@ export const domainsRelations = relations(domains, ({ many }) => ({
 
 export const discussionRelations = relations(discussion, ({ one, many }) => ({
   user: one(users, {
-    fields: [discussion.user_id],
+    fields: [discussion.userId],
     references: [users.id],
   }),
   book: one(books, {
-    fields: [discussion.book_id],
+    fields: [discussion.bookId],
     references: [books.id],
   }),
 
@@ -183,15 +183,15 @@ export const discussionRelations = relations(discussion, ({ one, many }) => ({
 
 export const commentRelations = relations(comments, ({ one, many }) => ({
   user: one(users, {
-    fields: [comments.user_id],
+    fields: [comments.userId],
     references: [users.id],
   }),
   discussion: one(discussion, {
-    fields: [comments.discussion_id],
+    fields: [comments.discussionId],
     references: [discussion.id],
   }),
   parent: one(comments, {
-    fields: [comments.parent_id],
+    fields: [comments.parentId],
     references: [comments.id],
     relationName: "commentReplies",
   }),

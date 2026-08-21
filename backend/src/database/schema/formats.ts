@@ -10,13 +10,13 @@ import { books } from "./books.ts";
 export const formats = pgTable(
   "formats",
   {
-    book_id: integer()
+    bookId: integer("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
-    mime_type: varchar({ length: 255 }).notNull(),
-    file_url: text().notNull(),
+    mimeType: varchar("mime_type", { length: 255 }).notNull(),
+    fileUrl: text("file_url").notNull(),
   },
-  (table) => [primaryKey({ columns: [table.book_id, table.mime_type] })],
+  (table) => [primaryKey({ columns: [table.bookId, table.mimeType] })],
 );
 
 export type formatsInsert = typeof formats.$inferInsert;

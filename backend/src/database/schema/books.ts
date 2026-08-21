@@ -14,26 +14,26 @@ export const books = pgTable(
   "books",
   {
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
-    pg_id: integer().unique(),
+    pgId: integer("pg_id").unique(),
     title: text().notNull(),
-    alternative_titles: text().array(),
+    alternativeTitles: text("alternative_titles").array(),
     description: text(),
-    lang_code: varchar({ length: 12 }).notNull(),
-    domain_id: integer().references(() => domains.id),
-    issued_date: date(),
-    view_count: integer().notNull().default(0),
-    download_count: integer().notNull().default(0),
-    pg_download_count: integer().notNull().default(0),
-    sm_cover_image_url: text(),
-    md_cover_image_url: text(),
-    lg_cover_image_url: text(),
-    license_statement: text().notNull(),
-    created_at: timestamp({ withTimezone: true })
+    langCode: varchar("lang_code", { length: 12 }).notNull(),
+    domainId: integer("domain_id").references(() => domains.id),
+    issuedDate: date("issued_date"),
+    viewCount: integer("view_count").notNull().default(0),
+    downloadCount: integer("download_count").notNull().default(0),
+    pgDownloadCount: integer("pg_download_count").notNull().default(0),
+    smCoverImageUrl: text("sm_cover_image_url"),
+    mdCoverImageUrl: text("md_cover_image_url"),
+    lgCoverImageUrl: text("lg_cover_image_url"),
+    licenseStatement: text("license_statement").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),
-    updated_at: timestamp({ withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }),
   },
-  (table) => [index().on(table.lang_code)],
+  (table) => [index().on(table.langCode)],
 );
 
 export type booksInsert = typeof books.$inferInsert;

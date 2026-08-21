@@ -12,16 +12,16 @@ import { sql } from "drizzle-orm";
 export const discussion = pgTable("discussions", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),
   title: varchar({ length: 255 }).notNull(),
-  book_id: integer()
+  bookId: integer("book_id")
     .notNull()
     .references(() => books.id, { onDelete: "cascade" }),
-  user_id: text("user_id").references(() => users.id, {
+  userId: text("user_id").references(() => users.id, {
     onDelete: "set null",
   }),
-  created_at: timestamp({ withTimezone: true })
+  createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
-  updated_at: timestamp({ withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
 });
 
 export type discussionInsert = typeof discussion.$inferInsert;

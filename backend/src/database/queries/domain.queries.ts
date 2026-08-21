@@ -1,6 +1,6 @@
 import { db } from "../db"
 import { domains, genres, books } from "../schema"
-import { type PaginationParams, buildConditions, type SearchableField, applyPagination, applySorting } from "./search-engine";
+import { type PaginationParams, buildConditions, type SearchableField, applyPagination, applySorting, getSortableColumns } from "./search-engine";
 import { and } from "drizzle-orm"
 
 
@@ -10,10 +10,10 @@ const domainSearchFields: Record <string, SearchableField> = {
 
     name: { type: "direct", column: domains.name, operator: "ilike"},
 
-    books_domains: {
+    booksDomains: {
         type: "relation",
         path: [
-            { table: books, on: [domains.id, books.domain_id] },
+            { table: books, on: [domains.id, books.domainId] },
         ],
         column: books.title,
         operator: "ilike",
@@ -22,7 +22,7 @@ const domainSearchFields: Record <string, SearchableField> = {
     genres: {
         type: "relation",
         path: [
-            { table: genres, on: [domains.id, genres.domain_id] },
+            { table: genres, on: [domains.id, genres.domainId] },
         ],
         column: genres.name,
         operator: "ilike",
@@ -35,12 +35,13 @@ const domainSearchFields: Record <string, SearchableField> = {
     pagination: PaginationParams = {},
     sort?: { by?: string; dir?: "asc" | "desc" } 
 ) {
-    const conditions = buildConditions(domainSearchFields, filters);
+  const conditions = buildConditions(domainSearchFields, filters);
+  const domainSortableFields = getSortableColumns(domainSearchFields);
 
-    let query = db.select().from(domains).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db.select().from(books).where(conditions.length ? and(...conditions) : undefined).$dynamic();
 
-    query = applySorting(query, domainSearchFields, sort?.by, sort?.dir);
-    query = applyPagination(query, pagination);
-    
-    return query;
+  query = applySorting(query, domainSortableFields, sort?.by, sort?.dir);
+  query = applyPagination(query, pagination);
+
+  return query;
 }

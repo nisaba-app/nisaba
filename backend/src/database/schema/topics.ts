@@ -11,11 +11,11 @@ export const topics = pgTable(
   {
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
     name: varchar({ length: 255 }).notNull(),
-    parent_id: integer("parent_id").references((): AnyPgColumn => topics.id, {
+    parentId: integer("parent_id").references((): AnyPgColumn => topics.id, {
       onDelete: "cascade",
     }),
   },
-  (table) => [unique().on(table.name, table.parent_id)],
+  (table) => [unique().on(table.name, table.parentId)],
 );
 
 export type topicsInsert = typeof topics.$inferInsert;
