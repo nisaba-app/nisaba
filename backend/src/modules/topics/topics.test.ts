@@ -53,7 +53,7 @@ export async function testTopics() {
   console.log("\nÁRBOL DE TOPICS\n");
 
   for (const topic of topics) {
-    if (topic.parent_id !== null) continue;
+    if (topic.parentId !== null) continue;
 
     console.log(` ${topic.name}`);
 
@@ -96,7 +96,7 @@ export async function testTopics() {
 
   console.log(`Topics totales: ${topics.length}`);
 
-  const rootTopics = topics.filter((t) => t.parent_id === null);
+  const rootTopics = topics.filter((t) => t.parentId === null);
 
   console.log(`Topics raíz: ${rootTopics.length}`);
 

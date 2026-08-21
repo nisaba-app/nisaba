@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { discussion, users, agents, comments } from "../schema";
+import { discussions, users, agents, comments } from "../schema";
 import {
   type PaginationParams,
   buildConditions,
@@ -11,39 +11,39 @@ import {
 import { and } from "drizzle-orm";
 
 const discussionSearchFields: Record<string, SearchableField> = {
-  id: { type: "direct", column: discussion.id, operator: "eq" },
+  id: { type: "direct", column: discussions.id, operator: "eq" },
 
-  title: { type: "direct", column: discussion.title, operator: "ilike" },
+  title: { type: "direct", column: discussions.title, operator: "ilike" },
 
-  bookId: { type: "direct", column: discussion.bookId, operator: "eq" },
+  bookId: { type: "direct", column: discussions.bookId, operator: "eq" },
 
-  userId: { type: "direct", column: discussion.userId, operator: "eq" },
+  userId: { type: "direct", column: discussions.userId, operator: "eq" },
 
   createdAtMin: {
     type: "direct",
-    column: discussion.createdAt,
+    column: discussions.createdAt,
     operator: "gte",
   },
   createdAtMax: {
     type: "direct",
-    column: discussion.createdAt,
+    column: discussions.createdAt,
     operator: "lte",
   },
 
   updatedAtMin: {
     type: "direct",
-    column: discussion.updatedAt,
+    column: discussions.updatedAt,
     operator: "gte",
   },
   updatedAtMax: {
     type: "direct",
-    column: discussion.updatedAt,
+    column: discussions.updatedAt,
     operator: "lte",
   },
 
   user: {
     type: "relation",
-    path: [{ table: users, on: [discussion.userId, users.id] }],
+    path: [{ table: users, on: [discussions.userId, users.id] }],
     column: users.name,
     operator: "ilike",
   },
@@ -51,7 +51,7 @@ const discussionSearchFields: Record<string, SearchableField> = {
   agents: {
     type: "relation",
     path: [
-      { table: users, on: [discussion.userId, users.id] },
+      { table: users, on: [discussions.userId, users.id] },
       { table: agents, on: [users.id, agents.userId] },
     ],
     column: agents.name,
@@ -60,7 +60,7 @@ const discussionSearchFields: Record<string, SearchableField> = {
 
   comments: {
     type: "relation",
-    path: [{ table: comments, on: [discussion.id, comments.discussionId] }],
+    path: [{ table: comments, on: [discussions.id, comments.discussionId] }],
     column: comments.content,
     operator: "ilike",
   },
@@ -74,11 +74,14 @@ export async function searchDiscussions(
   const conditions = buildConditions(discussionSearchFields, filters);
   const discussionSortableFields = getSortableColumns(discussionSearchFields);
 
-  let query = db.select().from(discussion).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db
+    .select()
+    .from(discussions)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .$dynamic();
 
   query = applySorting(query, discussionSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);
 
   return query;
 }
-

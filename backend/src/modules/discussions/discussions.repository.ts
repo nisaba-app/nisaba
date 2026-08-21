@@ -31,7 +31,9 @@ export const discussionsRepository = {
     return row;
   },
 
-  async insert(values: discussionInsert): Promise<discussionSelect | undefined> {
+  async insert(
+    values: discussionInsert,
+  ): Promise<discussionSelect | undefined> {
     const [row] = await db.insert(discussions).values(values).returning();
     return row;
   },
@@ -71,16 +73,10 @@ export const discussionsRepository = {
   },
 
   async getByBookId(bookId: number): Promise<discussionSelect[]> {
-    return db
-      .select()
-      .from(discussions)
-      .where(eq(discussions.book_id, bookId));
+    return db.select().from(discussions).where(eq(discussions.bookId, bookId));
   },
 
   async getByUserId(userId: string): Promise<discussionSelect[]> {
-    return db
-      .select()
-      .from(discussions)
-      .where(eq(discussions.user_id, userId));
+    return db.select().from(discussions).where(eq(discussions.userId, userId));
   },
 };

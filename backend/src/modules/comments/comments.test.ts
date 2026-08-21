@@ -50,7 +50,7 @@ export async function testComments() {
     console.log(`📖 ${discussion.title}`);
 
     for (const comment of discussion.comments) {
-      console.log(`   ${comment.user?.username ?? "Unknown"}: ${comment.content}`);
+      console.log(`   ${comment.user?.name ?? "Unknown"}: ${comment.content}`);
 
       console.log(`      Respuestas: ${comment.children.length}`);
     }
@@ -81,15 +81,17 @@ export async function testComments() {
   console.log("\nÁRBOL DE COMENTARIOS\n");
 
   for (const comment of comments) {
-    if (comment.parent_id !== null) continue;
+    if (comment.parentId !== null) continue;
 
-    console.log(`${comment.user?.username ?? "Unknown"}: ${comment.content}`);
+    console.log(`${comment.user?.name ?? "Unknown"}: ${comment.content}`);
 
     for (const child of comment.children) {
-      console.log(`   ↳ ${child.user?.username ?? "Unknown"}: ${child.content}`);
+      console.log(`   ↳ ${child.user?.name ?? "Unknown"}: ${child.content}`);
 
       for (const child2 of child.children) {
-        console.log(`      ↳ ${child2.user?.username ?? "Unknown"}: ${child2.content}`);
+        console.log(
+          `      ↳ ${child2.user?.name ?? "Unknown"}: ${child2.content}`,
+        );
       }
     }
 
@@ -104,7 +106,7 @@ export async function testComments() {
 
   console.log(`Comentarios totales: ${comments.length}`);
 
-  const rootComments = comments.filter((c) => c.parent_id === null);
+  const rootComments = comments.filter((c) => c.parentId === null);
 
   console.log(`Comentarios raíz: ${rootComments.length}`);
 

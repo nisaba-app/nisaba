@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { comments, users, agents, discussion, books } from "../schema";
+import { comments, users, agents, discussions, books } from "../schema";
 import {
   type PaginationParams,
   buildConditions,
@@ -66,16 +66,16 @@ const commentsSearchFields: Record<string, SearchableField> = {
 
   discussion: {
     type: "relation",
-    path: [{ table: discussion, on: [comments.discussionId, discussion.id] }],
-    column: discussion.title,
+    path: [{ table: discussions, on: [comments.discussionId, discussions.id] }],
+    column: discussions.title,
     operator: "ilike",
   },
 
   book_title: {
     type: "relation",
     path: [
-      { table: discussion, on: [comments.discussionId, discussion.id] },
-      { table: books, on: [discussion.bookId, books.id] },
+      { table: discussions, on: [comments.discussionId, discussions.id] },
+      { table: books, on: [discussions.bookId, books.id] },
     ],
     column: books.title,
     operator: "ilike",
@@ -90,11 +90,14 @@ export async function searchComments(
   const conditions = buildConditions(commentsSearchFields, filters);
   const commentSortableFields = getSortableColumns(commentsSearchFields);
 
-  let query = db.select().from(comments).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db
+    .select()
+    .from(comments)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .$dynamic();
 
   query = applySorting(query, commentSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);
 
   return query;
 }
-

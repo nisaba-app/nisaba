@@ -8,7 +8,7 @@ import {
   domains,
   genres,
   formats,
-  discussion,
+  discussions,
   comments,
   booksGenres,
 } from "../schema";
@@ -139,16 +139,16 @@ const bookSearchFields: Record<string, SearchableField> = {
 
   discussions: {
     type: "relation",
-    path: [{ table: discussion, on: [books.id, discussion.bookId] }],
-    column: discussion.title,
+    path: [{ table: discussions, on: [books.id, discussions.bookId] }],
+    column: discussions.title,
     operator: "ilike",
   },
 
   comments: {
     type: "relation",
     path: [
-      { table: discussion, on: [books.id, discussion.bookId] },
-      { table: comments, on: [discussion.id, comments.discussionId] },
+      { table: discussions, on: [books.id, discussions.bookId] },
+      { table: comments, on: [discussions.id, comments.discussionId] },
     ],
     column: comments.content,
     operator: "ilike",
@@ -163,7 +163,11 @@ export async function searchBooks(
   const conditions = buildConditions(bookSearchFields, filters);
   const bookSortableFields = getSortableColumns(bookSearchFields);
 
-  let query = db.select().from(books).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db
+    .select()
+    .from(books)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .$dynamic();
 
   query = applySorting(query, bookSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);

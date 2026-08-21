@@ -72,7 +72,7 @@ export const agentsRepository = {
     const [row] = await db
       .select()
       .from(agents)
-      .where(eq(agents.pg_id, pgId))
+      .where(eq(agents.pgId, pgId))
       .limit(1);
     return row;
   },
@@ -82,7 +82,7 @@ export const agentsRepository = {
       .insert(agents)
       .values(values)
       .onConflictDoUpdate({
-        target: agents.pg_id,
+        target: agents.pgId,
         set: { ...values, updatedAt: sql`NOW()` },
       })
       .returning();

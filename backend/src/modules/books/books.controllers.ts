@@ -28,17 +28,17 @@ async function createBook(req: Request, res: Response) {
   const created = await booksRepository.insert({
     title: body.title,
     description: body.description,
-    lang_code: body.lang_code,
-    pg_id: body.pg_id,
-    domain_id: body.domain_id,
-    issued_date: body.issued_date,
-    license_statement: body.license_statement,
-    view_count: 0,
-    download_count: 0,
-    pg_download_count: body.pg_download_count ?? 0,
-    md_cover_image_url: body.md_cover_image_url,
-    sm_cover_image_url: body.sm_cover_image_url,
-    lg_cover_image_url: body.lg_cover_image_url,
+    langCode: body.lang_code,
+    pgId: body.pg_id,
+    domainId: body.domain_id,
+    issuedDate: body.issued_date,
+    licenseStatement: body.license_statement,
+    viewCount: 0,
+    downloadCount: 0,
+    pgDownloadCount: body.pg_download_count ?? 0,
+    mdCoverImageUrl: body.md_cover_image_url,
+    smCoverImageUrl: body.sm_cover_image_url,
+    lgCoverImageUrl: body.lg_cover_image_url,
   });
   if (created) {
     res.status(201).json({ data: created });
@@ -63,9 +63,9 @@ async function updateBook(req: Request, res: Response) {
   const updated = await booksRepository.update(id, {
     title: body.title,
     description: body.description,
-    lang_code: body.lang_code,
-    issued_date: body.issued_date,
-    license_statement: body.license_statement,
+    langCode: body.lang_code,
+    issuedDate: body.issued_date,
+    licenseStatement: body.license_statement,
   });
   if (updated) {
     res.json({ data: updated });

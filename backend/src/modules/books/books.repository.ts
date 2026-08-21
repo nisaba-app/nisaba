@@ -71,7 +71,7 @@ export const booksRepository = {
     const [row] = await db
       .select()
       .from(books)
-      .where(eq(books.pg_id, pgId))
+      .where(eq(books.pgId, pgId))
       .limit(1);
     return row;
   },
@@ -85,7 +85,7 @@ export const booksRepository = {
       .insert(books)
       .values(values)
       .onConflictDoUpdate({
-        target: books.pg_id,
+        target: books.pgId,
         set: { ...values, updatedAt: sql`NOW()` },
       })
       .returning();

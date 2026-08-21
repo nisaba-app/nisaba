@@ -51,7 +51,7 @@ export async function testDiscussions() {
   for (const discussion of discussions) {
     console.log(`Título : ${discussion.title}`);
     console.log(`Libro  : ${discussion.book.title}`);
-    console.log(`Autor  : ${discussion.user?.username ?? "Unknown"}`);
+    console.log(`Autor  : ${discussion.user?.name ?? "Unknown"}`);
     console.log(`Comentarios: ${discussion.comments.length}`);
 
     console.log();
@@ -73,7 +73,7 @@ export async function testDiscussions() {
     }
 
     for (const comment of discussion.comments) {
-      console.log(`   ${comment.user?.username ?? "Unknown"}: ${comment.content}`);
+      console.log(`   ${comment.user?.name ?? "Unknown"}: ${comment.content}`);
     }
 
     console.log();
