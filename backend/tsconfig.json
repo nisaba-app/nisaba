@@ -11,7 +11,7 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "strict": true,
-    "noUncheckedIndexedAccess": false,
+    "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "rootDir": ".",
     "sourceMap": true,
@@ -19,7 +19,7 @@
     "noEmit": true,
     "paths": {
       "@/*": ["./src/*"],
-      "$/*": ["../*"],
+      "$/*": ["../*"]
     }
   },
   "exclude": ["node_modules"]

@@ -314,16 +314,20 @@ export async function upsertBooks(
     }
   }
 
-  const outcomes = await mapWithConcurrency(
+  const results = await mapWithConcurrency(
     validBooks,
     CONCURRENCY,
-    processBook,
+    async (book) => ({
+      book,
+      outcome: await processBook(book),
+    }),
   );
-  outcomes.forEach((outcome, index) => {
+
+  for (const { book, outcome } of results) {
     if (!outcome.ok) {
-      failed.push({ pg_id: validBooks[index].pg_id, error: outcome.error });
+      failed.push({ pg_id: book.pg_id, error: outcome.error });
     }
-  });
+  }
 
   return { processed: booksToUpsert.length - failed.length, failed };
 }
