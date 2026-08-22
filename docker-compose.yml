@@ -32,6 +32,8 @@ services:
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}
       - SEED_API_KEY=${SEED_API_KEY:?SEED_API_KEY must be set in .env}
+      - GMAIL_ADDRESS=${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}
+      - GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD:?GMAIL_APP_PASSWORD must be set in .env}
     healthcheck:
       test: ["CMD", "wget", "--spider", "http://localhost:3001/ping"]
       interval: 10s
