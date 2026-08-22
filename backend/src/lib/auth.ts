@@ -49,6 +49,10 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../database/db";
 import { sendEmail } from "../mail/nodemailer";
+import {
+  emailVerificationTemplate,
+  resetPasswordTemplate,
+} from "../mail/templates";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", usePlural: true }),
@@ -56,15 +60,14 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 3,
+    sendResetPassword: async ({ user, url, token }, request) => {
+      void sendEmail(resetPasswordTemplate(user.email, url));
+    },
   },
   emailVerification: {
     sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url, token }, request) => {
-      void sendEmail({
-        to: user.email,
-        subject: "Verify your email address",
-        text: `Click the link to verify your email: ${url}`,
-      });
+      void sendEmail(emailVerificationTemplate(user.email, url));
     },
   },
   user: {
