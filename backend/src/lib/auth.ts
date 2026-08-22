@@ -59,7 +59,7 @@ export const auth = betterAuth({
   user: {
     //modelName: "users",
     additionalFields: {
-      full_name: {
+      fullName: {
         type: "string",
         required: true,
       },
