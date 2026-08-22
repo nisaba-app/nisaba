@@ -21,7 +21,7 @@ export async function sendEmail({
 }) {
   try {
     const result = await transporter.sendMail({
-      from: process.env.GMAIL_ADDRESS, // sender address
+      from: `"Transcendence Book Application" <${process.env.GMAIL_ADDRESS}>`,
       to,
       subject,
       text,
