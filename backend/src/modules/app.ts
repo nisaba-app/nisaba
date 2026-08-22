@@ -38,6 +38,7 @@ import { toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
+import { transporter } from "../mail/nodemailer";
 
 const app: Express = express();
 
@@ -71,5 +72,12 @@ app.get(
 );
 
 app.use(errorHandler);
+
+try {
+  await transporter.verify();
+  console.log("Nodemailer is ready to take our messages");
+} catch (err) {
+  console.error("Nodemailer verification failed:", err);
+}
 
 export default app;
