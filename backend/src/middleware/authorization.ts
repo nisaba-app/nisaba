@@ -7,10 +7,6 @@ const PERMISSIONS = {
   admin: ["read", "create", "update", "delete"],
 };
 
-
-
-
-
 //type User = typeof auth.$Infer.Session.user;
 //
 //export function isAuthorized(user: User, action: string) {
@@ -25,19 +21,17 @@ export async function validateSession(
   const session = await auth.api.getSession({
     headers: fromNodeHeaders(req.headers),
   });
-  if (!session)
-    return res.status(401).json({ error: { message: "Unauthenticated" } });
+  if (!session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   req.session = session;
   next();
 }
 
 export function isAuthorized(id: string) {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.session)
-      return res.status(401).json({ error: { message: "Unauthenticated" } });
+    if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
     const { user } = req.session;
     if (user.role == "admin") next();
     else if (user.role == "user" && user.id == id) next();
-    return res.status(403).json({ error: { message: "Forbidden" } });
+    return res.sendError({ code: "FORBIDDEN" });
   };
 }

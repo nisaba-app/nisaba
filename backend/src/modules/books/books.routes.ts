@@ -7,6 +7,15 @@
 import express, { type Request, type Response, type Router } from "express";
 import booksController from "./books.controllers";
 import importRouter from "./import/import.routes";
+import {
+  BookQueryParamsSchema,
+  BookWithAgentFormSchema,
+} from "./books.validationSchema";
+import {
+  validateBody,
+  validateParams,
+  validateQueryParams,
+} from "../../middleware/validate";
 import { validateSession } from "../../middleware/authorization";
 
 const router: Router = express.Router();
@@ -15,8 +24,11 @@ const router: Router = express.Router();
 
 // GET methods don't require session validation
 
-// TODO: Limit with pagination getAllBooks
-router.get("/", booksController.getAllBooks);
+router.get(
+  "/",
+  validateQueryParams(BookQueryParamsSchema),
+  booksController.getAllBooks,
+);
 
 router.get("/:id", booksController.getBook);
 
@@ -26,7 +38,11 @@ router.use("/import", importRouter);
 
 router.use(validateSession);
 
-router.post("/", booksController.createBook);
+router.post(
+  "/",
+  validateBody(BookWithAgentFormSchema),
+  booksController.createBook,
+);
 
 router.delete("/:id", booksController.deleteBook);
 

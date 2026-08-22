@@ -1,7 +1,52 @@
 import type { NextFunction, Request, Response } from "express";
-import { type ZodType } from "zod";
+import { ZodError, type ZodType } from "zod";
 
-type ValidationSource = "body" | "query" | "params";
+export function validateBody<T>(schema: ZodType<T>) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.body = schema.parse(req.body) as Request["body"];
+      next();
+    } catch (error) {
+      if (error instanceof ZodError)
+        return res.sendError({
+          code: "VALIDATION_ERROR",
+          details: error.flatten,
+        });
+    }
+  };
+}
+
+export function validateParams<T>(schema: ZodType<T>) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.params = schema.parse(req.params) as Request["params"];
+      next();
+    } catch (error) {
+      if (error instanceof ZodError)
+        return res.sendError({
+          code: "VALIDATION_ERROR",
+          details: error.flatten,
+        });
+    }
+  };
+}
+
+export function validateQueryParams<T>(schema: ZodType<T>) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.query = schema.parse(req.query) as Request["query"];
+      next();
+    } catch (error) {
+      if (error instanceof ZodError)
+        return res.sendError({
+          code: "VALIDATION_ERROR",
+          details: error.flatten,
+        });
+    }
+  };
+}
+
+/* type ValidationSource = "body" | "query" | "params";
 
 export function validate<T>(
   schema: ZodType<T>,
@@ -19,3 +64,5 @@ export function validate<T>(
     next();
   };
 }
+  
+*/
