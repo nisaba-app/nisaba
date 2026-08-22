@@ -24,7 +24,7 @@ import { authClient } from "@/lib/auth-client";
 
 const formSchema = z
   .object({
-    full_name: z.string().nonempty(),
+    fullName: z.string().nonempty(),
     name: z.string().trim().nonempty(),
     email: z.email().trim().nonempty(),
     password: z
@@ -49,7 +49,7 @@ export default function RegisterForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      full_name: "",
+      fullName: "",
       name: "",
       email: "",
       password: "",
@@ -78,7 +78,7 @@ export default function RegisterForm() {
         <form id="register" onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
             <Controller
-              name="full_name"
+              name="fullName"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
