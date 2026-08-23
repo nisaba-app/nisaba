@@ -22,28 +22,41 @@ import {
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 
-const formSchema = z
-  .object({
-    fullName: z.string().nonempty(),
-    name: z.string().trim().nonempty(),
-    email: z.email().trim().nonempty(),
-    password: z
-      .string()
-      .trim()
-      .min(3, "Password must be at least 3 characters."),
-    passwordConfirm: z
-      .string()
-      .trim()
-      .min(3, "Password must be at least 3 characters."),
-    /*   title: z
+export const authSchema = z.object({
+  fullName: z
     .string()
-    .min(5, "Bug title must be at least 5 characters.")
-    .max(32, "Bug title must be at most 32 characters."),*/
-  })
-  .refine((data) => data.password == data.passwordConfirm, {
+    .trim()
+    .nonempty()
+    .max(255, "Full name must be at most 255 characters."),
+  name: z
+    .string()
+    .trim()
+    .nonempty()
+    .max(255, "Username must be at most 255 characters."),
+  email: z
+    .email()
+    .trim()
+    .nonempty()
+    .max(255, "Email must be at most 255 characters."),
+  password: z
+    .string()
+    .trim()
+    .min(3, "Password must be at least 3 characters.")
+    .max(255, "Password must be at most 255 characters."),
+  passwordConfirm: z
+    .string()
+    .trim()
+    .min(3, "Password must be at least 3 characters.")
+    .max(255, "Password must be at most 255 characters."),
+});
+
+const formSchema = authSchema.refine(
+  (data) => data.password == data.passwordConfirm,
+  {
     error: "Passwords don't match",
     path: ["passwordConfirm"],
-  });
+  },
+);
 
 export default function RegisterForm() {
   const form = useForm<z.infer<typeof formSchema>>({
@@ -109,7 +122,7 @@ export default function RegisterForm() {
                     {...field}
                     id="register-name"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Enter a name"
+                    placeholder="Enter a username"
                     autoComplete="off"
                   />
                   {fieldState.invalid && (
