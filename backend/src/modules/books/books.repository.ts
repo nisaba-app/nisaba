@@ -15,10 +15,44 @@
 // Entity-specific methods (Project Gutenberg unique key):
 //   - getByPgId(pgId)          → fetch by pg_id, return row
 //   - upsertByPgId(values)     → insert or update by pg_id, return row
+//
+// Nested creation:
+//   - createBookWithNested(data)  → atomic insert with agents, genres, topics, formats
+//   - BookNestedInput (type)   → typed payload for nested creation
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
-import { books } from "../../database/schema";
+
+import {
+  books,
+  formats,
+  booksContributions,
+  booksGenres,
+  booksTopics,
+} from "../../database/schema";
+import { agentsRepository } from "../agents/agents.repository";
+import { genresRepository } from "../genres/genres.repository";
+import { topicsRepository } from "../topics/topics.repository";
 import type { booksInsert, booksSelect } from "../../database/schema";
+
+export interface BookNestedInput {
+  title: string;
+  description?: string;
+  langCode: string;
+  pgId?: number;
+  domainId?: number;
+  issuedDate?: string;
+  licenseStatement?: string;
+  viewCount?: number;
+  downloadCount?: number;
+  pgDownloadCount?: number;
+  mdCoverImageUrl?: string;
+  smCoverImageUrl?: string;
+  lgCoverImageUrl?: string;
+  agents?: Array<{ name: string; role: string }>;
+  genres?: string[];
+  topics?: string[];
+  formats?: Array<{ mimeType: string; fileUrl: string }>;
+}
 import { eq, sql } from "drizzle-orm";
 
 export const booksRepository = {
@@ -91,52 +125,60 @@ export const booksRepository = {
       .returning();
     return row;
   },
-};
 
-// TO DO: For a future book creation form
+  async createBookWithNested(data: BookNestedInput): Promise<booksSelect | undefined> {
+    return await db.transaction(async (tx) => {
+      const [book] = await tx
+        .insert(books)
+        .values({
+          title: data.title,
+          description: data.description ?? null,
+          langCode: data.langCode,
+          pgId: data.pgId ?? null,
+          domainId: data.domainId ?? null,
+          issuedDate: data.issuedDate ?? null,
+          licenseStatement: data.licenseStatement ?? "unknown",
+          viewCount: data.viewCount ?? 0,
+          downloadCount: data.downloadCount ?? 0,
+          pgDownloadCount: data.pgDownloadCount ?? 0,
+          mdCoverImageUrl: data.mdCoverImageUrl ?? null,
+          smCoverImageUrl: data.smCoverImageUrl ?? null,
+          lgCoverImageUrl: data.lgCoverImageUrl ?? null,
+        })
+        .returning();
 
-/* type Transaction = PgTransaction<
-  NodePgQueryResultHKT,
-  typeof import("../../database/schema"),
-  ExtractTablesWithRelations<typeof import("../../database/schema")>
->;
+      if (!book) return undefined;
 
-async function findOrCreateAgent(tx: Transaction, a: AgentFormSchema) {
-  const existing = await tx
-    .select()
-    .from(agents)
-    .where(eq(agents.name, a.name));
-  if (existing.length > 0) return existing[0];
-  const [newAgent] = await tx
-    .insert(agents)
-    .values({ name: a.name })
-    .returning();
-  return newAgent;
-}
-
-export async function createBookWithAgents(data: BookWithAgentFormSchema) {
-  return await db.transaction(async (tx) => {
-    const { agents, ...book } = data;
-    const resolvedAgents = [];
-    for (const a of agents) {
-      resolvedAgents.push(await findOrCreateAgent(tx, a));
-    }
-
-    const [insertedBook] = await tx
-      .insert(books)
-      .values({ ...book })
-      .returning();
-
-    await Promise.all(
-      resolvedAgents.map((a, i) => {
-        tx.insert(booksContributions).values({
-          agent_id: a.id,
-          book_id: insertedBook.id,
-          role: data.agents[i].role,
+      for (const a of data.agents ?? []) {
+        const agent = await agentsRepository.findOrCreateByName(a.name, tx);
+        await tx.insert(booksContributions).values({
+          bookId: book.id,
+          agentId: agent.id,
+          role: a.role,
         });
-      }),
-    );
+      }
 
-    return { book: insertedBook, agents: resolvedAgents };
-  });
-} */
+      if (data.domainId && data.genres) {
+        for (const g of data.genres) {
+          const genre = await genresRepository.findOrCreateByName(g, data.domainId, tx);
+          await tx.insert(booksGenres).values({ bookId: book.id, genreId: genre.id });
+        }
+      }
+
+      for (const t of data.topics ?? []) {
+        const topic = await topicsRepository.findOrCreateByName(t, tx);
+        await tx.insert(booksTopics).values({ bookId: book.id, topicId: topic.id });
+      }
+
+      for (const f of data.formats ?? []) {
+        await tx.insert(formats).values({
+          bookId: book.id,
+          mimeType: f.mimeType,
+          fileUrl: f.fileUrl,
+        });
+      }
+
+      return book;
+    });
+  },
+};

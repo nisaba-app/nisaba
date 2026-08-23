@@ -16,11 +16,14 @@
 //   - getByName(name)          → fetch topics by name
 //   - getByParentId(parentId)  → fetch children of a topic
 //   - getRootTopics()          → fetch topics with no parent (roots)
+//   - findOrCreateByName(name, tx?)  → lookup/create topic (optional transaction)
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
+import type { PgTransaction } from "drizzle-orm/pg-core";
 import { topics } from "../../database/schema";
 import type { topicsInsert, topicsSelect } from "../../database/schema";
 import { eq, isNull } from "drizzle-orm";
+type Tx = PgTransaction<any, any, any>;
 
 export const topicsRepository = {
   async getById(id: number): Promise<topicsSelect | undefined> {
@@ -68,8 +71,24 @@ export const topicsRepository = {
     return row;
   },
 
-  async getByName(name: string): Promise<topicsSelect[]> {
-    return db.select().from(topics).where(eq(topics.name, name));
+  async getByName(name: string, tx?: Tx): Promise<topicsSelect[]> {
+    const client = tx ?? db;
+    return client.select().from(topics).where(eq(topics.name, name));
+  },
+
+  async findOrCreateByName(name: string, tx?: Tx): Promise<topicsSelect> {
+    const client = tx ?? db;
+    const [existing] = await client
+      .select()
+      .from(topics)
+      .where(eq(topics.name, name))
+      .limit(1);
+    if (existing) return existing;
+    const [newTopic] = await client
+      .insert(topics)
+      .values({ name, parentId: null })
+      .returning();
+    return newTopic!;
   },
 
   async getByParentId(parentId: number): Promise<topicsSelect[]> {

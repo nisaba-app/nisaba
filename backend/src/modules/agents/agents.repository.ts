@@ -16,11 +16,14 @@
 //   - getByPgId(pgId)          → fetch by pg_id, return row
 //   - upsertByPgId(values)     → insert or update by pg_id, return row
 //   - findByName(name)         → fetch all agents with the given name
+//   - findOrCreateByName(name, tx?)  → lookup/create agent (optional transaction)
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
+import type { PgTransaction } from "drizzle-orm/pg-core";
 import { agents } from "../../database/schema";
 import type { agentInsert, agentSelect } from "../../database/schema";
 import { eq, sql } from "drizzle-orm";
+type Tx = PgTransaction<any, any, any>;
 
 export const agentsRepository = {
   async getById(id: number): Promise<agentSelect | undefined> {
@@ -89,7 +92,20 @@ export const agentsRepository = {
     return row;
   },
 
-  async findByName(name: string): Promise<agentSelect[]> {
-    return db.select().from(agents).where(eq(agents.name, name));
+  async findByName(name: string, tx?: Tx): Promise<agentSelect[]> {
+    const client = tx ?? db;
+    return client.select().from(agents).where(eq(agents.name, name));
+  },
+
+  async findOrCreateByName(name: string, tx?: Tx): Promise<agentSelect> {
+    const client = tx ?? db;
+    const existing = await client
+      .select()
+      .from(agents)
+      .where(eq(agents.name, name))
+      .limit(1);
+    if (existing[0]) return existing[0];
+    const [newAgent] = await client.insert(agents).values({ name }).returning();
+    return newAgent!;
   },
 };
