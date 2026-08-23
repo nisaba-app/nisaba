@@ -15,11 +15,14 @@
 // Entity-specific methods (unique key and relation):
 //   - getByName(name)          → fetch genre by name, return row
 //   - getByDomainId(domainId)  → fetch genres belonging to a domain
+//   - findOrCreateByName(name, domainId, tx?)  → lookup/create genre (optional transaction)
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
+import type { PgTransaction } from "drizzle-orm/pg-core";
 import { genres } from "../../database/schema";
 import type { genreInsert, genreSelect } from "../../database/schema";
 import { eq } from "drizzle-orm";
+type Tx = PgTransaction<any, any, any>;
 
 export const genresRepository = {
   async getById(id: number): Promise<genreSelect | undefined> {
@@ -67,13 +70,33 @@ export const genresRepository = {
     return row;
   },
 
-  async getByName(name: string): Promise<genreSelect | undefined> {
-    const [row] = await db
+  async getByName(name: string, tx?: Tx): Promise<genreSelect | undefined> {
+    const client = tx ?? db;
+    const [row] = await client
       .select()
       .from(genres)
       .where(eq(genres.name, name))
       .limit(1);
     return row;
+  },
+
+  async findOrCreateByName(
+    name: string,
+    domainId: number,
+    tx?: Tx,
+  ): Promise<genreSelect> {
+    const client = tx ?? db;
+    const [existing] = await client
+      .select()
+      .from(genres)
+      .where(eq(genres.name, name))
+      .limit(1);
+    if (existing) return existing;
+    const [newGenre] = await client
+      .insert(genres)
+      .values({ name, domainId })
+      .returning();
+    return newGenre!;
   },
 
   async getByDomainId(domainId: number): Promise<genreSelect[]> {
