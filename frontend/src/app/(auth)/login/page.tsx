@@ -21,11 +21,9 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { authSchema } from "../register/page";
 
-const formSchema = z.object({
-  email: z.email().nonempty(),
-  password: z.string().min(3, "Password must be at least 3 characters."),
-});
+const formSchema = authSchema.pick({ email: true, password: true });
 
 export default function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
