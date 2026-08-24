@@ -29,7 +29,7 @@
 //     it can manage its own request body parsing for webhook-style endpoints.
 //   - The error handler MUST be last to catch errors from all previous
 //     middleware and routes.
-//   - CORS origin is hardcoded to localhost:3000 (the Next.js frontend).
+//   - CORS origin is read from FRONTEND_URL env (defaults to localhost:3000).
 // -----------------------------------------------------------------------------
 
 import express, { type Express, type Request, type Response } from "express";
@@ -46,7 +46,7 @@ const app: Express = express();
 
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: process.env.FRONTEND_URL || "http://localhost:3000",
     methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
     credentials: true,
     preflightContinue: false,
