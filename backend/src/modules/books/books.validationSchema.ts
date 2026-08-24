@@ -37,8 +37,17 @@ export const BookWithAgentFormSchema = z.object({
 
 export type BookWithAgentFormSchema = z.infer<typeof BookWithAgentFormSchema>;
 
-export const BookQueryParamsSchema = z.object({
-  lang_code: z.string().optional(),
+export const BookQueryParamsSchema = z.strictObject({
+  //lang_code: z.string().optional(),
+  title: z.string().optional(),
+  alternativeTitles: z.string().optional(),
+  langCode: z.string().optional(),
+  domainId: z.coerce.number().optional(),
+  page: z.coerce.number().optional(),
+  pageSize: z.coerce.number().optional(),
+  genres: z.string().optional(),
+  by: z.string().optional(),
+  dir: z.string().optional(),
 });
 
 export type BookQueryParamsSchema = z.infer<typeof BookQueryParamsSchema>;

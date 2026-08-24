@@ -26,7 +26,7 @@ export type SearchableField =
     }
   | {
       type: "relation";
-      path: Hop[];
+      path: [Hop, ...Hop[]];
       column: PgColumn;
       operator: Operator;
     };
@@ -80,6 +80,7 @@ export function buildFieldCondition(field: SearchableField, value: unknown) {
 
   for (let i = 1; i < field.path.length; i++) {
     const hop = field.path[i];
+    if (!hop) continue;
     subquery = subquery.innerJoin(hop.table, eq(hop.on[0], hop.on[1]));
   }
 
@@ -129,14 +130,14 @@ export function applySorting<T extends { orderBy: Function }>(
   query: T,
   sortableFields: Record<string, PgColumn>,
   sortBy?: string,
-  sortDir: "asc" | "desc" = "asc",
+  sortDir?: string,
 ): T {
   if (!sortBy) return query;
 
   const column = sortableFields[sortBy];
   if (!column) return query;
-
-  return query.orderBy(sortDir === "desc" ? desc(column) : asc(column));
+  if (sortDir == "desc") return query.orderBy(desc(column));
+  return query.orderBy(asc(column));
 }
 
 // Función para que la base de datos sepa correctamente que columna escoger en base a SearchFields.
@@ -148,7 +149,7 @@ export function getSortableColumns(
 
   for (const key in fieldsMap) {
     const field = fieldsMap[key];
-    if (field.type === "direct") {
+    if (field && field.type === "direct") {
       sortable[key] = field.column;
     }
   }
