@@ -1,22 +1,36 @@
+# -----------------------------------------------------------------------------
+# Base compose definition for the ft_transcendence stack.
+#
+# Three services: frontend (Next.js, :3000), backend (Express + Drizzle, :3001)
+# and db (PostgreSQL 18, :5432), split across two bridge networks so the
+# database is unreachable from the frontend. Healthchecks gate startup order:
+# backend waits on db, frontend waits on backend.
+#
+# The DB password is injected into db via a Docker secret file. This base file
+# builds the "prod" image target; the docker-compose.dev.yml overlay switches to
+# the "development" target and adds hot-reload bind mounts.
+#
+# Driven by: Makefile -> `make app dev|prod`
+# -----------------------------------------------------------------------------
 services:
   frontend:
     build:
       context: ./frontend
-      target: base
+      target: prod
     container_name: frontend
     ports:
       - "3000:3000"
     networks:
       - frontend_network
-    # env_file: ./frontend/.env
     depends_on:
       backend:
         condition: service_healthy
+    restart: always
 
   backend:
     build:
       context: ./backend
-      target: base
+      target: prod
     container_name: backend
     ports:
       - "3001:3001"
@@ -43,6 +57,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    restart: always
 
   seeder:
     build:
@@ -75,32 +90,21 @@ services:
       - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
     volumes:
       - db_data:/var/lib/postgresql
-      # - db/initdb.d:/docker-entrypoint-initdb.d
     ports:
       - "5432:5432"
     networks:
       - backend_network
     healthcheck:
-      test: pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
-
-#  nginx:
-#    build: ./nginx
-#    ports:
-#      - "80:80"
-#    depends_on:
-#      - frontend
-#      - backend
+    restart: always
 
 secrets:
   postgres_password:
     file: ./secrets/postgres_password.sec
-
-volumes:
-  db_data:
 
 networks:
   frontend_network:
@@ -109,3 +113,6 @@ networks:
   backend_network:
     name: backend_network
     driver: bridge
+
+volumes:
+  db_data:

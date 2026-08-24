@@ -1,12 +1,23 @@
+# -----------------------------------------------------------------------------
+# Development overlay for docker-compose.yml (merged via
+# `docker compose -f docker-compose.yml -f docker-compose.dev.yml`).
+#
+# Switches both node services to the "development" Dockerfile target, passes
+# the host UID/GID build args so the container `node` user matches the host
+# user, and bind-mounts the source for hot-reload. The frontend .next build
+# directory stays in a named volume so artifacts don't pollute the host mount.
+#
+# Invoked by: Makefile -> `make app dev`
+# -----------------------------------------------------------------------------
 services:
   frontend:
     build:
-      context: ./frontend
-
-      # Target the development stage that has git and openssh
       target: development
-
     volumes:
+      # Bind mount the source from the host so hot-reload works
+      - ./frontend:/workspace/frontend
+      # Next.js build artifacts stay out of the host bind mount
+      - frontend_next:/workspace/frontend/.next
       # Prevent host OS node_modules from overwriting container node_modules.
       # The method is called "Volume Masking" and prevents node modules from
       # host that might have been compiled against a different standard library
@@ -15,15 +26,17 @@ services:
       # It also solves linux file permission issues when a file is created by
       # container root:root user on `npm install`, whithout volume masking
       # the host wouldn't be able to delete those modules without permissions.
-      - /workspace/frontend/node_modules
+      - frontend_node_modules:/workspace/frontend/node_modules
 
   backend:
     build:
-      context: ./backend
-
-      # Target the development stage that has git and openssh
       target: development
-
     volumes:
-      # Prevent host OS node_modules from overwriting container node_modules
-      - /workspace/backend/node_modules
+      # Bind mount the source from the host so hot-reload works
+      - ./backend:/workspace/backend
+      - backend_node_modules:/workspace/backend/node_modules
+
+volumes:
+  frontend_next:
+  frontend_node_modules:
+  backend_node_modules:
