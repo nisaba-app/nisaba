@@ -158,10 +158,14 @@ const bookSearchFields: Record<string, SearchableField> = {
 export async function searchBooks(
   filters: Record<string, unknown>,
   pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: "asc" | "desc" },
+  sort?: { by?: string; dir?: string },
 ) {
+  console.log("filters: ", filters);
+  console.log("pagination: ", pagination);
   const conditions = buildConditions(bookSearchFields, filters);
+  console.log("conditions: ", conditions);
   const bookSortableFields = getSortableColumns(bookSearchFields);
+  //console.log("bookSortableFields: ", bookSortableFields);
 
   let query = db
     .select()
@@ -172,5 +176,6 @@ export async function searchBooks(
   query = applySorting(query, bookSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);
 
+  //console.log("query: ", query);
   return query;
 }

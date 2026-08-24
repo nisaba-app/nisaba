@@ -31,18 +31,45 @@ export function validateParams<T>(schema: ZodType<T>) {
   };
 }
 
+//export async function validateQueryParams<T>(schema: ZodType<T>) {
+//  return async (req: Request, res: Response, next: NextFunction) => {
+//    try {
+//      console.log(req.query);
+//      req.query = (await schema.parse(req.query)) as Request["query"];
+//      console.log("Query params validation passed!");
+//      next();
+//    } catch (error) {
+//      if (error instanceof ZodError)
+//        return res
+//          .status(400)
+//          .json({ code: "VALIDATION_ERROR", details: error.flatten });
+//      /*         return res.sendError({
+//          code: "VALIDATION_ERROR",
+//          details: error.flatten,
+//        }); */
+//    }
+//  };
+//}
+
 export function validateQueryParams<T>(schema: ZodType<T>) {
+  console.log("inside validateQueryParams");
   return (req: Request, res: Response, next: NextFunction) => {
-    try {
-      req.query = schema.parse(req.query) as Request["query"];
-      next();
-    } catch (error) {
-      if (error instanceof ZodError)
-        return res.sendError({
-          code: "VALIDATION_ERROR",
-          details: error.flatten,
-        });
+    console.log("req.query: ", req.query);
+    const result = schema.safeParse(req.query);
+    console.log("result: ", result);
+    if (!result.success) {
+      //return res.sendError({
+      //  code: "VALIDATION_ERROR",
+      //  details: result.error.flatten,
+      //});
+      return res.status(422).json({
+        data: null,
+        success: false,
+        error: result.error.flatten,
+      });
     }
+    console.log("Query params validation passed!");
+    next();
   };
 }
 
