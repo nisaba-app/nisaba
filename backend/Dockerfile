@@ -16,9 +16,11 @@ FROM deps AS development
 ENV NODE_ENV=development
 
 COPY --link . .
+COPY entrypoint.sh ./
+RUN chmod +x entrypoint.sh
 
-
-CMD ["npm", "run", "dev"]
+ENTRYPOINT ["./entrypoint.sh"]
+CMD ["npx", "tsx", "watch", "./src/modules/main.ts"]
 
 # Builder stage
 # Compiles Typescript, bundles React, etc
@@ -37,6 +39,9 @@ USER node
 COPY --chown=node:node --from=builder /workspace/backend/node_modules ./node_modules
 COPY --chown=node:node --from=builder /workspace/backend/dist ./dist
 COPY --chown=node:node --from=builder /workspace/backend/package*.json ./
+COPY --chown=node:node --from=builder /workspace/backend/entrypoint.sh ./
 
-EXPOSE 3001
+RUN chmod +x entrypoint.sh
+
+ENTRYPOINT ["./entrypoint.sh"]
 CMD ["node", "dist/index.js"]
