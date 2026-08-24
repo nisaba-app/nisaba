@@ -94,13 +94,15 @@ Required variables (read by `docker-compose.yml` with `:?` fail-fast expansion):
 | `GMAIL_ADDRESS` | `user@example.com` | Gmail address for notifications. |
 | `GMAIL_APP_PASSWORD` | `app_password` | Gmail app password for notifications. |
 | `BACKEND_URL` | `http://backend:3001` | URL used by the seeder to reach the backend. |
+| `FRONTEND_URL` | `http://localhost:3000` | CORS and auth trusted origin for the frontend. |
 
 Optional / driver settings:
 
 | Variable | Example | Description |
 | :--- | :--- | :--- |
-| `DB_DRIVER` | (empty) | Database driver (`pglite` or unset). |
+| `DB_DRIVER` | (empty) | Database driver (`pglite` or unset for PostgreSQL). |
 | `PGLITE_DATA_DIR` | `./.pglite` | Data directory when using `pglite`. |
+| `DATABASE_HOST` | `postgresql_db` | Database container host name. |
 
 Seeder-specific variables (defaults shown):
 
@@ -114,7 +116,7 @@ Seeder-specific variables (defaults shown):
 
 ### Secrets
 
-- **File**: `secrets/postgres_password.sec` (gitignored; a `.gitkeep` placeholder is committed).
+- **File**: `secrets/postgres_password.sec` (bootstrapped with placeholder `password`; must be updated for production). The `.gitkeep` placeholder is committed to preserve the directory structure.
 - **Usage**: mounted by the `db` container at `/run/secrets/postgres_password` via `POSTGRES_PASSWORD_FILE`. It sets the real DB password instead of a plain-text env var.
 
 > **Critical consistency rule:** the `backend` receives the DB password through `DATABASE_URL` (env var), while `db` reads it from the secret file. **The password in `DATABASE_URL` must exactly match the content of `secrets/postgres_password.sec`**, or the backend will fail to authenticate.
@@ -201,6 +203,7 @@ All orchestration is `make <dispatcher> [verb]`. `SERVICE=<name>` isolates `app 
   - `backend_network` — `backend` ↔ `db`.
   - The `db` container is **not** reachable from `frontend`.
 - **Dependency ordering & healthchecks**: `backend` waits for `db` (`pg_isready`, `service_healthy`); `frontend` waits for `backend` (`wget` on `/ping`).
+- **CORS / Auth origin**: configured via `FRONTEND_URL` (`http://localhost:3000` by default). The backend uses this for `cors` origin and `better-auth` `trustedOrigins`. Update `.env` and backend code (`app.ts`, `auth.ts`) together.
 - **Secrets**: the DB password is injected into `db` via a Docker secret file (`/run/secrets/postgres_password`), not a plain env var. Keep `DATABASE_URL`'s password in sync with it (see [Environment Variables & Secrets](#environment-variables--secrets)).
 - **Volume masking**: named volumes (`frontend_node_modules`, `backend_node_modules`) are mounted over `node_modules` to prevent host-installed packages (compiled against different glibc/node versions) from leaking into Alpine containers, and to avoid root-owned files blocking host deletes.
 
