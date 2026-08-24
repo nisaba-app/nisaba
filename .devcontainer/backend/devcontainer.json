@@ -9,13 +9,12 @@
     "../../docker-compose.dev.yml"
   ],
   "service": "backend",
-  "workspaceFolder": "/workspace",
+  "workspaceFolder": "/workspace/backend",
+  "runServices": ["db"],
+  "remoteUser": "root",
+  "updateRemoteUserUID": false,
   "shutdownAction": "stopCompose",
-  "features": {
-    "ghcr.io/devcontainers/features/git:1": {
-      "version": "latest"
-    }
-  },
+
   "customizations": {
     "vscode": {
       "extensions": [
@@ -27,6 +26,5 @@
       }
     }
   },
-  "forwardPorts": [3001],
   "postCreateCommand": "npm install"
 }
