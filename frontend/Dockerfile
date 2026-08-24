@@ -1,18 +1,46 @@
-# base stage for production
+# Base stage
+#===============================================================================
 FROM node:26-alpine AS base
-
+RUN apk add --no-cache libc6-compat
 WORKDIR /workspace/frontend
-
-COPY package*.json ./
-RUN npm install
-
-COPY . .
-
 EXPOSE 3000
 
-CMD ["npm", "run", "dev"]
+# Install dependencies stage
+#===============================================================================
+FROM base AS deps
+COPY package*.json ./
+RUN npm ci
 
-# development stage for devcontainers to have git, openssh and bash available
-FROM base AS development
+# Development Target
+#===============================================================================
+FROM deps AS development
+ENV NODE_ENV=development
 
-RUN apk add --no-cache git openssh bash
+COPY --link . .
+
+CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
+
+# Builder stage
+#===============================================================================
+FROM deps AS builder
+ENV NODE_ENV=production
+
+COPY --link . .
+
+RUN npm run build
+
+# Production Target (Next.js Standalone)
+#===============================================================================
+FROM base AS prod
+# ENV vars that will be used by server.js produced by Next.js standalone option
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+USER node
+
+COPY --chown=node:node --from=builder /workspace/frontend/public ./public
+COPY --chown=node:node --from=builder /workspace/frontend/.next/standalone ./
+COPY --chown=node:node --from=builder /workspace/frontend/.next/static ./.next/static
+
+CMD ["node", "server.js"]
