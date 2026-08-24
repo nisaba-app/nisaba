@@ -32,7 +32,7 @@
 - [Drizzle](https://orm.drizzle.team/docs/overview)
 - [Better Auth](https://better-auth.com/)
 - [PostgreSQL](https://www.postgresql.org/docs/current/)
-- []()
+- [Vagrant](https://developer.hashicorp.com/vagrant/docs)
 - []()
 
 ## Videos
@@ -46,7 +46,7 @@
 ## Learn
 - [Boot.dev](https://www.boot.dev/)
 - [Start.dev](https://start.dev/)
-- []()
+- [Your Makefiles are wrong](https://tech.davis-hansson.com/p/make/)
 - []()
 - []()
 
