@@ -24,6 +24,7 @@ import { drizzle as drizzleNodePg } from "drizzle-orm/node-postgres";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
+import fs from "fs";
 import * as schema from "./schema";
 
 function initDatabase() {
@@ -32,11 +33,30 @@ function initDatabase() {
     return drizzlePglite({ client, schema });
   }
 
-  if (!process.env.DATABASE_URL) {
+  let databaseUrl = process.env.DATABASE_URL;
+
+  if (!databaseUrl) {
+    const user = process.env.POSTGRES_USER || "db_user";
+    const dbName = process.env.POSTGRES_DB || "db_test";
+    const host = process.env.DATABASE_HOST || "postgresql_db";
+
+    let password = process.env.POSTGRES_PASSWORD || "password";
+    if (process.env.POSTGRES_PASSWORD_FILE) {
+      try {
+        password = fs.readFileSync(process.env.POSTGRES_PASSWORD_FILE, "utf8").trim();
+      } catch {
+        // fallback to env or default
+      }
+    }
+
+    databaseUrl = `postgres://${user}:${password}@${host}:5432/${dbName}`;
+  }
+
+  if (!databaseUrl) {
     throw new Error("Missing DATABASE_URL environment variable.");
   }
 
-  const client = new Pool({ connectionString: process.env.DATABASE_URL });
+  const client = new Pool({ connectionString: databaseUrl });
   return drizzleNodePg({ client, schema });
 }
 
