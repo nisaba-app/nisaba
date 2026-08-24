@@ -18,7 +18,7 @@ ENV NODE_ENV=development
 
 COPY --link . .
 
-CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
+CMD ["npx", "next", "dev", "-H", "0.0.0.0"]
 
 # Builder stage
 #===============================================================================
