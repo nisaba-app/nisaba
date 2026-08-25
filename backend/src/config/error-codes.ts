@@ -11,6 +11,18 @@ export const ERROR_CODES = {
     status: 400,
     message: "Request body contains invalid JSON",
   },
+  INVALID_BODY: {
+    status: 400,
+    message: "Request body contains invalid fields",
+  },
+  INVALID_QUERY_PARAMS: {
+    status: 400,
+    message: "Invalid search query",
+  },
+  INVALID_PARAMS: {
+    status: 400,
+    message: "Invalid route parameters",
+  },
   AUTHENTICATION_REQUIRED: {
     status: 401,
     message: "Authentication credentials are required",

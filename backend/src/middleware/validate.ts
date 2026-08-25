@@ -1,95 +1,45 @@
 import type { NextFunction, Request, Response } from "express";
-import { ZodError, type ZodType } from "zod";
+import z, { type ZodType } from "zod";
 
+// Validates request body against the provided Zod schema
 export function validateBody<T>(schema: ZodType<T>) {
   return (req: Request, res: Response, next: NextFunction) => {
-    try {
-      req.body = schema.parse(req.body) as Request["body"];
-      next();
-    } catch (error) {
-      if (error instanceof ZodError)
-        return res.sendError({
-          code: "VALIDATION_ERROR",
-          details: error.flatten,
-        });
-    }
-  };
-}
-
-export function validateParams<T>(schema: ZodType<T>) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    try {
-      req.params = schema.parse(req.params) as Request["params"];
-      next();
-    } catch (error) {
-      if (error instanceof ZodError)
-        return res.sendError({
-          code: "VALIDATION_ERROR",
-          details: error.flatten,
-        });
-    }
-  };
-}
-
-//export async function validateQueryParams<T>(schema: ZodType<T>) {
-//  return async (req: Request, res: Response, next: NextFunction) => {
-//    try {
-//      console.log(req.query);
-//      req.query = (await schema.parse(req.query)) as Request["query"];
-//      console.log("Query params validation passed!");
-//      next();
-//    } catch (error) {
-//      if (error instanceof ZodError)
-//        return res
-//          .status(400)
-//          .json({ code: "VALIDATION_ERROR", details: error.flatten });
-//      /*         return res.sendError({
-//          code: "VALIDATION_ERROR",
-//          details: error.flatten,
-//        }); */
-//    }
-//  };
-//}
-
-export function validateQueryParams<T>(schema: ZodType<T>) {
-  console.log("inside validateQueryParams");
-  return (req: Request, res: Response, next: NextFunction) => {
-    console.log("req.query: ", req.query);
-    const result = schema.safeParse(req.query);
-    console.log("result: ", result);
+    const result = schema.safeParse(req.body);
     if (!result.success) {
       return res.sendError({
-        code: "VALIDATION_ERROR",
-        details: result.error.flatten,
+        code: "INVALID_BODY",
+        details: z.treeifyError(result.error),
       });
-      //return res.status(422).json({
-      //  data: null,
-      //  success: false,
-      //  error: result.error.flatten,
-      //});
     }
-    console.log("Query params validation passed!");
     next();
   };
 }
 
-/* type ValidationSource = "body" | "query" | "params";
-
-export function validate<T>(
-  schema: ZodType<T>,
-  source: ValidationSource = "body",
-) {
+// Validates search parameters against the provided Zod schema
+export function validateQueryParams<T>(schema: ZodType<T>) {
   return (req: Request, res: Response, next: NextFunction) => {
-    const result = schema.safeParse(req[source]);
+    const result = schema.safeParse(req.query);
     if (!result.success) {
-      res.status(422).json({
-        data: null,
-        success: false,
-        error: result.error.flatten,
+      return res.sendError({
+        code: "INVALID_QUERY_PARAMS",
+        details: z.treeifyError(result.error),
       });
     }
     next();
   };
 }
-  
-*/
+
+// Validates URL parameter against the provided Zod schema
+// TO DO: Do we need this validation?
+export function validateParams<T>(schema: ZodType<T>) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const result = schema.safeParse(req.params);
+    if (!result.success) {
+      return res.sendError({
+        code: "INVALID_PARAMS",
+        details: z.treeifyError(result.error),
+      });
+    }
+    next();
+  };
+}
