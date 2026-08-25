@@ -13,7 +13,6 @@ import {
 } from "./books.validationSchema";
 import {
   validateBody,
-  validateParams,
   validateQueryParams,
 } from "../../middleware/validate";
 import { validateSession } from "../../middleware/authorization";

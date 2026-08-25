@@ -38,7 +38,6 @@ export const BookWithAgentFormSchema = z.object({
 export type BookWithAgentFormSchema = z.infer<typeof BookWithAgentFormSchema>;
 
 export const BookQueryParamsSchema = z.strictObject({
-  //lang_code: z.string().optional(),
   title: z.string().optional(),
   alternativeTitles: z.string().optional(),
   langCode: z.string().optional(),
@@ -48,6 +47,40 @@ export const BookQueryParamsSchema = z.strictObject({
   genres: z.string().optional(),
   by: z.string().optional(),
   dir: z.string().optional(),
+
+  id: z.coerce.number().optional(),
+  pgId: z.coerce.number().optional(),
+  
+  issuedDate: z.coerce.date().optional(),
+  issuedDateBefore: z.coerce.date().optional(),
+  issuedDateAfter: z.coerce.date().optional(),
+
+  viewCountMin: z.coerce.number().optional(),
+  viewCountMax: z.coerce.number().optional(),
+
+  downloadCount: z.coerce.number().optional(),
+  
+  pgDownloadCount: z.coerce.number().optional(),
+  pgDownloadCountMin: z.coerce.number().optional(),
+  pgDownloadCountMax: z.coerce.number().optional(),
+
+  licenseStatement: z.coerce.date().optional(),
+
+  createdAt: z.coerce.date().optional(),
+  createdAtMin: z.coerce.date().optional(),
+  createdAtMax: z.coerce.date().optional(),
+
+  updatedAt: z.coerce.date().optional(),
+  updatedAtMin: z.coerce.date().optional(),
+  updatedAtMax: z.coerce.date().optional(),
+
+  topics: z.string().optional(),
+  domains: z.string().optional(),
+  formats: z.string().optional(),
+  agents: z.string().optional(),
+  discussions: z.string().optional(),
+  comments: z.string().optional(),
+  
 });
 
 export type BookQueryParamsSchema = z.infer<typeof BookQueryParamsSchema>;

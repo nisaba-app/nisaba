@@ -38,7 +38,7 @@ const bookSearchFields: Record<string, SearchableField> = {
 
   domainId: { type: "direct", column: books.domainId, operator: "eq" },
 
-  issuedDated: { type: "direct", column: books.issuedDate, operator: "eq" },
+  issuedDate: { type: "direct", column: books.issuedDate, operator: "eq" },
 
   issuedDateBefore: {
     type: "direct",
