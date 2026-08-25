@@ -164,7 +164,7 @@ const agentSearchFields: Record<string, SearchableField> = {
 export async function searchAgents(
   filters: Record<string, unknown>,
   pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: "asc" | "desc" },
+  sort?: { by?: string; dir?: string },   // To do: Cambiar el tipo del parámetro de dir a "asc | desc" sin que repercuta en el resto de funciones por la corrección de Typescript.
 ) {
   const conditions = buildConditions(agentSearchFields, filters);
   const agentSortableFields = getSortableColumns(agentSearchFields);

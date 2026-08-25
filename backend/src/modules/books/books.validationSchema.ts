@@ -1,4 +1,5 @@
 import z from "zod";
+import { QueryParamsSchema } from "../common/zod-schemas";
 // import { createInsertSchema } from "drizzle-zod";
 // import { agents, books } from "../db/schema";
 
@@ -37,20 +38,16 @@ export const BookWithAgentFormSchema = z.object({
 
 export type BookWithAgentFormSchema = z.infer<typeof BookWithAgentFormSchema>;
 
-export const BookQueryParamsSchema = z.strictObject({
+export const BookQueryParamsSchema = QueryParamsSchema.extend({
   title: z.string().optional(),
   alternativeTitles: z.string().optional(),
   langCode: z.string().optional(),
   domainId: z.coerce.number().optional(),
-  page: z.coerce.number().optional(),
-  pageSize: z.coerce.number().optional(),
   genres: z.string().optional(),
-  by: z.string().optional(),
-  dir: z.string().optional(),
 
   id: z.coerce.number().optional(),
   pgId: z.coerce.number().optional(),
-  
+
   issuedDate: z.coerce.date().optional(),
   issuedDateBefore: z.coerce.date().optional(),
   issuedDateAfter: z.coerce.date().optional(),
@@ -59,7 +56,7 @@ export const BookQueryParamsSchema = z.strictObject({
   viewCountMax: z.coerce.number().optional(),
 
   downloadCount: z.coerce.number().optional(),
-  
+
   pgDownloadCount: z.coerce.number().optional(),
   pgDownloadCountMin: z.coerce.number().optional(),
   pgDownloadCountMax: z.coerce.number().optional(),
@@ -80,7 +77,6 @@ export const BookQueryParamsSchema = z.strictObject({
   agents: z.string().optional(),
   discussions: z.string().optional(),
   comments: z.string().optional(),
-  
 });
 
 export type BookQueryParamsSchema = z.infer<typeof BookQueryParamsSchema>;

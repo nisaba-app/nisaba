@@ -11,13 +11,11 @@ import { searchBooks } from "@/database/queries/book.queries";
 // TODO: Limit with pagination getAllBooks
 async function getAllBooks(req: Request, res: Response) {
   const { page, pageSize, by, dir, ...query } = req.query;
-  console.log("query", query);
   const queryBooks = await searchBooks(
     query,
     { page: Number(page), pageSize: Number(pageSize) },
     { by: String(by), dir: String(dir) },
   );
-  //const allBooks = await booksRepository.list();
   res.json({ data: queryBooks ?? [] });
 }
 
