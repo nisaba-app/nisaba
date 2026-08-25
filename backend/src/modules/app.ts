@@ -38,6 +38,7 @@ import { toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
+import agentRoutes from "./agents/agents.routes";
 import { transporter } from "../mail/nodemailer";
 import "@/utils/responses";
 
@@ -59,6 +60,7 @@ app.use(express.json({ limit: "200mb" }));
 
 // Feature-First API Routes
 app.use("/api/books", bookRoutes);
+app.use("/api/agents", agentRoutes);
 
 // Base Diagnostics
 app.get("/", (req: Request, res: Response) => {
