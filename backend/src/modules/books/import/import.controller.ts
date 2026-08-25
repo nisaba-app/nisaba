@@ -20,24 +20,25 @@ async function importPGBooks(req: Request, res: Response) {
     };
 
     if (!Array.isArray(chunk) || chunk.length === 0) {
-      return res.status(400).json({
-        ok: false,
-        error: "body.books must be a non-empty array of books",
+      return res.sendError({
+        code: "BAD_REQUEST",
+        details: "No books provided for import.",
       });
     }
 
     const result = await upsertBooks(chunk);
 
-    res.json({
-      ok: true,
-      chunkIndex: chunkIndex ?? null,
-      totalChunks: totalChunks ?? null,
-      ...result,
+    res.sendSuccess({
+      data: {
+        chunkIndex: chunkIndex ?? null,
+        totalChunks: totalChunks ?? null,
+        ...result,
+      },
     });
   } catch (error) {
-    res.status(500).json({
-      ok: false,
-      error: error instanceof Error ? error.message : String(error),
+    res.sendError({
+      code: "INTERNAL_ERROR",
+      details: error instanceof Error ? error.message : String(error),
     });
   }
 }

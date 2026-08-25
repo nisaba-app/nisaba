@@ -64,13 +64,13 @@ app.use("/api/agents", agentRoutes);
 
 // Base Diagnostics
 app.get("/", (req: Request, res: Response) => {
-  res.json({ message: "Hello world!" });
+  res.sendSuccess({ data: { message: "Hello world!" } });
 });
 
 app.get(
   ["/ping", "/ready", "/health", "/healthy", "/status", "/ok"],
   (req: Request, res: Response) => {
-    res.sendStatus(200);
+    res.sendSuccess({ data: { message: "Service is healthy!" } });
   },
 );
 
