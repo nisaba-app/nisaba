@@ -39,6 +39,7 @@ import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
 import { transporter } from "../mail/nodemailer";
+import "@/utils/responses";
 
 const app: Express = express();
 

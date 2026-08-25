@@ -58,15 +58,15 @@ export function validateQueryParams<T>(schema: ZodType<T>) {
     const result = schema.safeParse(req.query);
     console.log("result: ", result);
     if (!result.success) {
-      //return res.sendError({
-      //  code: "VALIDATION_ERROR",
-      //  details: result.error.flatten,
-      //});
-      return res.status(422).json({
-        data: null,
-        success: false,
-        error: result.error.flatten,
+      return res.sendError({
+        code: "VALIDATION_ERROR",
+        details: result.error.flatten,
       });
+      //return res.status(422).json({
+      //  data: null,
+      //  success: false,
+      //  error: result.error.flatten,
+      //});
     }
     console.log("Query params validation passed!");
     next();

@@ -1,5 +1,6 @@
+import { response } from "express";
 import type { Response } from "express";
-import app from "../modules/app";
+//import app from "../modules/app";
 import { ERROR_CODES } from "../config/error-codes";
 
 type ApiSuccessResponse<T> = {
@@ -33,7 +34,7 @@ export type SendSuccessParams<T> = {
   status?: number;
 };
 
-app.response.sendSuccess = function <T>(
+response.sendSuccess = function <T>(
   this: Response<ApiSuccessResponse<T>>,
   { data, meta = null, status = 200 }: SendSuccessParams<T>,
 ) {
@@ -45,7 +46,7 @@ export type SendErrorParams = {
   details?: unknown;
 };
 
-app.response.sendError = function (
+response.sendError = function (
   this: Response<ApiErrorResponse>,
   { code = "INTERNAL_ERROR", details = null }: SendErrorParams,
 ) {
