@@ -16,16 +16,19 @@ async function getAllBooks(req: Request, res: Response) {
     { page: Number(page), pageSize: Number(pageSize) },
     { by: String(by), dir: String(dir) },
   );
-  res.json({ data: queryBooks ?? [] });
+  res.sendSuccess({ data: queryBooks ?? [], status: 200 });
 }
 
 async function getBook(req: Request, res: Response) {
   const id = Number(req.params.id);
   const book = await booksRepository.getById(id);
   if (book) {
-    res.json({ data: book });
+    res.sendSuccess({ data: book, status: 200 });
   } else {
-    res.status(404).json({ error: "Book not found" });
+    res.sendError({
+      code: "NOT_FOUND",
+      details: "Book not found",
+    });
   }
 }
 
@@ -59,9 +62,12 @@ async function createBook(req: Request, res: Response) {
       formats: body.formats,
     });
     if (created) {
-      res.status(201).json({ data: created });
+      res.sendSuccess({ data: created, status: 201 });
     } else {
-      res.status(500).json({ error: "Failed to create book" });
+      res.sendError({
+        code: "INTERNAL_ERROR",
+        details: "Failed to create book",
+      });
     }
     return;
   }
@@ -82,9 +88,12 @@ async function createBook(req: Request, res: Response) {
     lgCoverImageUrl: body.lgCoverImageUrl,
   });
   if (created) {
-    res.status(201).json({ data: created });
+    res.sendSuccess({ data: created, status: 201 });
   } else {
-    res.status(500).json({ error: "Failed to create book" });
+    res.sendError({
+      code: "INTERNAL_ERROR",
+      details: "Failed to create book",
+    });
   }
 }
 
@@ -92,9 +101,12 @@ async function deleteBook(req: Request, res: Response) {
   const id = Number(req.params.id);
   const deleted = await booksRepository.delete(id);
   if (deleted) {
-    res.json({ data: deleted });
+    res.sendSuccess({ data: deleted, status: 200 });
   } else {
-    res.status(404).json({ error: "Book not found" });
+    res.sendError({
+      code: "NOT_FOUND",
+      details: "Book not found",
+    });
   }
 }
 
@@ -109,9 +121,12 @@ async function updateBook(req: Request, res: Response) {
     licenseStatement: body.licenseStatement,
   });
   if (updated) {
-    res.json({ data: updated });
+    res.sendSuccess({ data: updated, status: 200 });
   } else {
-    res.status(404).json({ error: "Book not found" });
+    res.sendError({
+      code: "NOT_FOUND",
+      details: "Book not found",
+    });
   }
 }
 
