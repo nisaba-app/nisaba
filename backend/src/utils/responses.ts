@@ -34,7 +34,7 @@ export type SendSuccessParams = {
   status?: number;
 };
 
-response.sendSuccess = function <T>(
+response.sendSuccess = function (
   this: Response<ApiSuccessResponse>,
   { data, meta = null, status = 200 }: SendSuccessParams,
 ) {
