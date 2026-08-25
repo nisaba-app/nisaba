@@ -132,7 +132,9 @@ export function applySorting<T extends { orderBy: Function }>(
   sortBy?: string,
   sortDir?: string,
 ): T {
-  if (!sortBy) return query;
+  if (sortBy === undefined || sortBy === "undefined" || sortBy === "") {
+    sortBy = "id";
+  }
 
   const column = sortableFields[sortBy];
   if (!column) return query;
