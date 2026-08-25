@@ -3,9 +3,9 @@ import type { Response } from "express";
 //import app from "../modules/app";
 import { ERROR_CODES } from "../config/error-codes";
 
-type ApiSuccessResponse<T> = {
+type ApiSuccessResponse = {
   success: true;
-  data: T;
+  data: unknown;
   error: null;
   meta: ApiMetaResponse | null;
 };
@@ -28,15 +28,15 @@ type ApiErrorResponse = {
   meta: null;
 };
 
-export type SendSuccessParams<T> = {
-  data: T;
-  meta: ApiMetaResponse | null;
+export type SendSuccessParams = {
+  data: unknown;
+  meta?: ApiMetaResponse | null;
   status?: number;
 };
 
 response.sendSuccess = function <T>(
-  this: Response<ApiSuccessResponse<T>>,
-  { data, meta = null, status = 200 }: SendSuccessParams<T>,
+  this: Response<ApiSuccessResponse>,
+  { data, meta = null, status = 200 }: SendSuccessParams,
 ) {
   return this.status(status).json({ success: true, data, meta, error: null });
 };

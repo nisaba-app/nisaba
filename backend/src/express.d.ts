@@ -6,7 +6,7 @@ declare module "express-serve-static-core" {
     session?: typeof auth.$Infer.Session;
   }
   interface Response {
-    sendSuccess<T>({ data, meta, status }: SendSuccessParams<T>): this;
+    sendSuccess({ data, meta, status }: SendSuccessParams): this;
     sendError({ code, details }: SendErrorParams): this;
   }
 }
