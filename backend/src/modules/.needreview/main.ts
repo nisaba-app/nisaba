@@ -29,9 +29,6 @@ const tests = {
 async function main(...args: string[]) {
   printTitle("DRIZZLE DATABASE TEST SUITE");
 
-  //await resetDatabase();
-  //await seed();
-
   // Bucle que recorre los argumentso uno a uno mientras existan.
   for (const arg of args) {
     const test = tests[arg as keyof typeof tests]; //Esta línea recoge el argumento y lo chequea con todas las variables que tenemos en los test de arriba. Si encuentra alguna devuelve el valor (el test que corresponda)
