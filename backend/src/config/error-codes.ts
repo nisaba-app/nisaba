@@ -35,6 +35,14 @@ export const ERROR_CODES = {
     status: 404,
     message: "The requested resource was not found",
   },
+  BOOK_NOT_FOUND: {
+    status: 404,
+    message: "The requested book was not found",
+  },
+  AGENT_NOT_FOUND: {
+    status: 404,
+    message: "The requested agent was not found",
+  },
   CONFLICT: {
     status: 409,
     message:
@@ -47,6 +55,14 @@ export const ERROR_CODES = {
   INTERNAL_ERROR: {
     status: 500,
     message: "An unexpected error ocurred",
+  },
+  BOOK_CREATION_ERROR: {
+    status: 500,
+    message: "Failed to create book",
+  },
+  AGENT_CREATION_ERROR: {
+    status: 500,
+    message: "Failed to create agent",
   },
   SERVICE_UNAVAILABLE: {
     status: 503,

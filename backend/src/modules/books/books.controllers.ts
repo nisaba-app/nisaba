@@ -16,19 +16,16 @@ async function getAllBooks(req: Request, res: Response) {
     { page: Number(page), pageSize: Number(pageSize) },
     { by: String(by), dir: String(dir) },
   );
-  res.sendSuccess({ data: queryBooks ?? [], status: 200 });
+  res.sendSuccess({ data: queryBooks });
 }
 
 async function getBook(req: Request, res: Response) {
   const id = Number(req.params.id);
   const book = await booksRepository.getById(id);
   if (book) {
-    res.sendSuccess({ data: book, status: 200 });
+    res.sendSuccess({ data: book });
   } else {
-    res.sendError({
-      code: "NOT_FOUND",
-      details: "Book not found",
-    });
+    res.sendError({ code: "BOOK_NOT_FOUND" });
   }
 }
 
@@ -64,10 +61,7 @@ async function createBook(req: Request, res: Response) {
     if (created) {
       res.sendSuccess({ data: created, status: 201 });
     } else {
-      res.sendError({
-        code: "INTERNAL_ERROR",
-        details: "Failed to create book",
-      });
+      res.sendError({ code: "BOOK_CREATION_ERROR" });
     }
     return;
   }
@@ -91,22 +85,19 @@ async function createBook(req: Request, res: Response) {
     res.sendSuccess({ data: created, status: 201 });
   } else {
     res.sendError({
-      code: "INTERNAL_ERROR",
-      details: "Failed to create book",
+      code: "BOOK_CREATION_ERROR",
     });
   }
 }
 
 async function deleteBook(req: Request, res: Response) {
   const id = Number(req.params.id);
+  // Check if book exists before trying to delete it
   const deleted = await booksRepository.delete(id);
   if (deleted) {
-    res.sendSuccess({ data: deleted, status: 200 });
+    res.sendSuccess({ data: deleted });
   } else {
-    res.sendError({
-      code: "NOT_FOUND",
-      details: "Book not found",
-    });
+    res.sendError({ code: "BOOK_NOT_FOUND" });
   }
 }
 

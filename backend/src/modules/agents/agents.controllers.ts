@@ -1,74 +1,47 @@
 import { searchAgents } from "@/database/queries/agent.queries";
 import { type Request, type Response } from "express";
 import { agentsRepository } from "./agents.repository";
+import type {
+  AgentInsertSchema,
+  AgentQueryParamsSchema,
+  AgentUpdateSchema,
+} from "./agents.validation-schema";
 
-export async function getAllAgents(req: Request, res: Response) {
-  const { page, pageSize, by, dir, ...query } = req.query;
+async function getAllAgents(req: Request, res: Response) {
+  const { page, pageSize, by, dir, ...query } =
+    req.query as AgentQueryParamsSchema;
   const data = await searchAgents(
     query,
     { page: Number(page), pageSize: Number(pageSize) },
     { by: String(by), dir: String(dir) },
   );
-  return res.json({ data });
+  return res.sendSuccess({ data });
 }
 
-export async function getAgent(req: Request, res: Response) {
+async function getAgent(req: Request, res: Response) {
   const id = Number(req.params.id);
   const agent = await agentsRepository.getById(id);
   if (agent) {
-    res.sendSuccess({ data: agent, status: 200 });
+    return res.sendSuccess({ data: agent });
   } else {
-    res.sendError({
-      code: "NOT_FOUND",
-      details: "agent not found",
-    });
+    return res.sendError({ code: "AGENT_NOT_FOUND" });
   }
 }
 
-export async function insertAgent(req: Request, res: Response) {
-  const { body } = req;
-
+async function insertAgent(req: Request, res: Response) {
+  const body = req.body as AgentInsertSchema;
   const created = await agentsRepository.insert({ ...body });
   if (created) {
-    res.sendSuccess({ data: created, status: 201 });
+    return res.sendSuccess({ data: created, status: 201 });
   } else {
-    res.sendError({
-      code: "INTERNAL_ERROR",
-      details: "Failed to insert agent",
-    });
+    return res.sendError({ code: "AGENT_CREATION_ERROR" });
   }
 }
 
 export async function upsertByIdAgent(req: Request, res: Response) {
   const body = req.body;
-  const upsert = await agentsRepository.upsertById(body);
-  if (upsert) {
-    res.sendSuccess({ data: upsert, status: 201 });
-  } else {
-    res.sendError({
-      code: "INTERNAL_ERROR",
-      details: "Failed to update or insert agent",
-    });
-  }
-}
 
-export async function deleteAgent(req: Request, res: Response) {
-  const id = Number(req.params.id);
-  const deleted = await agentsRepository.delete(id);
-  if (deleted) {
-    res.sendSuccess({ data: deleted, status: 200 });
-  } else {
-    res.sendError({
-      code: "NOT_FOUND",
-      details: "agent not found",
-    });
-  }
-}
-
-export async function updateAgent(req: Request, res: Response) {
-  const id = Number(req.params.id);
-  const body = req.body;
-  const updated = await agentsRepository.update(id, {
+  const created = await agentsRepository.insert({
     name: body.name,
     aliases: body.aliases,
     bio: body.bio,
@@ -80,12 +53,38 @@ export async function updateAgent(req: Request, res: Response) {
     createdAt: body.createdAt,
     updatedAt: body.updatedAt,
   });
-  if (updated) {
-    res.sendSuccess({ data: updated, status: 200 });
+  if (created) {
+    return res.sendSuccess({ data: created, status: 201 });
   } else {
-    res.sendError({
-      code: "NOT_FOUND",
-      details: "agent not found",
-    });
+    return res.sendError({ code: "AGENT_CREATION_ERROR" });
   }
 }
+
+async function deleteAgent(req: Request, res: Response) {
+  const id = Number(req.params.id);
+  const deleted = await agentsRepository.delete(id);
+  if (deleted) {
+    return res.sendSuccess({ data: deleted });
+  } else {
+    return res.sendError({ code: "AGENT_NOT_FOUND" });
+  }
+}
+
+async function updateAgent(req: Request, res: Response) {
+  const id = Number(req.params.id);
+  const body = req.body as AgentUpdateSchema;
+  const updated = await agentsRepository.update(id, { ...body });
+  if (updated) {
+    return res.sendSuccess({ data: updated });
+  } else {
+    return res.sendError({ code: "AGENT_NOT_FOUND" });
+  }
+}
+
+export default {
+  getAllAgents,
+  getAgent,
+  insertAgent,
+  deleteAgent,
+  updateAgent,
+};

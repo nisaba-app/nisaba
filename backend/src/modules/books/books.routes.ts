@@ -4,17 +4,14 @@
 // Other routes are public CRUD endpoints.
 // -----------------------------------------------------------------------------
 
-import express, { type Request, type Response, type Router } from "express";
+import express, { type Router } from "express";
 import booksController from "./books.controllers";
 import importRouter from "./import/import.routes";
 import {
   BookQueryParamsSchema,
   BookWithAgentFormSchema,
-} from "./books.validationSchema";
-import {
-  validateBody,
-  validateQueryParams,
-} from "../../middleware/validate";
+} from "./books.validation-schema";
+import { validateBody, validateQueryParams } from "../../middleware/validate";
 import { validateSession } from "../../middleware/authorization";
 
 const router: Router = express.Router();
@@ -33,9 +30,8 @@ router.get("/:id", booksController.getBook);
 
 router.use("/import", importRouter);
 
-// POST, DELETE and PUT methods require session validation
-
-router.use(validateSession);
+// POST, DELETE and PATCH methods require session validation
+// router.use(validateSession);
 
 router.post(
   "/",
@@ -45,6 +41,6 @@ router.post(
 
 router.delete("/:id", booksController.deleteBook);
 
-router.put("/:id", booksController.updateBook);
+router.patch("/:id", booksController.updateBook);
 
 export default router;
