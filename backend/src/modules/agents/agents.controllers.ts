@@ -38,28 +38,6 @@ async function insertAgent(req: Request, res: Response) {
   }
 }
 
-export async function upsertByIdAgent(req: Request, res: Response) {
-  const body = req.body;
-
-  const created = await agentsRepository.insert({
-    name: body.name,
-    aliases: body.aliases,
-    bio: body.bio,
-    externalUrls: body.external_urls,
-    userId: body.userId,
-    pgId: body.pgId,
-    birthDate: body.birthDate,
-    deathDate: body.death_date,
-    createdAt: body.createdAt,
-    updatedAt: body.updatedAt,
-  });
-  if (created) {
-    return res.sendSuccess({ data: created, status: 201 });
-  } else {
-    return res.sendError({ code: "AGENT_CREATION_ERROR" });
-  }
-}
-
 async function deleteAgent(req: Request, res: Response) {
   const id = Number(req.params.id);
   const deleted = await agentsRepository.delete(id);
