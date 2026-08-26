@@ -11,8 +11,13 @@ import {
   BookQueryParamsSchema,
   BookWithAgentFormSchema,
 } from "./books.validation-schema";
-import { validateBody, validateQueryParams } from "../../middleware/validate";
+import {
+  validateBody,
+  validateParams,
+  validateQueryParams,
+} from "../../middleware/validate";
 import { validateSession } from "../../middleware/authorization";
+import { IdParamSchema } from "../common/zod-schemas";
 
 const router: Router = express.Router();
 
@@ -26,7 +31,7 @@ router.get(
   booksController.getAllBooks,
 );
 
-router.get("/:id", booksController.getBook);
+router.get("/:id", validateParams(IdParamSchema), booksController.getBook);
 
 router.use("/import", importRouter);
 
@@ -39,8 +44,12 @@ router.post(
   booksController.createBook,
 );
 
-router.delete("/:id", booksController.deleteBook);
+router.delete(
+  "/:id",
+  validateParams(IdParamSchema),
+  booksController.deleteBook,
+);
 
-router.patch("/:id", booksController.updateBook);
+router.patch("/:id", validateParams(IdParamSchema), booksController.updateBook);
 
 export default router;

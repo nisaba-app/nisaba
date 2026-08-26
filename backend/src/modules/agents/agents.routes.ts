@@ -10,14 +10,11 @@ import {
   AgentQueryParamsSchema,
   AgentUpdateSchema,
 } from "./agents.validation-schema";
+import { IdParamSchema } from "../common/zod-schemas";
 
 const router: Router = express.Router();
 
-router.get(
-  "/:id",
-  //validateParams(),
-  agentsControllers.getAgent,
-);
+router.get("/:id", validateParams(IdParamSchema), agentsControllers.getAgent);
 
 router.get(
   "/",
@@ -36,13 +33,13 @@ router.post(
 
 router.delete(
   "/:id",
-  //validateParams(),
+  validateParams(IdParamSchema),
   agentsControllers.deleteAgent,
 );
 
 router.patch(
   "/:id",
-  //validateParams(),
+  validateParams(IdParamSchema),
   validateBody(AgentUpdateSchema),
   agentsControllers.updateAgent,
 );
