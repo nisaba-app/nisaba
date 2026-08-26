@@ -8,7 +8,7 @@ import {
   applyPagination,
   applySorting,
 } from "./search-engine";
-import { and } from "drizzle-orm";
+import { and, count } from "drizzle-orm";
 
 const topicSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: topics.id, operator: "eq" },
@@ -36,7 +36,11 @@ export async function searchTopics(
   const conditions = buildConditions(topicSearchFields, filters);
   const topicSortableFields = getSortableColumns(topicSearchFields);
 
-  let query = db.select().from(topics).where(conditions.length ? and(...conditions) : undefined).$dynamic();
+  let query = db
+    .select()
+    .from(topics)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .$dynamic();
 
   query = applySorting(query, topicSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);

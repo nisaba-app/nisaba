@@ -20,7 +20,7 @@ import {
   applyPagination,
   applySorting,
 } from "./search-engine";
-import { and } from "drizzle-orm";
+import { and, count } from "drizzle-orm";
 
 const bookSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: books.id, operator: "eq" },
@@ -163,14 +163,22 @@ export async function searchBooks(
   const conditions = buildConditions(bookSearchFields, filters);
   const bookSortableFields = getSortableColumns(bookSearchFields);
 
+  const [{ count: totalCount }] = await db
+    .select({ count: count() })
+    .from(books)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .$dynamic();
+
   let query = db
     .select()
     .from(books)
     .where(conditions.length ? and(...conditions) : undefined)
     .$dynamic();
 
+  //const count = (await query).length
+  console.log("Count: ", totalCount);
   query = applySorting(query, bookSortableFields, sort?.by, sort?.dir);
   query = applyPagination(query, pagination);
 
-  return query;
+  return { result: query, totalCount };
 }

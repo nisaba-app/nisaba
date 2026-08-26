@@ -11,7 +11,7 @@ type ApiSuccessResponse = {
 };
 
 type ApiMetaResponse = {
-  total: number;
+  count: number;
   limit: number;
   hasMore: boolean;
   // etc
