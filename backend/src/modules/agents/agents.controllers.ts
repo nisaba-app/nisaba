@@ -26,26 +26,28 @@ export async function getAgent(req: Request, res: Response) {
 }
 
 export async function insertAgent(req: Request, res: Response) {
-  const body = req.body;
+  const { body } = req;
 
-  const created = await agentsRepository.insert({
-    name: body.name,
-    aliases: body.aliases,
-    bio: body.bio,
-    externalUrls: body.external_urls,
-    userId: body.userId,
-    pgId: body.pgId,
-    birthDate: body.birthDate,
-    deathDate: body.death_date,
-    createdAt: body.createdAt,
-    updatedAt: body.updatedAt,
-  });
+  const created = await agentsRepository.insert({ ...body });
   if (created) {
     res.sendSuccess({ data: created, status: 201 });
   } else {
     res.sendError({
       code: "INTERNAL_ERROR",
       details: "Failed to insert agent",
+    });
+  }
+}
+
+export async function upsertByIdAgent(req: Request, res: Response) {
+  const body = req.body;
+  const upsert = await agentsRepository.upsertById(body);
+  if (upsert) {
+    res.sendSuccess({ data: upsert, status: 201 });
+  } else {
+    res.sendError({
+      code: "INTERNAL_ERROR",
+      details: "Failed to update or insert agent",
     });
   }
 }
