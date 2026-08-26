@@ -72,7 +72,7 @@ app: require-docker
 	  prod)  $(PROD_COMPOSE) up --build -d ;; \
 	  down)  $(DEV_COMPOSE) down ;; \
 	  logs)  $(DEV_COMPOSE) logs -f $(SERVICE) ;; \
-	  shell) $(DEV_COMPOSE) exec -it $(or $(SERVICE),backend) sh -c "bash || sh" ;; \
+	  shell) $(DEV_COMPOSE) exec -it $(or $(SERVICE),backend) sh -c "sh" ;; \
 	  *) echo "Usage: make app [dev|prod|down|logs|shell]"; exit 1 ;; \
 	esac
 
@@ -91,7 +91,7 @@ seed: require-docker require-seed-deps
 	  prod)  $(SEED_PROD_COMPOSE) up --no-deps --build -d seeder ;; \
 	  down)  $(SEED_DEV_COMPOSE) down ;; \
 	  logs)  $(SEED_DEV_COMPOSE) logs -f $(SERVICE) ;; \
-	  shell) $(SEED_DEV_COMPOSE) exec -it $(or $(SERVICE),seeder) sh -c "bash || sh" ;; \
+	  shell) $(SEED_DEV_COMPOSE) exec -it $(or $(SERVICE),seeder) sh -c "sh" ;; \
 	  *) echo "Usage: make seed [up|prod|down|logs|shell]"; exit 1 ;; \
 	esac
 
