@@ -13,6 +13,7 @@ import { formats } from "./formats.ts";
 import { domains } from "./domains.ts";
 import { topics } from "./topics.ts";
 import { booksTopics } from "./books-topic.ts";
+import { domainsGenres } from "./domains-genres";
 
 // Relación usuarios.
 
@@ -64,7 +65,7 @@ export const booksRelations = relations(books, ({ one, many }) => ({
 // Relación géneros.
 
 export const genresRelations = relations(genres, ({ many }) => ({
-  domain: many(genres),
+  domain: many(domainsGenres),
 
   books: many(booksGenres),
 }));
@@ -156,7 +157,7 @@ export const topicsRelations = relations(topics, ({ one, many }) => ({
 // Relación Domains
 
 export const domainsRelations = relations(domains, ({ many }) => ({
-  genres: many(genres),
+  genres: many(domainsGenres),
 
   books: many(books),
 }));

@@ -13,6 +13,7 @@ export * from "./domains.ts";
 export * from "./favourites.ts";
 export * from "./formats.ts";
 export * from "./genres.ts";
+export * from "./domains-genres.ts";
 export * from "./relations.ts";
 export * from "./topics.ts";
 export * from "./users.ts";

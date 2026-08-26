@@ -92,14 +92,7 @@ export const genresRepository = {
       .where(eq(genres.name, name))
       .limit(1);
     if (existing) return existing;
-    const [newGenre] = await client
-      .insert(genres)
-      .values({ name, domainId })
-      .returning();
+    const [newGenre] = await client.insert(genres).values({ name }).returning();
     return newGenre!;
-  },
-
-  async getByDomainId(domainId: number): Promise<genreSelect[]> {
-    return db.select().from(genres).where(eq(genres.domainId, domainId));
   },
 };

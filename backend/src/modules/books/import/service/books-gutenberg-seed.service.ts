@@ -25,6 +25,7 @@ import {
   books,
   agents,
   domains,
+  domainsGenres,
   genres,
   topics,
   formats,
@@ -184,12 +185,16 @@ async function insertGenres(
     const genreId = await getOrCreate(tx, {
       table: genres,
       lookup: eq(genres.name, genreName),
-      values: { name: genreName, domainId: domainId },
+      values: { name: genreName },
       conflictTarget: genres.name,
     });
     await tx
       .insert(booksGenres)
       .values({ bookId: bookId, genreId: genreId })
+      .onConflictDoNothing();
+    await tx
+      .insert(domainsGenres)
+      .values({ domainId: domainId, genreId: genreId })
       .onConflictDoNothing();
   }
 }
