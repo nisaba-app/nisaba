@@ -16,7 +16,7 @@ import {
   validateParams,
   validateQueryParams,
 } from "../../middleware/validate";
-import { validateSession } from "../../middleware/authorization";
+// import { validateSession } from "../../middleware/authorization";
 import { IdParamSchema } from "../common/zod-schemas";
 
 const router: Router = express.Router();
@@ -32,6 +32,7 @@ router.get(
 );
 
 router.get("/:id", validateParams(IdParamSchema), booksController.getBook);
+//router.get("/:id/discussion/:discId", validateParams(IdParamSchema), booksController.getBook);
 
 router.use("/import", importRouter);
 
