@@ -21,12 +21,14 @@ import { mkdtemp } from "node:fs/promises";
 import { spawn } from "node:child_process";
 
 interface ImportResponse {
-  ok: boolean;
-  chunkIndex: number | null;
-  totalChunks: number | null;
-  processed: number;
-  failed: { pg_id: number; error: string }[];
-  error?: string;
+  success: boolean;
+  data: {
+    chunkIndex: number | null;
+    totalChunks: number | null;
+    processed: number;
+    failed: { pg_id: number; error: string }[];
+  };
+  error: { message: string; code: string } | null;
 }
 
 function getEnv(name: string, fallback: string): string {
@@ -159,9 +161,9 @@ async function uploadChunks(
 
       const result = (await response.json()) as ImportResponse;
 
-      if (!result.ok) {
+      if (!result.success) {
         console.error(
-          `[seeder] ${file}: import failed: ${result.error ?? "unknown"}`,
+          `[seeder] ${file}: import failed: ${result.error?.message ?? "unknown"}`,
         );
         // Clean up failed chunk file
         try {
@@ -171,14 +173,14 @@ async function uploadChunks(
         continue;
       }
 
-      cumulativeProcessed += result.processed;
-      cumulativeFailed += result.failed.length;
+      cumulativeProcessed += result.data.processed;
+      cumulativeFailed += result.data.failed.length;
 
       console.log(
-        `[seeder] ${file}: ${books.length} books → ${result.processed} processed, ${result.failed.length} failed (cumulative: ${cumulativeProcessed} processed, ${cumulativeFailed} failed)`,
+        `[seeder] ${file}: ${books.length} books → ${result.data.processed} processed, ${result.data.failed.length} failed (cumulative: ${cumulativeProcessed} processed, ${cumulativeFailed} failed)`,
       );
 
-      for (const failedBook of result.failed) {
+      for (const failedBook of result.data.failed) {
         console.error(`    pg_id ${failedBook.pg_id}: ${failedBook.error}`);
       }
 
