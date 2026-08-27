@@ -1,4 +1,3 @@
-import { db } from "../db";
 import {
   agents,
   booksContributions,
@@ -10,16 +9,13 @@ import {
   comments,
   booksTopics,
   topics,
+  type Agent,
 } from "../schema";
 import {
   type SearchableField,
-  buildConditions,
-  getSortableColumns,
-  type PaginationParams,
-  applySorting,
-  applyPagination,
+  type SearchParams,
+  searchEntities,
 } from "./search-engine";
-import { and } from "drizzle-orm";
 
 // Actualización del mapa con el operador de cada campo.
 
@@ -161,22 +157,6 @@ const agentSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export async function searchAgents(
-  filters: Record<string, unknown>,
-  pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: string },   // To do: Cambiar el tipo del parámetro de dir a "asc | desc" sin que repercuta en el resto de funciones por la corrección de Typescript.
-) {
-  const conditions = buildConditions(agentSearchFields, filters);
-  const agentSortableFields = getSortableColumns(agentSearchFields);
-
-  let query = db
-    .select()
-    .from(agents)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .$dynamic();
-
-  query = applySorting(query, agentSortableFields, sort?.by, sort?.dir);
-  query = applyPagination(query, pagination);
-
-  return query;
+export async function searchAgents(params: SearchParams) {
+  return searchEntities<Agent>({ table: agents, fields: agentSearchFields }, params);
 }

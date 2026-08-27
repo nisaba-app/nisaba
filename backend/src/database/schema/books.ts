@@ -7,7 +7,7 @@ import {
   date,
   index,
 } from "drizzle-orm/pg-core";
-import { sql } from "drizzle-orm";
+import { sql, type InferSelectModel } from "drizzle-orm";
 import { domains } from "./domains.ts";
 
 export const books = pgTable(
@@ -38,3 +38,4 @@ export const books = pgTable(
 
 export type booksInsert = typeof books.$inferInsert;
 export type booksSelect = typeof books.$inferSelect;
+export type Book = InferSelectModel<typeof books>;

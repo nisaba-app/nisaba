@@ -7,7 +7,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "./users.ts";
 import { discussions } from "./discussions.ts";
-import { sql } from "drizzle-orm";
+import { sql, type InferSelectModel } from "drizzle-orm";
 
 export const comments = pgTable("comments", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),
@@ -30,3 +30,4 @@ export const comments = pgTable("comments", {
 
 export type commentInsert = typeof comments.$inferInsert;
 export type commentSelect = typeof comments.$inferSelect;
+export type Comment = InferSelectModel <typeof comments>

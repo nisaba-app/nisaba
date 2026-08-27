@@ -1,4 +1,3 @@
-import { db } from "../db";
 import {
   favourites,
   users,
@@ -6,16 +5,13 @@ import {
   discussions,
   comments,
   agents,
+  type User,
 } from "../schema";
 import {
-  type PaginationParams,
-  buildConditions,
   type SearchableField,
-  getSortableColumns,
-  applyPagination,
-  applySorting,
+  type SearchParams,
+  searchEntities,
 } from "./search-engine";
-import { and } from "drizzle-orm";
 
 const userSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: users.id, operator: "eq" },
@@ -66,22 +62,6 @@ const userSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export async function searchUsers(
-  filters: Record<string, unknown>,
-  pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: "asc" | "desc" },
-) {
-  const conditions = buildConditions(userSearchFields, filters);
-  const userSortableFields = getSortableColumns(userSearchFields);
-
-  let query = db
-    .select()
-    .from(users)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .$dynamic();
-
-  query = applySorting(query, userSortableFields, sort?.by, sort?.dir);
-  query = applyPagination(query, pagination);
-
-  return query;
+export async function searchUsers(params: SearchParams) {
+  return searchEntities<User>({ table: users, fields: userSearchFields }, params);
 }

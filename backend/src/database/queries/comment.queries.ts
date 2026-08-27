@@ -1,14 +1,9 @@
-import { db } from "../db";
 import { comments, users, agents, discussions, books } from "../schema";
 import {
-  type PaginationParams,
-  buildConditions,
-  getSortableColumns,
   type SearchableField,
-  applyPagination,
-  applySorting,
+  searchEntities,
+  type SearchParams,
 } from "./search-engine";
-import { and } from "drizzle-orm";
 
 const commentsSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: comments.id, operator: "eq" },
@@ -82,22 +77,6 @@ const commentsSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export async function searchComments(
-  filters: Record<string, unknown>,
-  pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: "asc" | "desc" },
-) {
-  const conditions = buildConditions(commentsSearchFields, filters);
-  const commentSortableFields = getSortableColumns(commentsSearchFields);
-
-  let query = db
-    .select()
-    .from(comments)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .$dynamic();
-
-  query = applySorting(query, commentSortableFields, sort?.by, sort?.dir);
-  query = applyPagination(query, pagination);
-
-  return query;
+export async function searchComments(params: SearchParams) {
+  return searchEntities<Comment>({ table: comments, fields: commentsSearchFields }, params);
 }

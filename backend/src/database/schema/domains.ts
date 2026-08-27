@@ -1,3 +1,4 @@
+import type { InferSelectModel } from "drizzle-orm";
 import { pgTable, integer, text } from "drizzle-orm/pg-core";
 
 export const domains = pgTable("domains", {
@@ -7,3 +8,4 @@ export const domains = pgTable("domains", {
 
 export type domainsInsert = typeof domains.$inferInsert;
 export type domainsSelect = typeof domains.$inferSelect;
+export type Domain = InferSelectModel <typeof domains>
