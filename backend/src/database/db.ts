@@ -8,8 +8,7 @@
 // Driver selection (via DB_DRIVER):
 //   - "pglite"                 → embedded Postgres (PGlite), data dir from
 //                                PGLITE_DATA_DIR; no external server needed
-//   - anything else (default)  → node-postgres Pool using DATABASE_URL
-//                                (throws if DATABASE_URL is missing)
+//   - anything else (default)  → node-postgres Pool using secret + env vars
 //
 // Exports:
 //   - db                       → Drizzle instance bound to ./schema
@@ -33,28 +32,22 @@ function initDatabase() {
     return drizzlePglite({ client, schema });
   }
 
-  let databaseUrl = process.env.DATABASE_URL;
+  let databaseUrl: string;
 
-  if (!databaseUrl) {
-    const user = process.env.POSTGRES_USER || "db_user";
-    const dbName = process.env.POSTGRES_DB || "db_test";
-    const host = process.env.DATABASE_HOST || "postgresql_db";
+  const user = process.env.POSTGRES_USER || "db_user";
+  const dbName = process.env.POSTGRES_DB || "db_test";
+  const host = process.env.DATABASE_HOST || "postgresql_db";
 
-    let password = process.env.POSTGRES_PASSWORD || "password";
-    if (process.env.POSTGRES_PASSWORD_FILE) {
-      try {
-        password = fs.readFileSync(process.env.POSTGRES_PASSWORD_FILE, "utf8").trim();
-      } catch {
-        // fallback to env or default
-      }
+  let password = process.env.POSTGRES_PASSWORD || "password";
+  if (process.env.POSTGRES_PASSWORD_FILE) {
+    try {
+      password = fs.readFileSync(process.env.POSTGRES_PASSWORD_FILE, "utf8").trim();
+    } catch {
+      // fallback to env or default
     }
-
-    databaseUrl = `postgres://${user}:${password}@${host}:5432/${dbName}`;
   }
 
-  if (!databaseUrl) {
-    throw new Error("Missing DATABASE_URL environment variable.");
-  }
+  databaseUrl = `postgres://${user}:${password}@${host}:5432/${dbName}`;
 
   const client = new Pool({ connectionString: databaseUrl });
   return drizzleNodePg({ client, schema });

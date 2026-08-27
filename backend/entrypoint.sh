@@ -12,10 +12,6 @@ fi
 : "${DATABASE_HOST:?DATABASE_HOST is required}"
 : "${POSTGRES_DB:?POSTGRES_DB is required}"
 
-export DATABASE_URL="postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATABASE_HOST}:5432/${POSTGRES_DB}"
-
-echo "DATABASE_URL has been exported"
-node -e 'console.log("DATABASE_URL available:", Boolean(process.env.DATABASE_URL))'
 
 npm run db:generate
 npm run db:migrate

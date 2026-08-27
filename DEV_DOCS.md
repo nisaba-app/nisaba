@@ -118,7 +118,7 @@ Seeder-specific variables (defaults shown):
 ### Secrets
 
 - **File**: `secrets/postgres_password.sec` (bootstrapped with placeholder `password`; must be updated for production). The `.gitkeep` placeholder is committed to preserve the directory structure.
-- **Usage**: mounted by the `db` container at `/run/secrets/postgres_password` via `POSTGRES_PASSWORD_FILE`. It sets the real DB password instead of a plain-text env var.
+- **Usage**: mounted by the `db` container at `/run/secrets/postgres_password` via `POSTGRES_PASSWORD_FILE`. The backend reads the same file to build its DB connection; no `DATABASE_URL` env var is used.
 
 ### First-time setup
 
@@ -201,7 +201,7 @@ All orchestration is `make <dispatcher> [verb]`. `SERVICE=<name>` isolates `app 
   - The `db` container is **not** reachable from `frontend`.
 - **Dependency ordering & healthchecks**: `backend` waits for `db` (`pg_isready`, `service_healthy`); `frontend` waits for `backend` (`wget` on `/ping`).
 - **CORS / Auth origin**: configured via `FRONTEND_URL` (`http://localhost:3000` by default). The backend uses this for `cors` origin and `better-auth` `trustedOrigins`. Update `.env` and backend code (`app.ts`, `auth.ts`) together.
-- **Secrets**: the DB password is injected into `db` via a Docker secret file (`/run/secrets/postgres_password`), not a plain env var. Keep `DATABASE_URL`'s password in sync with it (see [Environment Variables & Secrets](#environment-variables--secrets)).
+- **Secrets**: the DB password is injected into `db` via a Docker secret file (`/run/secrets/postgres_password`), not a plain env var. The backend reads the same secret file (`POSTGRES_PASSWORD_FILE`) to construct its DB URL; no `DATABASE_URL` env var is used.
 - **Volume masking**: named volumes (`frontend_node_modules`, `backend_node_modules`) are mounted over `node_modules` to prevent host-installed packages (compiled against different glibc/node versions) from leaking into Alpine containers, and to avoid root-owned files blocking host deletes.
 
 ---
