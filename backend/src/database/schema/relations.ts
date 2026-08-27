@@ -202,3 +202,20 @@ export const commentRelations = relations(comments, ({ one, many }) => ({
     relationName: "commentReplies",
   }),
 }));
+
+// Relación domainsGenres.
+
+export const domainsGenresRelations = relations(
+  domainsGenres,
+  ({ one }) => ({
+    domain: one(domains, {
+      fields: [domainsGenres.domainId],
+      references: [domains.id],
+    }),
+
+    genre: one(genres, {
+      fields: [domainsGenres.genreId],
+      references: [genres.id],
+    }),
+  }),
+);
