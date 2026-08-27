@@ -15,12 +15,19 @@
 import app from "./app";
 import { main as seedAdmin } from "../../scripts/seed-admin";
 import { main as seedUsers } from "../../scripts/seed-users";
+import { main as seedDomains } from "../../scripts/seed-domains";
 
 const PORT = process.env.PORT || 3001;
 
 app
   .listen(PORT, async () => {
     console.log(`Server listening on port ${PORT}`);
+    try {
+      await seedDomains();
+    } catch (err) {
+      console.error("Domain seed error:", err);
+    }
+
     try {
       await seedAdmin();
     } catch (err) {
