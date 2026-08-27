@@ -35,8 +35,10 @@ The project is orchestrated through a central [`Makefile`](./Makefile) that driv
 ├── docker-compose.dev.yml  # Dev overlay (development target + bind mounts)
 ├── .env.example            # Env template (copy to .env)
 ├── secrets/                # Docker secrets (gitignored, .gitkeep kept)
-│   └── postgres_password.sec
+│   ├── postgres_password.sec
+│   └── admin_password.sec   # Admin seed secret (bootstrapped by first-time setup)
 ├── backend/                # Express + Drizzle ORM + TypeScript API (port 3001, 3002)
+│   ├── scripts/             # Admin/user seeding scripts (`seed-users.ts`, `seed-admin.ts`)
 │   └── Dockerfile          # base / development / prod build targets
 ├── frontend/               # Next.js app (port 3000)
 │   └── Dockerfile          # base / development / prod build targets
@@ -115,10 +117,21 @@ Seeder-specific variables (defaults shown):
 | `INCLUDE_LICENSED`  | `false`     | Include licensed content. |
 | `CONTINUE_ON_ERROR` | `false`     | Continue on seed errors.  |
 
+Admin seed variables (used by `seed-admin` script at startup):
+
+| Variable            | Example                | Description                                           |
+| :------------------ | :--------------------- | :---------------------------------------------------- |
+| `ADMIN_EMAIL`      | `admin@test.local`     | Admin account email.                                   |
+| `ADMIN_NAME`       | `testadmin`            | Admin username.                                        |
+| `ADMIN_FULLNAME`   | `Test Admin`           | Admin display name.                                    |
+| `ADMIN_ROLE`       | `admin`                | Admin role (`admin`).                                  |
+| `ADMIN_PASSWORD_FILE` | `/run/secrets/admin_password` | Docker secret file path for admin password. |
+
 ### Secrets
 
 - **File**: `secrets/postgres_password.sec` (bootstrapped with placeholder `password`; must be updated for production). The `.gitkeep` placeholder is committed to preserve the directory structure.
 - **Usage**: mounted by the `db` container at `/run/secrets/postgres_password` via `POSTGRES_PASSWORD_FILE`. The backend reads the same file to build its DB connection; no `DATABASE_URL` env var is used.
+- **Admin secret**: `secrets/admin_password.sec` mounted at `/run/secrets/admin_password` via `ADMIN_PASSWORD_FILE`. The backend runs `seedAdmin()` on startup using these values.
 
 ### First-time setup
 
@@ -127,6 +140,7 @@ cp .env.example .env
 
 # 1. Pick a strong password and write it to the secret file (no trailing newline issues):
 printf 'password' > secrets/postgres_password.sec
+printf 'changeme' > secrets/admin_password.sec
 
 ```
 
@@ -215,7 +229,7 @@ Keep this file in sync with the code it describes. Each section has a single sou
 | [Overview](#overview) / repo layout                   | Directory structure, root files                                                                          | Adding/removing a top-level dir or compose file.                   |
 | [Services table](#architecture--container-targets)    | [`docker-compose.yml`](./docker-compose.yml)                                                             | Adding a service, changing ports, container names, or base images. |
 | [Build targets](#multi-stage-build-targets)           | [`frontend/Dockerfile`](./frontend/Dockerfile), [`backend/Dockerfile`](./backend/Dockerfile)             | Changing stages, base images, `NODE_ENV`, or entrypoints.          |
-| [Env vars & secrets](#environment-variables--secrets) | [`.env.example`](./.env.example), [`docker-compose.yml`](./docker-compose.yml) `environment:`/`secrets:` | Adding/renaming env vars, secret files, or their wiring.           |
+| [Env vars & secrets](#environment-variables--secrets) | [`.env.example`](./.env.example), [`docker-compose.yml`](./docker-compose.yml) `environment:`/`secrets:` | Adding/renaming env vars, secret files, or their wiring.           |                       |
 | [Make targets](#makefile-command-reference)           | [`Makefile`](./Makefile) `app` dispatcher and `help` text                                                | Adding/renaming a target or verb.                                  |
 | [Networking & security](#networking--security)        | [`docker-compose.yml`](./docker-compose.yml) networks/secrets/healthchecks                               | Changing topology, secrets handling, or healthchecks.              |
 

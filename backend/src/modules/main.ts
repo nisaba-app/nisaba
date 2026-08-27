@@ -13,12 +13,27 @@
 // -----------------------------------------------------------------------------
 
 import app from "./app";
+import { main as seedAdmin } from "../../scripts/seed-admin";
+import { main as seedUsers } from "../../scripts/seed-users";
 
 const PORT = process.env.PORT || 3001;
 
 app
-  .listen(PORT, () => {
+  .listen(PORT, async () => {
     console.log(`Server listening on port ${PORT}`);
+    try {
+      await seedAdmin();
+    } catch (err) {
+      console.error("Admin seed error:", err);
+    }
+
+    if (process.env.NODE_ENV === "development") {
+      try {
+        await seedUsers();
+      } catch (err) {
+        console.error("User seed error:", err);
+      }
+    }
   })
   .on("error", (err) => {
     console.error("Server failed to start:", err.message);
