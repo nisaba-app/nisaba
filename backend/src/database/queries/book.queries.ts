@@ -1,4 +1,3 @@
-import { db } from "../db";
 import {
   books,
   booksContributions,
@@ -11,16 +10,14 @@ import {
   discussions,
   comments,
   booksGenres,
+  type Book,
 } from "../schema";
 import {
-  type PaginationParams,
-  buildConditions,
-  getSortableColumns,
+  searchEntities,
   type SearchableField,
-  applyPagination,
-  applySorting,
+  type SearchParams,
 } from "./search-engine";
-import { and, count } from "drizzle-orm";
+
 
 const bookSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: books.id, operator: "eq" },
@@ -155,30 +152,6 @@ const bookSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export async function searchBooks(
-  filters: Record<string, unknown>,
-  pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: string },
-) {
-  const conditions = buildConditions(bookSearchFields, filters);
-  const bookSortableFields = getSortableColumns(bookSearchFields);
-
-  const [{ count: totalCount }] = await db
-    .select({ count: count() })
-    .from(books)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .$dynamic();
-
-  let query = db
-    .select()
-    .from(books)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .$dynamic();
-
-  //const count = (await query).length
-  console.log("Count: ", totalCount);
-  query = applySorting(query, bookSortableFields, sort?.by, sort?.dir);
-  query = applyPagination(query, pagination);
-
-  return { result: query, totalCount };
+export async function searchBooks(params: SearchParams) {
+  return searchEntities<Book>({ table: books, fields: bookSearchFields }, params);
 }

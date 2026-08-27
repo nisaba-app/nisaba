@@ -1,3 +1,4 @@
+import type { InferSelectModel } from "drizzle-orm";
 import { pgTable, integer, varchar } from "drizzle-orm/pg-core";
 
 export const genres = pgTable("genres", {
@@ -7,3 +8,4 @@ export const genres = pgTable("genres", {
 
 export type genreInsert = typeof genres.$inferInsert;
 export type genreSelect = typeof genres.$inferSelect;
+export type Genre = InferSelectModel <typeof genres>

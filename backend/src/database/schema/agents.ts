@@ -5,7 +5,7 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
-import { sql } from "drizzle-orm";
+import { sql, type InferSelectModel } from "drizzle-orm";
 import { users } from "./users.ts";
 
 export const agents = pgTable("agents", {
@@ -28,3 +28,4 @@ export const agents = pgTable("agents", {
 
 export type agentInsert = typeof agents.$inferInsert;
 export type agentSelect = typeof agents.$inferSelect;
+export type Agent = InferSelectModel <typeof agents>

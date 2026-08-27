@@ -1,14 +1,10 @@
 import { db } from "../db";
-import { domains, genres, books, domainsGenres } from "../schema";
+import { domains, genres, books } from "../schema";
 import {
-  type PaginationParams,
-  buildConditions,
   type SearchableField,
-  applyPagination,
-  applySorting,
-  getSortableColumns,
+  type SearchParams,
+  searchEntities,
 } from "./search-engine";
-import { and } from "drizzle-orm";
 
 const domainSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: domains.id, operator: "eq" },
@@ -33,22 +29,9 @@ const domainSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export async function searchDomains(
-  filters: Record<string, unknown>,
-  pagination: PaginationParams = {},
-  sort?: { by?: string; dir?: "asc" | "desc" },
-) {
-  const conditions = buildConditions(domainSearchFields, filters);
-  const domainSortableFields = getSortableColumns(domainSearchFields);
-
-  let query = db
-    .select()
-    .from(domains)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .$dynamic();
-
-  query = applySorting(query, domainSortableFields, sort?.by, sort?.dir);
-  query = applyPagination(query, pagination);
-
-  return query;
+export async function searchDomains(params: SearchParams) {
+  return searchEntities<Domain>(
+    { table: domains, fields: domainSearchFields },
+    params,
+  );
 }
