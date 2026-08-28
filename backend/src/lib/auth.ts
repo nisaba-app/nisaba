@@ -46,7 +46,7 @@
 // -----------------------------------------------------------------------------
 
 import { betterAuth } from "better-auth";
-import { admin } from "better-auth/plugins";
+import { admin as adminPlugin } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../database/db";
 import { sendEmail } from "../mail/nodemailer";
@@ -54,13 +54,15 @@ import {
   emailVerificationTemplate,
   resetPasswordTemplate,
 } from "../mail/templates";
+import { ac, admin, user } from "./access-control";
+import { ROLES } from "@/config";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", usePlural: true }),
   trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:3000"],
   emailAndPassword: {
     enabled: true,
-    // requireEmailVerification: true,
+    requireEmailVerification: false,
     // Required by admin plugin if `requireEmailVerification` set to `true`:
     /*  customSyntheticUser: ({ coreFields, additionalFields, id }) => ({
       ...coreFields,
@@ -78,25 +80,24 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: false,
     sendVerificationEmail: async ({ user, url, token }, request) => {
       void sendEmail(emailVerificationTemplate(user.email, url));
     },
   },
   user: {
-    //modelName: "users",
     additionalFields: {
       fullName: {
         type: "string",
         required: true,
       },
       role: {
-        type: ["user", "admin"],
+        type: [...ROLES],
         required: true,
-        defaultValue: "user",
+        defaultValue: ROLES[0],
         input: false,
       },
     },
   },
-  plugins: [admin()],
+  plugins: [adminPlugin({ ac, roles: { admin, user } })],
 });

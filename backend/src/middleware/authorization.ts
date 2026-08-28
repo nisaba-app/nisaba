@@ -1,17 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
-
-const PERMISSIONS = {
-  user: ["read", "create"],
-  admin: ["read", "create", "update", "delete"],
-};
-
-//type User = typeof auth.$Infer.Session.user;
-//
-//export function isAuthorized(user: User, action: string) {
-//  return PERMISSIONS[user.role].includes(action);
-//}
+import type { Action, BaseAction, Resource } from "@/config/permissions";
 
 export async function validateSession(
   req: Request,
@@ -23,15 +13,44 @@ export async function validateSession(
   });
   if (!session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   req.session = session;
-  next();
+  return next();
 }
 
-export function isAuthorized(id: string) {
-  return (req: Request, res: Response, next: NextFunction) => {
+async function hasPermission(
+  role: "user" | "admin",
+  resource: Resource,
+  action: BaseAction,
+) {
+  const result = await auth.api.userHasPermission({
+    body: {
+      role,
+      permissions: { [resource]: [action] },
+    },
+  });
+  return result.success;
+}
+
+export function isAuthorized(resource: Resource, action: BaseAction) {
+  return async (req: Request, res: Response, next: NextFunction) => {
     if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
     const { user } = req.session;
-    if (user.role == "admin") next();
-    else if (user.role == "user" && user.id == id) next();
+
+    const hasPermissionAny = await hasPermission(user.role, resource, action);
+    if (hasPermissionAny) {
+      req.checkOwnership = false;
+      return next();
+    }
+
+    const hasPermissionOwn = await hasPermission(
+      user.role,
+      resource,
+      `${action}:own` as Action,
+    );
+    if (hasPermissionOwn) {
+      req.checkOwnership = true;
+      return next();
+    }
+
     return res.sendError({ code: "FORBIDDEN" });
   };
 }
