@@ -8,6 +8,7 @@ export const sessions = pgTable("sessions", {
     .text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
+  impersonatedBy: t.text("impersonated_by"),
   token: t.varchar("token", { length: 255 }).notNull().unique(),
   expiresAt: t
     .timestamp("expires_at", { precision: 6, withTimezone: true })
