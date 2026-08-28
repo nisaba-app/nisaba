@@ -15,6 +15,12 @@ export const users = pgTable("users", {
   emailVerified: boolean("email_verified").notNull(),
   image: text("image"),
   role: text("role"),
+  banned: boolean("banned"),
+  banReason: text("ban_reason"),
+  banExpires: timestamp("ban_expires", {
+    precision: 6,
+    withTimezone: true,
+  }),
   createdAt: timestamp("created_at", {
     precision: 6,
     withTimezone: true,

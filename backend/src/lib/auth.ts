@@ -46,6 +46,7 @@
 // -----------------------------------------------------------------------------
 
 import { betterAuth } from "better-auth";
+import { admin } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../database/db";
 import { sendEmail } from "../mail/nodemailer";
@@ -59,6 +60,18 @@ export const auth = betterAuth({
   trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:3000"],
   emailAndPassword: {
     enabled: true,
+    // requireEmailVerification: true,
+    // Required by admin plugin if `requireEmailVerification` set to `true`:
+    /*  customSyntheticUser: ({ coreFields, additionalFields, id }) => ({
+      ...coreFields,
+      // Admin plugin fields (in schema order)
+      role: "user", // or your configured defaultRole
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      ...additionalFields,
+      id,
+    }), */
     minPasswordLength: 3,
     sendResetPassword: async ({ user, url, token }, request) => {
       void sendEmail(resetPasswordTemplate(user.email, url));
@@ -85,4 +98,5 @@ export const auth = betterAuth({
       },
     },
   },
+  plugins: [admin()],
 });
