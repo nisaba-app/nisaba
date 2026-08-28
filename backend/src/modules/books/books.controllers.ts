@@ -10,13 +10,19 @@ import { searchBooks } from "@/database/queries/book.queries";
 
 // TODO: Limit with pagination getAllBooks
 async function getAllBooks(req: Request, res: Response) {
-  const { page, pageSize, by, dir, ...query } = req.query;
-  const { result, totalCount } = await searchBooks(
-    query,
-    { page: Number(page), pageSize: Number(pageSize) },
-    { by: String(by), dir: String(dir) },
-  );
-  res.sendSuccess({ data: result, meta: { count: totalCount } });
+  const { page, pageSize, by, dir, ...filters } = req.query;
+  const { data, meta } = await searchBooks({
+    filters,
+    pagination: {
+      page: page !== undefined ? Number(page) : undefined,
+      pageSize: pageSize != undefined ? Number(pageSize) : undefined,
+  },
+   sort :{
+      by: by !== undefined ? String(by) : undefined,
+      dir: dir !== undefined ? String(dir) : undefined,
+   } 
+  })
+  res.sendSuccess({ data, meta });
 }
 
 async function getBook(req: Request, res: Response) {
