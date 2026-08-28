@@ -8,14 +8,21 @@ import type {
 } from "./agents.validation-schema";
 
 async function getAllAgents(req: Request, res: Response) {
-  const { page, pageSize, by, dir, ...query } =
+  const { page, pageSize, by, dir, ...filters } =
     req.query as AgentQueryParamsSchema;
-  const data = await searchAgents(
-    query,
-    { page: Number(page), pageSize: Number(pageSize) },
-    { by: String(by), dir: String(dir) },
-  );
-  return res.sendSuccess({ data });
+  const { data, meta } = await searchAgents({
+    filters,
+    pagination: {
+      page: page !== undefined ? Number(page) : undefined,
+      pageSize: pageSize !== undefined ? Number(pageSize) : undefined,
+    },
+    sort: {
+      by: by !== undefined ? String(by) : undefined,
+      dir: dir !== undefined ? String(dir) : undefined,
+    }
+  }
+  )
+  return res.sendSuccess({ data, meta });
 }
 
 async function getAgent(req: Request, res: Response) {
