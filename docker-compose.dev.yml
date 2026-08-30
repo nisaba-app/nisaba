@@ -27,6 +27,8 @@ services:
       # container root:root user on `npm install`, whithout volume masking
       # the host wouldn't be able to delete those modules without permissions.
       - frontend_node_modules:/workspace/frontend/node_modules
+      - ./backend/src/config:/workspace/frontend/shared/config
+      - ./backend/src/lib:/workspace/frontend/shared/lib
 
   backend:
     build:

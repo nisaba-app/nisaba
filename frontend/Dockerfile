@@ -8,7 +8,7 @@ EXPOSE 3000
 # Install dependencies stage
 #===============================================================================
 FROM base AS deps
-COPY package*.json ./
+COPY frontend/package*.json ./
 RUN npm ci
 
 # Development Target
@@ -16,7 +16,7 @@ RUN npm ci
 FROM deps AS development
 ENV NODE_ENV=development
 
-COPY --link . .
+COPY --link frontend .
 
 CMD ["npx", "next", "dev", "-H", "0.0.0.0"]
 
@@ -25,7 +25,9 @@ CMD ["npx", "next", "dev", "-H", "0.0.0.0"]
 FROM deps AS builder
 ENV NODE_ENV=production
 
-COPY --link . .
+COPY --link frontend .
+COPY --link backend/src/config ./shared/config
+COPY --link backend/src/lib ./shared/lib
 
 RUN npm run build
 
