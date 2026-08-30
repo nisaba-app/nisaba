@@ -71,10 +71,10 @@ export const topicsRepository = {
     return row;
   },
 
-  async getByName(name: string, tx?: Tx): Promise<topicsSelect[]> {
-    const client = tx ?? db;
-    return client.select().from(topics).where(eq(topics.name, name));
-  },
+  // async getByName(name: string, tx?: Tx): Promise<topicsSelect[]> {
+  //   const client = tx ?? db;
+  //   return client.select().from(topics).where(eq(topics.name, name));
+  // },
 
   async findOrCreateByName(name: string, tx?: Tx): Promise<topicsSelect> {
     const client = tx ?? db;

@@ -1,116 +1,260 @@
+// -----------------------------------------------------------------------------
+// Comment Repository Unit Tests
+//
+// Module: backend/src/modules/comments
+// Description: Unit-test suite for commentsRepository. Covers CRUD, lookup,
+// hierarchy, and constraint failures against the comments table using Vitest.
+//
+// Setup:
+//  - beforeEach truncates related tables with RESTART IDENTITY CASCADE.
+//  - seedComment() creates a base comment with a supporting discussion.
+//
+// Repository methods tested:
+//  - insert(values), update(id, values), delete(id), getById(id)
+//  - upsertById(values)
+//  - getByUserId(userId), getByDiscussionId(discussionId), getByParentId(parentId)
+//
+// Notes:
+//  - Happy paths, missing-id undefined returns, and constraint failures covered.
+// -----------------------------------------------------------------------------
+import { describe, it, expect, beforeEach, afterAll } from "vitest";
+import { commentsRepository } from "./comments.repository";
+import { discussionsRepository } from "../discussions/discussions.repository";
+import { booksRepository } from "../books/books.repository";
 import { db } from "../../database/db";
-import { comments } from "../../database/schema";
+import { sql } from "drizzle-orm";
+import { users } from "../../database/schema";
 
-/* Este test verifica:
+beforeEach(async () => {
+  await db.execute(sql`
+    TRUNCATE TABLE
+      accounts, sessions, verifications,
+      comments, discussions, favourites,
+      books_contributions, books_genres, books_topics,
+      formats, agents, books, genres, topics, domains, users
+    RESTART IDENTITY CASCADE;
+  `);
+});
 
-Este fichero verifica que toda la funcionalidad relacionada con los comentarios funciona correctamente:
-
-    - Inserción de comentarios.
-    - Relación comentario → usuario.
-    - Relación comentario → discusión.
-    - Relaciones recursivas (padre → hijos).
-    - Construcción del árbol de comentarios.
-    - Comentarios sin padre (comentarios raíz).
-
-
-Este fichero avisa rápidamente si, por ejemplo:
-
-    - discussionRelations está mal definida.
-    - commentRelations tiene un relationName incorrecto.
-    - La FK parent_id no funciona.
-    - El árbol recursivo no carga correctamente.
-    - Los comentarios no están asociados al usuario correcto.
-    - Los comentarios no pertenecen a la discusión adecuada.
-
-*/
-
-export async function testComments() {
-  console.log("\n==========================================");
-  console.log("      TEST COMMENTS");
-  console.log("==========================================");
-
-  // ==========================================
-  // Comentarios de cada discusión
-  // ==========================================
-
-  const discussions = await db.query.discussions.findMany({
-    with: {
-      comments: {
-        with: {
-          user: true,
-          children: true,
-        },
-      },
-    },
+async function seedComment(
+  overrides: Partial<{
+    content: string;
+    userId: string | null;
+    discussionId: number | null;
+    parentId: number | null;
+  }> = {},
+) {
+  // Ensure a book and discussion exist for the required discussionId FK.
+  const book = await booksRepository.insert({
+    title: "Comment Book",
+    langCode: "en",
+    licenseStatement: "unknown",
   });
-
-  console.log("\nDISCUSIONES Y COMENTARIOS\n");
-
-  for (const discussion of discussions) {
-    console.log(`📖 ${discussion.title}`);
-
-    for (const comment of discussion.comments) {
-      console.log(`   ${comment.user?.name ?? "Unknown"}: ${comment.content}`);
-
-      console.log(`      Respuestas: ${comment.children.length}`);
-    }
-
-    console.log();
-  }
-
-  // ==========================================
-  // Árbol completo de comentarios
-  // ==========================================
-
-  const comments = await db.query.comments.findMany({
-    with: {
-      user: true,
-      children: {
-        with: {
-          user: true,
-          children: {
-            with: {
-              user: true,
-            },
-          },
-        },
-      },
-    },
+  const discussion = await discussionsRepository.insert({
+    title: "Comment Discussion",
+    bookId: book!.id,
   });
-
-  console.log("\nÁRBOL DE COMENTARIOS\n");
-
-  for (const comment of comments) {
-    if (comment.parentId !== null) continue;
-
-    console.log(`${comment.user?.name ?? "Unknown"}: ${comment.content}`);
-
-    for (const child of comment.children) {
-      console.log(`   ↳ ${child.user?.name ?? "Unknown"}: ${child.content}`);
-
-      for (const child2 of child.children) {
-        console.log(
-          `      ↳ ${child2.user?.name ?? "Unknown"}: ${child2.content}`,
-        );
-      }
-    }
-
-    console.log();
-  }
-
-  // ==========================================
-  // Estadísticas
-  // ==========================================
-
-  console.log("ESTADÍSTICAS\n");
-
-  console.log(`Comentarios totales: ${comments.length}`);
-
-  const rootComments = comments.filter((c) => c.parentId === null);
-
-  console.log(`Comentarios raíz: ${rootComments.length}`);
-
-  console.log(`Respuestas: ${comments.length - rootComments.length}`);
-
-  console.log("\n✓ Test de comentarios finalizado.\n");
+  return commentsRepository.insert({
+    content: "Seed comment",
+    discussionId: discussion!.id,
+    userId: null,
+    parentId: null,
+    ...overrides,
+  });
 }
+
+// insert
+describe("insert(values)", () => {
+  it("creates and returns the comment row", async () => {
+    const comment = await seedComment({ content: "Hello world" });
+    expect(comment).toMatchObject({ content: "Hello world" });
+    expect(comment).toHaveProperty("id");
+  });
+
+  it("requires content", async () => {
+    await expect(
+      commentsRepository.insert({
+        content: "",
+        discussionId: 1,
+      } as any),
+    ).rejects.toThrow();
+  });
+});
+
+// update
+describe("update(id, values)", () => {
+  it("updates existing comment", async () => {
+    const created = await seedComment({ content: "Old" });
+    const updated = await commentsRepository.update(created!.id, {
+      content: "Updated",
+    });
+    expect(updated).toMatchObject({ id: created!.id, content: "Updated" });
+  });
+
+  it("returns undefined for missing id", async () => {
+    const result = await commentsRepository.update(99999, { content: "Ghost" });
+    expect(result).toBeUndefined();
+  });
+});
+
+// delete
+describe("delete(id)", () => {
+  it("deletes existing comment", async () => {
+    const comment = await seedComment({ content: "Delete me" });
+    const deleted = await commentsRepository.delete(comment!.id);
+    expect(deleted).toMatchObject({ id: comment!.id, content: "Delete me" });
+    expect(await commentsRepository.getById(comment!.id)).toBeUndefined();
+  });
+
+  it("returns undefined for missing id", async () => {
+    expect(await commentsRepository.delete(99999)).toBeUndefined();
+  });
+});
+
+// getById
+describe("getById(id)", () => {
+  it("fetches comment by primary key", async () => {
+    const comment = await seedComment({ content: "Find me" });
+    const result = await commentsRepository.getById(comment!.id);
+    expect(result).toMatchObject({ id: comment!.id, content: "Find me" });
+  });
+
+  it("returns undefined for missing id", async () => {
+    expect(await commentsRepository.getById(99999)).toBeUndefined();
+  });
+});
+
+// upsertById
+describe("upsertById(values)", () => {
+  it("inserts new row when id is new", async () => {
+    const book = await booksRepository.insert({
+      title: "Upsert Book",
+      langCode: "en",
+      licenseStatement: "unknown",
+    });
+    const discussion = await discussionsRepository.insert({
+      title: "Upsert Discussion",
+      bookId: book!.id,
+    });
+    const row = await commentsRepository.upsertById({
+      id: 500,
+      content: "Upsert new",
+      discussionId: discussion!.id,
+    });
+    expect(row).toMatchObject({ id: 500, content: "Upsert new" });
+  });
+
+  it("updates existing row on conflict", async () => {
+    const created = await seedComment({ content: "Old" });
+    const upserted = await commentsRepository.upsertById({
+      id: created!.id,
+      content: "Updated",
+      discussionId: created!.discussionId,
+    });
+    expect(upserted).toMatchObject({
+      id: created!.id,
+      content: "Updated",
+    });
+  });
+});
+
+// getByUserId
+describe("getByUserId(userId)", () => {
+  it("returns comments for a user", async () => {
+    // Insert a minimal user to satisfy the FK.
+    await db.insert(users).values({
+      id: "user-1",
+      name: "Test",
+      fullName: "Test User",
+      email: "test@example.com",
+      emailVerified: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as any);
+
+    await seedComment({ userId: "user-1" });
+    const list = await commentsRepository.getByUserId("user-1");
+    expect(Array.isArray(list)).toBe(true);
+    expect(list.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("returns empty array for missing user", async () => {
+    const list = await commentsRepository.getByUserId("no-user");
+    expect(list).toEqual([]);
+  });
+});
+
+// getByDiscussionId
+describe("getByDiscussionId(discussionId)", () => {
+  it("returns comments for a discussion", async () => {
+    const comment = await seedComment({ content: "Disc comment" });
+    const list = await commentsRepository.getByDiscussionId(
+      comment!.discussionId!,
+    );
+    expect(Array.isArray(list)).toBe(true);
+    expect(list.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("returns empty array for missing discussion", async () => {
+    const list = await commentsRepository.getByDiscussionId(99999);
+    expect(list).toEqual([]);
+  });
+});
+
+// getByParentId
+describe("getByParentId(parentId)", () => {
+  it("returns reply comments", async () => {
+    const parent = await seedComment({ content: "Parent" });
+    await commentsRepository.insert({
+      content: "Child reply",
+      discussionId: parent!.discussionId,
+      parentId: parent!.id,
+    });
+    const list = await commentsRepository.getByParentId(parent!.id);
+    expect(Array.isArray(list)).toBe(true);
+    expect(list.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("returns empty array for missing parent", async () => {
+    const list = await commentsRepository.getByParentId(99999);
+    expect(list).toEqual([]);
+  });
+});
+
+// constraint failures
+describe("constraint failures", () => {
+  it("throws when inserting without required discussionId", async () => {
+    await expect(
+      commentsRepository.insert({ content: "No discussion" } as any),
+    ).rejects.toThrow();
+  });
+
+  it("throws when inserting without required content", async () => {
+    await expect(
+      commentsRepository.insert({
+        content: "",
+        discussionId: 1,
+      } as any),
+    ).rejects.toThrow();
+  });
+
+  it("throws on invalid discussion foreign key", async () => {
+    await expect(
+      commentsRepository.insert({
+        content: "Bad FK",
+        discussionId: 99999,
+      }),
+    ).rejects.toThrow();
+  });
+});
+
+afterAll(async () => {
+  await db.execute(sql`
+    TRUNCATE TABLE
+      accounts, sessions, verifications,
+      comments, discussions, favourites,
+      books_contributions, books_genres, books_topics,
+      formats, agents, books, genres, topics, domains, users
+    RESTART IDENTITY CASCADE;
+  `);
+});
