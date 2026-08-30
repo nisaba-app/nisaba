@@ -6,6 +6,7 @@
 
 import type { Request, Response } from "express";
 import { booksRepository } from "./books.repository";
+import { booksService } from "./books.service";
 import { searchBooks } from "@/database/queries/book.queries";
 
 async function getAllBooks(req: Request, res: Response) {
@@ -44,7 +45,7 @@ async function createBook(req: Request, res: Response) {
     Array.isArray(body.formats);
 
   if (hasNested) {
-    const created = await booksRepository.createBookWithNested({
+    const created = await booksService.createBookWithNested({
       title: body.title,
       description: body.description,
       langCode: body.langCode,
