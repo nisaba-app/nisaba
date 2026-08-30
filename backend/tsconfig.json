@@ -17,6 +17,7 @@
     "sourceMap": true,
     "rewriteRelativeImportExtensions": true,
     "noEmit": true,
+    "types": ["vitest/globals"],
     "paths": {
       "@/*": ["./src/*"],
       "$/*": ["../*"]
