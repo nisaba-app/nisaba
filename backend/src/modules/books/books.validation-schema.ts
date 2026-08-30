@@ -1,3 +1,10 @@
+// -----------------------------------------------------------------------------
+// Book Validation Schema
+//
+// Zod schemas for book and agent forms used in validation. Defines
+// AgentFormSchema, BookFormSchema, BookWithAgentFormSchema, and
+// BookQueryParamsSchema extending the common QueryParamsSchema.
+// -----------------------------------------------------------------------------
 import z from "zod";
 import { QueryParamsSchema } from "../common/zod-schemas";
 // import { createInsertSchema } from "drizzle-zod";
