@@ -12,10 +12,9 @@
 //   - getById(id)              → fetch by primary key, return row
 //   - upsertById(values)       → insert or update by primary key, return row
 //
-// Entity-specific methods (unique key and relation):
+// Entity-specific methods (unique key):
 //   - getByName(name)          → fetch genre by name, return row
-//   - getByDomainId(domainId)  → fetch genres belonging to a domain
-//   - findOrCreateByName(name, domainId, tx?)  → lookup/create genre (optional transaction)
+//   - findOrCreateByName(name, tx?)  → lookup/create genre (optional transaction)
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
@@ -70,19 +69,18 @@ export const genresRepository = {
     return row;
   },
 
-  async getByName(name: string, tx?: Tx): Promise<genreSelect | undefined> {
-    const client = tx ?? db;
-    const [row] = await client
-      .select()
-      .from(genres)
-      .where(eq(genres.name, name))
-      .limit(1);
-    return row;
-  },
+  // async getByName(name: string, tx?: Tx): Promise<genreSelect | undefined> {
+  //   const client = tx ?? db;
+  //   const [row] = await client
+  //     .select()
+  //     .from(genres)
+  //     .where(eq(genres.name, name))
+  //     .limit(1);
+  //   return row;
+  // },
 
   async findOrCreateByName(
     name: string,
-    domainId: number,
     tx?: Tx,
   ): Promise<genreSelect> {
     const client = tx ?? db;

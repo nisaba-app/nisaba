@@ -66,12 +66,12 @@ export const domainsRepository = {
     return row;
   },
 
-  async getByName(name: string): Promise<domainsSelect | undefined> {
-    const [row] = await db
-      .select()
-      .from(domains)
-      .where(eq(domains.name, name))
-      .limit(1);
-    return row;
-  },
+  // async getByName(name: string): Promise<domainsSelect | undefined> {
+  //   const [row] = await db
+  //     .select()
+  //     .from(domains)
+  //     .where(eq(domains.name, name))
+  //     .limit(1);
+  //   return row;
+  // },
 };

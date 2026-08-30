@@ -1,8 +1,14 @@
+// -----------------------------------------------------------------------------
+// Common Zod Schemas
+//
+// Shared validation schemas used across modules. Defines QueryParamsSchema
+// (pagination, sorting) and IdParamSchema (numeric non-negative id).
+// -----------------------------------------------------------------------------
 import {
   MINPAGE,
   PAGESIZEMAX,
   PAGESIZEMIN,
-} from "@/config/default-schema-parameters";
+} from "../../config/default-schema-parameters";
 import * as z from "zod";
 
 export const QueryParamsSchema = z.strictObject({
