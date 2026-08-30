@@ -1,3 +1,9 @@
+// -----------------------------------------------------------------------------
+// Agent Routes
+//
+// Express router defining agent endpoints (GET, POST, PATCH, DELETE).
+// Applies validation middleware using schemas from agents.validation-schema.
+// -----------------------------------------------------------------------------
 import express, { type Router } from "express";
 import agentsControllers from "./agents.controllers";
 import {

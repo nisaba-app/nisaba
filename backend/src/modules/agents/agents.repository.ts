@@ -26,15 +26,6 @@ import { eq, sql } from "drizzle-orm";
 type Tx = PgTransaction<any, any, any>;
 
 export const agentsRepository = {
-  async getById(id: number): Promise<agentSelect | undefined> {
-    const [row] = await db
-      .select()
-      .from(agents)
-      .where(eq(agents.id, id))
-      .limit(1);
-    return row;
-  },
-
   async insert(values: agentInsert): Promise<agentSelect | undefined> {
     const [row] = await db.insert(agents).values(values).returning();
     return row;
@@ -71,6 +62,15 @@ export const agentsRepository = {
     return row;
   },
 
+  async getById(id: number): Promise<agentSelect | undefined> {
+    const [row] = await db
+      .select()
+      .from(agents)
+      .where(eq(agents.id, id))
+      .limit(1);
+    return row;
+  },
+
   async getByPgId(pgId: number): Promise<agentSelect | undefined> {
     const [row] = await db
       .select()
@@ -92,10 +92,10 @@ export const agentsRepository = {
     return row;
   },
 
-  async findByName(name: string, tx?: Tx): Promise<agentSelect[]> {
-    const client = tx ?? db;
-    return client.select().from(agents).where(eq(agents.name, name));
-  },
+  // async findByName(name: string, tx?: Tx): Promise<agentSelect[]> {
+  //   const client = tx ?? db;
+  //   return client.select().from(agents).where(eq(agents.name, name));
+  // },
 
   async findOrCreateByName(name: string, tx?: Tx): Promise<agentSelect> {
     const client = tx ?? db;

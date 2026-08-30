@@ -1,3 +1,9 @@
+// -----------------------------------------------------------------------------
+// Agent Controllers
+//
+// Express request handlers for agent CRUD and search. Delegates to
+// agentsRepository and uses agent validation schemas for input checks.
+// -----------------------------------------------------------------------------
 import { searchAgents } from "@/database/queries/agent.queries";
 import { type Request, type Response } from "express";
 import { agentsRepository } from "./agents.repository";
