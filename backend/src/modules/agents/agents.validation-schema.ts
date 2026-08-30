@@ -1,3 +1,10 @@
+// -----------------------------------------------------------------------------
+// Agent Validation Schema
+//
+// Zod schemas for agent insert, update, and query validation.
+// Defines AgentSchema, AgentInsertSchema, AgentUpdateSchema, and
+// AgentQueryParamsSchema used by controllers and route middleware.
+// -----------------------------------------------------------------------------
 import * as z from "zod";
 import { QueryParamsSchema } from "../common/zod-schemas";
 
