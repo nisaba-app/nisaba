@@ -1,6 +1,10 @@
 import { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db";
-import { PAGELIMITSEC, PAGESIZEMAX, PAGESIZEMIN } from "@/config/default-schema-parameters";
+import {
+  PAGELIMITSEC,
+  PAGESIZEMAX,
+  PAGESIZEMIN,
+} from "@/config/default-schema-parameters";
 import {
   ilike,
   gte,
@@ -39,7 +43,7 @@ export type SearchableField =
 export interface PaginationParams {
   page?: number;
   pageSize?: number;
-};
+}
 
 // Definición para ordenación de las queries.
 
@@ -156,12 +160,14 @@ export function buildConditions(
 
 export function applyPagination<
   T extends { limit: Function; offset: Function },
->(query: T, { page = PAGESIZEMIN, pageSize = PAGESIZEMAX }: PaginationParams):
- { query: T; page: number; pageSize: number } {
+>(
+  query: T,
+  { page = PAGESIZEMIN, pageSize = PAGESIZEMAX }: PaginationParams,
+): { query: T; page: number; pageSize: number } {
   const safePageSize = Math.min(pageSize, PAGELIMITSEC); // Límite máximo evitar un ataque de denegación de servicio por peticiones enormes.
   const safePage = Math.max(page, PAGESIZEMIN);
   const offset = (safePage - 1) * safePageSize;
-  
+
   return {
     query: query.limit(safePageSize).offset(offset),
     page: safePage,
@@ -208,19 +214,25 @@ export function getSortableColumns(
 
 export async function searchEntities<T>(
   entity: EntityDefinition<T>,
-  {filters, pagination = {}, sort}: SearchParams,
+  { filters, pagination = {}, sort }: SearchParams,
 ): Promise<SearchResult<T>> {
-  
   const conditions = buildConditions(entity.fields, filters);
   const sortableFields = getSortableColumns(entity.fields);
   const whereClause = conditions.length ? and(...conditions) : undefined;
 
-  const [{ count: totalCount }] = await db.select({ count: count() }).from(entity.table).where(whereClause);
+  const [{ count: totalCount } = { count: 0 }] = await db
+    .select({ count: count() })
+    .from(entity.table)
+    .where(whereClause);
 
   let query = db.select().from(entity.table).where(whereClause).$dynamic();
   query = applySorting(query, sortableFields, sort?.by, sort?.dir);
 
-  const { query: paginatedQuery, page, pageSize} = applyPagination(query, pagination);
+  const {
+    query: paginatedQuery,
+    page,
+    pageSize,
+  } = applyPagination(query, pagination);
 
   const data = (await paginatedQuery) as T[];
   const totalPages = Math.ceil(totalCount / pageSize) || 1;

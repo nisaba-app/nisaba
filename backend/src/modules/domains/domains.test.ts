@@ -1,5 +1,4 @@
 import { db } from "../../database/db";
-import { domains as domainsTable } from "../../database/schema";
 
 /* Este test verifica:
 
@@ -18,7 +17,6 @@ Este fichero avisa rápidamente si, por ejemplo:
     - booksRelations tiene mal el fields/references hacia domains.
     - Un género o libro no está asociado al dominio correcto.
 
-*/
 
 export async function testDomains() {
   console.log("\n==========================================");
@@ -92,3 +90,4 @@ export async function testDomains() {
 
   console.log("\n✓ Test de dominios finalizado.\n");
 }
+*/

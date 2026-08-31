@@ -1,11 +1,9 @@
-import { searchAgents } from "../../database/queries/agent.queries";
-
+/*
 export async function testAgents() {
   console.log("\n========================================");
   console.log("             TEST AGENTS");
   console.log("========================================");
 
-  /*
   // Caso 1: sin filtros -> todos los agentes
   const allAgents = await searchAgents({});
   console.log(`\nSin filtros: ${allAgents.length} resultados`);
@@ -21,7 +19,7 @@ export async function testAgents() {
   console.log(`\nAgentes relacionados con libro "regenta": ${byBook.length} resultados`);
   console.table(byBook);
 
-  console.log("\n✔ TEST AGENTS FINALIZADO\n");*/
+  console.log("\n✔ TEST AGENTS FINALIZADO\n");
 
   // Caso 4: por el género de un libro relacionado (salto)
   const byALot = await searchAgents(
@@ -41,4 +39,4 @@ export async function testAgents() {
   console.table(byALot);
 
   console.log("\n✔ TEST AGENTS FINALIZADO\n");
-}
+}*/

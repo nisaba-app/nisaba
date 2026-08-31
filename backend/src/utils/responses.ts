@@ -11,10 +11,12 @@ type ApiSuccessResponse = {
 };
 
 type ApiMetaResponse = {
-  count: number;
-  limit: number;
-  hasMore: boolean;
-  // etc
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
 };
 
 type ApiErrorResponse = {

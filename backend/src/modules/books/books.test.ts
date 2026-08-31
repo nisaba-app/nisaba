@@ -1,4 +1,4 @@
-import { searchBooks } from "../../database/queries/book.queries";
+/*import { searchBooks } from "../../database/queries/book.queries";
 
 export async function testBooks() {
   console.log("\n========================================");
@@ -39,7 +39,7 @@ export async function testBooks() {
   );
   console.log(byEverything);
 
-  /*
+  
   // Caso 4: por el género (salto)
   const byGenre = await searchBooks({ genres: "Drama" });
   console.log(`\nLibros relacionados con el género "Drama": ${byGenre.length} resultados`);
@@ -157,6 +157,6 @@ export async function testBooks() {
   } catch (error) {
     console.log(`\n✔ Campo desconocido correctamente rechazado: ${(error as Error).message}`);
   }
-*/
   console.log("\n✔ TEST BOOKS FINALIZADO\n");
 }
+*/

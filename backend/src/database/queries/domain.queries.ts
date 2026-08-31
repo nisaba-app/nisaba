@@ -1,5 +1,10 @@
-import { db } from "../db";
-import { domains, genres, books } from "../schema";
+import {
+  domains,
+  genres,
+  books,
+  domainsGenres,
+  type domainsSelect,
+} from "../schema";
 import {
   type SearchableField,
   type SearchParams,
@@ -30,7 +35,7 @@ const domainSearchFields: Record<string, SearchableField> = {
 };
 
 export async function searchDomains(params: SearchParams) {
-  return searchEntities<Domain>(
+  return searchEntities<domainsSelect>(
     { table: domains, fields: domainSearchFields },
     params,
   );

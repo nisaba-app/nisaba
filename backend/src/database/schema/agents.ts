@@ -28,4 +28,4 @@ export const agents = pgTable("agents", {
 
 export type agentInsert = typeof agents.$inferInsert;
 export type agentSelect = typeof agents.$inferSelect;
-export type Agent = InferSelectModel <typeof agents>
+export type Agent = InferSelectModel<typeof agents>;

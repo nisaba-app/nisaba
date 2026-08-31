@@ -27,7 +27,7 @@ export async function main() {
     .insert(domains)
     .values(DOMAIN_NAMES.map((name) => ({ name })))
     .onConflictDoNothing()
-    .returning({ id: domains.id, name: domains.name });
+    .returning();
 
   if (inserted.length === 0) {
     console.log("Domains already present, nothing to seed.");
