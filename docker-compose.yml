@@ -10,7 +10,7 @@
 # builds the "prod" image target; the docker-compose.dev.yml overlay switches to
 # the "development" target and adds hot-reload bind mounts.
 #
-# Driven by: Makefile -> `make app dev|prod`
+# Driven by: Makefile -> `make up` / `make up prod`
 # -----------------------------------------------------------------------------
 services:
   frontend:

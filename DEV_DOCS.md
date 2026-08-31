@@ -19,12 +19,12 @@
 
 The project is orchestrated through a central [`Makefile`](./Makefile) that drives Docker Compose and cleanup tasks:
 
-| Piece               | File                                                 | Purpose                                                                                                                          |
-| :------------------ | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| Compose base        | [`docker-compose.yml`](./docker-compose.yml)         | `frontend`, `backend`, `db`, `seeder` services, networks, volumes, secrets.                                                      |
-| Compose dev overlay | [`docker-compose.dev.yml`](./docker-compose.dev.yml) | Bind mounts for hot-reload and host UID/GID remapping.                                                                           |
-| Make targets        | [`Makefile`](./Makefile)                             | `app` dispatcher (`dev`/`prod`/`down`/`logs`/`shell`), `seed` dispatcher (`up`/`prod`/`down`/`logs`/`shell`), `clean`, `fclean`. |
-| Env template        | [`.env.example`](./.env.example)                     | Copy to `.env`; see [Environment Variables & Secrets](#environment-variables--secrets).                                          |
+| Piece               | File                                                 | Purpose                                                                                                                                  |
+| :------------------ | :--------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| Compose base        | [`docker-compose.yml`](./docker-compose.yml)         | `frontend`, `backend`, `db`, `seeder` services, networks, volumes, secrets.                                                              |
+| Compose dev overlay | [`docker-compose.dev.yml`](./docker-compose.dev.yml) | Bind mounts for hot-reload and host UID/GID remapping.                                                                                   |
+| Make targets        | [`Makefile`](./Makefile)                             | Direct targets (`up`/`down`/`shell`/`logs`/`clean`/`fclean`/`help`). Env: `dev` (default) or `prod`. Services passed as positional args. |
+| Env template        | [`.env.example`](./.env.example)                     | Copy to `.env`; see [Environment Variables & Secrets](#environment-variables--secrets).                                                  |
 
 ### Repository layout
 
@@ -83,7 +83,7 @@ The `UID`/`GID` build args remap the container's `node` user to the host user so
 
 ### `.env`
 
-The stack is configured via a root `.env` file. The `Makefile` creates it from [`.env.example`](./.env.example) if it is missing (`make app dev`/`prod`). `.env` is **gitignored** — never commit it.
+The stack is configured via a root `.env` file. The `Makefile` creates it from [`.env.example`](./.env.example) if it is missing (`make up` triggers `.env` creation). `.env` is **gitignored** — never commit it.
 
 Required variables (read by `docker-compose.yml` with `:?` fail-fast expansion):
 
@@ -119,12 +119,12 @@ Seeder-specific variables (defaults shown):
 
 Admin seed variables (used by `seed-admin` script at startup):
 
-| Variable            | Example                | Description                                           |
-| :------------------ | :--------------------- | :---------------------------------------------------- |
-| `ADMIN_EMAIL`      | `admin@test.local`     | Admin account email.                                   |
-| `ADMIN_NAME`       | `testadmin`            | Admin username.                                        |
-| `ADMIN_FULLNAME`   | `Test Admin`           | Admin display name.                                    |
-| `ADMIN_ROLE`       | `admin`                | Admin role (`admin`).                                  |
+| Variable              | Example                       | Description                                 |
+| :-------------------- | :---------------------------- | :------------------------------------------ |
+| `ADMIN_EMAIL`         | `admin@test.local`            | Admin account email.                        |
+| `ADMIN_NAME`          | `testadmin`                   | Admin username.                             |
+| `ADMIN_FULLNAME`      | `Test Admin`                  | Admin display name.                         |
+| `ADMIN_ROLE`          | `admin`                       | Admin role (`admin`).                       |
 | `ADMIN_PASSWORD_FILE` | `/run/secrets/admin_password` | Docker secret file path for admin password. |
 
 ### Secrets
@@ -152,10 +152,10 @@ Change the placeholder `password` in both places. If a `secrets/` dir is missing
 
 ## Prerequisites
 
-| Tool                            | Required for      | Notes                           |
-| :------------------------------ | :---------------- | :------------------------------ |
-| **GNU Make** + **Bash**         | All               | All commands go through `make`. |
-| **Docker Engine** + **Compose** | Container targets | Required for `make app <verb>`. |
+| Tool                            | Required for      | Notes                                     |
+| :------------------------------ | :---------------- | :---------------------------------------- |
+| **GNU Make** + **Bash**         | All               | All commands go through `make`.           |
+| **Docker Engine** + **Compose** | Container targets | Required for `make up` / `make down` etc. |
 
 ---
 
@@ -164,8 +164,8 @@ Change the placeholder `password` in both places. If a `secrets/` dir is missing
 The canonical flow runs everything directly on the host:
 
 ```bash
-make app dev        # builds + runs the development stack in foreground
-make app prod       # builds + runs the production stack in detached mode
+make up              # builds + runs the development stack in foreground (default: dev)
+make up prod         # builds + runs the production stack in detached mode
 ```
 
 Source is bind-mounted from the host (hot-reload), `.env`/`secrets` live on the host. Access ports at:
@@ -178,34 +178,46 @@ Source is bind-mounted from the host (hot-reload), `.env`/`secrets` live on the 
 
 ## Makefile Command Reference
 
-All orchestration is `make <dispatcher> [verb]`. `SERVICE=<name>` isolates `app logs`/`app shell` to one container.
+All commands go through `make`. The environment defaults to `dev`; add `prod` to switch to the production compose file (`docker-compose.yml` only). Service names are passed as positional arguments (e.g., `make logs backend`).
 
-### `app` — Containers
+### Stack control
 
-| Command                      | Description                                                      |
-| :--------------------------- | :--------------------------------------------------------------- |
-| `make app dev`               | Build and start the dev stack (foreground). Auto-creates `.env`. |
-| `make app prod`              | Build and start the prod stack (detached). Auto-creates `.env`.  |
-| `make app down`              | Stop the stack (keeps volumes).                                  |
-| `make app logs [SERVICE=x]`  | Tail container logs (default: all services).                     |
-| `make app shell [SERVICE=x]` | Open a shell in a container (default: `backend`).                |
+| Command               | Description                                                                     |
+| :-------------------- | :------------------------------------------------------------------------------ |
+| `make up`             | Build and start the dev stack (foreground). Auto-creates `.env`.                |
+| `make up prod`        | Build and start the prod stack (detached).                                      |
+| `make up <service>`   | Start only the specified service(s) (e.g. `make up backend`, `make up seeder`). |
+| `make down`           | Stop the stack (dev by default). Keep volumes.                                  |
+| `make down prod`      | Stop the prod stack.                                                            |
+| `make down <service>` | Stop specific service(s).                                                       |
 
-### `seed` — Seeder dispatcher
+### Shell & logs
 
-| Command                       | Description                                                                                                    |
-| :---------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| `make seed up`                | Launch only the seeder container (`--profile seed` + overlay, `--no-deps`). Errors if `backend` isn't running. |
-| `make seed prod`              | Launch only the seeder container (`--profile seed`, detached, `--no-deps`). Errors if `backend` isn't running. |
-| `make seed down`              | Stop the seeder stack.                                                                                         |
-| `make seed logs [SERVICE=x]`  | Tail seeder logs.                                                                                              |
-| `make seed shell [SERVICE=x]` | Open a shell in the seeder container (default: `seeder`).                                                      |
+| Command                     | Description                                                      |
+| :-------------------------- | :--------------------------------------------------------------- |
+| `make shell`                | Open a shell in `backend` (default).                             |
+| `make shell <service>`      | Open a shell in the specified container (e.g. `shell frontend`). |
+| `make shell <service> prod` | Shell into a prod service.                                       |
+| `make logs`                 | Tail logs for all services.                                      |
+| `make logs <service>`       | Tail logs for a specific service (e.g. `logs backend`).          |
+| `make logs <service> prod`  | Tail prod logs.                                                  |
+
+### Seeder
+
+The `seeder` uses the `seed` profile and is fully exposed through the `Makefile`. The dispatcher adds `--profile seed` automatically when `seeder` appears in the command:
+
+```bash
+make up seeder              # Same as: docker compose ... --profile seed up --build --no-deps seeder
+make seeder up              # Also works
+make logs seeder            # Tails seeder
+```
 
 ### Cleanup
 
-| Command       | Description                                                                                                                                        |
-| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `make clean`  | Stop the stack and remove local dev artifacts (`frontend/.next`, `node_modules`, …).                                                               |
-| `make fclean` | Full purge: teardown dev/prod stack with volumes and images, remove host artifacts, and deep system prune (`docker system prune -a --volumes -f`). |
+| Command       | Description                                                                                                                                                    |
+| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `make clean`  | Stop the dev stack (`-v`) and remove local dev artifacts (`frontend/.next`, `node_modules`, `next-env.d.ts`, etc.).                                            |
+| `make fclean` | Full purge: teardown dev and prod stacks (`--rmi all --remove-orphans`), remove host artifacts, and drop named volumes. No `docker system prune` is performed. |
 
 ---
 
@@ -227,12 +239,12 @@ All orchestration is `make <dispatcher> [verb]`. `SERVICE=<name>` isolates `app 
 Keep this file in sync with the code it describes. Each section has a single source of truth:
 
 | Section                                               | Source of truth                                                                                          | Update when                                                        |
-| :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- |
+| :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- | --- |
 | [Overview](#overview) / repo layout                   | Directory structure, root files                                                                          | Adding/removing a top-level dir or compose file.                   |
 | [Services table](#architecture--container-targets)    | [`docker-compose.yml`](./docker-compose.yml)                                                             | Adding a service, changing ports, container names, or base images. |
 | [Build targets](#multi-stage-build-targets)           | [`frontend/Dockerfile`](./frontend/Dockerfile), [`backend/Dockerfile`](./backend/Dockerfile)             | Changing stages, base images, `NODE_ENV`, or entrypoints.          |
-| [Env vars & secrets](#environment-variables--secrets) | [`.env.example`](./.env.example), [`docker-compose.yml`](./docker-compose.yml) `environment:`/`secrets:` | Adding/renaming env vars, secret files, or their wiring.           |                       |
-| [Make targets](#makefile-command-reference)           | [`Makefile`](./Makefile) `app` dispatcher and `help` text                                                | Adding/renaming a target or verb.                                  |
+| [Env vars & secrets](#environment-variables--secrets) | [`.env.example`](./.env.example), [`docker-compose.yml`](./docker-compose.yml) `environment:`/`secrets:` | Adding/renaming env vars, secret files, or their wiring.           |     |
+| [Make targets](#makefile-command-reference)           | [`Makefile`](./Makefile) `up`/`down`/`shell`/`logs`/`clean`/`fclean`/`help` text                         | Adding/renaming a target or verb.                                  |
 | [Networking & security](#networking--security)        | [`docker-compose.yml`](./docker-compose.yml) networks/secrets/healthchecks                               | Changing topology, secrets handling, or healthchecks.              |
 
 ### Edit checklist

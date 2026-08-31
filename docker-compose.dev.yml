@@ -7,7 +7,7 @@
 # user, and bind-mounts the source for hot-reload. The frontend .next build
 # directory stays in a named volume so artifacts don't pollute the host mount.
 #
-# Invoked by: Makefile -> `make app dev`
+# Invoked by: Makefile -> `make up` (default dev)
 # -----------------------------------------------------------------------------
 services:
   frontend:
