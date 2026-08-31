@@ -1,25 +1,20 @@
-name: Chore / Maintenance Task
-description: Quick tasks, operational work, dependency updates, or documentation updates.
+name: Chore / Maintenance
+description: Quick and small maintenance tasks. State it plainly.
 title: "[Task]: "
 labels: ["type: maintenance", "triage"]
 body:
-  - type: textarea
-    id: description
+  - type: markdown
     attributes:
-      label: Task Description
-      description: Briefly describe the work to be done.
-      placeholder: "Upgrade Node.js runtime to version 20 in Dockerfile and GitHub Actions."
-    validations:
-      required: true
+      value: |
+        A small task, an update, a tidy. State it plainly.
 
   - type: textarea
-    id: checklist
+    id: work
     attributes:
-      label: Action Items
-      description: Break down the work into actionable steps.
+      label: What needs doing?
+      description: A brief description is enough. If steps are obvious, list them lightly.
       placeholder: |
-        - [ ] Update base Docker image
-        - [ ] Verify local build
-        - [ ] Update CI test runner
+        Upgrade runtime to version 20 in base Docker image.
+      render: markdown
     validations:
       required: false

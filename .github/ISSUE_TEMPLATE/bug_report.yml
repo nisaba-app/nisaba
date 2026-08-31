@@ -1,69 +1,44 @@
 name: Bug Report
-description: Report an issue, unexpected behavior, or broken functionality.
+description: Report unexpected behavior. Share what you see.
 title: "[Bug]: "
 labels: ["type: bug", "triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Please provide a concise description of the bug. Add logs, screenshots, or reproduction steps where applicable.
-
-  - type: dropdown
-    id: component
-    attributes:
-      label: Affected Area / Environment
-      description: Where is this issue occurring?
-      multiple: true
-      options:
-        - Frontend / UI
-        - Backend / API
-        - Infrastructure / CI/CD
-        - Database / Data Pipeline
-        - Documentation / Other
-    validations:
-      required: true
+        What is out of place? A brief description, a trace, or a screenshot is enough.
 
   - type: textarea
-    id: summary
+    id: observation
     attributes:
-      label: Summary & Expected vs. Actual Behavior
-      description: What went wrong, and what should have happened instead?
+      label: What is happening?
+      description: What did you observe? What should have happened differently?
       placeholder: |
-        - Expected: User clicks "Save" and gets a 200 OK success toast.
-        - Actual: User clicks "Save" and receives a 500 Internal Server error.
+        When I clicked "Generate Key", the response slowed... then nothing.
+        Expected: a smooth return with a new key.
+      render: markdown
     validations:
-      required: true
+      required: false
 
   - type: textarea
-    id: reproduction
+    id: steps
     attributes:
-      label: Steps to Reproduce
-      description: List steps or paste a minimal reproduction.
+      label: Steps to reproduce (optional)
+      description: If it helps, list the steps.
       placeholder: |
         1. Go to '/settings'
         2. Click on 'API Keys'
         3. Click 'Generate New Key'
         4. See error
+      render: markdown
     validations:
       required: false
 
   - type: textarea
-    id: logs_context
+    id: context
     attributes:
-      label: Logs, Screenshots, or Additional Context
-      description: Paste relevant stack traces, logs, or drop screenshots here. (Code blocks preferred for logs!)
+      label: Additional context (optional)
+      description: Logs, environment, or anything that feels relevant.
       render: shell
     validations:
       required: false
-
-  - type: dropdown
-    id: severity
-    attributes:
-      label: Impact / Severity
-      options:
-        - Critical (Production outage / Security vulnerability)
-        - High (Core functionality broken, no workaround)
-        - Medium (Functionality broken, workaround available)
-        - Low (Cosmetic / Minor friction)
-    validations:
-      required: true
