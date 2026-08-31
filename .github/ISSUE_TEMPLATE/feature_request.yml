@@ -1,59 +1,33 @@
 name: Feature, Enhancement, or Refactor
-description: Propose a new feature, technical improvement, architecture change, or refactor.
-title: "[Feat/Enhancement]: "
+description: Propose new feature, improvement, change or refactor.
+title: "[Feat / Enhancement]: "
 labels: ["type: enhancement", "triage"]
 body:
-  - type: dropdown
-    id: category
+  - type: markdown
     attributes:
-      label: Request Type
-      description: What kind of work is this?
-      options:
-        - New Feature (Adds new capability)
-        - Enhancement (Improves existing capability)
-        - Code Refactor / Architecture Change (No functional user change)
-        - Performance / Scalability
-        - Security / Compliance
-    validations:
-      required: true
+      value: |
+        > Perfection is achieved not when there is nothing left to add, but when there is nothing left to remove.
+
+        Share the idea. No rigid structure required.
 
   - type: textarea
-    id: problem
+    id: vision
     attributes:
-      label: Problem Statement / Business Justification
-      description: What problem does this solve? Why is this change necessary?
-      placeholder: "Users currently struggle to export large reports because..."
-    validations:
-      required: true
-
-  - type: textarea
-    id: proposed_solution
-    attributes:
-      label: Proposed Solution & Technical Details
-      description: Describe your proposed approach or design ideas if you have them.
-      placeholder: "Implement async background processing using Redis/Celery..."
-    validations:
-      required: false
-
-  - type: textarea
-    id: acceptance_criteria
-    attributes:
-      label: Acceptance Criteria / Definition of Done
-      description: What specific outcomes determine that this issue is complete?
+      label: What is the vision?
+      description: What should be different? Why does it matter?
       placeholder: |
-        - [ ] API endpoint `/api/v1/export` returns a job ID
-        - [ ] Webhook triggers upon export completion
-        - [ ] Unit tests cover failure cases
+        Large report exports currently block the main thread. A background flow would restore balance.
+      render: markdown
     validations:
       required: false
 
-  - type: checkboxes
-    id: considerations
+  - type: textarea
+    id: approach
     attributes:
-      label: Impact Considerations
-      description: Check any areas that will require updates/attention.
-      options:
-        - label: Requires database migration / schema changes
-        - label: Requires API documentation updates
-        - label: Impacts environment variables or secrets
-        - label: Requires CI/CD pipeline modifications
+      label: Proposed approach (optional)
+      description: If a path is clear to you, describe it.
+      placeholder: |
+        Async processing via a job queue, returning a job ID to the caller.
+      render: markdown
+    validations:
+      required: false
