@@ -158,5 +158,8 @@ const agentSearchFields: Record<string, SearchableField> = {
 };
 
 export async function searchAgents(params: SearchParams) {
-  return searchEntities<Agent>({ table: agents, fields: agentSearchFields }, params);
+  return searchEntities<Agent>(
+    { table: agents, fields: agentSearchFields },
+    params,
+  );
 }
