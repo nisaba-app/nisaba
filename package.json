@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "express": "^5.2.1",
-    "uninstall": "^0.0.0"
-  }
-}
