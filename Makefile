@@ -1,13 +1,10 @@
 # ----------------------------------------------------------------------------
-# ft_transcendence — single command surface Docker workflow.
+# ft_transcendence — direct Docker workflow.
 #
-# Three dispatchers keep the surface tiny:
-#
-#   make app  [dev|prod|down|logs|shell]
-#   make seed [up|prod|down|logs|shell]
-#   make clean / make fclean
-#
-# Running directly on the host; the canonical flow is make app <verb>
+#   make up [dev|prod] [service...]
+#   make down [service...] [dev|prod]
+#   make shell [service...] [dev|prod]
+#   make logs [service...] [dev|prod]
 # ----------------------------------------------------------------------------
 
 # Force GNU Make to execute commands using bash
@@ -23,103 +20,95 @@ SHELL := /bin/bash
 # Deletes failed targets.
 .DELETE_ON_ERROR:
 
-# Disables messages when entering and leaving directories (--no-print-directory)
+# Disables messages when entering and leaving directories
 MAKEFLAGS += --no-print-directory
 
-# ----------------------------------------------------------------------------
-# Configuration
-# ----------------------------------------------------------------------------
-SERVICE      ?=
+DEV_COMPOSE  := docker compose -f docker-compose.yml -f docker-compose.dev.yml
+PROD_COMPOSE := docker compose -f docker-compose.yml
 
-DEV_COMPOSE   := docker compose -f docker-compose.yml -f docker-compose.dev.yml
-PROD_COMPOSE  := docker compose -f docker-compose.yml
-SEED_DEV_COMPOSE  := docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile seed
-SEED_PROD_COMPOSE := docker compose -f docker-compose.yml --profile seed
 DEV_ARTIFACTS := frontend/.next frontend/node_modules frontend/next-env.d.ts backend/node_modules
 
-VERB := $(word 2, $(MAKECMDGOALS))
+# Dummy targets so extra words (dev/prod/services) don't break make.
+.PHONY: dev prod seeder backend frontend db
 
-# ----------------------------------------------------------------------------
+# Use no-op so MAKECMDGOALS they are not treated as real targets
+dev prod seeder backend frontend db:
+	@:
+
+# Native parsing. 
+# MAKECMDGOALS holds every word after "make".
+# Filter extracts env (prod/dev), detach flag, compose file, and service args.
+ALL_ARGS  := $(MAKECMDGOALS)
+ENV_ARG   := $(filter prod,$(ALL_ARGS))
+ENV       := $(if $(ENV_ARG),prod,dev)
+DETACH    := $(if $(ENV_ARG),-d,)
+COMPOSE   := $(if $(ENV_ARG),$(PROD_COMPOSE),$(DEV_COMPOSE))
+# Remove target and environment words, leaving only service name for docker cmds
+ARGS      := $(filter-out up down shell logs clean fclean help .env dev prod,$(ALL_ARGS))
+HAS_SEEDER := $(filter seeder,$(ARGS))
+PROFILE    := $(if $(HAS_SEEDER),--profile seed,)
+NO_DEPS    := $(if $(HAS_SEEDER),--no-deps,)
+
+.PHONY: up
+up: require-docker .env
+	$(COMPOSE) $(PROFILE) up $(NO_DEPS) --build $(DETACH) $(ARGS)
+
+.PHONY: down
+down: require-docker
+	$(COMPOSE) $(PROFILE) down $(ARGS)
+
+.PHONY: shell
+shell: require-docker
+	$(COMPOSE) $(PROFILE) exec -it $(if $(ARGS),$(firstword $(ARGS)),backend) sh -c "exec sh"
+
+.PHONY: logs
+logs: require-docker
+	$(COMPOSE) $(PROFILE) logs -f $(ARGS)
+
+# ---------------------------------------------------------------------------
 # Help
-# ----------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 .PHONY: help
 help:
-	@echo "Usage: make <dispatcher> [verb]"
+	@echo "Usage: make <target> [args...]"
 	@echo ""
-	@echo "  app dev        Start the development stack"
-	@echo "  app prod       Start the production stack (detached)"
-	@echo "  app down       Stop the stack"
-	@echo "  app logs       Tail logs (SERVICE=backend filters one service)"
-	@echo "  app shell      Open a shell in a container (default: backend)"
+	@echo "  up [dev|prod] [service...]    Start stack / services"
+	@echo "  down [dev|prod] [service...]  Stop/remove stack or services"
+	@echo "  shell [dev|prod] [service...] Shell in service (default: backend)"
+	@echo "  logs [dev|prod] [service...]  Tail logs (default: all)"
+	@echo "  clean                         Stop dev + remove artifacts"
+	@echo "  fclean                        Full purge"
 	@echo ""
-	@echo "  seed up        Start the seeder (dev overlay)"
-	@echo "  seed prod      Start the seeder (prod, detached)"
-	@echo "  seed down      Stop the seeder"
-	@echo "  seed logs      Tail seeder logs"
-	@echo "  seed shell     Open a shell in the seeder container"
-	@echo ""
-	@echo "  clean          Stop stack and remove local dev artifacts"
-	@echo "  fclean         Full purge: teardown stacks, remove images, volumes, cache"
+	@echo "Examples:"
+	@echo "  make up                      Start dev stack"
+	@echo "  make up prod                 Start prod (detached)"
+	@echo "  make up backend              Start just backend"
+	@echo "  make up seeder               Start seeder (with seed profile)"
+	@echo "  make shell frontend          Shell into frontend"
+	@echo "  make logs seeder             Tail seeder"
 
-# ----------------------------------------------------------------------------
-# app — containers
-# ----------------------------------------------------------------------------
-.PHONY: app
-app: require-docker
-	$(eval V := $(if $(VERB),$(VERB),dev))
-	@case "$(V)" in \
-	  dev)   $(DEV_COMPOSE) up --build ;; \
-	  prod)  $(PROD_COMPOSE) up --build -d ;; \
-	  down)  $(DEV_COMPOSE) down ;; \
-	  logs)  $(DEV_COMPOSE) logs -f $(SERVICE) ;; \
-	  shell) $(DEV_COMPOSE) exec -it $(or $(SERVICE),backend) sh -c "sh" ;; \
-	  *) echo "Usage: make app [dev|prod|down|logs|shell]"; exit 1 ;; \
-	esac
-
-# -----------------------------------------------------------------------------
-# seed — seeder service dispatcher
-# -----------------------------------------------------------------------------
-.PHONY: require-seed-deps
-require-seed-deps:
-	@docker inspect -f '{{.State.Running}}' backend 2>/dev/null | grep -q 'true' || { echo "[ERROR] Dependency 'backend' is not running. Launch with 'make app dev/prod' first."; exit 1; }
-
-.PHONY: seed
-seed: require-docker require-seed-deps
-	$(eval S := $(if $(VERB),$(VERB),up))
-	@case "$(S)" in \
-	  up)    $(SEED_DEV_COMPOSE) up --no-deps --build seeder ;; \
-	  prod)  $(SEED_PROD_COMPOSE) up --no-deps --build -d seeder ;; \
-	  down)  $(SEED_DEV_COMPOSE) down ;; \
-	  logs)  $(SEED_DEV_COMPOSE) logs -f $(SERVICE) ;; \
-	  shell) $(SEED_DEV_COMPOSE) exec -it $(or $(SERVICE),seeder) sh -c "sh" ;; \
-	  *) echo "Usage: make seed [up|prod|down|logs|shell]"; exit 1 ;; \
-	esac
-
-# ----------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 # Cleanup
-# ----------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 .PHONY: clean fclean
 clean:
-	$(DEV_COMPOSE) down 2>/dev/null || true
+	$(DEV_COMPOSE) down -v 2>/dev/null || true
 	rm -rf $(DEV_ARTIFACTS)
 
 fclean:
 	$(DEV_COMPOSE) down -v --rmi all --remove-orphans 2>/dev/null || true
 	$(PROD_COMPOSE) down -v --rmi all --remove-orphans 2>/dev/null || true
 	rm -rf $(DEV_ARTIFACTS)
-	docker system prune -a --volumes -f
 
-# ----------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 # Prerequisites
-# ----------------------------------------------------------------------------
-# Docker CLI.
+# ---------------------------------------------------------------------------
 .PHONY: require-docker
 require-docker:
-	@command -v docker >/dev/null 2>&1 || { echo "[ERROR] Docker CLI is required but was not found in PATH"; exit 1; }
+	@command -v docker >/dev/null 2>&1 || { echo "[ERROR] Docker CLI not found"; exit 1; }
 
-# .env is auto-created from the template when the stack is first started.
 .env:
 	@if [ ! -f .env ]; then \
-		echo "[WARN] .env file not found. Creating from .env.example..."; \
+		echo "[WARN] .env missing. Copying .env.example ..."; \
 		cp .env.example .env 2>/dev/null || touch .env; \
 	fi
