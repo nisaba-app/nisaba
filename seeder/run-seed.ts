@@ -4,7 +4,7 @@
 //
 // Env vars:
 //   BACKEND_URL          - backend base URL (default: http://backend:3001)
-//   SEED_API_KEY         - shared secret for x-import-key header (required)
+//   SEED_API_KEY_FILE    - Docker secret file path for seed API key (required)
 //   CHUNK_SIZE           - books per chunk file (default: 500)
 //   MAX_RESULTS          - optional limit on total books parsed
 //   MIRROR               - predefined mirror key or custom URL (default: gutenberg)
@@ -15,6 +15,7 @@
 // -----------------------------------------------------------------------------
 
 import { readdir, readFile, rm } from "node:fs/promises";
+import { readFileSync, existsSync } from "fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { mkdtemp } from "node:fs/promises";
@@ -209,9 +210,21 @@ async function uploadChunks(
   if (cumulativeFailed > 0) process.exitCode = 1;
 }
 
+function readApiKey(): string {
+  const filePath = process.env.SEED_API_KEY_FILE || "/run/secrets/seed_api_key";
+  if (existsSync(filePath)) {
+    try {
+      return readFileSync(filePath, "utf-8").trim();
+    } catch {
+      return "";
+    }
+  }
+  return "";
+}
+
 async function main() {
   const backendUrl = getEnv("BACKEND_URL", "http://backend:3001");
-  const apiKey = process.env.SEED_API_KEY;
+  const apiKey = readApiKey();
   const chunkSize = getEnvInt("CHUNK_SIZE", 500);
   const maxResults = process.env.MAX_RESULTS
     ? getEnvInt("MAX_RESULTS", 0)
@@ -221,7 +234,7 @@ async function main() {
   const continueOnError = getEnvBool("CONTINUE_ON_ERROR", false);
 
   if (!apiKey) {
-    console.error("[seeder] SEED_API_KEY is required");
+    console.error("[seeder] SEED_API_KEY_FILE is required");
     process.exit(1);
   }
 

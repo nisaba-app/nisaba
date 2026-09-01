@@ -93,7 +93,7 @@ Required variables (read by `docker-compose.yml` with `:?` fail-fast expansion):
 | `POSTGRES_USER`      | `db_user`                | PostgreSQL superuser; used by the `db` container and its healthcheck. |
 | `BETTER_AUTH_SECRET` | `better_secret`          | Auth secret for the backend.                                          |
 | `BETTER_AUTH_URL`    | `http://localhost:3001`  | Auth base URL for the backend.                                        |
-| `SEED_API_KEY`       | `changeme_in_production` | API key used by the seeder.                                           |
+| `SEED_API_KEY_FILE` | `/run/secrets/seed_api_key` | Docker secret file path for seed API key.                                  |
 | `GMAIL_ADDRESS`      | `user@example.com`       | Gmail address for notifications.                                      |
 | `GMAIL_APP_PASSWORD` | `app_password`           | Gmail app password for notifications.                                 |
 | `BACKEND_URL`        | `http://backend:3001`    | URL used by the seeder to reach the backend.                          |
@@ -132,6 +132,7 @@ Admin seed variables (used by `seed-admin` script at startup):
 - **File**: `secrets/postgres_password.sec` (bootstrapped with placeholder `password`; must be updated for production). The `.gitkeep` placeholder is committed to preserve the directory structure.
 - **Usage**: mounted by the `db` container at `/run/secrets/postgres_password` via `POSTGRES_PASSWORD_FILE`. The backend reads the same file to build its DB connection; no `DATABASE_URL` env var is used.
 - **Admin secret**: `secrets/admin_password.sec` mounted at `/run/secrets/admin_password` via `ADMIN_PASSWORD_FILE`. The backend runs `seedAdmin()` on startup using these values.
+- **Seeder secret**: `secrets/seed_api_key.sec` mounted at `/run/secrets/seed_api_key` via `SEED_API_KEY_FILE`. The backend import middleware and seeder read this file.
 
 ### First-time setup
 
@@ -139,8 +140,9 @@ Admin seed variables (used by `seed-admin` script at startup):
 cp .env.example .env
 
 # 1. Pick a strong password and write it to the secret file (no trailing newline issues):
-printf 'password' > secrets/postgres_password.sec
+printf 'changeme' > secrets/postgres_password.sec
 printf 'changeme' > secrets/admin_password.sec
+printf 'changeme' > secrets/seed_api_key.sec
 
 ```
 
