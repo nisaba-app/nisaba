@@ -21,15 +21,15 @@ function getUrl(): string {
   const dbName = process.env.POSTGRES_DB || "db_test";
   const host = process.env.DATABASE_HOST || "postgresql_db";
 
-  let password = process.env.POSTGRES_PASSWORD || "password";
-  if (process.env.POSTGRES_PASSWORD_FILE) {
-    try {
-      password = fs.readFileSync(process.env.POSTGRES_PASSWORD_FILE, "utf8").trim();
-    } catch {
-      // fallback to env or default
-    }
+  if (!process.env.POSTGRES_PASSWORD_FILE) {
+    throw new Error(
+      "POSTGRES_PASSWORD_FILE is required when DB_DRIVER is not pglite",
+    );
   }
 
+  const password = fs
+    .readFileSync(process.env.POSTGRES_PASSWORD_FILE, "utf8")
+    .trim();
   return `postgres://${user}:${password}@${host}:5432/${dbName}`;
 }
 
