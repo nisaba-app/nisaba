@@ -32,22 +32,20 @@ function initDatabase() {
     return drizzlePglite({ client, schema });
   }
 
-  let databaseUrl: string;
-
   const user = process.env.POSTGRES_USER || "db_user";
   const dbName = process.env.POSTGRES_DB || "db_test";
   const host = process.env.DATABASE_HOST || "postgresql_db";
 
-  let password = process.env.POSTGRES_PASSWORD || "password";
-  if (process.env.POSTGRES_PASSWORD_FILE) {
-    try {
-      password = fs.readFileSync(process.env.POSTGRES_PASSWORD_FILE, "utf8").trim();
-    } catch {
-      // fallback to env or default
-    }
+  if (!process.env.POSTGRES_PASSWORD_FILE) {
+    throw new Error(
+      "POSTGRES_PASSWORD_FILE is required when DB_DRIVER is not pglite",
+    );
   }
 
-  databaseUrl = `postgres://${user}:${password}@${host}:5432/${dbName}`;
+  const password = fs
+    .readFileSync(process.env.POSTGRES_PASSWORD_FILE, "utf8")
+    .trim();
+  const databaseUrl = `postgres://${user}:${password}@${host}:5432/${dbName}`;
 
   const client = new Pool({ connectionString: databaseUrl });
   return drizzleNodePg({ client, schema });
