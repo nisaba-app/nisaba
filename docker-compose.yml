@@ -39,6 +39,7 @@ services:
     secrets:
       - postgres_password
       - admin_password
+      - seed_api_key
     networks:
       - backend_network
       - frontend_network
@@ -50,7 +51,7 @@ services:
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}
       - FRONTEND_URL=${FRONTEND_URL:?FRONTEND_URL must be set in .env}
-      - SEED_API_KEY=${SEED_API_KEY:?SEED_API_KEY must be set in .env}
+      - SEED_API_KEY_FILE=/run/secrets/seed_api_key
       - GMAIL_ADDRESS=${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}
       - GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD:?GMAIL_APP_PASSWORD must be set in .env}
       - ADMIN_PASSWORD_FILE=/run/secrets/admin_password
@@ -71,9 +72,11 @@ services:
     profiles:
       - seed
     restart: "no"
+    secrets:
+      - seed_api_key
     environment:
       - BACKEND_URL=${BACKEND_URL:?BACKEND_URL must be set in .env}
-      - SEED_API_KEY=${SEED_API_KEY:?SEED_API_KEY must be set in .env}
+      - SEED_API_KEY_FILE=/run/secrets/seed_api_key
       - CHUNK_SIZE=${CHUNK_SIZE:-500}
       - MAX_RESULTS=${MAX_RESULTS:-}
       - MIRROR=${MIRROR:-gutenberg}
@@ -113,6 +116,8 @@ secrets:
     file: ./secrets/postgres_password.sec
   admin_password:
     file: ./secrets/admin_password.sec
+  seed_api_key:
+    file: ./secrets/seed_api_key.sec
 
 networks:
   frontend_network:
