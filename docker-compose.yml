@@ -51,7 +51,7 @@ services:
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}
       - FRONTEND_URL=${FRONTEND_URL:?FRONTEND_URL must be set in .env}
-      - SEED_API_KEY_FILE=/run/secrets/seed_api_key
+      - SEED_API_KEY_FILE=${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}
       - GMAIL_ADDRESS=${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}
       - GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD:?GMAIL_APP_PASSWORD must be set in .env}
       - ADMIN_PASSWORD_FILE=/run/secrets/admin_password
