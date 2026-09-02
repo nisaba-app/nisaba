@@ -14,16 +14,23 @@ import {
 } from "../schema";
 import {
   searchEntities,
+  type EntityDefinition,
   type SearchableField,
   type SearchParams,
 } from "./search-engine";
-
 
 const bookSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: books.id, operator: "eq" },
   pgId: { type: "direct", column: books.pgId, operator: "eq" },
 
-  title: { type: "direct", column: books.title, operator: "ilike" },
+  //title: { type: "direct", column: books.title, operator: "ilike" },
+
+  title: {
+    type: "direct",
+    column: books.title,
+    operator: "fuzzy",
+    threshold: 0.15,
+  },
 
   alternativeTitles: {
     type: "direct",
@@ -152,6 +159,27 @@ const bookSearchFields: Record<string, SearchableField> = {
   },
 };
 
+export const BookEntity: EntityDefinition<Book> = {
+  table: books,
+  queryKey: "books",
+  idColumn: books.id,
+  fields: bookSearchFields,
+  hydrations: [
+    {
+      path: ["agents", "agent"],
+      columns: ["name"],
+    },
+    {
+      path: ["genres", "genre"],
+      columns: ["name"],
+    },
+    {
+      path: ["domain"],
+      columns: ["name"],
+    },
+  ],
+};
+
 export async function searchBooks(params: SearchParams) {
-  return searchEntities<Book>({ table: books, fields: bookSearchFields }, params);
+  return searchEntities<Book>(BookEntity, params);
 }

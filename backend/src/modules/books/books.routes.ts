@@ -37,7 +37,7 @@ router.get("/:id", validateParams(IdParamSchema), booksController.getBook);
 router.use("/import", importRouter);
 
 // POST, DELETE and PATCH methods require session validation
-// router.use(validateSession);
+//router.use(validateSession);
 
 router.post(
   "/",
