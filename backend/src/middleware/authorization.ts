@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import type { Action, BaseAction, Resource } from "@/config/permissions";
+import { commentsRepository } from "@/modules/comments/comments.repository";
 
 export async function validateSession(
   req: Request,
@@ -30,6 +31,26 @@ async function hasPermission(
   return result.success;
 }
 
+/* const repositories: Record<Resource, any> = {
+  comment: commentsRepository,
+};
+
+// SOLUCIONAR: El id del recurso no tiene por qué ser req.params.id
+
+async function checkOwnership(
+  userId: string,
+  resourceId: string | string[] | undefined,
+  resource: Resource,
+) {
+  try {
+    const row = await repositories[resource].getById(resourceId);
+    if (row.userId == userId) return true;
+  } catch (error) {
+    return false;
+  }
+  return false;
+} */
+
 export function isAuthorized(resource: Resource, action: BaseAction) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
@@ -48,7 +69,7 @@ export function isAuthorized(resource: Resource, action: BaseAction) {
     );
     if (hasPermissionOwn) {
       req.checkOwnership = true;
-      return next();
+      //      if (await checkOwnership(user.id, req.params.id, resource)) return next();
     }
 
     return res.sendError({ code: "FORBIDDEN" });
