@@ -33,7 +33,13 @@ export const books = pgTable(
       .default(sql`CURRENT_TIMESTAMP`),
     updatedAt: timestamp("updated_at", { withTimezone: true }),
   },
-  (table) => [index().on(table.langCode)],
+  (table) => [
+    index().on(table.langCode),
+    index("books_title_trgm_idx").using(
+      "gin",
+      sql`${table.title} gin_trgm_ops`,
+    ),
+  ],
 );
 
 export type booksInsert = typeof books.$inferInsert;

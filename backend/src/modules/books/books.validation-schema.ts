@@ -40,6 +40,7 @@ export type BookWithAgentFormSchema = z.infer<typeof BookWithAgentFormSchema>;
 
 export const BookQueryParamsSchema = QueryParamsSchema.extend({
   title: z.string().optional(),
+  titlefuzzy: z.string().optional(),
   alternativeTitles: z.string().optional(),
   langCode: z.string().optional(),
   domainId: z.coerce.number().optional(),
