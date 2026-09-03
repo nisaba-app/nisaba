@@ -87,7 +87,10 @@ export type SearchParams = {
  *  establece ninguna relación de hydrance.
  */
 
-export type EntityDefinition<TRaw extends { id: number }, TFinal = TRaw> = {
+export type EntityDefinition<
+  TRaw extends { id: number | string },
+  TFinal = TRaw,
+> = {
   table: PgTable;
   fields: Record<string, SearchableField>;
   queryKey: keyof typeof db.query; // clave en db.query, ej: "books"
@@ -395,7 +398,9 @@ export function extractHydrationValue(value: unknown, path: string[]): unknown {
  *  con los mismo datos, pero con propiedades añadidas, por eso el tipo de insercción TRaw & Record<string, unknown>
  */
 
-export async function hydrateWithRelations<TRaw extends { id: number }>(
+export async function hydrateWithRelations<
+  TRaw extends { id: number | string },
+>(
   queryKey: keyof typeof db.query,
   idColumn: PgColumn,
   data: TRaw[],
@@ -430,7 +435,7 @@ export async function hydrateWithRelations<TRaw extends { id: number }>(
 
   // Convierte el array enriched en un Map indexado por "id" para ser capaces de buscar las relaciones que tiene
   // un componente con un "id" determinado en tiempo constante en lugar de recorrer el array entero cada vez.
-  const map = new Map(enriched.map((row) => [row.id as number, row]));
+  const map = new Map(enriched.map((row) => [row.id as number | string, row]));
 
   // Recorre los datos originales(data, ya paginados y ordenados) uno por uno. Después busca su fila en Map.
   return data.map((item) => {
@@ -466,7 +471,7 @@ export async function hydrateWithRelations<TRaw extends { id: number }>(
 
 // Función genérica para la generación de queries.
 
-export async function searchEntities<TRaw extends { id: number }>(
+export async function searchEntities<TRaw extends { id: number | string }>(
   entity: EntityDefinition<TRaw>,
   { filters, pagination = {}, sort }: SearchParams,
 ): Promise<SearchResult<TRaw & Record<string, unknown>>> {
@@ -495,11 +500,6 @@ export async function searchEntities<TRaw extends { id: number }>(
 
   query = applySorting(query, sortableFields, sortBy, sortDir);
 
-  const {
-    query: paginatedQuery,
-    page,
-    pageSize,
-  } = applyPagination(query, pagination);
   const {
     query: paginatedQuery,
     page,

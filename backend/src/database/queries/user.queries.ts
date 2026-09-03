@@ -5,8 +5,8 @@ import {
   discussions,
   comments,
   agents,
-  type User,
 } from "../schema";
+import type { User } from "../schema/users";
 import {
   type EntityDefinition,
   type SearchableField,
