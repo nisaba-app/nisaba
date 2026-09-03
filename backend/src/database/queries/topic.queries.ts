@@ -1,5 +1,6 @@
 import { topics, books, booksTopics, type Topic } from "../schema";
 import {
+  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
@@ -23,6 +24,13 @@ const topicSearchFields: Record<string, SearchableField> = {
   },
 };
 
+export const TopicEntity: EntityDefinition<Topic> = {
+  table: topics,
+  queryKey: "topics",
+  idColumn: topics.id,
+  fields: topicSearchFields,
+};
+
 export async function searchTopics(params: SearchParams) {
-  return searchEntities<Topic>({ table: topics, fields: topicSearchFields }, params);
+  return searchEntities<Topic>(TopicEntity, params);
 }

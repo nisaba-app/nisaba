@@ -1,6 +1,7 @@
 import { booksGenres, domains, genres, books, type Genre } from "../schema";
 import { domainsGenres } from "../schema/domains-genres";
 import {
+  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
@@ -32,6 +33,13 @@ const genresSearchFields: Record<string, SearchableField> = {
   },
 };
 
+export const GenresEntity: EntityDefinition<Genre> = {
+  table: genres,
+  queryKey: "genres",
+  idColumn: genres.id,
+  fields: genresSearchFields,
+};
+
 export async function searchGenres(params: SearchParams) {
-  return searchEntities<Genre>({ table: genres, fields: genresSearchFields }, params);
+  return searchEntities<Genre>(GenresEntity, params);
 }

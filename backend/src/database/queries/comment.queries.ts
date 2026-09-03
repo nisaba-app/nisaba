@@ -1,5 +1,7 @@
 import { comments, users, agents, discussions, books } from "../schema";
+import type { Comment } from "../schema/comments";
 import {
+  type EntityDefinition,
   type SearchableField,
   searchEntities,
   type SearchParams,
@@ -77,6 +79,13 @@ const commentsSearchFields: Record<string, SearchableField> = {
   },
 };
 
+export const CommentEntity: EntityDefinition<Comment> = {
+  table: comments,
+  queryKey: "comments",
+  idColumn: comments.id,
+  fields: commentsSearchFields,
+};
+
 export async function searchComments(params: SearchParams) {
-  return searchEntities<Comment>({ table: comments, fields: commentsSearchFields }, params);
+  return searchEntities<Comment>(CommentEntity, params);
 }

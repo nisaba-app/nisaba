@@ -168,14 +168,17 @@ export const BookEntity: EntityDefinition<Book> = {
     {
       path: ["agents", "agent"],
       columns: ["name"],
+      as: "author",
     },
     {
       path: ["genres", "genre"],
       columns: ["name"],
+      as: "genre",
     },
     {
       path: ["domain"],
       columns: ["name"],
+      as: "domain",
     },
   ],
 };

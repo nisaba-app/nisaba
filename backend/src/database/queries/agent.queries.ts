@@ -12,6 +12,7 @@ import {
   type Agent,
 } from "../schema";
 import {
+  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
@@ -157,9 +158,13 @@ const agentSearchFields: Record<string, SearchableField> = {
   },
 };
 
+export const AgentsEntity: EntityDefinition<Agent> = {
+  table: agents,
+  queryKey: "agents",
+  idColumn: agents.id,
+  fields: agentSearchFields,
+};
+
 export async function searchAgents(params: SearchParams) {
-  return searchEntities<Agent>(
-    { table: agents, fields: agentSearchFields },
-    params,
-  );
+  return searchEntities<Agent>(AgentsEntity, params);
 }
