@@ -8,6 +8,7 @@ import {
   type User,
 } from "../schema";
 import {
+  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
@@ -62,6 +63,13 @@ const userSearchFields: Record<string, SearchableField> = {
   },
 };
 
+export const UsersEntity: EntityDefinition<User> = {
+  table: users,
+  queryKey: "users",
+  idColumn: users.id,
+  fields: userSearchFields,
+};
+
 export async function searchUsers(params: SearchParams) {
-  return searchEntities<User>({ table: users, fields: userSearchFields }, params);
+  return searchEntities<User>(UsersEntity, params);
 }

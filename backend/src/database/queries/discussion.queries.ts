@@ -1,5 +1,12 @@
-import { discussions, users, agents, comments, type Discussion } from "../schema";
 import {
+  discussions,
+  users,
+  agents,
+  comments,
+  type Discussion,
+} from "../schema";
+import {
+  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
@@ -61,7 +68,13 @@ const discussionSearchFields: Record<string, SearchableField> = {
   },
 };
 
+export const DiscussionEntity: EntityDefinition<Discussion> = {
+  table: discussions,
+  queryKey: "discussions",
+  idColumn: discussions.id,
+  fields: discussionSearchFields,
+};
 
 export async function searchDiscussions(params: SearchParams) {
-  return searchEntities<Discussion>({ table: discussions, fields: discussionSearchFields }, params);
+  return searchEntities<Discussion>(DiscussionEntity, params);
 }
