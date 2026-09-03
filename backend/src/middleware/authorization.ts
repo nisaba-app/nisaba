@@ -3,6 +3,7 @@ import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import type { Action, BaseAction, Resource } from "@/config/permissions";
 import { commentsRepository } from "@/modules/comments/comments.repository";
+import { agentsRepository } from "@/modules/agents/agents.repository";
 
 export async function validateSession(
   req: Request,
@@ -31,25 +32,25 @@ async function hasPermission(
   return result.success;
 }
 
-/* const repositories: Record<Resource, any> = {
+const repositories: Record<Resource, any> = {
   comment: commentsRepository,
+  agent: agentsRepository,
 };
-
-// SOLUCIONAR: El id del recurso no tiene por qué ser req.params.id
 
 async function checkOwnership(
   userId: string,
   resourceId: string | string[] | undefined,
   resource: Resource,
 ) {
+  if (!resourceId) return false;
   try {
-    const row = await repositories[resource].getById(resourceId);
+    const row = await repositories[resource].getById(Number(resourceId));
     if (row.userId == userId) return true;
   } catch (error) {
     return false;
   }
   return false;
-} */
+}
 
 export function isAuthorized(resource: Resource, action: BaseAction) {
   return async (req: Request, res: Response, next: NextFunction) => {
@@ -58,7 +59,7 @@ export function isAuthorized(resource: Resource, action: BaseAction) {
 
     const hasPermissionAny = await hasPermission(user.role, resource, action);
     if (hasPermissionAny) {
-      req.checkOwnership = false;
+      //req.checkOwnership = false;
       return next();
     }
 
@@ -68,8 +69,9 @@ export function isAuthorized(resource: Resource, action: BaseAction) {
       `${action}:own` as Action,
     );
     if (hasPermissionOwn) {
-      req.checkOwnership = true;
-      //      if (await checkOwnership(user.id, req.params.id, resource)) return next();
+      //req.checkOwnership = true;
+      const id = req.params[`${resource}Id`] ?? req.params.id;
+      if (await checkOwnership(user.id, id, resource)) return next();
     }
 
     return res.sendError({ code: "FORBIDDEN" });
