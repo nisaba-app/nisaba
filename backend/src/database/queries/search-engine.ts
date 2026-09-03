@@ -221,10 +221,6 @@ export function applyPagination<
   query: T,
   { page = PAGESIZEMIN, pageSize = PAGESIZEMAX }: PaginationParams,
 ): { query: T; page: number; pageSize: number } {
->(
-  query: T,
-  { page = PAGESIZEMIN, pageSize = PAGESIZEMAX }: PaginationParams,
-): { query: T; page: number; pageSize: number } {
   const safePageSize = Math.min(pageSize, PAGELIMITSEC); // Límite máximo evitar un ataque de denegación de servicio por peticiones enormes.
   const safePage = Math.max(page, PAGESIZEMIN);
   const offset = (safePage - 1) * safePageSize;
