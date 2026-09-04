@@ -34,6 +34,7 @@
 
 import express, { type Express, type Request, type Response } from "express";
 import cors from "cors";
+import { CORS_OPTIONS } from "@/config";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
@@ -44,15 +45,7 @@ import "@/utils/responses";
 
 const app: Express = express();
 
-app.use(
-  cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:3000",
-    methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
-    credentials: true,
-    preflightContinue: false,
-    optionsSuccessStatus: 204,
-  }),
-);
+app.use(cors(CORS_OPTIONS));
 
 // Catch-alls & Parsers
 app.all("/api/auth/*splat", toNodeHandler(auth));
