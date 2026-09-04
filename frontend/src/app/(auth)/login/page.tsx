@@ -2,6 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import * as z from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,7 @@ import { authSchema } from "../register/page";
 const formSchema = authSchema.pick({ email: true, password: true });
 
 export default function LoginForm() {
+  const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -41,7 +44,9 @@ export default function LoginForm() {
     });
     if (error) {
       console.log(error);
+      return;
     }
+    router.push("/");
   }
 
   return (
@@ -96,7 +101,7 @@ export default function LoginForm() {
           </FieldGroup>
         </form>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex-col items-start gap-3">
         <Field orientation="horizontal">
           <Button type="button" variant="outline" onClick={() => form.reset()}>
             Reset
@@ -105,6 +110,9 @@ export default function LoginForm() {
             Login
           </Button>
         </Field>
+        <Link href={'/request-password-reset'} className="text-sm hover:text-blue-500">
+          You've forgotten your password?
+        </Link>
       </CardFooter>
     </Card>
   );

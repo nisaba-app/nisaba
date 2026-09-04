@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import * as z from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ const formSchema = authSchema.refine(
 );
 
 export default function RegisterForm() {
+  const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -76,9 +78,12 @@ export default function RegisterForm() {
     // ¿Para qué necesitamos callbackURL?
     const { data, error } = await authClient.signUp.email({
       ...formData,
-      callbackURL: "http://localhost:3000",
     });
-    if (error) console.log(error);
+    if (error) {
+      console.log(error);
+      return;
+    }
+    router.push("/");
   }
 
   return (
