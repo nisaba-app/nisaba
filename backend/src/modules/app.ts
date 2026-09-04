@@ -42,12 +42,22 @@ import bookRoutes from "./books/books.routes";
 import agentRoutes from "./agents/agents.routes";
 import { transporter } from "../mail/nodemailer";
 import "@/utils/responses";
+import { logger } from "@/middleware/logger";
 
 const app: Express = express();
 
 app.use(cors(CORS_OPTIONS));
 
+// Healthcheck
+app.get(
+  ["/ping", "/ready", "/health", "/healthy", "/status", "/ok"],
+  (req: Request, res: Response) => {
+    res.sendSuccess({ data: { message: "Service is healthy!" } });
+  },
+);
+
 // Catch-alls & Parsers
+app.use("/", logger);
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json({ limit: "200mb" }));
 
@@ -60,20 +70,14 @@ app.get("/", (req: Request, res: Response) => {
   res.sendSuccess({ data: { message: "Hello world!" } });
 });
 
-app.get(
-  ["/ping", "/ready", "/health", "/healthy", "/status", "/ok"],
-  (req: Request, res: Response) => {
-    res.sendSuccess({ data: { message: "Service is healthy!" } });
-  },
-);
-
+// Error handler
 app.use(errorHandler);
 
 try {
   await transporter.verify();
-  console.log("Nodemailer is ready to take our messages");
+  console.log("[✅] Nodemailer is ready to take our messages");
 } catch (err) {
-  console.error("Nodemailer verification failed:", err);
+  console.error("[❌] Nodemailer is not able to send messages");
 }
 
 export default app;
