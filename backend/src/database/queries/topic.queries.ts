@@ -1,10 +1,10 @@
 import { topics, books, booksTopics, type Topic } from "../schema";
 import {
-  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
 } from "./search-engine";
+import { type EntityDefinition } from "./hydrance";
 
 const topicSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: topics.id, operator: "eq" },

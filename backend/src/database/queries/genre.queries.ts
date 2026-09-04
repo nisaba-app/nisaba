@@ -1,11 +1,11 @@
 import { booksGenres, domains, genres, books, type Genre } from "../schema";
 import { domainsGenres } from "../schema/domains-genres";
 import {
-  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
 } from "./search-engine";
+import { type EntityDefinition } from "./hydrance";
 
 const genresSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: genres.id, operator: "eq" },

@@ -1,11 +1,11 @@
 import { comments, users, agents, discussions, books } from "../schema";
 import type { Comment } from "../schema/comments";
 import {
-  type EntityDefinition,
   type SearchableField,
   searchEntities,
   type SearchParams,
 } from "./search-engine";
+import { type EntityDefinition } from "./hydrance";
 
 const commentsSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: comments.id, operator: "eq" },
