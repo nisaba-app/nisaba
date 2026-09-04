@@ -1,10 +1,11 @@
 import type { NextFunction, Request, Response } from "express";
 import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
-import type { Action, BaseAction, Resource } from "@/config/permissions";
+import type { Action, BaseAction, Resource, Roles } from "@/config";
 import { commentsRepository } from "@/modules/comments/comments.repository";
-import { agentsRepository } from "@/modules/agents/agents.repository";
 
+// Get user session from Better Auth api and attach it to `req.session`
+// Send 401 Authentication Required error response if invalid or no session
 export async function validateSession(
   req: Request,
   res: Response,
@@ -18,8 +19,9 @@ export async function validateSession(
   return next();
 }
 
+// Ask whether or not a certain role is able to perform an action over a resource
 async function hasPermission(
-  role: "user" | "admin",
+  role: Roles,
   resource: Resource,
   action: BaseAction,
 ) {
@@ -32,11 +34,12 @@ async function hasPermission(
   return result.success;
 }
 
+// This object links resource names with their respective database repositories
 const repositories: Record<Resource, any> = {
   comment: commentsRepository,
-  agent: agentsRepository,
 };
 
+// Return `true` if passed `userId` is the owner of the resource
 async function checkOwnership(
   userId: string,
   resourceId: string | string[] | undefined,
@@ -52,24 +55,24 @@ async function checkOwnership(
   return false;
 }
 
+// Ask whether or not the logged user is able to perform an action over a resource
+// Send 403 Forbidden error response if not
 export function isAuthorized(resource: Resource, action: BaseAction) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
     const { user } = req.session;
 
-    const hasPermissionAny = await hasPermission(user.role, resource, action);
-    if (hasPermissionAny) {
-      //req.checkOwnership = false;
+    const hasAnyPermission = await hasPermission(user.role, resource, action);
+    if (hasAnyPermission) {
       return next();
     }
 
-    const hasPermissionOwn = await hasPermission(
+    const hasOwnPermission = await hasPermission(
       user.role,
       resource,
       `${action}:own` as Action,
     );
-    if (hasPermissionOwn) {
-      //req.checkOwnership = true;
+    if (hasOwnPermission) {
       const id = req.params[`${resource}Id`] ?? req.params.id;
       if (await checkOwnership(user.id, id, resource)) return next();
     }
