@@ -6,11 +6,11 @@ import {
   type Discussion,
 } from "../schema";
 import {
-  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
 } from "./search-engine";
+import { type EntityDefinition } from "./hydrance";
 
 const discussionSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: discussions.id, operator: "eq" },

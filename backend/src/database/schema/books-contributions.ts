@@ -1,5 +1,6 @@
 import { primaryKey } from "drizzle-orm/pg-core";
 import { integer, pgTable, varchar } from "drizzle-orm/pg-core";
+import type { InferSelectModel } from "drizzle-orm";
 import { agents } from "./agents.ts";
 import { books } from "./books.ts";
 
@@ -20,3 +21,4 @@ export const booksContributions = pgTable(
 );
 
 export type booksContributionsInsert = typeof booksContributions.$inferInsert;
+export type BookContributions = InferSelectModel<typeof booksContributions>;

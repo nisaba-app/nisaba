@@ -11,8 +11,8 @@ import {
   topics,
   type Agent,
 } from "../schema";
+import { type EntityDefinition } from "./hydrance";
 import {
-  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
@@ -21,7 +21,12 @@ import {
 // Actualización del mapa con el operador de cada campo.
 
 const agentSearchFields: Record<string, SearchableField> = {
-  name: { type: "direct", column: agents.name, operator: "ilike" },
+  name: {
+    type: "direct",
+    column: agents.name,
+    operator: "fuzzy",
+    threshold: 0.2,
+  },
 
   aliases: {
     type: "direct",

@@ -8,11 +8,11 @@ import {
 } from "../schema";
 import type { User } from "../schema/users";
 import {
-  type EntityDefinition,
   type SearchableField,
   type SearchParams,
   searchEntities,
 } from "./search-engine";
+import { type EntityDefinition } from "./hydrance";
 
 const userSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: users.id, operator: "eq" },

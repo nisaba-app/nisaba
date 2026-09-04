@@ -12,9 +12,9 @@ import {
   booksGenres,
   type Book,
 } from "../schema";
+import { type EntityDefinition } from "./hydrance";
 import {
   searchEntities,
-  type EntityDefinition,
   type SearchableField,
   type SearchParams,
 } from "./search-engine";
@@ -107,6 +107,15 @@ const bookSearchFields: Record<string, SearchableField> = {
     operator: "ilike",
   },
 
+  role: {
+    type: "relation",
+    path: [
+      { table: booksContributions, on: [books.id, booksContributions.bookId] },
+    ],
+    column: booksContributions.role,
+    operator: "ilike",
+  },
+
   domains: {
     type: "relation",
     path: [{ table: domains, on: [books.domainId, domains.id] }],
@@ -166,9 +175,12 @@ export const BookEntity: EntityDefinition<Book> = {
   fields: bookSearchFields,
   hydrations: [
     {
-      path: ["agents", "agent"],
-      columns: ["name"],
-      as: "author",
+      path: ["agents"],
+      as: "contributors",
+      fields: [
+        { columns: ["role"] }, // -> "role": "author"
+        { path: ["agent"], columns: ["name"], as: "author" }, // -> "author": "Beaumont, Francis"
+      ],
     },
     {
       path: ["genres", "genre"],
