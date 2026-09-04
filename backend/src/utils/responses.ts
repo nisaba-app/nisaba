@@ -1,34 +1,10 @@
-import { response } from "express";
-import type { Response } from "express";
-//import app from "../modules/app";
+import { response, type Response } from "express";
 import { ERROR_CODES } from "../config/error-codes";
-
-type ApiSuccessResponse = {
-  success: true;
-  data: unknown;
-  error: null;
-  meta: ApiMetaResponse | null;
-};
-
-type ApiMetaResponse = {
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-};
-
-type ApiErrorResponse = {
-  success: false;
-  data: null;
-  error: {
-    code: keyof typeof ERROR_CODES;
-    message: string;
-    details?: unknown;
-  };
-  meta: null;
-};
+import type {
+  ApiErrorResponse,
+  ApiMetaResponse,
+  ApiSuccessResponse,
+} from "@/types";
 
 export type SendSuccessParams = {
   data: unknown;
@@ -36,8 +12,9 @@ export type SendSuccessParams = {
   status?: number;
 };
 
-response.sendSuccess = function (
-  this: Response<ApiSuccessResponse>,
+// Extend Express `response` object with `sendSuccess` method
+response.sendSuccess = function <T>(
+  this: Response<ApiSuccessResponse<T>>,
   { data, meta = null, status = 200 }: SendSuccessParams,
 ) {
   return this.status(status).json({ success: true, data, meta, error: null });
@@ -48,6 +25,7 @@ export type SendErrorParams = {
   details?: unknown;
 };
 
+// Extend Express `response` object with `sendError` method
 response.sendError = function (
   this: Response<ApiErrorResponse>,
   { code = "INTERNAL_ERROR", details = null }: SendErrorParams,
