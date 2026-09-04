@@ -1,7 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 import z, { type ZodType } from "zod";
 
-// Validates request body against the provided Zod schema
+// Validate `req.body` against the passed Zod schema
+// Send 400 Bad Request error response if validation fails
 export function validateBody<T>(schema: ZodType<T>) {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
@@ -15,7 +16,8 @@ export function validateBody<T>(schema: ZodType<T>) {
   };
 }
 
-// Validates search parameters against the provided Zod schema
+// Validate `req.query` (search parameters) against the passed Zod schema
+// Send 400 Bad Request error response if validation fails
 export function validateQueryParams<T>(schema: ZodType<T>) {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.query);
@@ -29,8 +31,8 @@ export function validateQueryParams<T>(schema: ZodType<T>) {
   };
 }
 
-// Validates URL parameter against the provided Zod schema
-// TO DO: Do we need this validation?
+// Validate `req.params` (URL parameters) against the passed Zod schema
+// Send 400 Bad Request error response if validation fails
 export function validateParams<T>(schema: ZodType<T>) {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.params);
