@@ -3,21 +3,36 @@ import { db } from "../src/database/db";
 import { users } from "../src/database/schema";
 import { eq } from "drizzle-orm";
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@test.local";
-const ADMIN_NAME = process.env.ADMIN_NAME || "testadmin";
-const ADMIN_FULLNAME = process.env.ADMIN_FULLNAME || "Test Admin";
-const ADMIN_ROLE = process.env.ADMIN_ROLE || "admin";
-const ADMIN_PASSWORD_FILE = process.env.ADMIN_PASSWORD_FILE || "/run/secrets/admin_password";
-let adminPassword = "password";
-try {
-  if (fs.existsSync(ADMIN_PASSWORD_FILE)) {
-    adminPassword = fs.readFileSync(ADMIN_PASSWORD_FILE, "utf-8").trim();
+function getEnv(key: string): string {
+  const value = process.env[key];
+  if (!value) {
+    throw new Error(`❌ Missing critical environment variable: ${key}`);
   }
-} catch {
-  // fallback
+  return value;
 }
 
-const AUTH_URL = process.env.BETTER_AUTH_URL || "http://localhost:3001";
+const ADMIN_EMAIL = getEnv("ADMIN_EMAIL");
+const ADMIN_NAME = getEnv("ADMIN_NAME");
+const ADMIN_FULLNAME = getEnv("ADMIN_FULLNAME");
+const ADMIN_ROLE = getEnv("ADMIN_ROLE");
+const ADMIN_PASSWORD_FILE = getEnv("ADMIN_PASSWORD_FILE");
+let adminPassword: string;
+try {
+  if (!fs.existsSync(ADMIN_PASSWORD_FILE)) {
+    console.error(`Admin password file not found: ${ADMIN_PASSWORD_FILE}`);
+    process.exit(1);
+  }
+  adminPassword = fs.readFileSync(ADMIN_PASSWORD_FILE, "utf-8").trim();
+  if (!adminPassword) {
+    console.error(`Admin password file is empty: ${ADMIN_PASSWORD_FILE}`);
+    process.exit(1);
+  }
+} catch (e) {
+  console.error(`Failed to read admin password file: ${ADMIN_PASSWORD_FILE}`);
+  process.exit(1);
+}
+
+const AUTH_URL = getEnv("BETTER_AUTH_URL");
 
 export async function main() {
   const existing = await db
@@ -38,14 +53,14 @@ export async function main() {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Origin: process.env.FRONTEND_URL || "http://localhost:3000",
+      Origin: getEnv("FRONTEND_URL"),
     },
     body: JSON.stringify({
       email: ADMIN_EMAIL,
       password: adminPassword,
       fullName: ADMIN_FULLNAME,
       name: ADMIN_NAME,
-      callbackURL: "http://localhost:3000",
+      callbackURL: getEnv("FRONTEND_URL"),
     }),
   });
 
