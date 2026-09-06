@@ -23,28 +23,30 @@ import { drizzle as drizzleNodePg } from "drizzle-orm/node-postgres";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
-import fs from "fs";
+import fs from "node:fs";
 import * as schema from "./schema";
+
+function getEnv(key: string): string {
+  const value = process.env[key];
+  if (!value) {
+    throw new Error(`❌ Missing critical environment variable: ${key}`);
+  }
+  return value;
+}
 
 function initDatabase() {
   if (process.env.DB_DRIVER === "pglite") {
-    const client = new PGlite(process.env.PGLITE_DATA_DIR);
+    const dataDir = getEnv("PGLITE_DATA_DIR");
+    const client = new PGlite(dataDir);
     return drizzlePglite({ client, schema });
   }
 
-  const user = process.env.POSTGRES_USER || "db_user";
-  const dbName = process.env.POSTGRES_DB || "db_test";
-  const host = process.env.DATABASE_HOST || "postgresql_db";
+  const user = getEnv("POSTGRES_USER");
+  const dbName = getEnv("POSTGRES_DB");
+  const host = getEnv("DATABASE_HOST");
 
-  if (!process.env.POSTGRES_PASSWORD_FILE) {
-    throw new Error(
-      "POSTGRES_PASSWORD_FILE is required when DB_DRIVER is not pglite",
-    );
-  }
-
-  const password = fs
-    .readFileSync(process.env.POSTGRES_PASSWORD_FILE, "utf8")
-    .trim();
+  const passwordFile = getEnv("POSTGRES_PASSWORD_FILE");
+  const password = fs.readFileSync(passwordFile, "utf8").trim();
   const databaseUrl = `postgres://${user}:${password}@${host}:5432/${dbName}`;
 
   const client = new Pool({ connectionString: databaseUrl });
