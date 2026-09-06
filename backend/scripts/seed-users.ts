@@ -2,7 +2,15 @@ import { db } from "../src/database/db";
 import { users } from "../src/database/schema";
 import { eq } from "drizzle-orm";
 
-const AUTH_URL = process.env.BETTER_AUTH_URL || "http://localhost:3001";
+function getEnv(key: string): string {
+  const value = process.env[key];
+  if (!value) {
+    throw new Error(`❌ Missing critical environment variable: ${key}`);
+  }
+  return value;
+}
+
+const AUTH_URL = getEnv("BETTER_AUTH_URL");
 
 const SEED_USERS = [
   {
@@ -44,14 +52,14 @@ export async function main() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Origin: process.env.FRONTEND_URL || "http://localhost:3000",
+        Origin: getEnv("FRONTEND_URL"),
       },
       body: JSON.stringify({
         email: seed.email,
         password: seed.password,
         fullName: seed.fullName,
         name: seed.name,
-        callbackURL: "http://localhost:3000",
+        callbackURL: getEnv("FRONTEND_URL"),
       }),
     });
 
