@@ -16,11 +16,11 @@
 // concurrency, so one failure never rolls back its siblings.
 // -----------------------------------------------------------------------------
 
-import { and, eq, isNull, type SQL } from "drizzle-orm";
+import { and, eq, isNull, type SQL, type InferInsertModel } from "drizzle-orm";
 import pLimit from "p-limit";
 import { db } from "@/database/db";
 import type { PgTable, PgTransaction, AnyPgColumn } from "drizzle-orm/pg-core";
-import type { InferInsertModel } from "drizzle-orm";
+
 import {
   books,
   agents,
