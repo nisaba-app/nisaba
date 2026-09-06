@@ -6,10 +6,11 @@
 # Invoked by: docker compose --profile seed run --rm seeder
 # -----------------------------------------------------------------------------
 
-ARG GUTENBERG_PARSER_VERSION=1.3.0
+ARG GUTENBERG_PARSER_VERSION=1.4.0
 ARG GUTENBERG_PARSER_ARCH=x86_64-unknown-linux-gnu
 
-# Stage 1: fetch and extract the release binary
+# Fetch and extract gutenberg parser binary
+#===============================================================================
 FROM alpine:3.20 AS downloader
 ARG GUTENBERG_PARSER_VERSION
 ARG GUTENBERG_PARSER_ARCH
@@ -20,10 +21,13 @@ RUN apk add --no-cache wget tar \
  && tar -xzf /parser.tar.gz -C /out \
  && ls -la /out/
 
-# Stage 2: runtime (glibc required for the GNU binary)
+# Runtime (glibc required for the GNU binary)
+#===============================================================================
 FROM node:26-bookworm-slim
 WORKDIR /app
 COPY run-seed.ts ./
 COPY --from=downloader /out/gutenberg_parser /usr/local/bin/gutenberg_parser
-RUN chmod +x /usr/local/bin/gutenberg_parser
+RUN chmod +x /usr/local/bin/gutenberg_parser \
+ && chown -R node:node /app
+USER node
 ENTRYPOINT ["node", "run-seed.ts"]

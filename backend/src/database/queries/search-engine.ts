@@ -206,7 +206,7 @@ export function getSortableColumns(
 
   for (const key in fieldsMap) {
     const field = fieldsMap[key];
-    if (field && field.type === "direct") {
+    if (field?.type === "direct") {
       sortable[key] = field.column;
     }
   }

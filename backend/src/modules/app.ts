@@ -45,6 +45,7 @@ import "@/utils/responses";
 import { logger } from "@/middleware/logger";
 
 const app: Express = express();
+app.disable("x-powered-by");
 
 app.use(cors(CORS_OPTIONS));
 
