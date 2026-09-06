@@ -91,13 +91,14 @@ Required variables (read by `docker-compose.yml` with `:?` fail-fast expansion):
 | :------------------- | :----------------------- | :-------------------------------------------------------------------- |
 | `POSTGRES_DB`        | `db_test`                | PostgreSQL database name; used by the `db` container.                 |
 | `POSTGRES_USER`      | `db_user`                | PostgreSQL superuser; used by the `db` container and its healthcheck. |
+| `DATABASE_HOST`      | `postgresql_db`          | Database container host name.                                        |
 | `BETTER_AUTH_SECRET` | `better_secret`          | Auth secret for the backend.                                          |
 | `BETTER_AUTH_URL`    | `http://localhost:3001`  | Auth base URL for the backend.                                        |
-| `SEED_API_KEY_FILE` | `/run/secrets/seed_api_key` | Docker secret file path for seed API key.                                  |
+| `FRONTEND_URL`       | `http://localhost:3000`  | CORS and auth trusted origin for the frontend.                        |
 | `GMAIL_ADDRESS`      | `user@example.com`       | Gmail address for notifications.                                      |
 | `GMAIL_APP_PASSWORD` | `app_password`           | Gmail app password for notifications.                                 |
+| `SEED_API_KEY_FILE`  | `/run/secrets/seed_api_key` | Docker secret file path for seed API key.                               |
 | `BACKEND_URL`        | `http://backend:3001`    | URL used by the seeder to reach the backend.                          |
-| `FRONTEND_URL`       | `http://localhost:3000`  | CORS and auth trusted origin for the frontend.                        |
 
 Optional / driver settings:
 
@@ -105,7 +106,6 @@ Optional / driver settings:
 | :---------------- | :-------------- | :-------------------------------------------------- |
 | `DB_DRIVER`       | (empty)         | Database driver (`pglite` or unset for PostgreSQL). |
 | `PGLITE_DATA_DIR` | `./.pglite`     | Data directory when using `pglite`.                 |
-| `DATABASE_HOST`   | `postgresql_db` | Database container host name.                       |
 
 Seeder-specific variables (defaults shown):
 
@@ -190,6 +190,10 @@ All commands go through `make`. The environment defaults to `dev`; add `prod` to
 | `make down`           | Stop the stack (dev by default). Keep volumes.                                  |
 | `make down prod`      | Stop the prod stack.                                                            |
 | `make down <service>` | Stop specific service(s).                                                       |
+| `make restart`        | Restart the stack (dev by default).                                            |
+| `make restart <service>` | Restart specific service(s).                                                |
+| `make rebuild`        | Rebuild and recreate the stack (dev by default).                              |
+| `make rebuild <service>` | Rebuild and recreate specific service(s).                                  |
 
 ### Shell & logs
 
@@ -239,12 +243,12 @@ make logs seeder            # Tails seeder
 Keep this file in sync with the code it describes. Each section has a single source of truth:
 
 | Section                                               | Source of truth                                                                                          | Update when                                                        |
-| :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- | --- |
+| :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- |
 | [Overview](#overview) / repo layout                   | Directory structure, root files                                                                          | Adding/removing a top-level dir or compose file.                   |
 | [Services table](#architecture--container-targets)    | [`docker-compose.yml`](./docker-compose.yml)                                                             | Adding a service, changing ports, container names, or base images. |
 | [Build targets](#multi-stage-build-targets)           | [`frontend/Dockerfile`](./frontend/Dockerfile), [`backend/Dockerfile`](./backend/Dockerfile)             | Changing stages, base images, `NODE_ENV`, or entrypoints.          |
-| [Env vars & secrets](#environment-variables--secrets) | [`.env.example`](./.env.example), [`docker-compose.yml`](./docker-compose.yml) `environment:`/`secrets:` | Adding/renaming env vars, secret files, or their wiring.           |     |
-| [Make targets](#makefile-command-reference)           | [`Makefile`](./Makefile) `up`/`down`/`shell`/`logs`/`clean`/`fclean`/`help` text                         | Adding/renaming a target or verb.                                  |
+| [Env vars & secrets](#environment-variables--secrets) | [`.env.example`](./.env.example), [`docker-compose.yml`](./docker-compose.yml) `environment:`/`secrets:` | Adding/renaming env vars, secret files, or their wiring.           |
+| [Make targets](#makefile-command-reference)           | [`Makefile`](./Makefile) `up`/`down`/`shell`/`logs`/`clean`/`fclean`/`restart`/`rebuild`/`help` text                         | Adding/renaming a target or verb.                                  |
 | [Networking & security](#networking--security)        | [`docker-compose.yml`](./docker-compose.yml) networks/secrets/healthchecks                               | Changing topology, secrets handling, or healthchecks.              |
 
 ### Edit checklist
