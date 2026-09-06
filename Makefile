@@ -44,7 +44,7 @@ ENV       := $(if $(ENV_ARG),prod,dev)
 DETACH    := $(if $(ENV_ARG),-d,)
 COMPOSE   := $(if $(ENV_ARG),$(PROD_COMPOSE),$(DEV_COMPOSE))
 # Remove target and environment words, leaving only service name for docker cmds
-ARGS      := $(filter-out up down shell logs clean fclean help .env dev prod,$(ALL_ARGS))
+ARGS      := $(filter-out up down shell logs clean fclean help .env dev prod restart rebuild,$(ALL_ARGS))
 HAS_SEEDER := $(filter seeder,$(ARGS))
 PROFILE    := $(if $(HAS_SEEDER),--profile seed,)
 NO_DEPS    := $(if $(HAS_SEEDER),--no-deps,)
@@ -61,6 +61,14 @@ down: require-docker
 shell: require-docker
 	$(COMPOSE) $(PROFILE) exec -it $(if $(ARGS),$(firstword $(ARGS)),backend) sh -c "exec sh"
 
+.PHONY: restart
+restart: require-docker
+	$(COMPOSE) restart $(ARGS)
+
+.PHONY: rebuild
+rebuild: require-docker
+	$(COMPOSE) $(PROFILE) up $(NO_DEPS) --build --force-recreate $(DETACH) $(ARGS)
+
 .PHONY: logs
 logs: require-docker
 	$(COMPOSE) $(PROFILE) logs -f $(ARGS)
@@ -75,6 +83,8 @@ help:
 	@echo "  up [dev|prod] [service...]    Start stack / services"
 	@echo "  down [dev|prod] [service...]  Stop/remove stack or services"
 	@echo "  shell [dev|prod] [service...] Shell in service (default: backend)"
+	@echo "  restart [dev|prod] [service...] Restart stack or services"
+	@echo "  rebuild [dev|prod] [service...] Rebuild and recreate stack or services"
 	@echo "  logs [dev|prod] [service...]  Tail logs (default: all)"
 	@echo "  clean                         Stop dev + remove artifacts"
 	@echo "  fclean                        Full purge"
@@ -85,6 +95,10 @@ help:
 	@echo "  make up backend              Start just backend"
 	@echo "  make up seeder               Start seeder (with seed profile)"
 	@echo "  make shell frontend          Shell into frontend"
+	@echo "  make restart          		  Restart stack"
+	@echo "  make restart backend         Restart dev backend"
+	@echo "  make rebuild                 Rebuild and recreate dev stack"
+	@echo "  make rebuild prod backend    Rebuild prod backend"
 	@echo "  make logs seeder             Tail seeder"
 
 # ---------------------------------------------------------------------------
