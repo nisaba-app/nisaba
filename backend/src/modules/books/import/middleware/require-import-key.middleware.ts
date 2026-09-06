@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------------------
 
 import type { NextFunction, Request, Response } from "express";
-import fs from "fs";
+import fs from "node:fs";
 
 export function requireImportKey(
   req: Request,
