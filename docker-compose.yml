@@ -55,6 +55,10 @@ services:
       - GMAIL_ADDRESS=${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}
       - GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD:?GMAIL_APP_PASSWORD must be set in .env}
       - ADMIN_PASSWORD_FILE=/run/secrets/admin_password
+      - ADMIN_EMAIL=${ADMIN_EMAIL:?ADMIN_EMAIL must be set in .env}
+      - ADMIN_NAME=${ADMIN_NAME:?ADMIN_NAME must be set in .env}
+      - ADMIN_FULLNAME=${ADMIN_FULLNAME:?ADMIN_FULLNAME must be set in .env}
+      - ADMIN_ROLE=${ADMIN_ROLE:?ADMIN_ROLE must be set in .env}
     healthcheck:
       test: ["CMD", "wget", "--spider", "http://localhost:3001/ping"]
       interval: 10s
