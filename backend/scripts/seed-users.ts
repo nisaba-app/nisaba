@@ -16,15 +16,15 @@ const SEED_USERS = [
   {
     email: "user1@test.local",
     password: "password",
-    fullName: "Test User",
+    fullName: "Test User Two",
     name: "testuser2",
     role: "user",
   },
   {
     email: "user2@test.local",
     password: "password",
-    fullName: "Test User",
-    name: "testuser2",
+    fullName: "Test User One",
+    name: "testuser1",
     role: "user",
   },
 ];
