@@ -1,4 +1,4 @@
-import fs from "fs";
+import fs from "node:fs";
 import { db } from "../src/database/db";
 import { users } from "../src/database/schema";
 import { eq } from "drizzle-orm";

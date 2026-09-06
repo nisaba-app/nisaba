@@ -8,7 +8,6 @@ import type { Request, Response } from "express";
 import { booksRepository } from "./books.repository";
 import { searchBooks } from "@/database/queries/book.queries";
 
-// TODO: Limit with pagination getAllBooks
 async function getAllBooks(req: Request, res: Response) {
   const { page, pageSize, by, dir, ...filters } = req.query;
   const { data, meta } = await searchBooks({

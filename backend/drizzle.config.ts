@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
-import fs from "fs";
+import fs from "node:fs";
 
 function buildCredentials(): { url: string; driver?: "pglite" } {
   const url = getUrl();

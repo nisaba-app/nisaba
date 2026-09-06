@@ -14,11 +14,11 @@
 // Invoked by: docker compose --profile seed run --rm seeder
 // -----------------------------------------------------------------------------
 
-import { readdir, readFile, rm } from "node:fs/promises";
-import { readFileSync, existsSync } from "fs";
+import { readdir, readFile, rm, mkdtemp } from "node:fs/promises";
+import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { mkdtemp } from "node:fs/promises";
+
 import { spawn } from "node:child_process";
 
 interface ImportResponse {
@@ -45,7 +45,7 @@ function getEnvBool(name: string, fallback: boolean): boolean {
 function getEnvInt(name: string, fallback: number): number {
   const v = process.env[name];
   if (v === undefined) return fallback;
-  const n = parseInt(v, 10);
+  const n = Number.parseInt(v, 10);
   return Number.isNaN(n) ? fallback : n;
 }
 
@@ -92,8 +92,8 @@ async function uploadChunks(
   const files = (await readdir(outputDir))
     .filter((f) => /^chunk_\d+\.json$/.test(f))
     .sort((a, b) => {
-      const na = parseInt(a.match(/_(\d+)\.json$/)?.[1] ?? "0", 10);
-      const nb = parseInt(b.match(/_(\d+)\.json$/)?.[1] ?? "0", 10);
+      const na = Number.parseInt(a.match(/_(\d+)\.json$/)?.[1] ?? "0", 10);
+      const nb = Number.parseInt(b.match(/_(\d+)\.json$/)?.[1] ?? "0", 10);
       return na - nb;
     });
 
@@ -256,10 +256,12 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+try {
+  await main();
+} catch (err) {
   console.error(
     "[seeder] fatal:",
     err instanceof Error ? err.message : String(err),
   );
   process.exit(1);
-});
+}
