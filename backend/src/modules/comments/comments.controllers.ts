@@ -46,7 +46,7 @@ async function updateComment(req: Request, res: Response) {
 
 async function deleteComment(req: Request, res: Response) {
   const commentId = Number(req.params.commentId);
-  const deleted = await commentsRepository.softDelete(commentId);
+  const deleted = await commentsRepository.deleteComment(commentId);
   if (deleted) {
     res.sendSuccess({ data: deleted });
   } else {

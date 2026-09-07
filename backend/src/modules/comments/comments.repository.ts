@@ -57,20 +57,56 @@ export const commentsRepository = {
     return row;
   },
 
-  async softDelete(id: number): Promise<commentSelect | undefined> {
+  async hide(id: number): Promise<commentSelect | undefined> {
     const [row] = await db
       .update(comments)
-      .set({ content: "[deleted]", userId: null })
+      .set({ status: "hidden" })
       .where(eq(comments.id, id))
       .returning();
     return row;
   },
 
-  // Recursive soft-delete for banned/deleted users.
-  async softDeleteByUserId(userId: string): Promise<commentSelect[]> {
+  async show(id: number): Promise<commentSelect | undefined> {
+    const [row] = await db
+      .update(comments)
+      .set({ status: "visible" })
+      .where(eq(comments.id, id))
+      .returning();
+    return row;
+  },
+
+  async deleteComment(id: number): Promise<commentSelect | undefined> {
+    const [row] = await db
+      .update(comments)
+      .set({ status: "deleted", content: "[deleted]", userId: null })
+      .where(eq(comments.id, id))
+      .returning();
+    return row;
+  },
+
+  async hideByUserId(userId: string): Promise<commentSelect[]> {
     const rows = await db
       .update(comments)
-      .set({ content: "[deleted]", userId: null })
+      .set({ status: "hidden" })
+      .where(eq(comments.userId, userId))
+      .returning();
+    return rows;
+  },
+
+  async showByUserId(userId: string): Promise<commentSelect[]> {
+    const rows = await db
+      .update(comments)
+      .set({ status: "visible" })
+      .where(eq(comments.userId, userId))
+      .returning();
+    return rows;
+  },
+
+  // Recursive delete for deleted users (permanent content removal).
+  async deleteByUserId(userId: string): Promise<commentSelect[]> {
+    const rows = await db
+      .update(comments)
+      .set({ status: "deleted", content: "[deleted]", userId: null })
       .where(eq(comments.userId, userId))
       .returning();
     return rows;
