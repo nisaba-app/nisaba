@@ -29,7 +29,7 @@ async function createDiscussion(req: Request, res: Response) {
     },
   });
   if (discussion) {
-    res.sendSuccess({ data: discussion });
+    res.sendSuccess({ data: discussion, status: 201 });
   } else {
     res.sendError({ code: "DISCUSSION_CREATION_ERROR" });
   }

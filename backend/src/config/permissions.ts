@@ -1,6 +1,6 @@
 import type { Roles } from "@/config";
 
-const RESOURCES = ["comment"] as const;
+const RESOURCES = ["comment", "discussion"] as const;
 
 const ACTIONS = [
   "create",
@@ -15,8 +15,11 @@ type Action = (typeof ACTIONS)[number];
 type BaseAction = Action extends `${infer B}:own` ? B : Action;
 
 const PERMISSIONS: Record<Roles, Record<Resource, Action[]>> = {
-  user: { comment: ["create", "update:own", "delete:own"] },
-  admin: { comment: [...ACTIONS] },
+  user: {
+    comment: ["create", "update:own", "delete:own"],
+    discussion: ["create", "update:own"],
+  },
+  admin: { comment: [...ACTIONS], discussion: [...ACTIONS] },
 };
 
 export {

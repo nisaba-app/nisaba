@@ -8,16 +8,17 @@ async function getCommentsByDiscussionId(req: Request, res: Response) {
 }
 
 async function createComment(req: Request, res: Response) {
+  if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   const discussionId = Number(req.params.discussionId);
   const parentId = req.body.parentId ?? null;
-  const { parentId: _, discussionId: __, ...body } = req.body;
   const comment = await commentsRepository.insert({
-    ...body,
-    discussionId,
+    userId: req.session.user.id,
+    ...req.body,
     parentId,
+    discussionId,
   });
   if (comment) {
-    res.sendSuccess({ data: comment });
+    res.sendSuccess({ data: comment, status: 201 });
   } else {
     res.sendError({ code: "COMMENT_CREATION_ERROR" });
   }
@@ -45,7 +46,7 @@ async function updateComment(req: Request, res: Response) {
 
 async function deleteComment(req: Request, res: Response) {
   const commentId = Number(req.params.commentId);
-  const deleted = await commentsRepository.delete(commentId);
+  const deleted = await commentsRepository.softDelete(commentId);
   if (deleted) {
     res.sendSuccess({ data: deleted });
   } else {
