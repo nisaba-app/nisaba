@@ -1,4 +1,6 @@
-const BASE_URL = process.env.BACKEND_URL || "http://backend:3001";
+let BASE_URL = "http://localhost:3001";
+if (typeof window == "undefined")
+  BASE_URL = process.env.BACKEND_URL || "http://backend:3001";
 
 type Book = {
   id: number;
@@ -50,16 +52,22 @@ type ApiErrorResponse = {
 
 export async function apiFetch<T>(
   endpoint: string,
-  query?: URLSearchParams,
+  {
+    query,
+    options,
+  }: {
+    query?: URLSearchParams;
+    options?: RequestInit;
+  },
 ): Promise<ApiSuccessResponse<T> | ApiErrorResponse> {
   try {
-    const search = new URLSearchParams(query);
-    const response = await fetch(
-      BASE_URL + "/api/" + endpoint + "?" + search.toString(),
-    );
-    const body: ApiSuccessResponse<T> | ApiErrorResponse =
+    const search = query ? "?" + new URLSearchParams(query).toString() : "";
+    const response = await fetch(BASE_URL + "/api/" + endpoint + search, {
+      ...options,
+    });
+    const data: ApiSuccessResponse<T> | ApiErrorResponse =
       await response.json();
-    return body;
+    return data;
   } catch (error) {
     return {
       success: false,
@@ -70,6 +78,34 @@ export async function apiFetch<T>(
   }
 }
 
+/* 
+  const response = await fetch("https://example.org/post", {
+    method: "POST",
+    body: JSON.stringify({ username: "example" }),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+*/
+
 export async function fetchBooks(query?: URLSearchParams) {
-  return await apiFetch<Book[]>("books", query);
+  return await apiFetch<Book[]>("books", { query });
+}
+
+export async function createDiscussion(body: Record<string, string>) {
+  return await apiFetch("books/1/discussions", {
+    options: {
+      method: "POST",
+      body: JSON.stringify({
+        title: body.title,
+        comment: { content: body.comment },
+      }),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      credentials: "include",
+    },
+  });
 }

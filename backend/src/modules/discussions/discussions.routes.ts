@@ -5,12 +5,14 @@ import {
   DiscussionInsertSchema,
   DiscussionUpdateSchema,
 } from "./discussions.validation-schema";
+import { validateSession } from "@/middleware/authorization";
 
 // Book-scoped, needs params.id from /api/books/:id
 const nestedRouter: Router = express.Router({ mergeParams: true });
 nestedRouter.get("/", discussionsController.getDiscussionsByBookId);
 nestedRouter.post(
   "/",
+  validateSession,
   validateBody(DiscussionInsertSchema),
   discussionsController.createDiscussion,
 );
