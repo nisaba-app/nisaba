@@ -6,6 +6,7 @@ const CommentSchema = z.strictObject({
   discussionId: z.number(),
   parentId: z.number().optional(),
   content: z.string(),
+  status: z.enum(["visible", "hidden", "deleted"]).optional(),
 });
 
 export const CommentInsertSchema = CommentSchema.omit({
@@ -16,6 +17,11 @@ export const CommentInsertSchema = CommentSchema.omit({
 
 export const CommentUpdateSchema = CommentSchema.pick({
   content: true,
+  status: true,
+});
+
+export const UserBatchSchema = z.strictObject({
+  userId: z.string(),
 });
 
 export type CommentInsertSchema = z.infer<typeof CommentInsertSchema>;
