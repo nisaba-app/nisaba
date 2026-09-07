@@ -5,11 +5,12 @@ import {
   DiscussionInsertSchema,
   DiscussionUpdateSchema,
 } from "./discussions.validation-schema";
-import { validateSession } from "@/middleware/authorization";
+import { isAuthorized, validateSession } from "@/middleware/authorization";
 
 // Book-scoped, needs params.id from /api/books/:id
 const nestedRouter: Router = express.Router({ mergeParams: true });
 nestedRouter.get("/", discussionsController.getDiscussionsByBookId);
+nestedRouter.use(validateSession);
 nestedRouter.post(
   "/",
   validateSession,
@@ -20,12 +21,18 @@ nestedRouter.post(
 // Flat for individual discussion
 const resourceRouter: Router = express.Router();
 resourceRouter.get("/:discussionId", discussionsController.getDiscussion);
+resourceRouter.use(validateSession);
 resourceRouter.patch(
   "/:discussionId",
+  isAuthorized("discussion", "update"),
   validateBody(DiscussionUpdateSchema),
   discussionsController.updateDiscussion,
 );
-resourceRouter.delete("/:discussionId", discussionsController.deleteDiscussion);
+resourceRouter.delete(
+  "/:discussionId",
+  isAuthorized("discussion", "delete"),
+  discussionsController.deleteDiscussion,
+);
 
 export { nestedRouter, resourceRouter };
 export default nestedRouter;

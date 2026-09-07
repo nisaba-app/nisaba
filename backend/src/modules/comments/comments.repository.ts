@@ -57,6 +57,25 @@ export const commentsRepository = {
     return row;
   },
 
+  async softDelete(id: number): Promise<commentSelect | undefined> {
+    const [row] = await db
+      .update(comments)
+      .set({ content: "[deleted]", userId: null })
+      .where(eq(comments.id, id))
+      .returning();
+    return row;
+  },
+
+  // Recursive soft-delete for banned/deleted users.
+  async softDeleteByUserId(userId: string): Promise<commentSelect[]> {
+    const rows = await db
+      .update(comments)
+      .set({ content: "[deleted]", userId: null })
+      .where(eq(comments.userId, userId))
+      .returning();
+    return rows;
+  },
+  
   async upsertById(
     values: commentInsert & { id: number },
   ): Promise<commentSelect | undefined> {
@@ -85,4 +104,5 @@ export const commentsRepository = {
   async getByParentId(parentId: number): Promise<commentSelect[]> {
     return db.select().from(comments).where(eq(comments.parentId, parentId));
   },
+
 };

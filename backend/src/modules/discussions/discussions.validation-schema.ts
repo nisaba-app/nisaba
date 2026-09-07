@@ -15,11 +15,10 @@ export const DiscussionInsertSchema = DiscussionSchema.omit({
   userId: true,
 });
 
-export const DiscussionUpdateSchema = DiscussionSchema.omit({
-  discussionId: true,
-  bookId: true,
-  userId: true,
+export const DiscussionUpdateSchema = DiscussionSchema.pick({
+  title: true,
 });
 
 export type DiscussionInsertSchema = z.infer<typeof DiscussionInsertSchema>;
 export type DiscussionUpdateSchema = z.infer<typeof DiscussionUpdateSchema>;
+// export type DiscussionQueryParamsSchema = z.infer<typeof DiscussionQueryParamsSchema>;

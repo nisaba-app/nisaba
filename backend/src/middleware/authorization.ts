@@ -3,6 +3,8 @@ import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import type { Action, BaseAction, Resource, Roles } from "@/config";
 import { commentsRepository } from "@/modules/comments/comments.repository";
+import { discussionsRepository } from "@/modules/discussions/discussions.repository";
+import { agentsRepository } from "@/modules/agents/agents.repository";
 
 // Get user session from Better Auth api and attach it to `req.session`
 // Send 401 Authentication Required error response if invalid or no session
@@ -37,6 +39,7 @@ async function hasPermission(
 // This object links resource names with their respective database repositories
 const repositories: Record<Resource, any> = {
   comment: commentsRepository,
+  discussion: discussionsRepository,
 };
 
 // Return `true` if passed `userId` is the owner of the resource

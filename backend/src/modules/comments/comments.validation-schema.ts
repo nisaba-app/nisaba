@@ -14,6 +14,10 @@ export const CommentInsertSchema = CommentSchema.omit({
   discussionId: true,
 });
 
+export const CommentUpdateSchema = CommentSchema.pick({
+  content: true,
+});
+
 export type CommentInsertSchema = z.infer<typeof CommentInsertSchema>;
-// export type CommentUpdateSchema = z.infer<typeof CommentUpdateSchema>;
+export type CommentUpdateSchema = z.infer<typeof CommentUpdateSchema>;
 // export type CommentQueryParamsSchema = z.infer<typeof CommentQueryParamsSchema>;
