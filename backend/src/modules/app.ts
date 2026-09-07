@@ -40,6 +40,11 @@ import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
 import agentRoutes from "./agents/agents.routes";
+import {
+  nestedRouter as discussionCommentRouter,
+  resourceRouter as commentResourceRouter,
+} from "./comments/comments.routes";
+import { resourceRouter as discussionResourceRouter } from "./discussions/discussions.routes";
 import { transporter } from "../mail/nodemailer";
 import "@/utils/responses";
 import { logger } from "@/middleware/logger";
@@ -65,6 +70,11 @@ app.use(express.json({ limit: "200mb" }));
 // Feature-First API Routes
 app.use("/api/books", bookRoutes);
 app.use("/api/agents", agentRoutes);
+
+// Comments nested under discussions; individual comments flat
+app.use("/api/discussions", discussionResourceRouter);
+app.use("/api/discussions/:discussionId/comments", discussionCommentRouter);
+app.use("/api/comments", commentResourceRouter);
 
 // Base Diagnostics
 app.get("/", (req: Request, res: Response) => {

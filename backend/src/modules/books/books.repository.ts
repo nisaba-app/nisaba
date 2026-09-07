@@ -126,7 +126,9 @@ export const booksRepository = {
     return row;
   },
 
-  async createBookWithNested(data: BookNestedInput): Promise<booksSelect | undefined> {
+  async createBookWithNested(
+    data: BookNestedInput,
+  ): Promise<booksSelect | undefined> {
     return await db.transaction(async (tx) => {
       const [book] = await tx
         .insert(books)
@@ -160,14 +162,22 @@ export const booksRepository = {
 
       if (data.domainId && data.genres) {
         for (const g of data.genres) {
-          const genre = await genresRepository.findOrCreateByName(g, data.domainId, tx);
-          await tx.insert(booksGenres).values({ bookId: book.id, genreId: genre.id });
+          const genre = await genresRepository.findOrCreateByName(
+            g,
+            data.domainId,
+            tx,
+          );
+          await tx
+            .insert(booksGenres)
+            .values({ bookId: book.id, genreId: genre.id });
         }
       }
 
       for (const t of data.topics ?? []) {
         const topic = await topicsRepository.findOrCreateByName(t, tx);
-        await tx.insert(booksTopics).values({ bookId: book.id, topicId: topic.id });
+        await tx
+          .insert(booksTopics)
+          .values({ bookId: book.id, topicId: topic.id });
       }
 
       for (const f of data.formats ?? []) {

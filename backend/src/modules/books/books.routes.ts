@@ -7,6 +7,7 @@
 import express, { type Router } from "express";
 import booksController from "./books.controllers";
 import importRouter from "./import/import.routes";
+import { nestedRouter as bookDiscussionsRouter } from "../discussions/discussions.routes";
 import {
   BookQueryParamsSchema,
   BookWithAgentFormSchema,
@@ -34,6 +35,7 @@ router.get(
 router.get("/:id", validateParams(IdParamSchema), booksController.getBook);
 //router.get("/:id/discussion/:discId", validateParams(IdParamSchema), booksController.getBook);
 
+router.use("/:id/discussions", bookDiscussionsRouter);
 router.use("/import", importRouter);
 
 // POST, DELETE and PATCH methods require session validation
