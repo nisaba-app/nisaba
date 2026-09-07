@@ -15,6 +15,5 @@ body:
       description: A brief description is enough. If steps are obvious, list them lightly.
       placeholder: |
         Upgrade runtime to version 20 in base Docker image.
-      render: markdown
     validations:
       required: false

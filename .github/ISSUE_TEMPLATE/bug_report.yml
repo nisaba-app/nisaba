@@ -16,7 +16,6 @@ body:
       placeholder: |
         When I clicked "Generate Key", the response slowed... then nothing.
         Expected: a smooth return with a new key.
-      render: markdown
     validations:
       required: false
 
@@ -30,7 +29,6 @@ body:
         2. Click on 'API Keys'
         3. Click 'Generate New Key'
         4. See error
-      render: markdown
     validations:
       required: false
 
@@ -39,6 +37,5 @@ body:
     attributes:
       label: Additional context (optional)
       description: Logs, environment, or anything that feels relevant.
-      render: shell
     validations:
       required: false

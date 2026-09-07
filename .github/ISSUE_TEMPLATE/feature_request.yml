@@ -17,7 +17,6 @@ body:
       description: What should be different? Why does it matter?
       placeholder: |
         Large report exports currently block the main thread. A background flow would restore balance.
-      render: markdown
     validations:
       required: false
 
@@ -28,6 +27,5 @@ body:
       description: If a path is clear to you, describe it.
       placeholder: |
         Async processing via a job queue, returning a job ID to the caller.
-      render: markdown
     validations:
       required: false
