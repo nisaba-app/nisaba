@@ -17,9 +17,21 @@
 //   - getByUserId(userId)      → fetch discussions by user
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
-import { discussions } from "../../database/schema";
+import { comments, discussions } from "../../database/schema";
 import type { discussionInsert, discussionSelect } from "../../database/schema";
 import { eq } from "drizzle-orm";
+
+export interface DiscussionInsertNested {
+  title: string;
+  bookId: number;
+  userId: string;
+  comment: {
+    userId: string;
+    discussionId: number;
+    parentId?: number;
+    content: string;
+  };
+}
 
 export const discussionsRepository = {
   async getById(id: number): Promise<discussionSelect | undefined> {
@@ -36,6 +48,30 @@ export const discussionsRepository = {
   ): Promise<discussionSelect | undefined> {
     const [row] = await db.insert(discussions).values(values).returning();
     return row;
+  },
+
+  async insertNested(
+    data: DiscussionInsertNested,
+  ): Promise<discussionInsert | undefined> {
+    return await db.transaction(async (tx) => {
+      const [discussion] = await tx
+        .insert(discussions)
+        .values({
+          title: data.title,
+          bookId: data.bookId,
+          userId: data.userId,
+        })
+        .returning();
+      if (!discussion) return undefined;
+      await tx.insert(comments).values({
+        userId: data.comment.userId,
+        discussionId: discussion.id,
+        parentId: data.comment.parentId ?? null,
+        content: data.comment.content,
+      });
+
+      return discussion;
+    });
   },
 
   async update(

@@ -43,6 +43,10 @@ export const ERROR_CODES = {
     status: 404,
     message: "The requested agent was not found",
   },
+  DISCUSSION_NOT_FOUND: {
+    status: 404,
+    message: "The requested discussion was not found",
+  },
   CONFLICT: {
     status: 409,
     message:
@@ -63,6 +67,22 @@ export const ERROR_CODES = {
   AGENT_CREATION_ERROR: {
     status: 500,
     message: "Failed to create agent",
+  },
+  DISCUSSION_CREATION_ERROR: {
+    status: 500,
+    message: "Failed to create discussion",
+  },
+  COMMENT_CREATION_ERROR: {
+    status: 500,
+    message: "Failed to create comment",
+  },
+  COMMENT_NOT_FOUND: {
+    status: 404,
+    message: "The requested comment was not found",
+  },
+  COMMENT_UPDATE_ERROR: {
+    status: 500,
+    message: "Failed to update comment",
   },
   SERVICE_UNAVAILABLE: {
     status: 503,

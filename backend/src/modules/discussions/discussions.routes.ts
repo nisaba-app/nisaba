@@ -1,0 +1,29 @@
+import express, { type Router } from "express";
+import discussionsController from "./discussions.controllers";
+import { validateBody } from "@/middleware/validate";
+import {
+  DiscussionInsertSchema,
+  DiscussionUpdateSchema,
+} from "./discussions.validation-schema";
+
+// Book-scoped, needs params.id from /api/books/:id
+const nestedRouter: Router = express.Router({ mergeParams: true });
+nestedRouter.get("/", discussionsController.getDiscussionsByBookId);
+nestedRouter.post(
+  "/",
+  validateBody(DiscussionInsertSchema),
+  discussionsController.createDiscussion,
+);
+
+// Flat for individual discussion
+const resourceRouter: Router = express.Router();
+resourceRouter.get("/:discussionId", discussionsController.getDiscussion);
+resourceRouter.patch(
+  "/:discussionId",
+  validateBody(DiscussionUpdateSchema),
+  discussionsController.updateDiscussion,
+);
+resourceRouter.delete("/:discussionId", discussionsController.deleteDiscussion);
+
+export { nestedRouter, resourceRouter };
+export default nestedRouter;
