@@ -22,6 +22,7 @@ export const comments = pgTable("comments", {
     onDelete: "set null",
   }),
   content: text().notNull(),
+  status: text("status").notNull().default("visible"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`), // Dejamos que SQL rellene la hora del mensaje.
