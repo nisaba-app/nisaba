@@ -19,6 +19,7 @@ import {
 } from "../../middleware/validate";
 // import { validateSession } from "../../middleware/authorization";
 import { IdParamSchema } from "../common/zod-schemas";
+import { validateSession } from "@/middleware/authorization";
 
 const router: Router = express.Router();
 
@@ -39,7 +40,7 @@ router.use("/:id/discussions", bookDiscussionsRouter);
 router.use("/import", importRouter);
 
 // POST, DELETE and PATCH methods require session validation
-//router.use(validateSession);
+router.use(validateSession);
 
 router.post(
   "/",

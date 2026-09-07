@@ -27,7 +27,7 @@ export interface DiscussionInsertNested {
   userId: string;
   comment: {
     userId: string;
-    discussionId: number;
+    //discussionId: number;
     parentId?: number;
     content: string;
   };

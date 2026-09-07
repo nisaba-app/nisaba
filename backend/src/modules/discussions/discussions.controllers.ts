@@ -20,11 +20,12 @@ async function getDiscussionsByBookId(req: Request, res: Response) {
 async function createDiscussion(req: Request, res: Response) {
   if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   const discussion = await discussionsRepository.insertNested({
-    ...req.body,
     bookId: Number(req.params.id),
     userId: req.session.user.id,
+    ...req.body,
     comment: {
       userId: req.session.user.id,
+      content: req.body.comment.content,
     },
   });
   if (discussion) {
