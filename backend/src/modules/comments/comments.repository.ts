@@ -5,12 +5,20 @@
 // implemented explicitly against the comments table. All mutating methods use
 // .returning() so the affected row is returned.
 //
-// Core CRUD (by primary key id):
+// Core CRUD:
 //   - insert(values)           → create new row, return row
 //   - update(id, values)       → update by primary key, return row
-//   - delete(id)               → delete by primary key, return row
 //   - getById(id)              → fetch by primary key, return row
 //   - upsertById(values)       → insert or update by primary key, return row
+//   - deleteComment(id)        → soft delete (status deleted, content [deleted])
+//
+// Status management (single):
+//   - hide(id)                 → set status hidden
+//   - show(id)                 → set status visible
+// Status management (batch by user):
+//   - hideByUserId(userId)     → hide all visible comments for user
+//   - showByUserId(userId)     → restore hidden comments for user
+//   - deleteByUserId(userId)   → soft delete all comments for user
 //
 // Entity-specific methods (relations and hierarchy):
 //   - getByUserId(userId)             → fetch comments by user
@@ -44,14 +52,6 @@ export const commentsRepository = {
     const [row] = await db
       .update(comments)
       .set(values)
-      .where(eq(comments.id, id))
-      .returning();
-    return row;
-  },
-
-  async delete(id: number): Promise<commentSelect | undefined> {
-    const [row] = await db
-      .delete(comments)
       .where(eq(comments.id, id))
       .returning();
     return row;
