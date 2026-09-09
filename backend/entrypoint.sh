@@ -5,31 +5,38 @@ set -eu
 : "${DATABASE_HOST:?DATABASE_HOST is required}"
 : "${POSTGRES_DB:?POSTGRES_DB is required}"
 
-# Solo genera la migración custom de pg_trgm si no existe ya una
-if ! ls drizzle/*_enable_pg_trgm.sql >/dev/null 2>&1; then
-  echo "Generando migración enable_pg_trgm..."
-  npx drizzle-kit generate --custom --name enable_pg_trgm
-  
-  TRGM_FILE=$(ls drizzle/*_enable_pg_trgm.sql)
-  cp src/database/migrations/enable_pg_trgm.sql "$TRGM_FILE"
-  echo "Contenido escrito en $TRGM_FILE"
-else
-  echo "Migración enable_pg_trgm ya existe, se omite."
-fi
+mkdir -p drizzle
 
-# Genera la migración custom del trigger soft-delete si no existe
-if ! ls drizzle/*_user_soft_delete.sql >/dev/null 2>&1; then
-  echo "Generando migración user_soft_delete..."
-  npx drizzle-kit generate --custom --name user_soft_delete
+# Generate an empty drizzle custom migration and replace with actual SQL
+generate_custom_migration() {
+  local src="src/database/migrations/$1" name="$2"
 
-  TRIGGER_FILE=$(ls drizzle/*_user_soft_delete.sql)
-  cp src/database/migrations/user-soft-delete.sql "$TRIGGER_FILE"
-  echo "Contenido del trigger escrito en $TRIGGER_FILE"
-else
-  echo "Migración user_soft_delete ya existe, se omite."
-fi
+  for existing in drizzle/[0-9]*_"${name}".sql; do
+    if [ -f "$existing" ]; then
+      echo "Migration '${name}' already present ($existing). Omitted."
+      return 0
+    fi
+  done
 
+  # Generate empty migration (drizzle-kit assigns sequential number)
+  npm run db:generate -- --custom --name="${name}" --prefix="index"
+
+  # Find generated file and replace content
+  for f in drizzle/[0-9]*_"${name}".sql; do
+    [ -f "$f" ] || continue
+    echo "Replacing content of $f with $src"
+    cp "$src" "$f"
+  done
+}
+
+generate_custom_migration "enable_pg_trgm.sql" "enable_pg_trgm"
+
+# Schema generation (gets next available index, no collision)
 npm run db:generate
+
+generate_custom_migration "user-soft-delete.sql" "user_soft_delete"
+generate_custom_migration "user-ban-comments.sql" "user_ban_comments"
+
 npm run db:migrate
 
 exec "$@"
