@@ -14,6 +14,8 @@ import { domains } from "./domains.ts";
 import { topics } from "./topics.ts";
 import { booksTopics } from "./books-topic.ts";
 import { domainsGenres } from "./domains-genres";
+import { follows } from "./follows.ts";
+import { usersAgents } from "./users-agents.ts";
 
 // Relación usuarios.
 
@@ -22,6 +24,12 @@ export const usersRelations = relations(users, ({ one, many }) => ({
     fields: [users.id],
     references: [agents.userId],
   }),
+
+  following: many(follows, { relationName: "following" }),
+
+  followers: many(follows, { relationName: "followers " }),
+
+  followedAgents: many(usersAgents),
 
   comments: many(comments),
 

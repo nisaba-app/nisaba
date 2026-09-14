@@ -17,6 +17,8 @@ export * from "./domains-genres.ts";
 export * from "./relations.ts";
 export * from "./topics.ts";
 export * from "./users.ts";
+export * from "./users-agents.ts";
+export * from "./follows.ts";
 export * from "./accounts.ts";
 export * from "./sessions.ts";
 export * from "./verifications.ts";
