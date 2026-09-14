@@ -28,6 +28,5 @@ WORKDIR /app
 COPY run-seed.ts ./
 COPY --from=downloader /out/gutenberg_parser /usr/local/bin/gutenberg_parser
 RUN chmod +x /usr/local/bin/gutenberg_parser \
- && chown -R node:node /app
-USER node
+  && chown -R root:root /app
 ENTRYPOINT ["node", "run-seed.ts"]

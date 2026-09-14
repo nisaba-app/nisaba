@@ -80,7 +80,7 @@ services:
       - seed_api_key
     environment:
       - BACKEND_URL=${BACKEND_URL:?BACKEND_URL must be set in .env}
-      - SEED_API_KEY_FILE=/run/secrets/seed_api_key
+      - SEED_API_KEY_FILE=${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}
       - CHUNK_SIZE=${CHUNK_SIZE:-500}
       - MAX_RESULTS=${MAX_RESULTS:-}
       - MIRROR=${MIRROR:-gutenberg}
