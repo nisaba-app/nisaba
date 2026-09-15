@@ -5,6 +5,8 @@ import {
   discussions,
   comments,
   agents,
+  usersAgents,
+  follows,
 } from "../schema";
 import type { User } from "../schema/users";
 import {
@@ -12,7 +14,11 @@ import {
   type SearchParams,
   searchEntities,
 } from "./search-engine";
+import { alias } from "drizzle-orm/pg-core";
 import { type EntityDefinition } from "./hydrance";
+
+const followedUser = alias(users, "followed_users");
+const followerUser = alias(users, "follower_users");
 
 const userSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: users.id, operator: "eq" },
@@ -59,6 +65,36 @@ const userSearchFields: Record<string, SearchableField> = {
     type: "relation",
     path: [{ table: comments, on: [users.id, comments.userId] }],
     column: comments.content,
+    operator: "ilike",
+  },
+
+  followedAgent: {
+    type: "relation",
+    path:[
+      { table: usersAgents, on: [users.id, usersAgents.userId] },
+      { table: agents, on : [usersAgents.agentId, agents.id] },
+    ],
+    column: agents.name,
+    operator: "ilike",
+  },
+
+  following: {
+    type: "relation",
+    path: [
+      { table: follows, on: [users.id, follows.followerId] },
+      { table: followedUser, on: [follows.followingId, followedUser.id] },
+    ],
+    column: followedUser.name,
+    operator: "ilike",
+  },
+
+  follower: {
+    type: "relation",
+    path: [
+      { table: follows, on: [users.id, follows.followingId] },
+      { table: followerUser, on: [follows.followerId, followerUser.id] },
+    ],
+    column: followerUser.name,
     operator: "ilike",
   },
 };

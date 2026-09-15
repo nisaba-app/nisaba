@@ -27,7 +27,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 
   following: many(follows, { relationName: "following" }),
 
-  followers: many(follows, { relationName: "followers " }),
+  followers: many(follows, { relationName: "followers" }),
 
   followedAgents: many(usersAgents),
 
@@ -47,6 +47,8 @@ export const agentsRelations = relations(agents, ({ one, many }) => ({
   }),
 
   books: many(booksContributions),
+
+  followers: many(usersAgents),
 }));
 
 // Relación libros.
@@ -222,5 +224,35 @@ export const domainsGenresRelations = relations(domainsGenres, ({ one }) => ({
   genre: one(genres, {
     fields: [domainsGenres.genreId],
     references: [genres.id],
+  }),
+}));
+
+
+// Relación followers.
+
+export const followsRelations = relations(follows, ({ one }) => ({
+  follower: one(users, {
+    fields: [follows.followerId],
+    references: [users.id],
+    relationName: "following",
+  }),
+  following: one(users, {
+    fields: [follows.followingId],
+    references: [users.id],
+    relationName: "followers",
+  }),
+}));
+
+
+// Relación userAgents.
+
+export const userAgentsRelations = relations(follows, ({ one }) => ({
+  user: one(users, {
+    fields: [usersAgents.userId],
+    references:[users.id],
+  }),
+  agent: one(agents, {
+    fields: [usersAgents.agentId],
+    references:[agents.id],
   }),
 }));

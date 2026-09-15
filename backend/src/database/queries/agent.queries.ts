@@ -9,6 +9,8 @@ import {
   comments,
   booksTopics,
   topics,
+  usersAgents,
+  users,
   type Agent,
 } from "../schema";
 import { type EntityDefinition } from "./hydrance";
@@ -159,6 +161,21 @@ const agentSearchFields: Record<string, SearchableField> = {
       { table: topics, on: [booksTopics.topicId, topics.id] },
     ],
     column: topics.name,
+    operator: "ilike",
+  },
+  follower: {
+    type: "relation",
+    path:[
+      {
+        table: usersAgents,
+        on: [agents.id, usersAgents.agentId],
+      },
+      {
+        table: users,
+        on: [usersAgents.userId, users.id],        
+      }
+    ],
+    column: users.name,
     operator: "ilike",
   },
 };
