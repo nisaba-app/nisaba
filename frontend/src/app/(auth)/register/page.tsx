@@ -2,95 +2,65 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import * as z from "zod";
-
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-
-export const authSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .nonempty()
-    .max(255, "Full name must be at most 255 characters."),
-  name: z
-    .string()
-    .trim()
-    .nonempty()
-    .max(255, "Username must be at most 255 characters."),
-  email: z
-    .email()
-    .trim()
-    .nonempty()
-    .max(255, "Email must be at most 255 characters."),
-  password: z
-    .string()
-    .trim()
-    .min(3, "Password must be at least 3 characters.")
-    .max(255, "Password must be at most 255 characters."),
-  passwordConfirm: z
-    .string()
-    .trim()
-    .min(3, "Password must be at least 3 characters.")
-    .max(255, "Password must be at most 255 characters."),
-});
-
-const formSchema = authSchema.refine(
-  (data) => data.password == data.passwordConfirm,
-  {
-    error: "Passwords don't match",
-    path: ["passwordConfirm"],
-  },
-);
+import Link from "next/link";
+import { delay } from "@/lib/utils";
+import { registerSchema as formSchema } from "../auth-schema";
 
 export default function RegisterForm() {
-  const router = useRouter();
-  const form = useForm<z.infer<typeof formSchema>>({
+  const searchParams = useSearchParams();
+  const callbackURL = searchParams.get("redirect") || "/";
+  const {
+    formState: { isSubmitting, errors, isSubmitSuccessful },
+    ...form
+  } = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: "",
       name: "",
       email: "",
       password: "",
-      passwordConfirm: "",
+      //passwordConfirm: "",
     },
   });
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
-    console.log("Submitting form ", formData);
-    // Excluir passwordConfirm!!
-    // ¿Para qué necesitamos callbackURL?
+    form.clearErrors();
+    await delay();
     const { data, error } = await authClient.signUp.email({
       ...formData,
+      callbackURL: `http://localhost:3000${callbackURL}`,
     });
     if (error) {
-      console.log(error);
-      return;
+      form.setError("root.serverError", {
+        message: error.message || "Unexpected error",
+      });
     }
-    router.push("/");
   }
 
   return (
-    <Card className="w-full sm:max-w-md">
+    <Card className="w-full sm:max-w-md relative">
+      {isSubmitSuccessful && (
+        <CardContent className="absolute inset-0 bg-card flex justify-center items-center">
+          <p>Check your email</p>
+        </CardContent>
+      )}
       <CardHeader>
-        <CardTitle>Register</CardTitle>
-        <CardDescription>Create an account and blah blah blah</CardDescription>
+        <CardTitle>
+          <h2 className="text-center text-xl">Register</h2>
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <form id="register" onSubmit={form.handleSubmit(onSubmit)}>
@@ -100,14 +70,12 @@ export default function RegisterForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="register-full_name">
-                    Full name
-                  </FieldLabel>
+                  {/* <FieldLabel htmlFor="register-full_name">Full name</FieldLabel> */}
                   <Input
                     {...field}
                     id="register-full_name"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Enter your full name"
+                    placeholder="Full name"
                     autoComplete="off"
                     autoFocus
                   />
@@ -122,12 +90,12 @@ export default function RegisterForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="register-name">Username</FieldLabel>
+                  {/* <FieldLabel htmlFor="register-name">Username</FieldLabel> */}
                   <Input
                     {...field}
                     id="register-name"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Enter a username"
+                    placeholder="Username"
                     autoComplete="off"
                   />
                   {fieldState.invalid && (
@@ -141,13 +109,13 @@ export default function RegisterForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="register-email">Email</FieldLabel>
+                  {/* <FieldLabel htmlFor="register-email">Email</FieldLabel> */}
                   <Input
                     {...field}
                     id="register-email"
                     type="email"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Enter an email"
+                    placeholder="Email"
                     autoComplete="off"
                   />
                   {fieldState.invalid && (
@@ -161,13 +129,13 @@ export default function RegisterForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="register-password">Password</FieldLabel>
+                  {/* <FieldLabel htmlFor="register-password">Password</FieldLabel> */}
                   <Input
                     {...field}
                     id="register-password"
                     type="password"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Enter a password"
+                    placeholder="Password"
                     autoComplete="new-password"
                   />
                   {fieldState.invalid && (
@@ -176,7 +144,7 @@ export default function RegisterForm() {
                 </Field>
               )}
             />
-            <Controller
+            {/*             <Controller
               name="passwordConfirm"
               control={form.control}
               render={({ field, fieldState }) => (
@@ -197,19 +165,28 @@ export default function RegisterForm() {
                   )}
                 </Field>
               )}
-            />
+            /> */}
+            {errors?.root?.serverError.message && (
+              <FieldError
+                errors={[{ message: errors.root.serverError.message }]}
+              />
+            )}
+            <Field>
+              <Button
+                type="submit"
+                form="register"
+                disabled={isSubmitting || isSubmitSuccessful}
+              >
+                Create account
+              </Button>
+            </Field>
           </FieldGroup>
         </form>
       </CardContent>
-      <CardFooter>
-        <Field orientation="horizontal">
-          <Button type="button" variant="outline" onClick={() => form.reset()}>
-            Reset
-          </Button>
-          <Button type="submit" form="register">
-            Create account
-          </Button>
-        </Field>
+      <CardFooter className="flex flex-col justify-center">
+        <p>
+          Already have an account? <Link href="login">Sign in</Link>
+        </p>
       </CardFooter>
     </Card>
   );
