@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -5,6 +7,34 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /*Custom*/
+  --breakpoint-mobile: 480px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1024px;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-heading: "EB Garamond", Georgia, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --color-primary: #7e896a;
+  --color-primary-dark: #6b7458;
+  --color-primary-active: #5d654b;
+  --color-secondary: #e6ebe4;
+  --color-secondary-dark: #d6dbd4;
+  --color-secondary-active: #b8c5b2;
+  --color-text-secondary: #5a6446;
+  --color-neutral-50: oklch(98.5% 0 0deg);
+  --color-neutral-100: oklch(97% 0 0deg);
+  --color-neutral-200: oklch(92.2% 0 0deg);
+  --color-neutral-300: oklch(87% 0 0deg);
+  --color-neutral-400: oklch(70.8% 0 0deg);
+  --color-neutral-500: oklch(55.6% 0 0deg);
+  --color-neutral-600: oklch(43.9% 0 0deg);
+  --color-neutral-700: oklch(37.1% 0 0deg);
+  --color-neutral-800: oklch(26.9% 0 0deg);
+  --color-neutral-900: oklch(20.5% 0 0deg);
+  --color-neutral-950: oklch(14.5% 0 0deg);
+  /*Default Shadcn*/
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -50,6 +80,20 @@
 }
 
 :root {
+  /* Custom */
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-heading: "EB Garamond", Georgia, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --color-primary: #7e896a;
+  --color-primary-dark: #6b7458;
+  --color-primary-active: #5d654b;
+  --color-secondary: #e6ebe4;
+  --color-secondary-dark: #d6dbd4;
+  --color-secondary-active: #b8c5b2;
+  --color-text-secondary: #5a6446;
+  /* Default Shadcn */
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -120,6 +164,12 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@utility typeset {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -138,3 +188,4 @@
     outline: dashed 1px rgba(255, 0, 0, 0);
   }
 }
+
