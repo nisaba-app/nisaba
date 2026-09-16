@@ -1,16 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import * as z from "zod";
-
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -19,17 +17,20 @@ import {
   Field,
   FieldError,
   FieldGroup,
-  FieldLabel,
+  FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { authSchema } from "../register/page";
-
-const formSchema = authSchema.pick({ email: true, password: true });
+import { loginSchema as formSchema } from "../auth-schema";
+import { delay } from "@/lib/utils";
 
 export default function LoginForm() {
-  const router = useRouter();
-  const form = useForm<z.infer<typeof formSchema>>({
+  const searchParams = useSearchParams();
+  const callbackURL = searchParams.get("redirect") || "/";
+  const {
+    formState: { isSubmitting, errors },
+    ...form
+  } = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
@@ -38,22 +39,27 @@ export default function LoginForm() {
   });
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
-    console.log("Submitting form ", formData);
+    form.clearErrors();
+    await delay();
     const { data, error } = await authClient.signIn.email({
       ...formData,
+      callbackURL,
     });
     if (error) {
-      console.log(error);
-      return;
+      form.setError("root.serverError", {
+        message: error.message || "Unexpected error",
+      });
     }
-    router.push("/");
   }
+
+  const email = useWatch({ control: form.control, name: "email" });
 
   return (
     <Card className="w-full sm:max-w-md">
       <CardHeader>
-        <CardTitle>Login</CardTitle>
-        <CardDescription>Sign in and blah blah blah</CardDescription>
+        <CardTitle>
+          <h2 className="text-center text-xl">Sign in to PAGE_TITLE</h2>
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <form id="login" onSubmit={form.handleSubmit(onSubmit)}>
@@ -63,13 +69,13 @@ export default function LoginForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="login-email">Email</FieldLabel>
+                  {/* <FieldLabel htmlFor="login-email">Email address</FieldLabel> */}
                   <Input
                     {...field}
                     id="login-email"
                     type="email"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Enter an email"
+                    placeholder="Email"
                     autoComplete="off"
                   />
                   {fieldState.invalid && (
@@ -83,13 +89,13 @@ export default function LoginForm() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="login-password">Password</FieldLabel>
+                  {/* <FieldLabel htmlFor="login-password">Password</FieldLabel> */}
                   <Input
                     {...field}
                     id="login-password"
                     type="password"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Enter a password"
+                    placeholder="Password"
                     autoComplete="off"
                   />
                   {fieldState.invalid && (
@@ -98,21 +104,43 @@ export default function LoginForm() {
                 </Field>
               )}
             />
+            {errors?.root?.serverError.message && (
+              <FieldError
+                errors={[{ message: errors.root.serverError.message }]}
+              />
+            )}
+            <Field>
+              <Button type="submit" form="login" disabled={isSubmitting}>
+                {isSubmitting ? "Login in..." : "Login"}
+              </Button>
+            </Field>
+            <FieldSeparator>or</FieldSeparator>
+            <Field>
+              <Button type="button" variant="outline" disabled={isSubmitting}>
+                Continue with Google
+              </Button>
+              <Button type="button" variant="outline" disabled={isSubmitting}>
+                Continue with 42
+              </Button>
+            </Field>
           </FieldGroup>
         </form>
       </CardContent>
-      <CardFooter className="flex-col items-start gap-3">
-        <Field orientation="horizontal">
-          <Button type="button" variant="outline" onClick={() => form.reset()}>
-            Reset
-          </Button>
-          <Button type="submit" form="login">
-            Login
-          </Button>
-        </Field>
-        <Link href={'/request-password-reset'} className="text-sm hover:text-blue-500">
-          You've forgotten your password?
-        </Link>
+      <CardFooter className="flex flex-col justify-center gap-2">
+        <p>
+          New to PAGE_TITLE? <Link href="register">Create an account</Link>
+        </p>
+        <p>
+          <Link
+            href={
+              email
+                ? `/forgot-password?email=${encodeURIComponent(email)}`
+                : "/forgot-password"
+            }
+          >
+            Forgot password?
+          </Link>
+        </p>
       </CardFooter>
     </Card>
   );
