@@ -14,20 +14,23 @@ export async function sendEmail({
   to,
   subject,
   text,
+  html,
 }: {
   to: string;
   subject: string;
-  text: string;
+  text?: string;
+  html?: string;
 }) {
   try {
     const result = await transporter.sendMail({
       from: `"Transcendence Book Application" <${process.env.GMAIL_ADDRESS}>`,
       to,
       subject,
+      html,
       text,
     });
-    console.log("Message sent: %s", result.messageId);
+    console.log("Message sent to:", to);
   } catch (err) {
-    console.error("Error while sending mail: ", err);
+    console.error("Error while sending mail:", err);
   }
 }
