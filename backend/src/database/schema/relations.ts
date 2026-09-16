@@ -14,6 +14,8 @@ import { domains } from "./domains.ts";
 import { topics } from "./topics.ts";
 import { booksTopics } from "./books-topic.ts";
 import { domainsGenres } from "./domains-genres";
+import { conversations } from "./conversations.ts";
+import { messages } from "./messages.ts";
 
 // Relación usuarios.
 
@@ -28,6 +30,16 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   discussions: many(discussions),
 
   favourites: many(favourites),
+
+  conversationAsUser: many(conversations, {
+    relationName: "conversationUser",
+  }),
+
+  conversationAsPartner: many(conversations, {
+    relationName: "conversationPartner",
+  }),
+
+  sentMessages: many(messages),
 }));
 
 // Relación autores.
@@ -214,5 +226,40 @@ export const domainsGenresRelations = relations(domainsGenres, ({ one }) => ({
   genre: one(genres, {
     fields: [domainsGenres.genreId],
     references: [genres.id],
+  }),
+}));
+
+// Relación Conversations.
+
+export const conversationsRelations = relations(
+  conversations,
+  ({ one, many }) => ({
+    user: one(users, {
+      fields: [conversations.userId],
+      references: [users.id],
+      relationName: "conversationUser",
+    }),
+
+    partner: one(users, {
+      fields: [conversations.partnerId],
+      references: [users.id],
+      relationName: "conversationPartner",
+    }),
+
+    message: many(messages),
+  }),
+);
+
+// Relación Mensajes.
+
+export const messagesRelations = relations(messages, ({ one }) => ({
+  conversation: one(conversations, {
+    fields: [messages.conversationId],
+    references: [conversations.id],
+  }),
+
+  sender: one(users, {
+    fields: [messages.senderId],
+    references: [users.id],
   }),
 }));

@@ -18,5 +18,7 @@ export * from "./relations.ts";
 export * from "./topics.ts";
 export * from "./users.ts";
 export * from "./accounts.ts";
+export * from "./conversations.ts";
+export * from "./messages.ts";
 export * from "./sessions.ts";
 export * from "./verifications.ts";
