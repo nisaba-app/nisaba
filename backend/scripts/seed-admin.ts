@@ -44,7 +44,7 @@ export async function main() {
     console.log(`Admin exists (${ADMIN_EMAIL}), ensuring role = ${ADMIN_ROLE}`);
     await db
       .update(users)
-      .set({ role: ADMIN_ROLE })
+      .set({ role: ADMIN_ROLE, emailVerified: true })
       .where(eq(users.email, ADMIN_EMAIL));
     return;
   }
@@ -74,9 +74,7 @@ export async function main() {
 
   await db
     .update(users)
-    .set({ role: ADMIN_ROLE })
+    .set({ role: ADMIN_ROLE, emailVerified: true })
     .where(eq(users.email, ADMIN_EMAIL));
-  console.log(`Updated role to admin for: ${ADMIN_EMAIL}`);
+  console.log(`Updated role to admin and emailVerified for: ${ADMIN_EMAIL}`);
 }
-
-

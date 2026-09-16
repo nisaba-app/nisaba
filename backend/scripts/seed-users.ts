@@ -38,13 +38,11 @@ export async function main() {
 
     if (existing.length > 0) {
       console.log(`Skipping existing user: ${seed.email}`);
-      if (seed.role === "admin") {
-        await db
-          .update(users)
-          .set({ role: seed.role })
-          .where(eq(users.email, seed.email));
-        console.log(`Updated role to admin for: ${seed.email}`);
-      }
+      await db
+        .update(users)
+        .set({ role: seed.role, emailVerified: true })
+        .where(eq(users.email, seed.email));
+      console.log(`Updated role to admin and emailVerified for: ${seed.email}`);
       continue;
     }
 
@@ -71,14 +69,10 @@ export async function main() {
 
     console.log(`Created user via sign-up: ${seed.email}`);
 
-    if (seed.role === "admin") {
-      await db
-        .update(users)
-        .set({ role: seed.role })
-        .where(eq(users.email, seed.email));
-      console.log(`Updated role to admin for: ${seed.email}`);
-    }
+    await db
+      .update(users)
+      .set({ role: seed.role, emailVerified: true })
+      .where(eq(users.email, seed.email));
+    console.log(`Updated role and emailVerified for: ${seed.email}`);
   }
 }
-
-

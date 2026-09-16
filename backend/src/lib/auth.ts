@@ -62,25 +62,25 @@ export const auth = betterAuth({
   trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:3000"],
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
+    minPasswordLength: 3,
+    autoSignIn: true,
+    requireEmailVerification: true,
     // Required by admin plugin if `requireEmailVerification` set to `true`:
-    /*  customSyntheticUser: ({ coreFields, additionalFields, id }) => ({
+    customSyntheticUser: ({ coreFields, additionalFields, id }) => ({
       ...coreFields,
-      // Admin plugin fields (in schema order)
-      role: "user", // or your configured defaultRole
+      role: "user",
       banned: false,
       banReason: null,
       banExpires: null,
       ...additionalFields,
       id,
-    }), */
-    minPasswordLength: 3,
+    }),
     sendResetPassword: async ({ user, url, token }, request) => {
       void sendEmail(resetPasswordTemplate(user.email, url));
     },
   },
   emailVerification: {
-    sendOnSignUp: false,
+    sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url, token }, request) => {
       void sendEmail(emailVerificationTemplate(user.email, url));
     },
