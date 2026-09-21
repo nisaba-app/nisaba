@@ -39,6 +39,7 @@ import { toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
+import chatRoutes from "./chat/chat.routes";
 import agentRoutes from "./agents/agents.routes";
 import usersRoutes from "./users/users.routes";
 import uploadRoutes from "./upload/upload.routes";
@@ -80,6 +81,8 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/discussions", discussionResourceRouter);
 app.use("/api/discussions/:discussionId/comments", discussionCommentRouter);
 app.use("/api/comments", commentResourceRouter);
+
+app.use("/api/conversations", chatRoutes);
 
 // Base Diagnostics
 app.get("/", (req: Request, res: Response) => {
