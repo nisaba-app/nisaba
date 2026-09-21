@@ -47,6 +47,10 @@ export const ERROR_CODES = {
     status: 404,
     message: "The requested agent was not found",
   },
+  CONVERSATION_NOT_FOUND: {
+    status: 404,
+    message: "The requested conversation was not found",
+  },
   DISCUSSION_NOT_FOUND: {
     status: 404,
     message: "The requested discussion was not found",
@@ -75,6 +79,10 @@ export const ERROR_CODES = {
   DISCUSSION_CREATION_ERROR: {
     status: 500,
     message: "Failed to create discussion",
+  },
+  MESSAGE_CREATION_ERROR: {
+    status: 500,
+    message: "Failed to create message",
   },
   COMMENT_CREATION_ERROR: {
     status: 500,
