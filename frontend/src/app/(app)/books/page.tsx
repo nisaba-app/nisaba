@@ -1,4 +1,3 @@
-import SearchBar from "@/components/Books/search-bar";
 import { fetchBooks } from "@/lib/fetch";
 
 export default async function BooksPage({
@@ -13,17 +12,7 @@ export default async function BooksPage({
   return (
     <>
       <h2>Prueba</h2>
-      <SearchBar />
       {data.length == 0 && <p>No results</p>}
-      {data.length > 0 && (
-        <ul>
-          {data.map((b) => (
-            <li key={b.id}>
-              {b.title}, {b.domainId}
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
 }
