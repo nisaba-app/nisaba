@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import { authClient } from "@/lib/auth-client";
+import AuthPopover from "../Auth/AuthPopover";
 
 export default function NavBar() {
-  const pathname = usePathname();
+  const router = useRouter();
   const {
     data: session,
     isPending, //loading state
@@ -15,33 +15,19 @@ export default function NavBar() {
   } = authClient.useSession();
 
   async function handleSignOut() {
-    await authClient.signOut();
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess() {
+          router.push("/");
+        },
+      },
+    });
   }
 
   return (
     <nav className="wfull flex gap-2 justify-end">
-      {!session && (
-        <>
-          <Link
-            href={pathname == "/" ? "login" : `/login?redirect=${pathname}`}
-          >
-            Login
-          </Link>
-          <Link
-            href={
-              pathname == "/" ? "register" : `/register?redirect=${pathname}`
-            }
-          >
-            Sign up
-          </Link>
-        </>
-      )}
-      {session && (
-        <>
-          <Button onClick={handleSignOut}>Sign out</Button>
-          <span>{session.user.email} is logged in</span>
-        </>
-      )}
+      {!session && <AuthPopover />}
+      {session && <Button onClick={handleSignOut}>Sign out</Button>}
     </nav>
   );
 }
