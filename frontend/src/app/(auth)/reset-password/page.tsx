@@ -14,7 +14,7 @@ import {
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { resetPasswordSchema as formSchema } from "../auth-schema";
+import { resetPasswordSchema as formSchema } from "@/lib/auth-schema";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { delay } from "@/lib/utils";
