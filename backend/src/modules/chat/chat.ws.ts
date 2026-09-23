@@ -10,17 +10,41 @@ export function attachChatHandlers(wssChat: WebSocketServer) {
     if (!rooms.has(conversationId)) rooms.set(conversationId, new Set());
     rooms.get(conversationId)!.add(ws);
     ws.on("message", async (raw) => {
-      const parsed = MessageInsertSchema.safeParse(JSON.parse(raw.toString()));
-      const { text } = parsed.data;
+      let data: unknown;
+      try {
+        data = JSON.parse(raw.toString());
+      } catch {
+        ws.send(JSON.stringify({ type: "error", code: "INVALID_BODY" }));
+        return;
+      }
+      const parsed = MessageInsertSchema.safeParse(data);
       if (!parsed.success) {
         ws.send(JSON.stringify({ type: "error", code: "INVALID_BODY" }));
-        messagesRepository.insert({ conversationId, senderId: userId, text });
         return;
+      }
+      const { text } = parsed.data;
+      const saved = await messagesRepository.insert({
+        conversationId,
+        senderId: userId,
+        text,
+      });
+      if (!saved) {
+        ws.send(
+          JSON.stringify({ type: "error", code: "MESSAGE_CREATION_ERROR" }),
+        );
+        return;
+      }
+      const payload = JSON.stringify({ type: "message", data: saved });
+      for (const client of rooms.get(conversationId) ?? []) {
+        if (client.readyState === WebSocket.OPEN) client.send(payload);
       }
     });
 
     ws.on("close", () => {
-      console.log("Client disconnected");
+      const room = rooms.get(conversationId);
+      if (!room) return;
+      room.delete(ws);
+      if (room.size === 0) rooms.delete(conversationId);
     });
 
     ws.on("error", (error: Error) => {

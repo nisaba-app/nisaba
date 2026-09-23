@@ -1,5 +1,5 @@
 import { messagesRepository } from "./messages.repository";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 
 export async function listMessagesByConversation(req: Request, res: Response) {
   const conversationId = Number(req.params.id);

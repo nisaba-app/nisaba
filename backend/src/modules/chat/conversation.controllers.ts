@@ -1,5 +1,5 @@
 import { conversationRepository } from "./conversation.repository";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 
 async function getMeConversations(req: Request, res: Response) {
   if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });

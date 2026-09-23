@@ -40,6 +40,9 @@ COPY --chown=node:node --from=builder /workspace/backend/node_modules ./node_mod
 COPY --chown=node:node --from=builder /workspace/backend/dist ./dist
 COPY --chown=node:node --from=builder /workspace/backend/package*.json ./
 COPY --chown=node:node --from=builder /workspace/backend/entrypoint.sh ./
+# drizzle-kit migrate needs the config plus the versioned migration files
+COPY --chown=node:node --from=builder /workspace/backend/drizzle.config.ts ./drizzle.config.ts
+COPY --chown=node:node --from=builder /workspace/backend/drizzle ./drizzle
 
 RUN chmod +x entrypoint.sh
 
