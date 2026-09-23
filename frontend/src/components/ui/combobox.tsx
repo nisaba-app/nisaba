@@ -1,0 +1,144 @@
+import * as React from "react";
+import { Check } from "lucide-react";
+import { useClickOutside } from "@/lib/search/use-click-outside";
+
+export interface ComboboxProps {
+  options: string[];
+  value: string[];
+  onValueChange: (value: string[]) => void;
+  placeholder?: string;
+}
+
+export function Combobox({
+  options,
+  value,
+  onValueChange,
+  placeholder = "Select...",
+}: ComboboxProps) {
+  const [open, setOpen] = React.useState(false);
+  const [filterText, setFilterText] = React.useState("");
+  const [highlightedIndex, setHighlightedIndex] = React.useState(0);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const filteredOptions = React.useMemo(() => {
+    return options.filter((opt) =>
+      opt.toLowerCase().includes(filterText.toLowerCase())
+    );
+  }, [options, filterText]);
+
+  const handleClose = React.useCallback(() => setOpen(false), []);
+  useClickOutside(containerRef, handleClose);
+
+  const toggleOption = (opt: string) => {
+    if (value.includes(opt)) {
+      onValueChange(value.filter((v) => v !== opt));
+    } else {
+      onValueChange([...value, opt]);
+    }
+  };
+
+  const removeChip = (opt: string) => {
+    onValueChange(value.filter((v) => v !== opt));
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!open) return;
+    if (["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (e.key === "ArrowDown") {
+      setHighlightedIndex((prev) =>
+        Math.min(prev + 1, filteredOptions.length - 1)
+      );
+    } else if (e.key === "ArrowUp") {
+      setHighlightedIndex((prev) => Math.max(prev - 1, 0));
+    } else if (e.key === "Enter") {
+      if (filteredOptions[highlightedIndex] !== undefined) {
+        toggleOption(filteredOptions[highlightedIndex]);
+      }
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative w-full"
+      onKeyDown={handleKeyDown}
+    >
+      <div
+        className="flex flex-wrap items-center gap-1.5 rounded-sm border bg-background p-1 text-sm min-h-[2.25rem] cursor-text"
+        onClick={() => {
+          setOpen(true);
+          setHighlightedIndex(0);
+          inputRef.current?.focus();
+        }}
+      >
+        {value.map((v) => (
+          <span
+            key={v}
+            className="inline-flex items-center gap-1 rounded-sm bg-muted px-2.5 py-1 text-sm font-medium h-full cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
+            onClick={(e) => {
+              e.stopPropagation();
+              removeChip(v);
+            }}
+            role="button"
+            aria-label={`Remove ${v}`}
+          >
+            {v}
+          </span>
+        ))}
+        <input
+          ref={inputRef}
+          type="text"
+          value={filterText}
+          onChange={(e) => {
+            setFilterText(e.target.value);
+            setOpen(true);
+            setHighlightedIndex(0);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={(e) => {
+            // Only close if focus moved outside the container
+            if (!containerRef.current?.contains(e.relatedTarget as Node)) {
+              setOpen(false);
+            }
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={value.length === 0 ? placeholder : ""}
+          className="flex-1 min-w-[4rem] bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        />
+      </div>
+      {open && (
+        <div className="absolute top-full left-0 z-50 mt-1 w-full rounded-sm border bg-popover shadow-md overflow-hidden">
+          <div className="max-h-48 overflow-y-auto p-1">
+            {filteredOptions.length === 0 ? (
+              <div className="px-2.5 py-1.5 text-sm text-muted-foreground">
+                No options found.
+              </div>
+            ) : (
+              filteredOptions.map((opt, idx) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => toggleOption(opt)}
+                  className={`w-full text-left px-2.5 py-1.5 text-sm rounded-sm hover:bg-accent hover:text-accent-foreground flex items-center justify-between gap-2 ${
+                    value.includes(opt) ? "bg-accent text-accent-foreground" : ""
+                  } ${
+                    idx === highlightedIndex ? "bg-accent/60 text-accent-foreground" : ""
+                  }`}
+                >
+                  <span>{opt}</span>
+                  {value.includes(opt) && <Check className="size-4 shrink-0" />}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
