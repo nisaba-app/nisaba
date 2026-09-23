@@ -1,5 +1,7 @@
-# dabatase
-drizzle
+# database: drizzle migrations MUST be versioned so every environment
+# applies the same files (regenerating them at container startup with a
+# persistent DB volume causes "relation already exists" failures).
+# Only ignore local pglite data (see **/.pglite below).
 
 # dependencies
 node_modules/

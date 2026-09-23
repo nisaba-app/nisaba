@@ -23,7 +23,7 @@ app
 =======
 import WebSocket, { WebSocketServer } from "ws";
 import { createServer, request } from "http";
-import { Request, type Response } from "express";
+import type { Request, Response } from "express";
 import { conversationRepository } from "./chat/conversation.repository";
 import { auth } from "@/lib/auth";
 import { fromNodeHeaders } from "better-auth/node";

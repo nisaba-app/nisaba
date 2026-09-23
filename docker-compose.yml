@@ -104,6 +104,9 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
       - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
     volumes:
+      # postgres:18+ requires the mount at /var/lib/postgresql (data lives
+      # in a versioned subdirectory, e.g. .../18/data). Do NOT narrow it to
+      # /var/lib/postgresql/data: the image refuses to start in that case.
       - db_data:/var/lib/postgresql
     ports:
       - "5432:5432"

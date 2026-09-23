@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { conversationRepository } from "../conversation.repository";
 
 export async function isParticipant(
