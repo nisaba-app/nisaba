@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { commentsRepository } from "./comments.repository";
 
+// Contract version: v1 (original error codes preserved — MISSING_PARENT_ID, INVALID_PARENT_ID)
 // GET /api/comments?parentId=<id>
 async function getCommentsByParentIdQuery(req: Request, res: Response) {
   const parentIdParam = req.query.parentId;
@@ -87,19 +88,19 @@ async function showComment(req: Request, res: Response) {
 }
 
 async function hideCommentsByUser(req: Request, res: Response) {
-  const userId = req.params.userId;
+  const userId = String(req.params.userId ?? "");
   const hidden = await commentsRepository.hideByUserId(userId);
   res.sendSuccess({ data: hidden });
 }
 
 async function showCommentsByUser(req: Request, res: Response) {
-  const userId = req.params.userId;
+  const userId = String(req.params.userId ?? "");
   const shown = await commentsRepository.showByUserId(userId);
   res.sendSuccess({ data: shown });
 }
 
 async function deleteCommentsByUser(req: Request, res: Response) {
-  const userId = req.params.userId;
+  const userId = String(req.params.userId ?? "");
   const deleted = await commentsRepository.deleteByUserId(userId);
   res.sendSuccess({ data: deleted });
 }
