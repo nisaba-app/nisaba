@@ -40,6 +40,7 @@ import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
 import agentRoutes from "./agents/agents.routes";
+import usersRoutes from "./users/users.routes";
 import uploadRoutes from "./upload/upload.routes";
 import {
   nestedRouter as discussionCommentRouter,
@@ -72,6 +73,7 @@ app.use(express.json({ limit: "200mb" }));
 // Feature-First API Routes
 app.use("/api/books", bookRoutes);
 app.use("/api/agents", agentRoutes);
+app.use("/api/users", usersRoutes);
 app.use("/api/upload", uploadRoutes);
 
 // Comments nested under discussions; individual comments flat
