@@ -2,12 +2,86 @@ import {
   CommandList,
   CommandEmpty,
   CommandGroup,
+  CommandItem,
 } from "../../components/ui/command";
-import { BookItem } from "../../components/search/BookItem";
 import { GroupToggle } from "./group-toggle";
-import type { Book } from "@/lib/books";
-import { getBookKey } from "@/lib/books";
+import type { ApiBook, Agent, User } from "@/lib/fetch";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
+import type { SearchArgs } from "@/lib/search/search-args";
+
+function isAgent(item: ApiBook | Agent | User): item is Agent {
+  return "aliases" in item;
+}
+
+function getItemDisplay(
+  item: ApiBook | Agent | User,
+): { title: string; subtitle: string; cover: string; id: string | number } {
+  if ("title" in item && "contributors" in item) {
+    return {
+      title: item.title,
+      subtitle: item.contributors?.[0]?.author ?? "",
+      cover:
+        item.smCoverImageUrl ??
+        item.mdCoverImageUrl ??
+        item.lgCoverImageUrl ??
+        "",
+      id: item.id,
+    };
+  }
+  if (isAgent(item)) {
+    return {
+      title: item.name,
+      subtitle: item.aliases?.[0] ?? "",
+      cover: "",
+      id: item.id,
+    };
+  }
+  const userItem = item as User;
+  return {
+    title: userItem.fullName || userItem.name,
+    subtitle: userItem.role ?? "",
+    cover: userItem.image ?? "",
+    id: userItem.id,
+  };
+}
+
+function SearchItem({
+  item,
+  onSelect,
+  args,
+}: {
+  item: ApiBook | Agent | User;
+  onSelect: (args: SearchArgs) => void;
+  args: SearchArgs;
+}) {
+  const info = getItemDisplay(item);
+  return (
+    <CommandItem
+      value={`${info.title} — ${info.subtitle}`}
+      onSelect={() => onSelect({ ...args, query: info.title })}
+    >
+      {info.cover ? (
+        <img
+          src={info.cover}
+          alt={info.title}
+          className="aspect-[1/1.6] h-10 w-auto rounded object-cover shrink-0"
+        />
+      ) : (
+        <div
+          role="img"
+          aria-label={info.title}
+          className="aspect-[1/1.6] h-10 w-auto rounded shrink-0 bg-muted"
+        />
+      )}
+      <div className="flex flex-col min-w-0">
+        <span className="text-sm font-medium truncate">{info.title}</span>
+        <span className="text-xs text-muted-foreground truncate">
+          {info.subtitle}
+        </span>
+      </div>
+    </CommandItem>
+  );
+}
 
 export interface ResultRendererProps {
   status: ResultStatus;
@@ -17,6 +91,7 @@ export interface ResultRendererProps {
 export function ResultRenderer({ status, selection }: ResultRendererProps) {
   const { loading, results, category } = status;
   const { currentArgs, onSelect } = selection;
+
   if (loading) {
     return (
       <CommandList className="min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm">
@@ -25,7 +100,10 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     );
   }
 
-  if (results.length === 0) {
+  const totalResults =
+    results.books.length + results.agents.length + results.users.length;
+
+  if (totalResults === 0) {
     return (
       <CommandList className="min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm">
         <CommandEmpty>No {category.toLowerCase()} found.</CommandEmpty>
@@ -34,23 +112,28 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
   }
 
   if (category === "All") {
-    const groups = [
-      { key: "Books", items: results.filter((r) => r.cover !== "") },
-      { key: "Authors", items: results.filter((r) => r.cover === "") },
-      { key: "Users", items: [] },
-    ];
+    const groups: { key: string; label: string; items: (ApiBook | Agent | User)[] }[] = [];
+    if (results.books.length > 0) {
+      groups.push({ key: "Books", label: "Books", items: results.books });
+    }
+    if (results.agents.length > 0) {
+      groups.push({ key: "Authors", label: "Authors", items: results.agents });
+    }
+    if (results.users.length > 0) {
+      groups.push({ key: "Users", label: "Users", items: results.users });
+    }
+
     return (
       <CommandList className="min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm">
-        {groups.map(({ key, items }) => (
+        {groups.map(({ key, label, items }) => (
           <CommandGroup key={key}>
-            <GroupToggle groupKey={key} label={key}>
-              {items.map((item: Book, idx: number) => (
-                <BookItem
-                  key={`${key}:${getBookKey(item, idx)}`}
-                  index={idx}
-                  book={item}
-                  onSelect={onSelect}
+            <GroupToggle groupKey={key} label={label}>
+              {items.map((item, idx) => (
+                <SearchItem
+                  key={`${key}:${"id" in item ? String(item.id) : idx}`}
+                  item={item}
                   args={currentArgs}
+                  onSelect={onSelect}
                 />
               ))}
             </GroupToggle>
@@ -60,17 +143,24 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     );
   }
 
+  const groupKey = category;
+  const groupItems: (ApiBook | Agent | User)[] =
+    category === "Books"
+      ? results.books
+      : category === "Authors"
+        ? results.agents
+        : results.users;
+
   return (
     <CommandList className="min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm">
       <CommandGroup>
-        <GroupToggle groupKey={category} label={category}>
-          {results.map((book, idx) => (
-            <BookItem
-              key={getBookKey(book, idx)}
-              index={idx}
-              book={book}
-              onSelect={onSelect}
+        <GroupToggle groupKey={groupKey} label={groupKey}>
+          {groupItems.map((item, idx) => (
+            <SearchItem
+              key={`${groupKey}:${"id" in item ? String(item.id) : idx}`}
+              item={item}
               args={currentArgs}
+              onSelect={onSelect}
             />
           ))}
         </GroupToggle>

@@ -11,10 +11,9 @@ import {
   normalizeQuery,
 } from "@/lib/search/search-args";
 import { useClickOutside } from "@/lib/search/use-click-outside";
-import { fetchBooks, fetchAgents } from "@/lib/fetch";
-import type { Agent, ApiBook } from "@/lib/fetch";
-import { mapApiAgentToBook, mapApiBookToBook } from "@/lib/search/book-adapter";
-import type { Book } from "@/lib/books";
+import { fetchBooks, fetchAgents, fetchUsers } from "@/lib/fetch";
+import type { ApiBook, Agent, User } from "@/lib/fetch";
+import type { SearchResults } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +40,11 @@ export function BookSearch({
   const initialCategory = pathname === "/books" ? "Books" : "All";
 
   const [query, setQuery] = React.useState("");
-  const [results, setResults] = React.useState<Book[]>([]);
+  const [results, setResults] = React.useState<SearchResults>({
+    books: [],
+    agents: [],
+    users: [],
+  });
   const [loading, setLoading] = React.useState(false);
   const [filterActive, setFilterActive] = React.useState(false);
   const [manualClose, setManualClose] = React.useState(false);
@@ -71,7 +74,7 @@ export function BookSearch({
     setManualClose(false);
     setQuery(q);
     if (!isSearchableQuery(normalizeQuery(q))) {
-      setResults([]);
+      setResults({ books: [], agents: [], users: [] });
       setLoading(false);
     }
   }, []);
@@ -80,7 +83,7 @@ export function BookSearch({
     (c: string) => {
       setCategory(c);
       if (!isSearchableQuery(trimmedQuery)) {
-        setResults([]);
+        setResults({ books: [], agents: [], users: [] });
         setLoading(false);
       }
     },
@@ -108,48 +111,137 @@ export function BookSearch({
 
   React.useEffect(() => {
     if (!isSearchableQuery(trimmedQuery)) return;
-    const isAuthors = category === "Authors";
+
     const controller = new AbortController();
     const timer = setTimeout(() => {
       const requestId = ++requestIdRef.current;
       setLoading(true);
-      const fetchCall = isAuthors
-        ? fetchAgents(new URLSearchParams({ name: trimmedQuery }), {
+
+      if (category === "All") {
+        Promise.all([
+          fetchBooks(new URLSearchParams({ title: trimmedQuery }), {
             signal: controller.signal,
-          })
-        : fetchBooks(new URLSearchParams({ title: trimmedQuery }), {
+          }),
+          fetchAgents(new URLSearchParams({ name: trimmedQuery }), {
             signal: controller.signal,
-          });
-      fetchCall
-        .then((response) => {
-          if (requestId !== requestIdRef.current || controller.signal.aborted)
-            return;
-          if (response && response.success) {
-            setResults(
-              isAuthors
-                ? (response.data as Agent[]).map(mapApiAgentToBook)
-                : (response.data as ApiBook[]).map(mapApiBookToBook),
-            );
-          } else {
-            setResults([]);
-          }
-          setLoading(false);
-        })
-        .catch((error: unknown) => {
-          if (requestId !== requestIdRef.current || controller.signal.aborted)
-            return;
-          if (
-            typeof error === "object" &&
-            error !== null &&
-            "name" in error &&
-            (error as { name: unknown }).name === "AbortError"
-          ) {
+          }),
+          fetchUsers(new URLSearchParams({ fullName: trimmedQuery }), {
+            signal: controller.signal,
+          }),
+        ])
+          .then(([booksRes, agentsRes, usersRes]) => {
+            if (requestId !== requestIdRef.current || controller.signal.aborted)
+              return;
+            setResults({
+              books: booksRes.success ? (booksRes.data as ApiBook[]) : [],
+              agents: agentsRes.success ? (agentsRes.data as Agent[]) : [],
+              users: usersRes.success ? (usersRes.data as User[]) : [],
+            });
             setLoading(false);
-            return;
-          }
-          setResults([]);
-          setLoading(false);
-        });
+          })
+          .catch((error: unknown) => {
+            if (requestId !== requestIdRef.current || controller.signal.aborted)
+              return;
+            if (
+              typeof error === "object" &&
+              error !== null &&
+              "name" in error &&
+              (error as { name: unknown }).name === "AbortError"
+            ) {
+              setLoading(false);
+              return;
+            }
+            setResults({ books: [], agents: [], users: [] });
+            setLoading(false);
+          });
+      } else if (category === "Books") {
+        fetchBooks(new URLSearchParams({ title: trimmedQuery }), {
+          signal: controller.signal,
+        })
+          .then((response) => {
+            if (requestId !== requestIdRef.current || controller.signal.aborted)
+              return;
+            setResults({
+              books: response.success ? (response.data as ApiBook[]) : [],
+              agents: [],
+              users: [],
+            });
+            setLoading(false);
+          })
+          .catch((error: unknown) => {
+            if (requestId !== requestIdRef.current || controller.signal.aborted)
+              return;
+            if (
+              typeof error === "object" &&
+              error !== null &&
+              "name" in error &&
+              (error as { name: unknown }).name === "AbortError"
+            ) {
+              setLoading(false);
+              return;
+            }
+            setResults({ books: [], agents: [], users: [] });
+            setLoading(false);
+          });
+      } else if (category === "Authors") {
+        fetchAgents(new URLSearchParams({ name: trimmedQuery }), {
+          signal: controller.signal,
+        })
+          .then((response) => {
+            if (requestId !== requestIdRef.current || controller.signal.aborted)
+              return;
+            setResults({
+              books: [],
+              agents: response.success ? (response.data as Agent[]) : [],
+              users: [],
+            });
+            setLoading(false);
+          })
+          .catch((error: unknown) => {
+            if (requestId !== requestIdRef.current || controller.signal.aborted)
+              return;
+            if (
+              typeof error === "object" &&
+              error !== null &&
+              "name" in error &&
+              (error as { name: unknown }).name === "AbortError"
+            ) {
+              setLoading(false);
+              return;
+            }
+            setResults({ books: [], agents: [], users: [] });
+            setLoading(false);
+          });
+      } else if (category === "Users") {
+        fetchUsers(new URLSearchParams({ fullName: trimmedQuery }), {
+          signal: controller.signal,
+        })
+          .then((response) => {
+            if (requestId !== requestIdRef.current || controller.signal.aborted)
+              return;
+            setResults({
+              books: [],
+              agents: [],
+              users: response.success ? (response.data as User[]) : [],
+            });
+            setLoading(false);
+          })
+          .catch((error: unknown) => {
+            if (requestId !== requestIdRef.current || controller.signal.aborted)
+              return;
+            if (
+              typeof error === "object" &&
+              error !== null &&
+              "name" in error &&
+              (error as { name: unknown }).name === "AbortError"
+            ) {
+              setLoading(false);
+              return;
+            }
+            setResults({ books: [], agents: [], users: [] });
+            setLoading(false);
+          });
+      }
     }, 200);
     return () => {
       clearTimeout(timer);
@@ -163,6 +255,9 @@ export function BookSearch({
       setManualClose(true);
     }
   });
+
+  const totalResults =
+    results.books.length + results.agents.length + results.users.length;
 
   return (
     <div className={cn(className)} ref={searchRef}>
@@ -185,7 +280,7 @@ export function BookSearch({
               setFilterActive(v);
             },
             hasActiveFilters: activeFilters,
-            resultsCount: results.length,
+            resultsCount: totalResults,
             onSearch: handleSubmit,
             onKeyDown: handleKeyDown,
           }}
