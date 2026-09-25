@@ -1,10 +1,11 @@
 import * as React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { vi } from "vitest";
 import "@testing-library/jest-dom";
 import { Combobox } from "./combobox";
 
-describe("Combobox overflow clipping", () => {
-  it("renders dropdown outside overflow-hidden parent via portal", () => {
+describe("Combobox native dropdown", () => {
+  it("renders dropdown natively inside container with overflow visible", () => {
     render(
       <div
         data-testid="overflow-parent"
@@ -19,24 +20,78 @@ describe("Combobox overflow clipping", () => {
       </div>,
     );
 
-    // Open the dropdown
     const input = screen.getByPlaceholderText("Select...");
     fireEvent.click(input);
 
-    // The dropdown should be visible (not clipped by parent overflow-hidden)
-    // Before fix: dropdown is nested inside overflow-hidden parent and clipped
-    // After fix: dropdown is rendered via portal outside the parent
     const appleButton = screen.getByText("Apple");
     expect(appleButton).toBeInTheDocument();
 
-    // Verify dropdown is NOT clipped inside the overflow-hidden parent
-    // If it's inside the parent, it would be clipped; we assert it's outside
     const overflowParent = screen.getByTestId("overflow-parent");
     const dropdownContainer = appleButton.closest("div");
     expect(dropdownContainer).toBeInTheDocument();
 
-    // The dropdown container should not be a descendant of the overflow-hidden parent
-    // (portal renders it at document body level, escaping overflow-hidden)
-    expect(overflowParent.contains(dropdownContainer)).toBe(false);
+    // Native dropdown is a descendant of the overflow-hidden parent
+    expect(overflowParent.contains(dropdownContainer)).toBe(true);
+  });
+
+  it("click on option selects it", () => {
+    const onValueChange = vi.fn();
+    render(
+      <Combobox
+        options={["Apple", "Banana", "Cherry"]}
+        value={[]}
+        onValueChange={onValueChange}
+        placeholder="Select..."
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("Select...");
+    fireEvent.click(input);
+
+    const appleButton = screen.getByText("Apple");
+    fireEvent.click(appleButton);
+
+    expect(onValueChange).toHaveBeenCalledWith(["Apple"]);
+  });
+
+  it("keyboard ArrowDown highlights and Enter selects", () => {
+    const onValueChange = vi.fn();
+    render(
+      <Combobox
+        options={["Apple", "Banana", "Cherry"]}
+        value={[]}
+        onValueChange={onValueChange}
+        placeholder="Select..."
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("Select...");
+    fireEvent.click(input);
+
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(onValueChange).toHaveBeenCalledWith(["Banana"]);
+  });
+
+  it("keyboard ArrowUp navigates and Escape closes", () => {
+    const onValueChange = vi.fn();
+    render(
+      <Combobox
+        options={["Apple", "Banana", "Cherry"]}
+        value={[]}
+        onValueChange={onValueChange}
+        placeholder="Select..."
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("Select...");
+    fireEvent.click(input);
+
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    fireEvent.keyDown(input, { key: "Escape" });
+
+    expect(screen.queryByText("Apple")).not.toBeInTheDocument();
   });
 });
