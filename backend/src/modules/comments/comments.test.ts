@@ -54,12 +54,13 @@ async function seedComment(
     title: "Comment Discussion",
     bookId: book!.id,
   });
+  const did: number = Number(discussion!.id ?? 0);
   return commentsRepository.insert({
     content: "Seed comment",
-    discussionId: discussion!.id,
     userId: null,
     parentId: null,
     ...overrides,
+    discussionId: did,
   });
 }
 
@@ -67,8 +68,9 @@ async function seedComment(
 describe("insert(values)", () => {
   it("creates and returns the comment row", async () => {
     const comment = await seedComment({ content: "Hello world" });
-    expect(comment).toMatchObject({ content: "Hello world" });
-    expect(comment).toHaveProperty("id");
+    expect(comment).toBeDefined();
+    expect(comment!).toMatchObject({ content: "Hello world" });
+    expect(comment!).toHaveProperty("id");
   });
 
   it("requires content", async () => {
@@ -101,13 +103,13 @@ describe("update(id, values)", () => {
 describe("delete(id)", () => {
   it("deletes existing comment", async () => {
     const comment = await seedComment({ content: "Delete me" });
-    const deleted = await commentsRepository.delete(comment!.id);
+    const deleted = await commentsRepository.deleteComment(comment!.id);
     expect(deleted).toMatchObject({ id: comment!.id, content: "Delete me" });
     expect(await commentsRepository.getById(comment!.id)).toBeUndefined();
   });
 
   it("returns undefined for missing id", async () => {
-    expect(await commentsRepository.delete(99999)).toBeUndefined();
+    expect(await commentsRepository.deleteComment(99999)).toBeUndefined();
   });
 });
 
@@ -139,7 +141,7 @@ describe("upsertById(values)", () => {
     const row = await commentsRepository.upsertById({
       id: 500,
       content: "Upsert new",
-      discussionId: discussion!.id,
+      discussionId: discussion!.id! as number,
     });
     expect(row).toMatchObject({ id: 500, content: "Upsert new" });
   });
@@ -149,7 +151,7 @@ describe("upsertById(values)", () => {
     const upserted = await commentsRepository.upsertById({
       id: created!.id,
       content: "Updated",
-      discussionId: created!.discussionId,
+      discussionId: created!.discussionId! as number,
     });
     expect(upserted).toMatchObject({
       id: created!.id,
@@ -207,7 +209,7 @@ describe("getByParentId(parentId)", () => {
     const parent = await seedComment({ content: "Parent" });
     await commentsRepository.insert({
       content: "Child reply",
-      discussionId: parent!.discussionId,
+      discussionId: parent!.discussionId! as number,
       parentId: parent!.id,
     });
     const list = await commentsRepository.getByParentId(parent!.id);
