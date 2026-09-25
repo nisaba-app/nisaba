@@ -35,7 +35,7 @@ export function Combobox({
   }, [options, filterText]);
 
   const handleClose = React.useCallback(() => setOpen(false), []);
-  useClickOutside(containerRef, handleClose);
+  useClickOutside([containerRef, dropdownRef], handleClose);
 
   React.useEffect(() => {
     if (!open || !inputRef.current) return;
@@ -168,7 +168,10 @@ export function Combobox({
                   <button
                     key={opt}
                     type="button"
-                    onClick={() => toggleOption(opt)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleOption(opt);
+                    }}
                     role="option"
                     aria-selected={value.includes(opt)}
                     className={`w-full text-left px-2.5 py-1.5 text-sm rounded-sm hover:bg-accent hover:text-accent-foreground flex items-center justify-between gap-2 ${
