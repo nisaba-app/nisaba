@@ -27,7 +27,7 @@ describe("Combobox click collapse", () => {
     fireEvent.click(appleButton);
 
     // The dropdown should still be open (not collapsed by click-outside)
-    // Before fix: dropdown collapses because portal click is treated as outside
+    // Native dropdown is inside container, so click is not treated as outside
     expect(screen.getByText("Apple")).toBeInTheDocument();
     expect(screen.getByText("Banana")).toBeInTheDocument();
 

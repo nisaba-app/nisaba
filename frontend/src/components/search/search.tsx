@@ -288,7 +288,7 @@ export function BookSearch({
         {dropdownOpen && (
           <div
             data-testid="search-dropdown"
-            className="absolute left-0 right-0 top-full z-50 mt-1 rounded-sm border bg-popover shadow-md overflow-hidden"
+            className="absolute left-0 right-0 top-full z-50 mt-1 rounded-sm border bg-popover shadow-md overflow-visible"
             style={{ position: "absolute" }}
           >
             {filterActive && (
