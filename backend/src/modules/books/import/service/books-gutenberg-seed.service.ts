@@ -55,8 +55,8 @@ async function getOrCreateDomain(tx: any, name: string): Promise<number> {
   const [created] = await tx
     .insert(domains)
     .values({ name })
-    .returning({ id: domains.id });
-  return created.id;
+    .returning();
+  return created!.id;
 }
 
 async function getOrCreateAgent(tx: any, agent: BookAgent): Promise<number> {
@@ -87,8 +87,8 @@ async function getOrCreateAgent(tx: any, agent: BookAgent): Promise<number> {
       deathDate: agent.death_date,
       pgId: agent.pg_id,
     })
-    .returning({ id: agents.id });
-  return created.id;
+    .returning();
+  return created!.id;
 }
 
 async function getOrCreateGenre(tx: any, name: string): Promise<number> {
@@ -97,8 +97,8 @@ async function getOrCreateGenre(tx: any, name: string): Promise<number> {
   const [created] = await tx
     .insert(genres)
     .values({ name })
-    .returning({ id: genres.id });
-  return created.id;
+    .returning();
+  return created!.id;
 }
 
 async function getOrCreateTopic(
@@ -115,8 +115,8 @@ async function getOrCreateTopic(
   const [created] = await tx
     .insert(topics)
     .values({ name: heading, parentId })
-    .returning({ id: topics.id });
-  return created.id;
+    .returning();
+  return created!.id;
 }
 
 export async function upsertBooks(
@@ -174,8 +174,8 @@ export async function upsertBooks(
               mdCoverImageUrl: book.md_cover_image_url,
               licenseStatement: book.license_statement,
             })
-            .returning({ id: books.id });
-          return created.id;
+            .returning();
+          return created!.id;
         })();
 
         await tx.delete(formats).where(eq(formats.bookId, bookId));

@@ -1,4 +1,4 @@
-import NavBar from "@/components/NavBar/NavBar";
+import { NavBar } from "@/components/navBar/navBar";
 
 export default function Layout({
   children,
