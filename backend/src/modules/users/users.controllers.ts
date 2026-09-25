@@ -26,7 +26,8 @@ async function getUsers(req: Request, res: Response) {
   // Enforce pagination: default page=1, pageSize=10, max 50
   const pagination = {
     page: page !== undefined ? Math.max(1, Number(page)) : 1,
-    pageSize: pageSize !== undefined ? Math.min(50, Math.max(1, Number(pageSize))) : 10,
+    pageSize:
+      pageSize !== undefined ? Math.min(50, Math.max(1, Number(pageSize))) : 10,
   };
   const result = await searchUsers({
     filters,
@@ -37,12 +38,15 @@ async function getUsers(req: Request, res: Response) {
     },
   });
 
-  const strippedData = result.data.map((item) =>
-    stripSensitiveFields(item as Record<string, unknown>),
-  );
+  const isAdmin = req.session?.user?.role === "admin";
+  const dataToSend = isAdmin
+    ? result.data
+    : result.data.map((item) =>
+        stripSensitiveFields(item as Record<string, unknown>),
+      );
 
   res.sendSuccess({
-    data: strippedData,
+    data: dataToSend,
     meta: result.meta,
   });
 }
