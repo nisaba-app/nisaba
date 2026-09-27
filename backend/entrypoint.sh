@@ -39,4 +39,18 @@ generate_custom_migration "user-ban-comments.sql" "user_ban_comments"
 
 npm run db:migrate
 
+# Seed original admin account via Better Auth CLI
+if [ -n "${ADMIN_EMAIL:-}" ]; then
+  (
+    set -- --email "$ADMIN_EMAIL" --name "${ADMIN_NAME:-Admin}" --role "${ADMIN_ROLE:-admin}" --config src/lib/auth.ts --force --yes
+    if [ -n "${ADMIN_PASSWORD_FILE:-}" ] && [ -r "$ADMIN_PASSWORD_FILE" ]; then
+      set -- "$@" --password "$(cat "$ADMIN_PASSWORD_FILE" | tr -d '\n')"
+    fi
+    if [ -n "${ADMIN_FULLNAME:-}" ]; then
+      set -- "$@" --data "{\"fullName\":\"$ADMIN_FULLNAME\"}"
+    fi
+    npx auth@latest create-admin "$@" || true
+  )
+fi
+
 exec "$@"

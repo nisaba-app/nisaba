@@ -13,7 +13,6 @@
 // -----------------------------------------------------------------------------
 
 import app from "./app";
-import { main as seedAdmin } from "../../scripts/seed-admin";
 import { main as seedUsers } from "../../scripts/seed-users";
 import { main as seedDomains } from "../../scripts/seed-domains";
 
@@ -26,12 +25,6 @@ app
       await seedDomains();
     } catch (err) {
       console.error("Domain seed error:", err);
-    }
-
-    try {
-      await seedAdmin();
-    } catch (err) {
-      console.error("Admin seed error:", err);
     }
 
     if (process.env.NODE_ENV === "development") {
