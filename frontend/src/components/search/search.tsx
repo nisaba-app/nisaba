@@ -24,6 +24,9 @@ import { cn } from "@/lib/utils";
 export interface BookSearchProps {
   onSearch?: (args: SearchArgs) => void;
   className?: string;
+  fullWidth?: boolean;
+  onClose?: () => void;
+  toggleButtonRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 export interface FilterState {
@@ -108,6 +111,9 @@ async function fetchCategorizedSearch(
 export function BookSearch({
   onSearch = NOOP_SEARCH,
   className,
+  fullWidth = false,
+  onClose,
+  toggleButtonRef,
 }: BookSearchProps) {
   const pathname = usePathname();
   const searchRef = React.useRef<HTMLDivElement>(null);
@@ -243,21 +249,35 @@ export function BookSearch({
 
   // --- Outside Interaction ---
 
-  useClickOutside(searchRef, () => {
+  const clickOutsideRefs = React.useMemo(
+    () => [searchRef, toggleButtonRef] as React.RefObject<HTMLElement | null>[],
+    [toggleButtonRef]
+  );
+
+  useClickOutside(clickOutsideRefs, () => {
     if (dropdownOpen) {
       setFilterActive(false);
       setManualClose(true);
     }
+    if (fullWidth && onClose) {
+      onClose();
+    }
   });
 
   return (
-    <div className={cn("min-w-0 w-full", className)}>
+    <div className={cn("min-w-0 w-full", fullWidth && "relative", className)}>
       <div
         ref={searchRef}
-        className="flex w-full items-center justify-center"
+        className={cn(
+          "w-full",
+          fullWidth ? "relative" : "flex items-center justify-center"
+        )}
       >
         <Command
-          className="relative p-0 w-full max-w-[800px] h-fit gap-1 overflow-visible rounded-sm"
+          className={cn(
+            "relative p-0 w-full h-fit gap-1 overflow-visible rounded-sm",
+            !fullWidth && "max-w-[800px]"
+          )}
           // The API is the single source of truth for matching; cmdk's
           // client-side filter would re-score and hide server results.
           shouldFilter={false}
