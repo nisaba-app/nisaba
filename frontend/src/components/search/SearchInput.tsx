@@ -1,64 +1,184 @@
 import * as React from "react";
-import { Filter } from "lucide-react";
+import { Filter, Search } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { Command as CommandPrimitive } from "cmdk";
+import { cn } from "@/lib/utils";
 
-export interface SearchInputProps {
+// --- Types ---
+
+export interface SearchInputFlatProps extends Omit<
+  React.ComponentPropsWithoutRef<"div">,
+  "onChange"
+> {
+  query: string;
+  onQueryChange: (query: string) => void;
+  category?: string;
+  filterActive?: boolean;
+  onFilterToggle?: (active: boolean) => void;
+  hasActiveFilters?: boolean;
+  resultsCount?: number;
+  onSearch?: () => void;
+  placeholder?: string;
+  disabled?: boolean;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  inputRef?: React.Ref<HTMLInputElement>;
+  ref?: React.Ref<HTMLInputElement>;
+}
+
+export interface SearchInputLegacyProps {
   input: {
     query: string;
     onQueryChange: (q: string) => void;
-    category: string;
-    onFocus: () => void;
-    onBlur: () => void;
+    category?: string;
+    onFocus?: () => void;
+    onBlur?: () => void;
   };
   actions: {
     filterActive: boolean;
     onFilterToggle: (v: boolean) => void;
     hasActiveFilters: boolean;
-    resultsCount: number;
+    resultsCount?: number;
     onSearch: () => void;
-    onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
+    onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => void;
   };
+  className?: string;
+  inputRef?: React.Ref<HTMLInputElement>;
+  ref?: React.Ref<HTMLInputElement>;
 }
 
-export function SearchInput({ input, actions }: SearchInputProps) {
-  const { query, onQueryChange, category, onFocus, onBlur } = input;
-  const { filterActive, onFilterToggle, hasActiveFilters, resultsCount, onSearch, onKeyDown } = actions;
+export type SearchInputProps = SearchInputFlatProps | SearchInputLegacyProps;
+
+// Helper to normalize flat vs nested props
+function normalizeProps(props: SearchInputProps): SearchInputFlatProps {
+  if ("input" in props && "actions" in props) {
+    const { input, actions, className, inputRef, ref } = props;
+    return {
+      query: input.query,
+      onQueryChange: input.onQueryChange,
+      category: input.category,
+      onFocus: input.onFocus,
+      onBlur: input.onBlur,
+      filterActive: actions.filterActive,
+      onFilterToggle: actions.onFilterToggle,
+      hasActiveFilters: actions.hasActiveFilters,
+      resultsCount: actions.resultsCount,
+      onSearch: actions.onSearch,
+      onKeyDown: actions.onKeyDown,
+      className,
+      inputRef: inputRef ?? ref,
+    };
+  }
+  return props;
+}
+
+export function SearchInput(rawProps: SearchInputProps) {
+  const props = normalizeProps(rawProps);
+  const {
+    query,
+    onQueryChange,
+    category = "All",
+    filterActive = false,
+    onFilterToggle,
+    hasActiveFilters = false,
+    resultsCount,
+    onSearch,
+    placeholder,
+    disabled = false,
+    onFocus,
+    onBlur,
+    className,
+    onKeyDown,
+    inputRef,
+    ref,
+    ...rest
+  } = props;
+
+  const targetRef = inputRef ?? ref;
+  const defaultPlaceholder = `Search ${category.toLowerCase()}...`;
 
   return (
     <div
-      className="flex items-center gap-3 rounded-sm border bg-background p-1 *:data-[slot=input-group-addon]:pl-2!"
+      className={cn(
+        "flex items-center gap-2 rounded-sm border bg-background p-1",
+        "transition-shadow focus-within:border-ring focus-within:ring-1 focus-within:ring-ring",
+        disabled && "opacity-50 pointer-events-none",
+        className,
+      )}
       onKeyDown={onKeyDown}
+      {...rest}
     >
+      {/* Filter Disclosure Toggle */}
       <Toggle
         pressed={filterActive}
         onPressedChange={onFilterToggle}
-        aria-label="Toggle filter"
-        className="w-8 h-8 p-0 shrink-0 aspect-square"
+        aria-label={
+          hasActiveFilters
+            ? "Toggle filter panel (filters applied)"
+            : "Toggle filter panel"
+        }
+        aria-expanded={filterActive}
+        disabled={disabled}
+        className={cn(
+          "size-9 shrink-0 p-0 aspect-square rounded-sm",
+          "hover:bg-accent hover:text-accent-foreground",
+          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        )}
       >
-        <div className="relative">
-          <Filter className="size-4 shrink-0" />
+        <div className="relative flex items-center justify-center">
+          <Filter className="size-4 shrink-0" aria-hidden="true" />
           {hasActiveFilters && (
-            <span className="bg-blue-500 size-2 rounded-full absolute -top-0.5 -right-0.5" />
+            <>
+              {/* Semantic badge */}
+              <span
+                className="absolute -top-1 -right-1 size-2 rounded-full bg-accent"
+                aria-hidden="true"
+              />
+              <span className="sr-only">(Active filters applied)</span>
+            </>
           )}
         </div>
       </Toggle>
+
+      {/* Command Primitive Input */}
       <CommandPrimitive.Input
-        placeholder={`Search ${category.toLowerCase()}...`}
+        ref={targetRef}
         value={query}
         onValueChange={onQueryChange}
         onFocus={onFocus}
         onBlur={onBlur}
-        className="w-full bg-transparent text-base outline-none"
+        disabled={disabled}
+        placeholder={placeholder ?? defaultPlaceholder}
+        className={cn(
+          "w-full bg-transparent text-sm placeholder:text-muted-foreground outline-none",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+        )}
       />
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground">{resultsCount}</span>
+
+      {/* Result Indicator & Submit Action */}
+      <div className="flex items-center gap-2 pr-0.5">
+        {resultsCount !== undefined && resultsCount > 0 && (
+          <span
+            className="text-xs font-medium text-muted-foreground tabular-nums select-none"
+            aria-label={`${resultsCount} results found`}
+          >
+            {resultsCount}
+          </span>
+        )}
+
         <button
           type="button"
           onClick={onSearch}
-          className="inline-flex items-center gap-1 rounded-sm bg-primary px-2 py-1.5 h-8 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          disabled={disabled}
+          aria-label="Submit search"
+          className={cn(
+            "inline-flex size-9 shrink-0 items-center justify-center rounded-sm",
+            "bg-primary text-primary-foreground hover:bg-primary/90",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+            "transition-colors active:scale-95 disabled:pointer-events-none disabled:opacity-50",
+          )}
         >
-          Search
+          <Search className="size-4" aria-hidden="true" />
         </button>
       </div>
     </div>
