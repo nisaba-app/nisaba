@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   CommandList,
   CommandEmpty,
@@ -61,10 +62,12 @@ function SearchItem({
       onSelect={() => onSelect({ ...args, query: info.title })}
     >
       {info.cover ? (
-        <img
+        <Image
           src={info.cover}
           alt={info.title}
           className="aspect-[1/1.6] h-10 w-auto rounded object-cover shrink-0"
+          width={40}
+          height={64}
         />
       ) : (
         <div
