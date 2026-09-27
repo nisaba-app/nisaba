@@ -10,6 +10,9 @@ import type { ApiBook, ApiAgent, ApiUser } from "@/lib/fetch";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 
+const RESULT_LIST_CLASS =
+  "min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm scroll-pt-8 scroll-pb-1";
+
 function isAgent(item: ApiBook | ApiAgent | ApiUser): item is ApiAgent {
   return "aliases" in item;
 }
@@ -97,7 +100,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
 
   if (loading) {
     return (
-      <CommandList className="min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm">
+      <CommandList className={RESULT_LIST_CLASS}>
         <CommandEmpty>Searching {category.toLowerCase()}...</CommandEmpty>
       </CommandList>
     );
@@ -107,9 +110,14 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     results.books.length + results.agents.length + results.users.length;
 
   if (totalResults === 0) {
+    if (currentArgs.query.trim().length === 0) {
+      return null;
+    }
     return (
-      <CommandList className="min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm">
-        <CommandEmpty>No {category.toLowerCase()} found.</CommandEmpty>
+      <CommandList className={RESULT_LIST_CLASS}>
+        <CommandEmpty className="text-muted-foreground">
+          No {category.toLowerCase()} found.
+        </CommandEmpty>
       </CommandList>
     );
   }
@@ -127,7 +135,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     }
 
     return (
-      <CommandList className="min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm">
+      <CommandList className={RESULT_LIST_CLASS}>
         {groups.map(({ key, label, items }) => (
           <CommandGroup key={key}>
             <GroupToggle groupKey={key} label={label}>
@@ -155,7 +163,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
         : results.users;
 
   return (
-    <CommandList className="min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm">
+    <CommandList className={RESULT_LIST_CLASS}>
       <CommandGroup>
         <GroupToggle groupKey={groupKey} label={groupKey}>
           {groupItems.map((item, idx) => (
