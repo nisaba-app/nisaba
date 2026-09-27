@@ -1,5 +1,5 @@
 import type { Book } from "@/lib/books";
-import type { Agent, ApiBook } from "@/lib/fetch";
+import type { ApiAgent, ApiBook } from "@/lib/fetch";
 
 export interface ApiBookCoverSource {
   smCoverImageUrl?: string;
@@ -44,7 +44,7 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
  * `BookItem`/`CommandItem` gets a real filterable `value`.
  * Agents carry no cover, so cover is "" (placeholder, never undefined).
  */
-export function mapApiAgentToBook(agent: Agent): Book {
+export function mapApiAgentToBook(agent: ApiAgent): Book {
   return {
     id: agent.id,
     kind: "agent",

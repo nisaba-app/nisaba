@@ -5,16 +5,16 @@ import {
   CommandItem,
 } from "../../components/ui/command";
 import { GroupToggle } from "./group-toggle";
-import type { ApiBook, Agent, User } from "@/lib/fetch";
+import type { ApiBook, ApiAgent, ApiUser } from "@/lib/fetch";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 
-function isAgent(item: ApiBook | Agent | User): item is Agent {
+function isAgent(item: ApiBook | ApiAgent | ApiUser): item is ApiAgent {
   return "aliases" in item;
 }
 
 function getItemDisplay(
-  item: ApiBook | Agent | User,
+  item: ApiBook | ApiAgent | ApiUser,
 ): { title: string; subtitle: string; cover: string; id: string | number } {
   if ("title" in item && "contributors" in item) {
     return {
@@ -36,7 +36,7 @@ function getItemDisplay(
       id: item.id,
     };
   }
-  const userItem = item as User;
+  const userItem = item as ApiUser;
   return {
     title: userItem.fullName || userItem.name,
     subtitle: userItem.role ?? "",
@@ -50,7 +50,7 @@ function SearchItem({
   onSelect,
   args,
 }: {
-  item: ApiBook | Agent | User;
+  item: ApiBook | ApiAgent | ApiUser;
   onSelect: (args: SearchArgs) => void;
   args: SearchArgs;
 }) {
@@ -112,7 +112,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
   }
 
   if (category === "All") {
-    const groups: { key: string; label: string; items: (ApiBook | Agent | User)[] }[] = [];
+    const groups: { key: string; label: string; items: (ApiBook | ApiAgent | ApiUser)[] }[] = [];
     if (results.books.length > 0) {
       groups.push({ key: "Books", label: "Books", items: results.books });
     }
@@ -144,7 +144,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
   }
 
   const groupKey = category;
-  const groupItems: (ApiBook | Agent | User)[] =
+  const groupItems: (ApiBook | ApiAgent | ApiUser)[] =
     category === "Books"
       ? results.books
       : category === "Authors"
