@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CommandItem } from "@/components/ui/command";
 import type { Book } from "@/lib/books";
 import { getBookValue } from "@/lib/books";
@@ -18,10 +19,12 @@ export function BookItem({ book, onSelect, args, index = 0 }: BookItemProps) {
       onSelect={() => onSelect({ ...args, query: book.title })}
     >
       {book.cover ? (
-        <img
+        <Image
           src={book.cover}
           alt={book.title}
           className="aspect-[1/1.6] h-10 w-auto rounded object-cover shrink-0"
+          width={40}
+          height={64}
         />
       ) : (
         <div
