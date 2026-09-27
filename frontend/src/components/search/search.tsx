@@ -12,7 +12,7 @@ import {
 } from "@/lib/search/search-args";
 import { useClickOutside } from "@/lib/search/use-click-outside";
 import { fetchBooks, fetchAgents, fetchUsers } from "@/lib/fetch";
-import type { ApiBook, Agent, User } from "@/lib/fetch";
+import type { ApiBook, ApiAgent, ApiUser } from "@/lib/fetch";
 import type { SearchResults } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 import { cn } from "@/lib/utils";
@@ -134,8 +134,8 @@ export function BookSearch({
               return;
             setResults({
               books: booksRes.success ? (booksRes.data as ApiBook[]) : [],
-              agents: agentsRes.success ? (agentsRes.data as Agent[]) : [],
-              users: usersRes.success ? (usersRes.data as User[]) : [],
+              agents: agentsRes.success ? (agentsRes.data as ApiAgent[]) : [],
+              users: usersRes.success ? (usersRes.data as ApiUser[]) : [],
             });
             setLoading(false);
           })
@@ -192,7 +192,7 @@ export function BookSearch({
               return;
             setResults({
               books: [],
-              agents: response.success ? (response.data as Agent[]) : [],
+              agents: response.success ? (response.data as ApiAgent[]) : [],
               users: [],
             });
             setLoading(false);
@@ -222,7 +222,7 @@ export function BookSearch({
             setResults({
               books: [],
               agents: [],
-              users: response.success ? (response.data as User[]) : [],
+              users: response.success ? (response.data as ApiUser[]) : [],
             });
             setLoading(false);
           })
