@@ -104,14 +104,16 @@ help:
 # ---------------------------------------------------------------------------
 # Cleanup
 # ---------------------------------------------------------------------------
+CLEAN_COMPOSE := $(DEV_COMPOSE) --profile seed
+
 .PHONY: clean fclean
 clean:
-	$(DEV_COMPOSE) down -v 2>/dev/null || true
+	$(CLEAN_COMPOSE) down -v 2>/dev/null || true
 	rm -rf $(DEV_ARTIFACTS)
 
 fclean:
-	$(DEV_COMPOSE) down -v --rmi all --remove-orphans 2>/dev/null || true
-	$(PROD_COMPOSE) down -v --rmi all --remove-orphans 2>/dev/null || true
+	$(CLEAN_COMPOSE) down -v --rmi all --remove-orphans 2>/dev/null || true
+	$(PROD_COMPOSE) --profile seed down -v --rmi all --remove-orphans 2>/dev/null || true
 	rm -rf $(DEV_ARTIFACTS)
 
 # ---------------------------------------------------------------------------
