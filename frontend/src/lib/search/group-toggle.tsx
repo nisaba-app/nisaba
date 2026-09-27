@@ -10,7 +10,10 @@ export interface GroupToggleProps {
 export function GroupToggle({ groupKey, label, children }: GroupToggleProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const toggleGroup = useCallback((key: string) => {
-    setExpanded((prev) => ({ ...prev, [key]: prev[key] === false ? true : false }));
+    setExpanded((prev) => ({
+      ...prev,
+      [key]: prev[key] === false ? true : false,
+    }));
   }, []);
 
   return (
@@ -18,7 +21,7 @@ export function GroupToggle({ groupKey, label, children }: GroupToggleProps) {
       <button
         type="button"
         onClick={() => toggleGroup(groupKey)}
-        className="w-full text-left text-sm font-medium text-muted-foreground px-2 py-1.5 hover:text-foreground flex items-center justify-between gap-2"
+        className="sticky top-0 z-10 w-full px-3 py-1.5 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-popover"
       >
         <span>{label}</span>
         {expanded[groupKey] !== false ? (
