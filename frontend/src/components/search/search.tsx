@@ -258,6 +258,9 @@ export function BookSearch({
       >
         <Command
           className="relative p-0 w-full max-w-[800px] h-fit gap-1 overflow-visible rounded-sm"
+          // The API is the single source of truth for matching; cmdk's
+          // client-side filter would re-score and hide server results.
+          shouldFilter={false}
           onKeyDown={handleKeyDown}
         >
           <SearchInput
