@@ -1,39 +1,34 @@
-import { Logo } from "../logo/logo";
-import { Button } from "../ui/button";
-import { BookSearch } from "../search/search";
+import * as React from "react";
+import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
 import {
   NavBarMobile,
   NavBarTablet,
   NavBarDesktop,
-} from "./navBar.variants";
+} from "./navBar.components";
+import { cn } from "../../lib/utils";
 
-export type { NavBarVariant } from "./navBar.variants";
-export { NavBarMobile, NavBarTablet, NavBarDesktop } from "./navBar.variants";
+export type NavBarProps = React.HTMLAttributes<HTMLElement>;
 
-export function NavBar() {
-  return (
-    <nav
-      aria-label="Primary"
-      className="sticky top-0 z-50 col-start-1 row-start-1 self-start flex w-full items-center justify-between gap-4 px-2 py-2 bg-white rounded-sm"
-    >
-      <div className="flex items-center">
-        <Logo />
-      </div>
-      <div className="flex min-w-0 flex-1 items-center justify-center">
-        <BookSearch className="flex w-full items-center justify-center" />
-      </div>
-      <div className="flex items-center">
-        <Button>Primary</Button>
-      </div>
-      <div className="phone:block tablet:hidden desktop:hidden">
+export const NavBar = React.forwardRef<HTMLElement, NavBarProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <nav
+        ref={ref}
+        aria-label="Primary"
+        className={cn(NAV_BAR_BASE_CLASS, "px-0 py-0", className)}
+        {...props}
+      >
+      <div className="phone:block tablet:hidden desktop:hidden w-full">
         <NavBarMobile />
       </div>
-      <div className="phone:hidden tablet:block desktop:hidden">
+      <div className="phone:hidden tablet:block desktop:hidden w-full">
         <NavBarTablet />
       </div>
-      <div className="phone:hidden tablet:hidden desktop:block">
+      <div className="phone:hidden tablet:hidden desktop:block w-full">
         <NavBarDesktop />
       </div>
-    </nav>
-  );
-}
+      </nav>
+    );
+  },
+);
+NavBar.displayName = "NavBar";
