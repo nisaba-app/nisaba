@@ -17,21 +17,40 @@ export function FilterControls({ filters, handlers }: FilterControlsProps) {
     onTopicChange,
     onOrderChange,
   } = handlers;
+  const hasSubFilters = category === "Books" || category === "Authors";
   return (
-    <>
-      <div className="flex flex-row items-center gap-3 p-2">
+    <div className="flex flex-col gap-3 p-2">
+      <div className="flex flex-col tablet:flex-row desktop:flex-row items-start tablet:items-center desktop:items-center gap-3">
         <CategoryToggle
           category={category}
           onCategoryChange={onCategoryChange}
         />
-        <OrderSelect order={order} onOrderChange={onOrderChange} />
+        <OrderSelect
+          order={order}
+          onOrderChange={onOrderChange}
+          className="phone:w-full ml-auto"
+        />
       </div>
-      <FilterFields
-        category={category}
-        domains={{ values: domainValues, onChange: onDomainChange }}
-        genres={{ values: genreValues, onChange: onGenreChange }}
-        topics={{ values: topicValues, onChange: onTopicChange }}
-      />
-    </>
+      {hasSubFilters && (
+        <>
+          <div className="w-full md:hidden">
+            <FilterFields
+              category={category}
+              domains={{ values: domainValues, onChange: onDomainChange }}
+              genres={{ values: genreValues, onChange: onGenreChange }}
+              topics={{ values: topicValues, onChange: onTopicChange }}
+            />
+          </div>
+          <div className="hidden md:block w-full">
+            <FilterFields
+              category={category}
+              domains={{ values: domainValues, onChange: onDomainChange }}
+              genres={{ values: genreValues, onChange: onGenreChange }}
+              topics={{ values: topicValues, onChange: onTopicChange }}
+            />
+          </div>
+        </>
+      )}
+    </div>
   );
 }
