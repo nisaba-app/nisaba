@@ -5,6 +5,15 @@
 // -----------------------------------------------------------------------------
 
 import type { Request, Response } from "express";
+import { db } from "@/database/db";
+import { ilike, asc, eq } from "drizzle-orm";
+import {
+  genres,
+  topics,
+  domains,
+  booksGenres,
+  booksTopics,
+} from "@/database/schema";
 import { booksRepository } from "./books.repository";
 import { booksService } from "./books.service";
 import { searchBooks } from "@/database/queries/book.queries";
@@ -127,10 +136,84 @@ async function updateBook(req: Request, res: Response) {
   }
 }
 
+function sanitizeString(input: string | undefined): string {
+  if (!input) return "";
+  return input.replaceAll("'", "''").replaceAll("\n", "");
+}
+
+async function getFilterDomains(req: Request, res: Response) {
+  const rows = await db
+    .select({ name: domains.name })
+    .from(domains)
+    .orderBy(asc(domains.name));
+  res.sendSuccess({ data: rows.map((r) => r.name) });
+}
+
+async function getFilterGenres(req: Request, res: Response) {
+  const q = sanitizeString(req.query.q as string | undefined);
+  const rows = await db
+    .select({
+      id: genres.id,
+      name: genres.name,
+      bookId: booksGenres.bookId,
+    })
+    .from(genres)
+    .leftJoin(booksGenres, eq(genres.id, booksGenres.genreId))
+    .where(q ? ilike(genres.name, `%${q}%`) : undefined)
+    .orderBy(asc(genres.name));
+
+  const grouped = new Map<number, { name: string; count: number }>();
+  for (const row of rows) {
+    const id = row.id!;
+    const name = row.name!;
+    if (!grouped.has(id)) grouped.set(id, { name, count: 0 });
+    if (row.bookId != null) grouped.get(id)!.count++;
+  }
+
+  let sorted = Array.from(grouped.values()).sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    return a.name.localeCompare(b.name);
+  });
+  if (!q) sorted = sorted.slice(0, 10);
+  res.sendSuccess({ data: sorted.map((r) => r.name) });
+}
+
+async function getFilterTopics(req: Request, res: Response) {
+  const q = sanitizeString(req.query.q as string | undefined);
+  const rows = await db
+    .select({
+      id: topics.id,
+      name: topics.name,
+      bookId: booksTopics.bookId,
+    })
+    .from(topics)
+    .leftJoin(booksTopics, eq(topics.id, booksTopics.topicId))
+    .where(q ? ilike(topics.name, `%${q}%`) : undefined)
+    .orderBy(asc(topics.name));
+
+  const grouped = new Map<number, { name: string; count: number }>();
+  for (const row of rows) {
+    const id = row.id!;
+    const name = row.name!;
+    if (!grouped.has(id)) grouped.set(id, { name, count: 0 });
+    if (row.bookId != null) grouped.get(id)!.count++;
+  }
+
+  let sorted = Array.from(grouped.values()).sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    return a.name.localeCompare(b.name);
+  });
+  if (!q) sorted = sorted.slice(0, 10);
+  res.sendSuccess({ data: sorted.map((r) => r.name) });
+}
+
 export default {
   getAllBooks,
   getBook,
   createBook,
   deleteBook,
   updateBook,
+  getFilterDomains,
+  getFilterGenres,
+  getFilterTopics,
 };
