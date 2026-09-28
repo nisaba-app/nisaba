@@ -16,10 +16,20 @@
 //   - getByBookId(bookId)      → fetch discussions for a book
 //   - getByUserId(userId)      → fetch discussions by user
 // -----------------------------------------------------------------------------
+import {
+  searchEntities,
+  type SearchParams,
+} from "@/database/queries/search-engine";
 import { db } from "../../database/db";
 import { comments, discussions } from "../../database/schema";
-import type { discussionInsert, discussionSelect } from "../../database/schema";
+import type {
+  Discussion,
+  discussionInsert,
+  discussionSelect,
+} from "../../database/schema";
 import { eq } from "drizzle-orm";
+import { BookEntity } from "@/database/queries/book.queries";
+import { DiscussionEntity } from "@/database/queries/discussion.queries";
 
 export interface DiscussionInsertNested {
   title: string;
@@ -108,8 +118,8 @@ export const discussionsRepository = {
     return row;
   },
 
-  async getByBookId(bookId: number): Promise<discussionSelect[]> {
-    return db.select().from(discussions).where(eq(discussions.bookId, bookId));
+  async getByBookId(params: SearchParams) {
+    return searchEntities<Discussion>(DiscussionEntity, params);
   },
 
   async getByUserId(userId: string): Promise<discussionSelect[]> {
