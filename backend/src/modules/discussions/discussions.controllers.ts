@@ -1,11 +1,13 @@
 import type { Request, Response } from "express";
 import { discussionsRepository } from "./discussions.repository";
+import { commentsRepository } from "../comments/comments.repository";
 
 async function getDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const discussion = await discussionsRepository.getById(discussionId);
   if (discussion) {
-    res.sendSuccess({ data: discussion });
+    const comments = await commentsRepository.getByDiscussionId(discussion.id);
+    res.sendSuccess({ data: { ...discussion, comments } });
   } else {
     res.sendError({ code: "DISCUSSION_NOT_FOUND" });
   }
