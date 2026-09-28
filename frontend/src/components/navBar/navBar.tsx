@@ -1,34 +1,38 @@
+"use client";
 import * as React from "react";
 import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
-import {
-  NavBarMobile,
-  NavBarTablet,
-  NavBarDesktop,
-} from "./navBar.components";
+import { NavBarMobile, NavBarTablet, NavBarDesktop } from "./navBar.components";
 import { cn } from "../../lib/utils";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
 export type NavBarProps = React.HTMLAttributes<HTMLElement>;
 
-export const NavBar = React.forwardRef<HTMLElement, NavBarProps>(
-  ({ className, ...props }, ref) => {
-    return (
-      <nav
-        ref={ref}
-        aria-label="Primary"
-        className={cn(NAV_BAR_BASE_CLASS, "px-0 py-0", className)}
-        {...props}
-      >
+export const NavBar = () => {
+  const router = useRouter();
+  const {
+    data: session,
+    isPending, //loading state
+    error, //error object
+    refetch, //refetch the session
+  } = authClient.useSession();
+  return (
+    <nav
+      // ref={ref}
+      aria-label="Primary"
+      className={cn(NAV_BAR_BASE_CLASS, "px-0 py-0")}
+      // {...props}
+    >
       <div className="phone:block tablet:hidden desktop:hidden w-full">
-        <NavBarMobile />
+        <NavBarMobile isPending={isPending} session={session} />
       </div>
       <div className="phone:hidden tablet:block desktop:hidden w-full">
-        <NavBarTablet />
+        <NavBarTablet isPending={isPending} session={session} />
       </div>
       <div className="phone:hidden tablet:hidden desktop:block w-full">
-        <NavBarDesktop />
+        <NavBarDesktop isPending={isPending} session={session} />
       </div>
-      </nav>
-    );
-  },
-);
+    </nav>
+  );
+};
 NavBar.displayName = "NavBar";
