@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useRef, useState, useEffect } from "react";
 import {
   CommandList,
   CommandEmpty,
@@ -11,7 +12,7 @@ import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 
 const RESULT_LIST_CLASS =
-  "min-h-12 max-h-50 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm scroll-pt-8 scroll-pb-1";
+  "min-h-12 max-h-100 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm scroll-pt-8 scroll-pb-1";
 
 function isAgent(item: ApiBook | ApiAgent | ApiUser): item is ApiAgent {
   return "aliases" in item;
@@ -57,6 +58,7 @@ function SearchItem({
   item: ApiBook | ApiAgent | ApiUser;
   onSelect: (args: SearchArgs) => void;
   args: SearchArgs;
+  key?: string | number;
 }) {
   const info = getItemDisplay(item);
   return (
@@ -68,15 +70,23 @@ function SearchItem({
         <Image
           src={info.cover}
           alt={info.title}
-          className="aspect-[1/1.6] h-10 w-auto rounded object-cover shrink-0"
-          width={40}
-          height={64}
+          className={
+            "title" in item && "contributors" in item
+              ? "aspect-[1/1.6] h-[83px] w-auto rounded object-cover shrink-0"
+              : "aspect-square h-[52px] w-[52px] rounded object-cover shrink-0"
+          }
+          width={"title" in item && "contributors" in item ? 52 : 52}
+          height={"title" in item && "contributors" in item ? 83 : 52}
         />
       ) : (
         <div
           role="img"
           aria-label={info.title}
-          className="aspect-[1/1.6] h-10 w-auto rounded shrink-0 bg-muted"
+          className={
+            "title" in item && "contributors" in item
+              ? "aspect-[1/1.6] h-[83px] w-auto rounded shrink-0 bg-muted"
+              : "aspect-square h-[52px] w-[52px] rounded shrink-0 bg-muted"
+          }
         />
       )}
       <div className="flex flex-col min-w-0">
@@ -97,10 +107,30 @@ export interface ResultRendererProps {
 export function ResultRenderer({ status, selection }: ResultRendererProps) {
   const { loading, results, category } = status;
   const { currentArgs, onSelect } = selection;
+  const listRef = useRef<HTMLDivElement>(null);
+  const [overflowed, setOverflowed] = useState(false);
+  const [atBottom, setAtBottom] = useState(true);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const check = () => {
+      setOverflowed(el.scrollHeight > el.clientHeight);
+      setAtBottom(el.scrollHeight - el.scrollTop <= el.clientHeight + 1);
+    };
+    check();
+    el.addEventListener("scroll", check);
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", check);
+      ro.disconnect();
+    };
+  }, [results, category, loading]);
 
   if (loading) {
     return (
-      <CommandList className={RESULT_LIST_CLASS}>
+      <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
         <CommandEmpty>Searching {category.toLowerCase()}...</CommandEmpty>
       </CommandList>
     );
@@ -114,7 +144,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
       return null;
     }
     return (
-      <CommandList className={RESULT_LIST_CLASS}>
+      <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
         <CommandEmpty className="text-muted-foreground">
           No {category.toLowerCase()} found.
         </CommandEmpty>
@@ -135,7 +165,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     }
 
     return (
-      <CommandList className={RESULT_LIST_CLASS}>
+      <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
         {groups.map(({ key, label, items }) => (
           <CommandGroup key={key}>
             <GroupToggle groupKey={key} label={label}>
@@ -150,6 +180,11 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
             </GroupToggle>
           </CommandGroup>
         ))}
+        {overflowed && !atBottom && (
+          <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
+            More results below — scroll to see all
+          </div>
+        )}
       </CommandList>
     );
   }
@@ -163,7 +198,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
         : results.users;
 
   return (
-    <CommandList className={RESULT_LIST_CLASS}>
+    <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
       <CommandGroup>
         <GroupToggle groupKey={groupKey} label={groupKey}>
           {groupItems.map((item, idx) => (
@@ -176,6 +211,11 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
           ))}
         </GroupToggle>
       </CommandGroup>
+      {overflowed && !atBottom && (
+        <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
+          More results below — scroll to see all
+        </div>
+      )}
     </CommandList>
   );
 }
