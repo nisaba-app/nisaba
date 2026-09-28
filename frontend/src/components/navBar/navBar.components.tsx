@@ -1,23 +1,22 @@
 "use client";
 import * as React from "react";
-import { Search, X, User } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Logo } from "../logo/logo";
 import { Button } from "../ui/button";
 import { BookSearch } from "../search/search";
 import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
-import { Session } from "better-auth";
-import AuthPopover from "../Auth/AuthPopover";
+import type { AuthSession } from "@/lib/auth-client";
+import NavAuthControl from "../Auth/NavAuthControl";
+
+type NavBarAuthProps = {
+  session: AuthSession | null;
+  isPending: boolean;
+};
 
 //export type NavBarSubProps = React.HTMLAttributes<HTMLElement>;
 
-export const NavBarMobile = ({
-  session,
-  isPending,
-}: {
-  session: Session;
-  isPending: boolean;
-}) => {
+export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
   const [searchOpen, setSearchOpen] = React.useState(false);
   const toggleButtonRef = React.useRef<HTMLButtonElement>(null);
   return (
@@ -46,10 +45,7 @@ export const NavBarMobile = ({
                 <Search className="size-4" />
               )}
             </Button>
-            {!session && !isPending && <AuthPopover />}
-            <Button variant="default" size="icon-xl" aria-label="Profile">
-              <User className="size-4" />
-            </Button>
+            <NavAuthControl session={session} isPending={isPending} />
           </div>
         </div>
         {searchOpen && (
@@ -69,13 +65,7 @@ export const NavBarMobile = ({
 
 NavBarMobile.displayName = "NavBarMobile";
 
-export const NavBarTablet = ({
-  session,
-  isPending,
-}: {
-  session: Session;
-  isPending: boolean;
-}) => {
+export const NavBarTablet = ({ session, isPending }: NavBarAuthProps) => {
   const [searchOpen, setSearchOpen] = React.useState(false);
   const toggleButtonRef = React.useRef<HTMLButtonElement>(null);
   return (
@@ -104,10 +94,7 @@ export const NavBarTablet = ({
                 <Search className="size-4" />
               )}
             </Button>
-            {!session && !isPending && <AuthPopover />}
-            <Button variant="default" size="icon-xl" aria-label="Profile">
-              <User className="size-4" />
-            </Button>
+            <NavAuthControl session={session} isPending={isPending} />
           </div>
         </div>
         {searchOpen && (
@@ -126,13 +113,7 @@ export const NavBarTablet = ({
 };
 NavBarTablet.displayName = "NavBarTablet";
 
-export const NavBarDesktop = ({
-  session,
-  isPending,
-}: {
-  session: Session;
-  isPending: boolean;
-}) => {
+export const NavBarDesktop = ({ session, isPending }: NavBarAuthProps) => {
   return (
     <nav
       // ref={ref}
@@ -147,12 +128,7 @@ export const NavBarDesktop = ({
       <div className="flex min-w-0 flex-1 items-center justify-center">
         <BookSearch className="flex min-w-0 flex-1 items-center justify-center" />
       </div>
-      {!session && !isPending && <AuthPopover />}
-      <div className="flex items-center">
-        <Button size="xl" className="rounded-sm">
-          Sign in
-        </Button>
-      </div>
+      <NavAuthControl session={session} isPending={isPending} />
     </nav>
   );
 };
