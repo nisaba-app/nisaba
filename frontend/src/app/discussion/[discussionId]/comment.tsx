@@ -1,0 +1,16 @@
+import { Comment } from "@/lib/fetch";
+
+export default function DiscussionComment({ comment }: { comment: Comment }) {
+  return (
+    <>
+      <p>content: {comment.content}</p>
+      <p>createdAt: {comment.createdAt.toString()}</p>
+      <p>updatedAt: {comment.updatedAt?.toString()}</p>
+      <p>discussionId: {comment.discussionId}</p>
+      <p>id: {comment.id}</p>
+      <p>parentId: {comment.parentId}</p>
+      <p>status: {comment.status}</p>
+      <p>userId: {comment.userId}</p>
+    </>
+  );
+}
