@@ -45,13 +45,19 @@ export const BookWithAgentFormSchema = z.object({
 
 export type BookWithAgentFormSchema = z.infer<typeof BookWithAgentFormSchema>;
 
+export const FilterQueryParamsSchema = QueryParamsSchema.extend({
+  q: z.string().optional(),
+});
+
+export type FilterQueryParamsSchema = z.infer<typeof FilterQueryParamsSchema>;
+
 export const BookQueryParamsSchema = QueryParamsSchema.extend({
   title: z.string().optional(),
   titlefuzzy: z.string().optional(),
   alternativeTitles: z.string().optional(),
   langCode: z.string().optional(),
   domainId: z.coerce.number().optional(),
-  genres: z.string().optional(),
+  genres: z.union([z.string(), z.array(z.string())]).optional(),
 
   id: z.coerce.number().optional(),
   pgId: z.coerce.number().optional(),
@@ -79,8 +85,8 @@ export const BookQueryParamsSchema = QueryParamsSchema.extend({
   updatedAtMin: z.coerce.date().optional(),
   updatedAtMax: z.coerce.date().optional(),
 
-  topics: z.string().optional(),
-  domains: z.string().optional(),
+  topics: z.union([z.string(), z.array(z.string())]).optional(),
+  domains: z.union([z.string(), z.array(z.string())]).optional(),
   formats: z.string().optional(),
   agents: z.string().optional(),
   discussions: z.string().optional(),

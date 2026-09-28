@@ -11,6 +11,7 @@ import { nestedRouter as bookDiscussionsRouter } from "../discussions/discussion
 import {
   BookQueryParamsSchema,
   BookWithAgentFormSchema,
+  FilterQueryParamsSchema,
 } from "./books.validation-schema";
 import {
   validateBody,
@@ -31,6 +32,18 @@ router.get(
   "/",
   validateQueryParams(BookQueryParamsSchema),
   booksController.getAllBooks,
+);
+
+router.get("/filters/domains", booksController.getFilterDomains);
+router.get(
+  "/filters/genres",
+  validateQueryParams(FilterQueryParamsSchema),
+  booksController.getFilterGenres,
+);
+router.get(
+  "/filters/topics",
+  validateQueryParams(FilterQueryParamsSchema),
+  booksController.getFilterTopics,
 );
 
 router.get("/:id", validateParams(IdParamSchema), booksController.getBook);

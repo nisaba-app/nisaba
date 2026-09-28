@@ -12,6 +12,7 @@ import {
   desc,
   asc,
   and,
+  or,
   count,
   sql,
   SQL,
@@ -22,7 +23,7 @@ type Hop = {
   on: [PgColumn, PgColumn]; // Enlace entre la columna de la tabla anterior y la columna de la tabla actual.
 };
 
-type Operator = "ilike" | "eq" | "gte" | "lte" | "arrayContains" | "fuzzy"; // Necesitamos que sea el motor y no nostros quien decida que operador usar.
+type Operator = "ilike" | "eq" | "gte" | "lte" | "arrayContains" | "fuzzy" | "word_similarity" | "strict_word_similarity"; // Necesitamos que sea el motor y no nostros quien decida que operador usar.
 
 export type SearchableField =
   | {
@@ -80,28 +81,71 @@ export type SearchResult<T> = {
 
 export function buildFieldCondition(field: SearchableField, value: unknown) {
   //Tenemos que elegir la condición según el operador, sobre la columna final
-  let condition;
+  let condition: SQL | undefined;
 
-  switch (field.operator) {
-    case "ilike":
-      condition = ilike(field.column, `%${value}%`);
-      break;
-    case "eq":
-      condition = eq(field.column, value);
-      break;
-    case "gte":
-      condition = gte(field.column, value);
-      break;
-    case "lte":
-      condition = lte(field.column, value);
-      break;
-    case "arrayContains":
-      condition = arrayContains(field.column, [value]);
-      break;
-    case "fuzzy": {
-      const threshold = field.threshold ?? 0.2;
-      condition = sql`similarity(${field.column}, ${value}) > ${threshold}`;
-      break;
+  if (Array.isArray(value)) {
+    if (value.length === 0) return undefined;
+    const conditions = value.map((v: unknown) => {
+      switch (field.operator) {
+        case "ilike":
+          return ilike(field.column, `%${v}%`);
+        case "eq":
+          return eq(field.column, v);
+        case "gte":
+          return gte(field.column, v);
+        case "lte":
+          return lte(field.column, v);
+        case "arrayContains":
+          return arrayContains(field.column, [v]);
+        case "word_similarity": {
+          const threshold = field.threshold ?? 0.2;
+          return sql`word_similarity(${field.column}, ${v}) > ${threshold}`;
+        }
+        case "strict_word_similarity": {
+          const threshold = field.threshold ?? 0.2;
+          return sql`strict_word_similarity(${field.column}, ${v}) > ${threshold}`;
+        }
+        case "fuzzy": {
+          const threshold = field.threshold ?? 0.2;
+          return sql`similarity(${field.column}, ${v}) > ${threshold}`;
+        }
+        default:
+          return ilike(field.column, `%${v}%`);
+      }
+    });
+    condition = or(...(conditions as SQL[]));
+  } else {
+    switch (field.operator) {
+      case "ilike":
+        condition = ilike(field.column, `%${value}%`);
+        break;
+      case "eq":
+        condition = eq(field.column, value);
+        break;
+      case "gte":
+        condition = gte(field.column, value);
+        break;
+      case "lte":
+        condition = lte(field.column, value);
+        break;
+      case "arrayContains":
+        condition = arrayContains(field.column, [value]);
+        break;
+      case "fuzzy": {
+        const threshold = field.threshold ?? 0.2;
+        condition = sql`similarity(${field.column}, ${value}) > ${threshold}`;
+        break;
+      }
+      case "word_similarity": {
+        const threshold = field.threshold ?? 0.2;
+        condition = sql`word_similarity(${field.column}, ${value}) > ${threshold}`;
+        break;
+      }
+      case "strict_word_similarity": {
+        const threshold = field.threshold ?? 0.2;
+        condition = sql`strict_word_similarity(${field.column}, ${value}) > ${threshold}`;
+        break;
+      }
     }
   }
 
@@ -151,9 +195,15 @@ export function buildConditions(
       throw new Error(`Unknown search field: ${key}`);
     }
 
-    conditions.push(buildFieldCondition(field, value));
+    const cond = buildFieldCondition(field, value);
+    if (!cond) continue;
+    conditions.push(cond);
     if (field.type === "direct" && field.operator === "fuzzy") {
-      relevance = sql`similarity(${field.column}, ${value})`;
+      if (Array.isArray(value)) {
+        relevance = sql`similarity(${field.column}, ${value[0]})`;
+      } else {
+        relevance = sql`similarity(${field.column}, ${value})`;
+      }
     }
   }
 
