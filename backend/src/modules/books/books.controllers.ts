@@ -25,12 +25,12 @@ async function getAllBooks(req: Request, res: Response) {
     pagination: {
       page: page !== undefined ? Number(page) : undefined,
       pageSize: pageSize != undefined ? Number(pageSize) : undefined,
-  },
-   sort :{
+    },
+    sort: {
       by: by !== undefined ? String(by) : undefined,
       dir: dir !== undefined ? String(dir) : undefined,
-   } 
-  })
+    },
+  });
   res.sendSuccess({ data, meta });
 }
 

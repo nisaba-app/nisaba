@@ -14,8 +14,9 @@ async function getDiscussion(req: Request, res: Response) {
 }
 
 async function getDiscussionsByBookId(req: Request, res: Response) {
+  const { page, pageSize, by, dir, ...filters } = req.query;
   const bookId = Number(req.params.id);
-  const discussion = await discussionsRepository.getByBookId(bookId);
+  const discussion = await discussionsRepository.getByBookId(filters);
   res.sendSuccess({ data: discussion });
 }
 
