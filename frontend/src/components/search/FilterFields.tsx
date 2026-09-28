@@ -5,12 +5,10 @@ import {
   CollapsibleTrigger,
   CollapsibleContent,
 } from "@/components/ui/collapsible";
-import { domains, genres, topics } from "@/lib/books";
+import { useFilterOptions } from "@/lib/search/filter-options";
+import { useDebounce } from "@/lib/hooks/use-debounce";
 import type { FilterFieldGroup } from "@/lib/search/filter-types";
 import { cn } from "@/lib/utils";
-
-// Derive option types dynamically from ComboboxProps
-type ComboboxOptions = React.ComponentProps<typeof Combobox>["options"];
 
 export type FilterCategory = "Books" | "Authors" | (string & {});
 
@@ -19,20 +17,7 @@ export interface FilterFieldsProps extends React.ComponentPropsWithoutRef<"div">
   domains: FilterFieldGroup;
   genres: FilterFieldGroup;
   topics: FilterFieldGroup;
-  optionsOverrides?: {
-    domains?: ComboboxOptions;
-    genres?: ComboboxOptions;
-    topics?: ComboboxOptions;
-  };
   allowedCategories?: readonly string[];
-}
-
-interface FilterFieldConfig {
-  name: string;
-  label: string;
-  placeholder: string;
-  options: ComboboxOptions;
-  group: FilterFieldGroup;
 }
 
 const DEFAULT_ALLOWED_CATEGORIES: readonly string[] = ["Books", "Authors"];
@@ -42,7 +27,6 @@ export function FilterFields({
   domains: domainsGroup,
   genres: genresGroup,
   topics: topicsGroup,
-  optionsOverrides,
   allowedCategories = DEFAULT_ALLOWED_CATEGORIES,
   className,
   ...props
@@ -51,43 +35,66 @@ export function FilterFields({
     return null;
   }
 
-  const filterConfigs: FilterFieldConfig[] = [
+  // Domain options: all available
+  const { options: domainOptions } = useFilterOptions("domains");
+
+  // Genre options: default top 10, search as user writes
+  const [genreQuery, setGenreQuery] = React.useState("");
+  const debouncedGenreQuery = useDebounce(genreQuery, 300);
+  const { options: genreOptions } = useFilterOptions(
+    "genres",
+    debouncedGenreQuery,
+  );
+
+  // Topic options: default top 10, search as user writes
+  const [topicQuery, setTopicQuery] = React.useState("");
+  const debouncedTopicQuery = useDebounce(topicQuery, 300);
+  const { options: topicOptions } = useFilterOptions(
+    "topics",
+    debouncedTopicQuery,
+  );
+
+  React.useEffect(() => {
+    setGenreQuery("");
+  }, [genresGroup.values]);
+
+  React.useEffect(() => {
+    setTopicQuery("");
+  }, [topicsGroup.values]);
+
+  const filterConfigs = [
     {
       name: "domains",
       label: "Domains",
       placeholder: "Select domains...",
-      options: optionsOverrides?.domains ?? (domains as ComboboxOptions),
+      options: domainOptions,
       group: domainsGroup,
+      onInputChange: undefined,
     },
     {
       name: "genres",
       label: "Genres",
       placeholder: "Select genres...",
-      options: optionsOverrides?.genres ?? (genres as ComboboxOptions),
+      options: genreOptions,
       group: genresGroup,
+      onInputChange: (v: string) => setGenreQuery(v),
     },
     {
       name: "topics",
       label: "Topics",
       placeholder: "Select topics...",
-      options: optionsOverrides?.topics ?? (topics as ComboboxOptions),
+      options: topicOptions,
       group: topicsGroup,
+      onInputChange: (v: string) => setTopicQuery(v),
     },
   ];
 
   return (
     <div className={cn("w-full", className)} {...props}>
       <Collapsible className="w-full border rounded-md md:border-none">
-        {/* Mobile/Tablet Trigger: uses your component's built-in chevron */}
         <CollapsibleTrigger className="w-full rounded-sm bg-background px-2.5 py-1.5 text-sm font-normal whitespace-nowrap select-none outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden">
           Advanced filters
         </CollapsibleTrigger>
-
-        {/* 
-          Single DOM tree:
-          - Mobile: toggled smoothly by Collapsible (max-h-0 <-> max-h-[500px])
-          - Desktop (md+): md:max-h-none md:opacity-100 forces it visible inline
-        */}
         <CollapsibleContent className="md:max-h-none md:opacity-100 md:overflow-visible md:transition-none">
           <div className="flex flex-col md:flex-row gap-2 p-2">
             {filterConfigs.map((field) => (
@@ -100,6 +107,7 @@ export function FilterFields({
                   value={field.group.values}
                   onValueChange={field.group.onChange}
                   placeholder={field.placeholder}
+                  onInputChange={field.onInputChange}
                 />
               </div>
             ))}

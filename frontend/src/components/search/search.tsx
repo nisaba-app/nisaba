@@ -61,12 +61,30 @@ function hasActiveFilters(args: SearchArgs): boolean {
 async function fetchCategorizedSearch(
   query: string,
   category: string,
+  filters: {
+    domainValues: string[];
+    genreValues: string[];
+    topicValues: string[];
+    order: string;
+  },
   signal: AbortSignal
 ): Promise<SearchResults> {
-  const params = (key: string) => new URLSearchParams({ [key]: query });
+  const filterParams = new URLSearchParams();
+  filters.domainValues.forEach((v) => filterParams.append("domains", v));
+  filters.genreValues.forEach((v) => filterParams.append("genres", v));
+  filters.topicValues.forEach((v) => filterParams.append("topics", v));
+  if (filters.order && filters.order !== "Relevance") {
+    filterParams.set("order", filters.order);
+  }
+
+  const buildParams = (key: string) => {
+    const p = new URLSearchParams(filterParams);
+    p.set(key, query);
+    return p;
+  };
 
   if (category === "Books") {
-    const res = await fetchBooks(params("title"), { signal });
+    const res = await fetchBooks(buildParams("title"), { signal });
     return {
       books: res.success ? (res.data as ApiBook[]) : [],
       agents: [],
@@ -75,7 +93,7 @@ async function fetchCategorizedSearch(
   }
 
   if (category === "Authors") {
-    const res = await fetchAgents(params("name"), { signal });
+    const res = await fetchAgents(buildParams("name"), { signal });
     return {
       books: [],
       agents: res.success ? (res.data as ApiAgent[]) : [],
@@ -84,7 +102,7 @@ async function fetchCategorizedSearch(
   }
 
   if (category === "Users") {
-    const res = await fetchUsers(params("fullName"), { signal });
+    const res = await fetchUsers(buildParams("fullName"), { signal });
     return {
       books: [],
       agents: [],
@@ -94,9 +112,9 @@ async function fetchCategorizedSearch(
 
   // Default: "All"
   const [booksRes, agentsRes, usersRes] = await Promise.all([
-    fetchBooks(params("title"), { signal }),
-    fetchAgents(params("name"), { signal }),
-    fetchUsers(params("fullName"), { signal }),
+    fetchBooks(buildParams("title"), { signal }),
+    fetchAgents(buildParams("name"), { signal }),
+    fetchUsers(buildParams("fullName"), { signal }),
   ]);
 
   return {
@@ -146,7 +164,8 @@ export function BookSearch({
   // `results` and `loading` are derived from whether the last settled response
   // still matches the request in flight, so the fetch effect never has to set
   // state synchronously (which would cascade a render per keystroke).
-  const requestKey = `${debouncedQuery}|${filters.category}`;
+  const filterKey = `${filters.domainValues.join(",")}|${filters.genreValues.join(",")}|${filters.topicValues.join(",")}|${filters.order}`;
+  const requestKey = `${debouncedQuery}|${filters.category}|${filterKey}`;
   const settledIsCurrent = settled !== null && settled.key === requestKey;
   const loading = isSearchableQuery(debouncedQuery) && !settledIsCurrent;
   const results = settledIsCurrent ? settled.data : EMPTY_RESULTS;
@@ -213,7 +232,17 @@ export function BookSearch({
     const controller = new AbortController();
     const currentRequestId = ++requestIdRef.current;
 
-    fetchCategorizedSearch(debouncedQuery, filters.category, controller.signal)
+    fetchCategorizedSearch(
+      debouncedQuery,
+      filters.category,
+      {
+        domainValues: filters.domainValues,
+        genreValues: filters.genreValues,
+        topicValues: filters.topicValues,
+        order: filters.order,
+      },
+      controller.signal
+    )
       .then((data) => {
         if (
           currentRequestId === requestIdRef.current &&
@@ -245,12 +274,22 @@ export function BookSearch({
     return () => {
       controller.abort();
     };
-  }, [debouncedQuery, filters.category, requestKey]);
+  }, [
+    debouncedQuery,
+    filters.category,
+    requestKey,
+    filters.domainValues,
+    filters.genreValues,
+    filters.topicValues,
+    filters.order,
+  ]);
 
   // --- Outside Interaction ---
 
+  const dropdownRef = React.useRef<HTMLDivElement>(null);
   const clickOutsideRefs = React.useMemo(
-    () => [searchRef, toggleButtonRef] as React.RefObject<HTMLElement | null>[],
+    () =>
+      [searchRef, dropdownRef, toggleButtonRef] as React.RefObject<HTMLElement | null>[],
     [toggleButtonRef]
   );
 
@@ -306,6 +345,7 @@ export function BookSearch({
 
           {dropdownOpen && (
             <div
+              ref={dropdownRef}
               data-testid="search-dropdown"
               className="absolute left-0 right-0 top-full z-50 mt-1 rounded-sm border bg-popover shadow-md overflow-visible"
             >

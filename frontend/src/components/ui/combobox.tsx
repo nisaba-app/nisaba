@@ -282,6 +282,7 @@ export interface ComboboxProps {
   value: string[];
   onValueChange: (value: string[]) => void;
   placeholder?: string;
+  onInputChange?: (value: string) => void;
 }
 
 export function Combobox({
@@ -289,6 +290,7 @@ export function Combobox({
   value,
   onValueChange,
   placeholder = "Select...",
+  onInputChange,
 }: ComboboxProps) {
   const anchorRef = useComboboxAnchor();
   return (
@@ -307,13 +309,18 @@ export function Combobox({
             {v}
           </ComboboxChip>
         ))}
-          <ComboboxChipsInput placeholder={placeholder} />
+          <ComboboxChipsInput
+            placeholder={placeholder}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              onInputChange?.(e.target.value)
+            }
+          />
         </ComboboxChips>
       </div>
       <ComboboxContent anchor={anchorRef}>
         <ComboboxList>
-          {options.map((opt) => (
-            <ComboboxItem key={opt} value={opt}>
+          {options.map((opt, i) => (
+            <ComboboxItem key={`${opt}-${i}`} value={opt}>
               {opt}
             </ComboboxItem>
           ))}

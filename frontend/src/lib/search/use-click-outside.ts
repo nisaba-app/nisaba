@@ -1,32 +1,20 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 
-type AnyRef = RefObject<Element | null | undefined>;
-
-export function useClickOutside(
-  ref: AnyRef | AnyRef[],
-  handler: (event: PointerEvent) => void,
+export function useClickOutside<T extends HTMLElement>(
+  ref: RefObject<T | null> | RefObject<T | null>[],
+  handler: () => void,
 ): void {
-  const savedHandler = useRef(handler);
-  savedHandler.current = handler;
-
-  const savedRef = useRef(ref);
-  savedRef.current = ref;
-
   useEffect(() => {
-    const listener = (event: PointerEvent) => {
-      const path = event.composedPath();
-      const refs = Array.isArray(savedRef.current)
-        ? savedRef.current
-        : [savedRef.current];
-
-      const isInside = refs.some((r) => r.current && path.includes(r.current));
-
-      if (!isInside) {
-        savedHandler.current(event);
+    function listener(event: MouseEvent) {
+      const refs = Array.isArray(ref) ? ref : [ref];
+      for (const r of refs) {
+        if (!r) continue;
+        const el = r.current;
+        if (el && el.contains(event.target as Node)) return;
       }
-    };
-
-    document.addEventListener("pointerdown", listener);
-    return () => document.removeEventListener("pointerdown", listener);
-  }, []);
+      handler();
+    }
+    document.addEventListener("mousedown", listener);
+    return () => document.removeEventListener("mousedown", listener);
+  }, [ref, handler]);
 }
