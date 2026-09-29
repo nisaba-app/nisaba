@@ -12,6 +12,7 @@ import { hasActiveFilters } from "./search-args";
 import type { ApiBook, ApiAgent, ApiUser } from "@/lib/fetch";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
+import Link from "next/link";
 
 const RESULT_LIST_CLASS =
   "min-h-12 max-h-100 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm scroll-pt-8 scroll-pb-1";
@@ -109,6 +110,12 @@ export interface ResultRendererProps {
   selection: ResultSelection;
 }
 
+export function getItemLink(label: string, id: string | number) {
+  if (label === "Authors") return `/agents/${id}`;
+  else if (label === "Users") return `/users/${id}`;
+  else return `/books/${id}`;
+}
+
 export function ResultRenderer({ status, selection }: ResultRendererProps) {
   const { loading, results, category } = status;
   const { currentArgs, onSelect } = selection;
@@ -179,12 +186,16 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
           <CommandGroup key={key}>
             <GroupToggle groupKey={key} label={label}>
               {items.map((item, idx) => (
-                <SearchItem
+                <Link
+                  href={getItemLink(label, item.id)}
                   key={`${key}:${"id" in item ? String(item.id) : idx}`}
-                  item={item}
-                  args={currentArgs}
-                  onSelect={onSelect}
-                />
+                >
+                  <SearchItem
+                    item={item}
+                    args={currentArgs}
+                    onSelect={onSelect}
+                  />
+                </Link>
               ))}
             </GroupToggle>
           </CommandGroup>
@@ -211,12 +222,12 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
       <CommandGroup>
         <GroupToggle groupKey={groupKey} label={groupKey}>
           {groupItems.map((item, idx) => (
-            <SearchItem
+            <Link
+              href={getItemLink(groupKey, item.id)}
               key={`${groupKey}:${"id" in item ? String(item.id) : idx}`}
-              item={item}
-              args={currentArgs}
-              onSelect={onSelect}
-            />
+            >
+              <SearchItem item={item} args={currentArgs} onSelect={onSelect} />
+            </Link>
           ))}
         </GroupToggle>
       </CommandGroup>
