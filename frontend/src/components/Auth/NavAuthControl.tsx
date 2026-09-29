@@ -1,6 +1,7 @@
 "use client";
 
 import type { AuthSession } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
 import AuthPopover from "./AuthPopover";
 import UserAvatar from "./UserAvatar";
 
@@ -14,6 +15,11 @@ export default function NavAuthControl({
   isPending,
 }: NavAuthControlProps) {
   if (session) return <UserAvatar user={session.user} />;
-  if (isPending) return null;
+  if (isPending)
+    return (
+      <Button size="xl" disabled={true} className="rounded-sm">
+        Log in
+      </Button>
+    );
   return <AuthPopover />;
 }
