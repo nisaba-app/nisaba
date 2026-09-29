@@ -16,16 +16,13 @@ import { useState } from "react";
 import BanUserDialog from "./ban-user-dialog";
 import DeleteUserDialog from "./delete-user-dialog";
 import { toast } from "@/components/ui/toast";
+import { User } from "@/types";
 
 export default function AdminUserActions({
-  userId,
+  id,
   email,
   banned,
-}: {
-  userId: string;
-  email: string;
-  banned: boolean | null;
-}) {
+}: Pick<User, "id" | "email" | "banned">) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState<"ban" | "delete" | null>(null);
@@ -62,7 +59,7 @@ export default function AdminUserActions({
         />
         <DropdownMenuContent align="end">
           {banned && (
-            <DropdownMenuItem onClick={() => handleUnban(userId)}>
+            <DropdownMenuItem onClick={() => handleUnban(id)}>
               <UserCheck /> Unban user
             </DropdownMenuItem>
           )}
@@ -91,7 +88,7 @@ export default function AdminUserActions({
       </DropdownMenu>
       {open && dialog == "delete" && (
         <DeleteUserDialog
-          userId={userId}
+          id={id}
           email={email}
           setOpen={setOpen}
           setDialog={setDialog}
@@ -99,7 +96,7 @@ export default function AdminUserActions({
       )}
       {open && dialog == "ban" && (
         <BanUserDialog
-          userId={userId}
+          id={id}
           email={email}
           setOpen={setOpen}
           setDialog={setDialog}

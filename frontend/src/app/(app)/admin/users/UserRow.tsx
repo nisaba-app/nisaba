@@ -10,18 +10,14 @@ import {
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Check, X } from "lucide-react";
 import AdminUserActions from "./actions";
-import { UserWithRole } from "better-auth/plugins";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { User } from "@/types";
 
-export default function UserRow({
-  user,
-}: {
-  user: UserWithRole & { fullName: string };
-}) {
+export default function UserRow({ user }: { user: User }) {
   return (
     <TableRow>
       <TableCell>
@@ -72,7 +68,7 @@ export default function UserRow({
       <TableCell>{user.createdAt.toDateString()}</TableCell>
       <TableCell>
         <AdminUserActions
-          userId={user.id}
+          id={user.id}
           email={user.email}
           banned={user.banned}
         />

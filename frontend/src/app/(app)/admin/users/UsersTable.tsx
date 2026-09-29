@@ -5,16 +5,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { UserWithRole } from "better-auth/plugins";
 import UserRow from "./UserRow";
+import { User } from "@/types";
 
-type UserWithRoleAndFullName = UserWithRole & { fullName: string };
-
-export default async function UsersTable({
-  users,
-}: {
-  users: UserWithRoleAndFullName[];
-}) {
+export default async function UsersTable({ users }: { users: User[] }) {
   return (
     <Table>
       <TableHeader>
