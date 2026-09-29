@@ -6,13 +6,13 @@ const DiscussionSchema = z.strictObject({
   title: z.string(),
   bookId: z.number(),
   userId: z.string(),
-  comment: CommentInsertSchema,
+  comment: z.string(),
+  //comment: CommentInsertSchema,
 });
 
-export const DiscussionInsertSchema = DiscussionSchema.omit({
-  discussionId: true,
-  bookId: true,
-  userId: true,
+export const DiscussionInsertSchema = DiscussionSchema.pick({
+  title: true,
+  comment: true,
 });
 
 export const DiscussionUpdateSchema = DiscussionSchema.pick({

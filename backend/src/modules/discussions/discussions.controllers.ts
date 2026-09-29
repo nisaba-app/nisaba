@@ -22,10 +22,12 @@ async function createDiscussion(req: Request, res: Response) {
   const discussion = await discussionsRepository.insertNested({
     bookId: Number(req.params.id),
     userId: req.session.user.id,
-    ...req.body,
+    title: req.body.title,
+    //...req.body,
     comment: {
       userId: req.session.user.id,
-      content: req.body.comment.content,
+      content: req.body.comment,
+      //content: req.body.comment.content,
     },
   });
   if (discussion) {
