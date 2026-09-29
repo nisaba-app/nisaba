@@ -16,11 +16,6 @@ import { initialsFrom, type AvatarUser } from "./avatar-initials";
 
 export type { AvatarUser };
 
-// The shared `ui/avatar` primitive ships circular avatars, so square corners are
-// opted into per call site instead of baked into the primitive (ui/button stays
-// circular too, hence the same constant on the trigger). Both strings are
-// literals so Tailwind's scanner sees them. `cn` drops the primitive's
-// `rounded-full`, so these win without a specificity fight.
 const SQUARE_CORNERS = "rounded-xs";
 const SQUARE_CORNERS_ROOT = "rounded-xs after:rounded-xs";
 
