@@ -6,6 +6,8 @@ import {
   DiscussionUpdateSchema,
 } from "./discussions.validation-schema";
 import { isAuthorized, validateSession } from "@/middleware/authorization";
+import { nestedRouter as discussionCommentsRouter } from "../comments/comments.routes";
+
 
 // Book-scoped, needs params.id from /api/books/:id
 const nestedRouter: Router = express.Router({ mergeParams: true });
@@ -21,6 +23,7 @@ nestedRouter.post(
 // Flat for individual discussion
 const resourceRouter: Router = express.Router();
 resourceRouter.get("/:discussionId", discussionsController.getDiscussion);
+resourceRouter.use("/:discussionId/comments", discussionCommentsRouter)
 resourceRouter.use(validateSession);
 resourceRouter.patch(
   "/:discussionId",
