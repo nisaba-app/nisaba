@@ -10,16 +10,15 @@ import {
 import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { User } from "@/types";
 
-type DeleteUserDialogProps = {
-  userId: string;
-  email: string;
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  setDialog: React.Dispatch<React.SetStateAction<"delete" | "ban" | null>>;
+type DeleteUserDialogProps = Pick<User, "id" | "email"> & {
+  setOpen: (open: boolean) => void;
+  setDialog: (dialog: "delete" | "ban" | null) => void;
 };
 
 export default function DeleteUserDialog({
-  userId,
+  id,
   email,
   setOpen,
   setDialog,
@@ -28,10 +27,10 @@ export default function DeleteUserDialog({
 
   async function handleDelete(
     e: React.SubmitEvent<HTMLFormElement>,
-    userId: string,
+    id: string,
   ) {
     e.preventDefault();
-    const { data, error } = await authClient.admin.removeUser({ userId });
+    const { data, error } = await authClient.admin.removeUser({ userId: id });
     setOpen(false);
     setDialog(null);
     if (error)
@@ -62,7 +61,7 @@ export default function DeleteUserDialog({
       </DialogHeader>
       <DialogFooter>
         <DialogClose render={<Button type="button">Cancel</Button>} />
-        <form id="form-delete" onSubmit={(e) => handleDelete(e, userId)}>
+        <form id="form-delete" onSubmit={(e) => handleDelete(e, id)}>
           <Button form="form-delete" type="submit" variant="destructive">
             Delete user
           </Button>

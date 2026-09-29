@@ -1,12 +1,13 @@
 import { inferAdditionalFields, adminClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import type { auth } from "$/lib/auth";
+//import type { auth } from "$/lib/auth";
 import { ac, admin, user } from "$/lib/access-control";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 
 export const authClient = createAuthClient({
   plugins: [
-    inferAdditionalFields<typeof auth>(),
+    //inferAdditionalFields<typeof auth>(),
+    inferAdditionalFields({ user: { fullName: { type: "string" } } }),
     adminClient({ ac, roles: { admin, user } }),
   ],
   baseURL: "http://localhost:3001",
@@ -14,7 +15,8 @@ export const authClient = createAuthClient({
 
 export const authClientServer = createAuthClient({
   plugins: [
-    inferAdditionalFields<typeof auth>(),
+    //inferAdditionalFields<typeof auth>(),
+    inferAdditionalFields({ user: { fullName: { type: "string" } } }),
     adminClient({ ac, roles: { admin, user } }),
   ],
   baseURL: "http://backend:3001",

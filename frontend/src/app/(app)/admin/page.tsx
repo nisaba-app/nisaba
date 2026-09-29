@@ -2,7 +2,6 @@ import { authClientServer, getServerSession } from "@/lib/auth-client";
 import { redirect } from "next/navigation";
 import UsersTable from "./users/UsersTable";
 import { headers } from "next/headers";
-import { UserWithRole } from "better-auth/plugins";
 import {
   Card,
   CardDescription,
@@ -11,8 +10,7 @@ import {
 } from "@/components/ui/card";
 import CreateUsers from "./users/create-users";
 import Pagination from "@/components/Pagination/Pagination";
-
-type UserWithRoleAndFullName = UserWithRole & { fullName: string };
+import { User } from "@/types";
 
 export default async function AdminPage({
   searchParams,
@@ -45,7 +43,7 @@ export default async function AdminPage({
   if (error) return <p>Error: {error.message}</p>;
 
   // Return component
-  const users = data.users as UserWithRoleAndFullName[];
+  const users = data.users as User[];
   const totalUsers = data.total;
   const totalPages = Math.ceil(totalUsers / pageSize);
 

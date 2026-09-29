@@ -22,12 +22,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { User } from "@/types";
 
-type BanUserDialogProps = {
-  userId: string;
-  email: string;
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  setDialog: React.Dispatch<React.SetStateAction<"delete" | "ban" | null>>;
+type BanUserDialogProps = Pick<User, "id" | "email"> & {
+  setOpen: (open: boolean) => void;
+  setDialog: (dialog: "delete" | "ban" | null) => void;
 };
 
 const expirations = [
@@ -37,7 +36,7 @@ const expirations = [
 ];
 
 export default function BanUserDialog({
-  userId,
+  id: userId,
   email,
   setOpen,
   setDialog,
