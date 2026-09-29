@@ -28,6 +28,12 @@ export const AgentInsertSchema = AgentSchema.partial({
 // Take AgentSchema as base schema and set all fields as optional
 export const AgentUpdateSchema = AgentSchema.partial();
 
+// A facet may be sent once or repeated (the panel's multi-select), so accept a
+// single value or a list, matching BookQueryParamsSchema. Typed as a bare
+// string, selecting two or more values is a 400 and the authors group silently
+// disappears from the results.
+const FacetListSchema = z.union([z.string(), z.array(z.string())]);
+
 // Take some fields from `AgentSchema` as optional, all fields from `QueryParamsSchema` and add new fields
 export const AgentQueryParamsSchema = z.strictObject({
   ...AgentSchema.pick({
@@ -41,9 +47,9 @@ export const AgentQueryParamsSchema = z.strictObject({
   dateEndBefore: z.coerce.date().optional(),
   dateEndAfter: z.coerce.date().optional(),
   booksTitle: z.string().optional(),
-  genres: z.string().optional(),
-  domain: z.string().optional(),
-  topic: z.string().optional(),
+  genres: FacetListSchema.optional(),
+  domain: FacetListSchema.optional(),
+  topic: FacetListSchema.optional(),
 });
 
 /* export const AgentQueryParamsSchema2 = QueryParamsSchema.extend({
