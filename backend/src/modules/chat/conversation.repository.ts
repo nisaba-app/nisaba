@@ -1,7 +1,20 @@
 import { db } from "../../database/db";
-import { conversations, type conversationsSelect } from "../../database/schema";
+import {
+  conversations,
+  users,
+  type conversationsSelect,
+} from "../../database/schema";
 import { eq, and, or } from "drizzle-orm";
 import type { ConversationInsertSchema } from "./conversation.validation-schema";
+import { aliasedTable } from "drizzle-orm";
+
+const owner = aliasedTable(users, "owner");
+const partner = aliasedTable(users, "partner");
+
+export type ConversationWithPartner = conversationsSelect & {
+  userName: string | null;
+  partnerName: string | null;
+};
 
 export const conversationRepository = {
   async findOrCreate(
@@ -21,12 +34,19 @@ export const conversationRepository = {
       .returning();
     return newRow;
   },
-  async listMine(me: string): Promise<conversationsSelect[]> {
-    const rows = await db
-      .select()
+  async listMine(me: string): Promise<ConversationWithPartner[]> {
+    return await db
+      .select({
+        id: conversations.id,
+        userId: conversations.userId,
+        partnerId: conversations.partnerId,
+        userName: owner.name,
+        partnerName: partner.name,
+      })
       .from(conversations)
+      .leftJoin(owner, eq(conversations.userId, owner.id))
+      .leftJoin(partner, eq(conversations.partnerId, partner.id))
       .where(or(eq(conversations.userId, me), eq(conversations.partnerId, me)));
-    return rows;
   },
   async isParticipant(id: number, me: string): Promise<boolean> {
     const [row] = await db
