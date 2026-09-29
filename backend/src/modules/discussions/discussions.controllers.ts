@@ -2,7 +2,6 @@ import type { Request, Response } from "express";
 import { discussionsRepository } from "./discussions.repository";
 import { commentsRepository } from "../comments/comments.repository";
 import { searchDiscussions } from "@/database/queries/discussion.queries";
-import { applyPagination } from "@/database/queries/search-engine";
 
 async function getDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
