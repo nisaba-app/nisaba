@@ -22,13 +22,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createDiscussion } from "@/lib/fetch";
-
-const formSchema = z.object({
-  title: z.string().trim().nonempty(),
-  comment: z.string().trim().nonempty(),
-});
+import { createDiscussionSchema as formSchema } from "@/schemas";
 
 export default function DiscussionForm() {
+  const bookId = 1;
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -39,8 +36,7 @@ export default function DiscussionForm() {
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     console.log("Submitting new discussion ", formData);
-    //const {title, comment} = formData
-    const { data, error } = await createDiscussion(formData);
+    const { data, error } = await createDiscussion(Number(bookId), formData);
     if (data) console.log(data);
     if (error) console.log(error.message);
   }
