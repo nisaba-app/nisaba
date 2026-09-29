@@ -25,6 +25,7 @@ async function getById(req: Request, res: Response) {
     return res.sendError({ code: "CONVERSATION_NOT_FOUND" });
   }
 }
+
 export default {
   getMeConversations,
   findOrCreate,
