@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { discussionsRepository } from "./discussions.repository";
 import { commentsRepository } from "../comments/comments.repository";
+import { searchDiscussions } from "@/database/queries/discussion.queries";
+import { applyPagination } from "@/database/queries/search-engine";
 
 async function getDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
@@ -14,10 +16,20 @@ async function getDiscussion(req: Request, res: Response) {
 }
 
 async function getDiscussionsByBookId(req: Request, res: Response) {
-  const { page, pageSize, by, dir, ...filters } = req.query;
   const bookId = Number(req.params.id);
-  const discussion = await discussionsRepository.getByBookId(filters);
-  res.sendSuccess({ data: discussion });
+  const { page, pageSize, by, dir, ...filters } = req.query;
+  const {data, meta} = await searchDiscussions({
+    filters: {...filters, bookId},
+    pagination: {
+      page: page !== undefined ? Number(page) : undefined,
+      pageSize: pageSize != undefined ? Number(pageSize) : undefined,
+    },
+    sort: {
+      by: by !== undefined ? String(by) : undefined,
+      dir: dir !== undefined ? String(dir) : undefined,
+    },
+  });
+  res.sendSuccess({ data, meta });
 }
 
 async function createDiscussion(req: Request, res: Response) {

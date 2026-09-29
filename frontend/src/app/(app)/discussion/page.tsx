@@ -24,8 +24,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { createDiscussion } from "@/lib/fetch";
 import { createDiscussionSchema as formSchema } from "@/schemas";
 
+type DiscussionFormProps = {
+  bookId: string;
+};
+
+const formSchema = z.object({
+  title: z.string().trim().nonempty(),
+  comment: z.string().trim().nonempty(),
+});
+
 export default function DiscussionForm() {
-  const bookId = 1;
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {

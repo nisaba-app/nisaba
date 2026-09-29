@@ -1,16 +1,20 @@
 import { fetchBook, fetchDiscussions } from "@/lib/fetch";
 import DiscussionTable from "@/components/Discussions/discussion-table";
 import "tailwindcss";
+import DiscussionForm from "@/app/(app)/discussion/page";
 
 export default async function BookPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ bookId: string }>;
+  searchParams: Promise<URLSearchParams>;
 }) {
   const book = await params;
+  const query = await searchParams;
   const { data, error } = await fetchBook(book.bookId);
-  const { data: discussions, error: discerror } = await fetchDiscussions(
-    book.bookId,
+  const { data: discussions, meta: metadisc, error: discerror } = await fetchDiscussions(
+    book.bookId, query
   );
 
   if (error) return <p>{error.message}</p>;
@@ -53,12 +57,19 @@ export default async function BookPage({
         </div>
         <h2>Discusiones</h2>
         <div className="flex flex-col items-center">
-          {discerror ? (
-            <p>{discerror.message}</p>
+          {discerror || !metadisc ? (
+            <p>{discerror?.message}</p>
           ) : (
-            <DiscussionTable discussions={discussions} />
+            <DiscussionTable discussions={discussions} meta={metadisc}/>
           )}
           <p>Vamos a probar cosas</p>
+        </div>
+        <div className="flex flex-col items-center">
+            {discerror || !metadisc ? (
+            <p>{discerror?.message}</p>
+          ) : (
+            <DiscussionForm bookId={book.bookId}/>
+          )}
         </div>
       </div>
     </>
