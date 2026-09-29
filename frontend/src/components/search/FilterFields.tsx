@@ -10,31 +10,19 @@ import { useDebounce } from "@/lib/hooks/use-debounce";
 import type { FilterFieldGroup } from "@/lib/search/filter-types";
 import { cn } from "@/lib/utils";
 
-export type FilterCategory = "Books" | "Authors" | (string & {});
-
 export interface FilterFieldsProps extends React.ComponentPropsWithoutRef<"div"> {
-  category: FilterCategory;
   domains: FilterFieldGroup;
   genres: FilterFieldGroup;
   topics: FilterFieldGroup;
-  allowedCategories?: readonly string[];
 }
 
-const DEFAULT_ALLOWED_CATEGORIES: readonly string[] = ["Books", "Authors"];
-
 export function FilterFields({
-  category,
   domains: domainsGroup,
   genres: genresGroup,
   topics: topicsGroup,
-  allowedCategories = DEFAULT_ALLOWED_CATEGORIES,
   className,
   ...props
 }: FilterFieldsProps) {
-  if (!allowedCategories.includes(category)) {
-    return null;
-  }
-
   // Domain options: all available
   const { options: domainOptions } = useFilterOptions("domains");
 
@@ -54,13 +42,15 @@ export function FilterFields({
     debouncedTopicQuery,
   );
 
-  React.useEffect(() => {
+  const handleGenreChange = (values: string[]) => {
     setGenreQuery("");
-  }, [genresGroup.values]);
+    genresGroup.onChange(values);
+  };
 
-  React.useEffect(() => {
+  const handleTopicChange = (values: string[]) => {
     setTopicQuery("");
-  }, [topicsGroup.values]);
+    topicsGroup.onChange(values);
+  };
 
   const filterConfigs = [
     {
@@ -76,7 +66,7 @@ export function FilterFields({
       label: "Genres",
       placeholder: "Select genres...",
       options: genreOptions,
-      group: genresGroup,
+      group: { values: genresGroup.values, onChange: handleGenreChange },
       onInputChange: (v: string) => setGenreQuery(v),
     },
     {
@@ -84,7 +74,7 @@ export function FilterFields({
       label: "Topics",
       placeholder: "Select topics...",
       options: topicOptions,
-      group: topicsGroup,
+      group: { values: topicsGroup.values, onChange: handleTopicChange },
       onInputChange: (v: string) => setTopicQuery(v),
     },
   ];

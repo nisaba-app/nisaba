@@ -1,10 +1,11 @@
 import { CategoryToggle } from "./CategoryToggle";
 import { OrderSelect } from "./OrderSelect";
 import { FilterFields } from "./FilterFields";
-import type { FilterHandlers, FilterValues } from "@/lib/search/filter-types";
+import { supportsFacets, type FilterState } from "@/lib/search/request-params";
+import type { FilterHandlers } from "@/lib/search/filter-types";
 
 export interface FilterControlsProps {
-  filters: FilterValues;
+  filters: FilterState;
   handlers: FilterHandlers;
 }
 
@@ -17,7 +18,7 @@ export function FilterControls({ filters, handlers }: FilterControlsProps) {
     onTopicChange,
     onOrderChange,
   } = handlers;
-  const hasSubFilters = category === "Books" || category === "Authors";
+  const hasSubFilters = supportsFacets(category);
   return (
     <div className="flex flex-col gap-3 p-2">
       <div className="flex flex-col tablet:flex-row desktop:flex-row items-start tablet:items-center desktop:items-center gap-3">
@@ -35,7 +36,6 @@ export function FilterControls({ filters, handlers }: FilterControlsProps) {
         <>
           <div className="w-full md:hidden">
             <FilterFields
-              category={category}
               domains={{ values: domainValues, onChange: onDomainChange }}
               genres={{ values: genreValues, onChange: onGenreChange }}
               topics={{ values: topicValues, onChange: onTopicChange }}
@@ -43,7 +43,6 @@ export function FilterControls({ filters, handlers }: FilterControlsProps) {
           </div>
           <div className="hidden md:block w-full">
             <FilterFields
-              category={category}
               domains={{ values: domainValues, onChange: onDomainChange }}
               genres={{ values: genreValues, onChange: onGenreChange }}
               topics={{ values: topicValues, onChange: onTopicChange }}

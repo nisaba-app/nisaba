@@ -1,14 +1,14 @@
 import { FilterControls } from "./FilterControls";
 import { ResultRenderer } from "@/lib/search/result-renderer";
+import type { FilterState } from "@/lib/search/request-params";
 import type {
   FilterHandlers,
   FilterPanelState,
   FilterResults,
-  FilterValues,
 } from "@/lib/search/filter-types";
 
 export interface FilterPanelProps {
-  filters: FilterValues;
+  filters: FilterState;
   handlers: FilterHandlers;
   results: FilterResults;
   state: FilterPanelState;

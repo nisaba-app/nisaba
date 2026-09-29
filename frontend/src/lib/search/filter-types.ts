@@ -6,14 +6,6 @@ export interface FilterFieldGroup {
   onChange: (values: string[]) => void;
 }
 
-export interface FilterValues {
-  category: string;
-  domainValues: string[];
-  genreValues: string[];
-  topicValues: string[];
-  order: string;
-}
-
 export interface FilterHandlers {
   onCategoryChange: (category: string) => void;
   onDomainChange: (values: string[]) => void;
