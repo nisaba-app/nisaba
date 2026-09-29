@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { loginSchema as formSchema } from "@/lib/auth-schema";
+import { loginSchema as formSchema } from "@/schemas";
 import { delay } from "@/lib/utils";
 
 export default function LoginForm() {

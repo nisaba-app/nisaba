@@ -7,7 +7,7 @@ import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { delay } from "@/lib/utils";
-import { forgotPasswordSchema as formSchema } from "@/lib/auth-schema";
+import { forgotPasswordSchema as formSchema } from "@/schemas";
 import { Button } from "../ui/button";
 
 export default function ForgotPasswordForm() {
