@@ -1,5 +1,6 @@
 import { Book as BookIcon, Users, Globe, PenTool } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
+import { AGGREGATE_CATEGORY } from "@/lib/search/request-params";
 
 export interface CategoryToggleProps {
   category: string;
@@ -9,10 +10,10 @@ export interface CategoryToggleProps {
 export function CategoryToggle({ category, onCategoryChange }: CategoryToggleProps) {
   return (
     <div className="flex items-center gap-2">
-      <Toggle pressed={category === "All"} onPressedChange={() => onCategoryChange("All")} aria-label="All">
+      <Toggle pressed={category === AGGREGATE_CATEGORY} onPressedChange={() => onCategoryChange(AGGREGATE_CATEGORY)} aria-label="All">
         <Globe className="size-4" />
         <span className="ml-1 phone:hidden tablet:inline desktop:inline">All</span>
-        <span className="ml-1 phone:inline tablet:hidden desktop:hidden">{category === "All" ? "All" : ""}</span>
+        <span className="ml-1 phone:inline tablet:hidden desktop:hidden">{category === AGGREGATE_CATEGORY ? "All" : ""}</span>
       </Toggle>
       <Toggle pressed={category === "Books"} onPressedChange={() => onCategoryChange("Books")}>
         <BookIcon className="size-4" />

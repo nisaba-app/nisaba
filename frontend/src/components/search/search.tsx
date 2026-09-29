@@ -8,9 +8,15 @@ import { FilterPanel } from "./FilterPanel";
 import { ResultRenderer } from "@/lib/search/result-renderer";
 import {
   isSearchableQuery,
-  buildSearchArgs,
+  hasActiveFilters,
   normalizeQuery,
 } from "@/lib/search/search-args";
+import {
+  AGGREGATE_CATEGORY,
+  ORDER_RELEVANCE,
+  buildRequestParams,
+  type FilterState,
+} from "@/lib/search/request-params";
 import { useClickOutside } from "@/lib/search/use-click-outside";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { fetchBooks, fetchAgents, fetchUsers } from "@/lib/fetch";
@@ -29,14 +35,6 @@ export interface BookSearchProps {
   toggleButtonRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
-export interface FilterState {
-  category: string;
-  domainValues: string[];
-  genreValues: string[];
-  topicValues: string[];
-  order: string;
-}
-
 const SEARCH_DEBOUNCE_MS = 350;
 const NOOP_SEARCH = (args: SearchArgs) => console.log(args);
 const EMPTY_RESULTS: SearchResults = Object.freeze({
@@ -45,46 +43,20 @@ const EMPTY_RESULTS: SearchResults = Object.freeze({
   users: [],
 });
 
-function hasActiveFilters(args: SearchArgs): boolean {
-  return (
-    args.category !== "All" ||
-    args.domainValues.length > 0 ||
-    args.genreValues.length > 0 ||
-    args.topicValues.length > 0 ||
-    args.order !== "Relevance"
-  );
-}
-
 /**
  * Unified data fetcher strategy isolating category-specific network logic.
  */
 async function fetchCategorizedSearch(
   query: string,
   category: string,
-  filters: {
-    domainValues: string[];
-    genreValues: string[];
-    topicValues: string[];
-    order: string;
-  },
+  filters: FilterState,
   signal: AbortSignal
 ): Promise<SearchResults> {
-  const filterParams = new URLSearchParams();
-  filters.domainValues.forEach((v) => filterParams.append("domains", v));
-  filters.genreValues.forEach((v) => filterParams.append("genres", v));
-  filters.topicValues.forEach((v) => filterParams.append("topics", v));
-  if (filters.order && filters.order !== "Relevance") {
-    filterParams.set("order", filters.order);
-  }
-
-  const buildParams = (key: string) => {
-    const p = new URLSearchParams(filterParams);
-    p.set(key, query);
-    return p;
-  };
+  const buildParams = (entityCategory: string) =>
+    buildRequestParams(category, entityCategory, query, filters);
 
   if (category === "Books") {
-    const res = await fetchBooks(buildParams("title"), { signal });
+    const res = await fetchBooks(buildParams("Books"), { signal });
     return {
       books: res.success ? (res.data as ApiBook[]) : [],
       agents: [],
@@ -93,7 +65,7 @@ async function fetchCategorizedSearch(
   }
 
   if (category === "Authors") {
-    const res = await fetchAgents(buildParams("name"), { signal });
+    const res = await fetchAgents(buildParams("Authors"), { signal });
     return {
       books: [],
       agents: res.success ? (res.data as ApiAgent[]) : [],
@@ -102,7 +74,7 @@ async function fetchCategorizedSearch(
   }
 
   if (category === "Users") {
-    const res = await fetchUsers(buildParams("fullName"), { signal });
+    const res = await fetchUsers(buildParams("Users"), { signal });
     return {
       books: [],
       agents: [],
@@ -110,11 +82,11 @@ async function fetchCategorizedSearch(
     };
   }
 
-  // Default: "All"
+  // Default: the aggregate category
   const [booksRes, agentsRes, usersRes] = await Promise.all([
-    fetchBooks(buildParams("title"), { signal }),
-    fetchAgents(buildParams("name"), { signal }),
-    fetchUsers(buildParams("fullName"), { signal }),
+    fetchBooks(buildParams("Books"), { signal }),
+    fetchAgents(buildParams("Authors"), { signal }),
+    fetchUsers(buildParams("Users"), { signal }),
   ]);
 
   return {
@@ -139,11 +111,11 @@ export function BookSearch({
 
   // Consolidated Filter State
   const [filters, setFilters] = React.useState<FilterState>(() => ({
-    category: pathname === "/books" ? "Books" : "All",
+    category: pathname === "/books" ? "Books" : AGGREGATE_CATEGORY,
     domainValues: [],
     genreValues: [],
     topicValues: [],
-    order: "Relevance",
+    order: ORDER_RELEVANCE,
   }));
 
   // UI & Query State
@@ -158,24 +130,9 @@ export function BookSearch({
   // Derived Search Values
   const trimmedQuery = React.useMemo(() => normalizeQuery(query), [query]);
   const debouncedQuery = useDebounce(trimmedQuery, SEARCH_DEBOUNCE_MS);
-  const showList = isSearchableQuery(trimmedQuery);
-  const dropdownOpen = !manualClose && (filterActive || showList);
 
-  // `results` and `loading` are derived from whether the last settled response
-  // still matches the request in flight, so the fetch effect never has to set
-  // state synchronously (which would cascade a render per keystroke).
-  const filterKey = `${filters.domainValues.join(",")}|${filters.genreValues.join(",")}|${filters.topicValues.join(",")}|${filters.order}`;
-  const requestKey = `${debouncedQuery}|${filters.category}|${filterKey}`;
-  const settledIsCurrent = settled !== null && settled.key === requestKey;
-  const loading = isSearchableQuery(debouncedQuery) && !settledIsCurrent;
-  const results = settledIsCurrent ? settled.data : EMPTY_RESULTS;
-
-  const currentArgs = React.useMemo(
-    () =>
-      buildSearchArgs({
-        query: trimmedQuery,
-        ...filters,
-      }),
+  const currentArgs = React.useMemo<SearchArgs>(
+    () => ({ ...filters, query: trimmedQuery }),
     [trimmedQuery, filters]
   );
 
@@ -183,6 +140,15 @@ export function BookSearch({
     () => hasActiveFilters(currentArgs),
     [currentArgs]
   );
+
+  const showList = isSearchableQuery(trimmedQuery) || activeFilters;
+  const dropdownOpen = !manualClose && (filterActive || showList);
+
+  const filterKey = `${filters.domainValues.join(",")}|${filters.genreValues.join(",")}|${filters.topicValues.join(",")}|${filters.order}`;
+  const requestKey = `${debouncedQuery}|${filters.category}|${filterKey}`;
+  const settledIsCurrent = settled !== null && settled.key === requestKey;
+  const loading = (isSearchableQuery(debouncedQuery) || activeFilters) && !settledIsCurrent;
+  const results = settledIsCurrent ? settled.data : EMPTY_RESULTS;
 
   const totalResults =
     results.books.length + results.agents.length + results.users.length;
@@ -209,9 +175,9 @@ export function BookSearch({
   );
 
   const handleSubmit = React.useCallback(() => {
-    if (!isSearchableQuery(trimmedQuery)) return;
+    if (!isSearchableQuery(trimmedQuery) && !activeFilters) return;
     onSearch(currentArgs);
-  }, [trimmedQuery, currentArgs, onSearch]);
+  }, [trimmedQuery, currentArgs, onSearch, activeFilters]);
 
   const handleKeyDown = React.useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -223,11 +189,8 @@ export function BookSearch({
     [handleSubmit]
   );
 
-  // --- Data Fetching (Debounced, Abortable, Race-Condition Safe) ---
-  // Only triggers when the debounced value settles; no setTimeout here.
-
   React.useEffect(() => {
-    if (!isSearchableQuery(debouncedQuery)) return;
+    if (!isSearchableQuery(debouncedQuery) && !activeFilters) return;
 
     const controller = new AbortController();
     const currentRequestId = ++requestIdRef.current;
@@ -235,12 +198,7 @@ export function BookSearch({
     fetchCategorizedSearch(
       debouncedQuery,
       filters.category,
-      {
-        domainValues: filters.domainValues,
-        genreValues: filters.genreValues,
-        topicValues: filters.topicValues,
-        order: filters.order,
-      },
+      filters,
       controller.signal
     )
       .then((data) => {
@@ -274,15 +232,7 @@ export function BookSearch({
     return () => {
       controller.abort();
     };
-  }, [
-    debouncedQuery,
-    filters.category,
-    requestKey,
-    filters.domainValues,
-    filters.genreValues,
-    filters.topicValues,
-    filters.order,
-  ]);
+  }, [debouncedQuery, filters, requestKey, activeFilters]);
 
   // --- Outside Interaction ---
 

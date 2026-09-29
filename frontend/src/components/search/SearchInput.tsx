@@ -3,8 +3,7 @@ import { Filter, Search } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { Command as CommandPrimitive } from "cmdk";
 import { cn } from "@/lib/utils";
-
-// --- Types ---
+import { AGGREGATE_CATEGORY } from "@/lib/search/request-params";
 
 export interface SearchInputFlatProps extends Omit<
   React.ComponentPropsWithoutRef<"div">,
@@ -77,7 +76,7 @@ export function SearchInput(rawProps: SearchInputProps) {
   const {
     query,
     onQueryChange,
-    category = "All",
+    category = AGGREGATE_CATEGORY,
     filterActive = false,
     onFilterToggle,
     hasActiveFilters = false,

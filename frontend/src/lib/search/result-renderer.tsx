@@ -7,6 +7,8 @@ import {
   CommandItem,
 } from "../../components/ui/command";
 import { GroupToggle } from "./group-toggle";
+import { AGGREGATE_CATEGORY } from "./request-params";
+import { hasActiveFilters } from "./search-args";
 import type { ApiBook, ApiAgent, ApiUser } from "@/lib/fetch";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
@@ -18,9 +20,12 @@ function isAgent(item: ApiBook | ApiAgent | ApiUser): item is ApiAgent {
   return "aliases" in item;
 }
 
-function getItemDisplay(
-  item: ApiBook | ApiAgent | ApiUser,
-): { title: string; subtitle: string; cover: string; id: string | number } {
+function getItemDisplay(item: ApiBook | ApiAgent | ApiUser): {
+  title: string;
+  subtitle: string;
+  cover: string;
+  id: string | number;
+} {
   if ("title" in item && "contributors" in item) {
     return {
       title: item.title,
@@ -140,7 +145,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     results.books.length + results.agents.length + results.users.length;
 
   if (totalResults === 0) {
-    if (currentArgs.query.trim().length === 0) {
+    if (currentArgs.query.trim().length === 0 && !hasActiveFilters(currentArgs)) {
       return null;
     }
     return (
@@ -152,8 +157,12 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     );
   }
 
-  if (category === "All") {
-    const groups: { key: string; label: string; items: (ApiBook | ApiAgent | ApiUser)[] }[] = [];
+  if (category === AGGREGATE_CATEGORY) {
+    const groups: {
+      key: string;
+      label: string;
+      items: (ApiBook | ApiAgent | ApiUser)[];
+    }[] = [];
     if (results.books.length > 0) {
       groups.push({ key: "Books", label: "Books", items: results.books });
     }
