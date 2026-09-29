@@ -9,7 +9,7 @@ import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { delay } from "@/lib/utils";
-import { registerSchema as formSchema } from "@/lib/auth-schema";
+import { registerSchema as formSchema } from "@/schemas";
 
 export default function RegisterForm() {
   const searchParams = useSearchParams();
