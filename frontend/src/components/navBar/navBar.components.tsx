@@ -119,16 +119,21 @@ export const NavBarDesktop = ({ session, isPending }: NavBarAuthProps) => {
       // ref={ref}
       data-variant="desktop"
       data-viewport="desktop"
-      className={cn(NAV_BAR_BASE_CLASS)}
+      className={cn(
+        NAV_BAR_BASE_CLASS,
+        "grid grid-cols-[minmax(0,var(--nav-side))_auto_minmax(0,var(--nav-side))] justify-normal",
+      )}
       // {...props}
     >
-      <div className="flex items-center">
+      <div className="flex min-w-0 items-center">
         <Logo />
       </div>
-      <div className="flex min-w-0 flex-1 items-center justify-center">
+      <div className="flex min-w-0 items-center justify-center">
         <BookSearch className="flex min-w-0 flex-1 items-center justify-center" />
       </div>
-      <NavAuthControl session={session} isPending={isPending} />
+      <div className="flex min-w-0 items-center justify-end">
+        <NavAuthControl session={session} isPending={isPending} />
+      </div>
     </nav>
   );
 };

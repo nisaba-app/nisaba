@@ -15,6 +15,8 @@
   --breakpoint-phone: 0rem;
   --breakpoint-tablet: 40rem;
   --breakpoint-desktop: 64rem;
+
+  --nav-side: 12rem;
 }
 
 /* --- System 2: High Alpine Lichen --- */
