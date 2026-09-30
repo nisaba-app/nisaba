@@ -1,7 +1,92 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import * as z from "zod";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  createComment,
+  createCommentSchema as formSchema,
+} from "@/schemas/comments";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import {
+  FieldGroup,
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
-export default function CreateCommentForm() {
-  return <Textarea />;
+export default function CreateCommentForm({
+  discussionId,
+  parentId,
+}: {
+  discussionId: string;
+  parentId: string;
+}) {
+  const [response, setResponse] = useState<string>("");
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      content: "",
+    },
+  });
+
+  async function onSubmit(formData: z.infer<typeof formSchema>) {
+    console.log("Submitting new discussion ", formData);
+    const { data, error } = await createComment(
+      discussionId,
+      parentId,
+      formData,
+    );
+    if (data) {
+      console.log(data);
+      setResponse(JSON.stringify(data));
+    } else if (error) {
+      console.log(error.message);
+      setResponse(JSON.stringify(error));
+    }
+  }
+
+  return (
+    <Card className="w-full sm:max-w-md">
+      <CardContent>
+        <form id="discussion" onSubmit={form.handleSubmit(onSubmit)}>
+          <FieldGroup>
+            <Controller
+              name="content"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="discussion-comment">Comment</FieldLabel>
+                  <Textarea
+                    {...field}
+                    id="discussion-comment"
+                    aria-invalid={fieldState.invalid}
+                    placeholder="Type your comment"
+                    autoComplete="off"
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          </FieldGroup>
+        </form>
+      </CardContent>
+      <CardFooter>
+        <Field orientation="horizontal">
+          <Button type="button" variant="outline" onClick={() => form.reset()}>
+            Clear
+          </Button>
+          <Button type="submit" form="discussion">
+            Publish
+          </Button>
+        </Field>
+        {response && <p>{response}</p>}
+      </CardFooter>
+    </Card>
+  );
 }

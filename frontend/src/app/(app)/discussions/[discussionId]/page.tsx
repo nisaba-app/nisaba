@@ -1,5 +1,6 @@
 import { fetchDiscussionById } from "@/lib/fetch";
 import Comment from "./comment";
+import CreateCommentForm from "./create-comment-form";
 
 export default async function DiscussionPage({
   params,
@@ -19,6 +20,8 @@ export default async function DiscussionPage({
         data.comments.map((c) => {
           if (c.status == "visible") return <Comment key={c.id} comment={c} />;
         })}
+
+      <CreateCommentForm discussionId={discussionId} parentId={"1"} />
     </>
   );
 }
