@@ -21,7 +21,11 @@ export default async function DiscussionPage({
           if (c.status == "visible") return <Comment key={c.id} comment={c} />;
         })}
 
-      <CreateCommentForm discussionId={discussionId} parentId={"1"} />
+      <p>Reply to original form:</p>
+      <CreateCommentForm
+        discussionId={discussionId}
+        parentId={data.comments[0].id}
+      />
     </>
   );
 }
