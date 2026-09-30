@@ -20,7 +20,7 @@ import {
 import { useClickOutside } from "@/lib/search/use-click-outside";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { fetchBooks, fetchAgents, fetchUsers } from "@/lib/fetch";
-import type { ApiBook, ApiAgent, ApiUser } from "@/lib/fetch";
+import type { Book, Agent, User } from "@/types";
 import type { SearchResults } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,7 @@ async function fetchCategorizedSearch(
   query: string,
   category: string,
   filters: FilterState,
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<SearchResults> {
   const buildParams = (entityCategory: string) =>
     buildRequestParams(category, entityCategory, query, filters);
@@ -58,7 +58,7 @@ async function fetchCategorizedSearch(
   if (category === "Books") {
     const res = await fetchBooks(buildParams("Books"), { signal });
     return {
-      books: res.success ? (res.data as ApiBook[]) : [],
+      books: res.success ? (res.data as Book[]) : [],
       agents: [],
       users: [],
     };
@@ -68,7 +68,7 @@ async function fetchCategorizedSearch(
     const res = await fetchAgents(buildParams("Authors"), { signal });
     return {
       books: [],
-      agents: res.success ? (res.data as ApiAgent[]) : [],
+      agents: res.success ? (res.data as Agent[]) : [],
       users: [],
     };
   }
@@ -78,7 +78,7 @@ async function fetchCategorizedSearch(
     return {
       books: [],
       agents: [],
-      users: res.success ? (res.data as ApiUser[]) : [],
+      users: res.success ? (res.data as User[]) : [],
     };
   }
 
@@ -90,9 +90,9 @@ async function fetchCategorizedSearch(
   ]);
 
   return {
-    books: booksRes.success ? (booksRes.data as ApiBook[]) : [],
-    agents: agentsRes.success ? (agentsRes.data as ApiAgent[]) : [],
-    users: usersRes.success ? (usersRes.data as ApiUser[]) : [],
+    books: booksRes.success ? (booksRes.data as Book[]) : [],
+    agents: agentsRes.success ? (agentsRes.data as Agent[]) : [],
+    users: usersRes.success ? (usersRes.data as User[]) : [],
   };
 }
 
@@ -133,12 +133,12 @@ export function BookSearch({
 
   const currentArgs = React.useMemo<SearchArgs>(
     () => ({ ...filters, query: trimmedQuery }),
-    [trimmedQuery, filters]
+    [trimmedQuery, filters],
   );
 
   const activeFilters = React.useMemo(
     () => hasActiveFilters(currentArgs),
-    [currentArgs]
+    [currentArgs],
   );
 
   const showList = isSearchableQuery(trimmedQuery) || activeFilters;
@@ -147,7 +147,8 @@ export function BookSearch({
   const filterKey = `${filters.domainValues.join(",")}|${filters.genreValues.join(",")}|${filters.topicValues.join(",")}|${filters.order}`;
   const requestKey = `${debouncedQuery}|${filters.category}|${filterKey}`;
   const settledIsCurrent = settled !== null && settled.key === requestKey;
-  const loading = (isSearchableQuery(debouncedQuery) || activeFilters) && !settledIsCurrent;
+  const loading =
+    (isSearchableQuery(debouncedQuery) || activeFilters) && !settledIsCurrent;
   const results = settledIsCurrent ? settled.data : EMPTY_RESULTS;
 
   const totalResults =
@@ -159,7 +160,7 @@ export function BookSearch({
     <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
       setFilters((prev) => ({ ...prev, [key]: value }));
     },
-    []
+    [],
   );
 
   const handleQueryChange = React.useCallback((q: string) => {
@@ -171,7 +172,7 @@ export function BookSearch({
     (nextCategory: string) => {
       updateFilter("category", nextCategory);
     },
-    [updateFilter]
+    [updateFilter],
   );
 
   const handleSubmit = React.useCallback(() => {
@@ -186,7 +187,7 @@ export function BookSearch({
         handleSubmit();
       }
     },
-    [handleSubmit]
+    [handleSubmit],
   );
 
   React.useEffect(() => {
@@ -199,7 +200,7 @@ export function BookSearch({
       debouncedQuery,
       filters.category,
       filters,
-      controller.signal
+      controller.signal,
     )
       .then((data) => {
         if (
@@ -239,8 +240,12 @@ export function BookSearch({
   const dropdownRef = React.useRef<HTMLDivElement>(null);
   const clickOutsideRefs = React.useMemo(
     () =>
-      [searchRef, dropdownRef, toggleButtonRef] as React.RefObject<HTMLElement | null>[],
-    [toggleButtonRef]
+      [
+        searchRef,
+        dropdownRef,
+        toggleButtonRef,
+      ] as React.RefObject<HTMLElement | null>[],
+    [toggleButtonRef],
   );
 
   useClickOutside(clickOutsideRefs, () => {
@@ -259,13 +264,13 @@ export function BookSearch({
         ref={searchRef}
         className={cn(
           "w-full",
-          fullWidth ? "relative" : "flex items-center justify-center"
+          fullWidth ? "relative" : "flex items-center justify-center",
         )}
       >
         <Command
           className={cn(
             "relative p-0 w-full h-fit gap-1 overflow-visible rounded-sm",
-            !fullWidth && "max-w-[800px]"
+            !fullWidth && "max-w-[800px]",
           )}
           // The API is the single source of truth for matching; cmdk's
           // client-side filter would re-score and hide server results.

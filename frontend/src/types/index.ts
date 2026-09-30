@@ -2,6 +2,7 @@ import { authClient } from "@/lib/auth-client";
 import { type Book as BasicBook } from "$/database/schema/books";
 import { type Comment } from "$/database/schema/comments";
 import { type Discussion } from "$/database/schema/discussions";
+import { type Agent } from "$/database/schema/agents";
 
 // Auth types
 export type Session = typeof authClient.$Infer.Session;
@@ -18,6 +19,9 @@ export type Book = BasicBook & {
   genre: string[];
   domain: string;
 };
+
+// Agent  types
+export { type Agent };
 
 // Discussion & Comment types
 export type DiscussionWithComments = Discussion & {
