@@ -80,7 +80,6 @@ app.use("/api/upload", uploadRoutes);
 
 // Comments nested under discussions; individual comments flat
 app.use("/api/discussions", discussionResourceRouter);
-app.use("/api/discussions/:discussionId/comments", discussionCommentRouter);
 app.use("/api/comments", commentResourceRouter);
 
 app.use("/api/conversations", chatRoutes);
