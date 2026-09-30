@@ -12,14 +12,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { authClient } from "@/lib/auth-client";
-import { initialsFrom, type AvatarUser } from "./avatar-initials";
-
-export type { AvatarUser };
+import { initialsFrom } from "./avatar-initials";
+import { User } from "@/types";
 
 const SQUARE_CORNERS = "rounded-xs";
 const SQUARE_CORNERS_ROOT = "rounded-xs after:rounded-xs";
 
-export default function UserAvatar({ user }: { user: AvatarUser }) {
+export default function UserAvatar({ user }: { user: User }) {
   const [isSigningOut, setIsSigningOut] = React.useState(false);
   const displayName = user.fullName?.trim() || user.name;
 
@@ -43,7 +42,13 @@ export default function UserAvatar({ user }: { user: AvatarUser }) {
             aria-label={`Open account menu for ${displayName}`}
           >
             <Avatar size="lg" className={SQUARE_CORNERS_ROOT}>
-              {user.image ? <AvatarImage src={user.image} alt="" className={SQUARE_CORNERS} /> : null}
+              {user.image ? (
+                <AvatarImage
+                  src={user.image}
+                  alt=""
+                  className={SQUARE_CORNERS}
+                />
+              ) : null}
               <AvatarFallback className={SQUARE_CORNERS}>
                 <span aria-hidden="true">{initialsFrom(user)}</span>
                 <span className="sr-only">{displayName}</span>

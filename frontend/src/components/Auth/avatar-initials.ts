@@ -1,11 +1,6 @@
-export type AvatarUser = {
-  name: string;
-  email: string;
-  image?: string | null;
-  fullName?: string | null;
-};
+import { User } from "@/types";
 
-export function initialsFrom(user: AvatarUser): string {
+export function initialsFrom(user: User): string {
   const source = user.fullName?.trim() || user.name?.trim() || user.email || "";
   const parts = source.split(/\s+/).filter(Boolean);
   const initials = parts
