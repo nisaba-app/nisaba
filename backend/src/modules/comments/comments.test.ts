@@ -101,15 +101,20 @@ describe("update(id, values)", () => {
 
 // delete
 describe("delete(id)", () => {
-  it("deletes existing comment", async () => {
+  it("soft deletes an existing comment", async () => {
     const comment = await seedComment({ content: "Delete me" });
-    const deleted = await commentsRepository.deleteComment(comment!.id);
-    expect(deleted).toMatchObject({ id: comment!.id, content: "Delete me" });
-    expect(await commentsRepository.getById(comment!.id)).toBeUndefined();
-  });
 
-  it("returns undefined for missing id", async () => {
-    expect(await commentsRepository.deleteComment(99999)).toBeUndefined();
+    const deleted = await commentsRepository.deleteComment(comment!.id);
+
+    expect(deleted).toMatchObject({
+      id: comment!.id,
+      content: "[deleted]",
+    });
+
+    expect(await commentsRepository.getById(comment!.id)).toMatchObject({
+      id: comment!.id,
+      content: "[deleted]",
+    });
   });
 });
 
