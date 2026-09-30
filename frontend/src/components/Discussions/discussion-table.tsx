@@ -1,4 +1,4 @@
-import { ApiMetaResponse, Discussion } from "@/lib/fetch/";
+import { Discussion } from "@/lib/fetch/";
 import {
   Table,
   TableHeader,
@@ -11,10 +11,9 @@ import Link from "next/link";
 
 type DiscussionTableProps = {
   discussions: Discussion[];
-  meta: ApiMetaResponse;
 };
 
-export default function DiscussionTable({ discussions, meta }: DiscussionTableProps) {
+export default function DiscussionTable({ discussions }: DiscussionTableProps) {
   return (
     <Table>
       <TableHeader>
@@ -35,7 +34,6 @@ export default function DiscussionTable({ discussions, meta }: DiscussionTablePr
           </TableRow>
         ))}
       </TableBody>
-      <TableCell></TableCell>
     </Table>
   );
 }
