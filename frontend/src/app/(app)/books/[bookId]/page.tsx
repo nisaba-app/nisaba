@@ -1,7 +1,6 @@
 import { fetchBook, fetchDiscussions } from "@/lib/fetch";
 import DiscussionTable from "@/components/Discussions/discussion-table";
-import "tailwindcss";
-import DiscussionForm from "@/app/(app)/discussions/page";
+import CreateDiscussionForm from "./create-discussion-form";
 
 export default async function BookPage({
   params,
@@ -10,34 +9,35 @@ export default async function BookPage({
   params: Promise<{ bookId: string }>;
   searchParams: Promise<URLSearchParams>;
 }) {
-  const book = await params;
+  const { bookId } = await params;
   const query = await searchParams;
-  const { data, error } = await fetchBook(book.bookId);
+  const { data, error } = await fetchBook(bookId);
   const {
     data: discussions,
     meta: metadisc,
     error: discerror,
-  } = await fetchDiscussions(book.bookId, query);
+  } = await fetchDiscussions(bookId, query);
 
   if (error) return <p>{error.message}</p>;
+  const [book] = data;
   return (
     <>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center">
-          <h1> {data[0].title} </h1>
+          <h1> {book.title} </h1>
         </div>
         <div className="flex gap-8">
-          {data[0].mdCoverImageUrl && (
+          {book.mdCoverImageUrl && (
             <img
-              src={data[0].mdCoverImageUrl}
-              alt={data[0].title}
+              src={book.mdCoverImageUrl}
+              alt={book.title}
               width="200"
               height="200"
             />
           )}
           <div className="flex flex-col gap-20">
             <ul>
-              {data[0].contributors.map((a, i) => (
+              {book.contributors.map((a, i) => (
                 <li key={i}>
                   {a.author}: {a.role}
                 </li>
@@ -45,15 +45,15 @@ export default async function BookPage({
             </ul>
             <div>
               {"Genres"}:{" "}
-              {data[0].genre.map((c, i) => (
+              {book.genre.map((c, i) => (
                 <span key={i}>
                   {c}
-                  {data[0].genre.length - 1 != i && ", "}
+                  {book.genre.length - 1 != i && ", "}
                 </span>
               ))}
             </div>
             <div>
-              {"Domain"}: {data[0].domain}
+              {"Domain"}: {book.domain}
             </div>
           </div>
         </div>
@@ -70,7 +70,7 @@ export default async function BookPage({
           {discerror || !metadisc ? (
             <p>{discerror?.message}</p>
           ) : (
-            <DiscussionForm bookId={book.bookId} />
+            <CreateDiscussionForm bookId={bookId} />
           )}
         </div>
       </div>

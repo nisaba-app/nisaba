@@ -2,14 +2,14 @@ let BASE_URL = "http://localhost:3001";
 if (typeof window == "undefined")
   BASE_URL = process.env.BACKEND_URL || "http://backend:3001";
 
-type ApiSuccessResponse<T> = {
+export type ApiSuccessResponse<T> = {
   success: true;
   data: T;
   error: null;
   meta: ApiMetaResponse | null;
 };
 
-type ApiMetaResponse = {
+export type ApiMetaResponse = {
   total: number;
   page: number;
   pageSize: number;
@@ -18,7 +18,7 @@ type ApiMetaResponse = {
   hasPrevPage: boolean;
 };
 
-type ApiErrorResponse = {
+export type ApiErrorResponse = {
   success: false;
   data: null;
   error: {

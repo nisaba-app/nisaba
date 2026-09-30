@@ -1,4 +1,3 @@
-import { Discussion } from "@/lib/fetch/";
 import {
   Table,
   TableHeader,
@@ -7,13 +6,16 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
+import { ApiMetaResponse } from "@/lib/fetch";
+import { Discussion } from "@/types";
 import Link from "next/link";
 
-type DiscussionTableProps = {
+export default function DiscussionTable({
+  discussions,
+}: {
   discussions: Discussion[];
-};
-
-export default function DiscussionTable({ discussions }: DiscussionTableProps) {
+  meta: ApiMetaResponse;
+}) {
   return (
     <Table>
       <TableHeader>
@@ -28,7 +30,7 @@ export default function DiscussionTable({ discussions }: DiscussionTableProps) {
           <TableRow key={d.id}>
             <TableCell>{d.id}</TableCell>
             <TableCell>
-              <Link href={`/discussion/${d.id}`}>{d.title}</Link>
+              <Link href={`/discussions/${d.id}`}>{d.title}</Link>
             </TableCell>
             <TableCell>{d.updatedAt?.toString()}</TableCell>
           </TableRow>
