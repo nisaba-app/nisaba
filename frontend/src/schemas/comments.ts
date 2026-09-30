@@ -14,5 +14,8 @@ export async function createComment(
   parentId: string | number,
   body: CreateComment,
 ) {
-  return await apiPostFetch(`discussions/${discussionId}/comments`, body);
+  return await apiPostFetch(`discussions/${discussionId}/comments`, {
+    parentId,
+    ...body,
+  });
 }

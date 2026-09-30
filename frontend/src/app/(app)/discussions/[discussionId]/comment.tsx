@@ -1,4 +1,5 @@
 import { Comment } from "@/lib/fetch";
+import CreateCommentForm from "./create-comment-form";
 
 export default function DiscussionComment({ comment }: { comment: Comment }) {
   return (
@@ -11,6 +12,10 @@ export default function DiscussionComment({ comment }: { comment: Comment }) {
       <p>parentId: {comment.parentId}</p>
       <p>status: {comment.status}</p>
       <p>userId: {comment.userId}</p>
+      <CreateCommentForm
+        discussionId={comment.discussionId}
+        parentId={comment.id}
+      />
     </>
   );
 }
