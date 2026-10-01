@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createDiscussion } from "@/lib/fetch";
 import { createDiscussionSchema as formSchema } from "@/schemas";
+import { useId } from "react";
 
 export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
   const form = useForm<z.infer<typeof formSchema>>({
@@ -40,6 +41,8 @@ export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
     if (error) console.log(error.message);
   }
 
+  const formId = useId();
+
   return (
     <Card className="w-full sm:max-w-md">
       <CardHeader>
@@ -47,17 +50,17 @@ export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
         <CardDescription>blah blah blah</CardDescription>
       </CardHeader>
       <CardContent>
-        <form id="discussion" onSubmit={form.handleSubmit(onSubmit)}>
+        <form id={formId} onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
             <Controller
               name="title"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="discussion-title">Title</FieldLabel>
+                  <FieldLabel htmlFor={`${formId}-title`}>Title</FieldLabel>
                   <Input
                     {...field}
-                    id="discussion-title"
+                    id={`${formId}-title`}
                     type="text"
                     aria-invalid={fieldState.invalid}
                     placeholder="Enter a title"
@@ -74,10 +77,10 @@ export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="discussion-comment">Comment</FieldLabel>
+                  <FieldLabel htmlFor={`${formId}-comment`}>Comment</FieldLabel>
                   <Textarea
                     {...field}
-                    id="discussion-comment"
+                    id={`${formId}-comment`}
                     aria-invalid={fieldState.invalid}
                     placeholder="Type your comment"
                     autoComplete="off"
@@ -96,7 +99,7 @@ export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
           <Button type="button" variant="outline" onClick={() => form.reset()}>
             Clear
           </Button>
-          <Button type="submit" form="discussion">
+          <Button type="submit" form={formId}>
             Publish
           </Button>
         </Field>

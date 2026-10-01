@@ -1,6 +1,6 @@
 import { fetchDiscussionById } from "@/lib/fetch";
-import Comment from "./comment";
 import CreateCommentForm from "./create-comment-form";
+import CommentList from "@/components/Comments/comments-list";
 
 export default async function DiscussionPage({
   params,
@@ -16,10 +16,9 @@ export default async function DiscussionPage({
     <>
       <p>discussionId: {discussionId}</p>
       <p>title: {data.title}</p>
-      {data.comments &&
-        data.comments.map((c) => {
-          if (c.status == "visible") return <Comment key={c.id} comment={c} />;
-        })}
+      {data.comments && (
+      <CommentList comments={data.comments} discussionId={discussionId} />
+        )}
 
       <p>Reply to original form:</p>
       <CreateCommentForm
