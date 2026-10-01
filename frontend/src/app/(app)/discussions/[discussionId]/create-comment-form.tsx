@@ -16,7 +16,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export default function CreateCommentForm({
   discussionId,
@@ -49,8 +49,7 @@ export default function CreateCommentForm({
     }
   }
 
-  // Aquí mejor usaremos el hook useId
-  const formId = `form-${discussionId}-${parentId}`;
+  const formId = useId();
 
   return (
     <Card className="w-full sm:max-w-md">

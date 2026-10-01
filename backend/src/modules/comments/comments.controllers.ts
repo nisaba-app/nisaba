@@ -15,7 +15,7 @@ async function getCommentsByParentIdQuery(req: Request, res: Response) {
   res.sendSuccess({ data: comments });
 }
 
-async function getCommentsByDiscussionId(req: Request, res: Response) {
+export async function getCommentsByDiscussionId(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const { pageSize, ...filters } = req.query;
   const { data, meta } = await searchComments({
