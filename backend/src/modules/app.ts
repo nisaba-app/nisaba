@@ -40,6 +40,7 @@ import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
 import chatRoutes from "./chat/chat.routes";
+import userRoutes from "./users/user.routes";
 import agentRoutes from "./agents/agents.routes";
 import usersRoutes from "./users/users.routes";
 import uploadRoutes from "./upload/upload.routes";
@@ -83,7 +84,7 @@ app.use("/api/discussions/:discussionId/comments", discussionCommentRouter);
 app.use("/api/comments", commentResourceRouter);
 
 app.use("/api/conversations", chatRoutes);
-
+app.use("/api/users", userRoutes);
 // Base Diagnostics
 app.get("/", (req: Request, res: Response) => {
   res.sendSuccess({ data: { message: "Hello world!" } });

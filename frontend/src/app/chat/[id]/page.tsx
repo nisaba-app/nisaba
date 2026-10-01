@@ -28,6 +28,7 @@ export default function ChatConversation() {
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const ws = useRef<WebSocket | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -42,16 +43,23 @@ export default function ChatConversation() {
     async function loadHistory() {
       setLoading(true);
       setError(null);
+      setErrorCode(null);
       try {
         const res = await apiFetch(`conversations/${conversationId}/messages`, {
           options: { credentials: "include" },
         });
         if (!cancelled) {
           if (res?.success) setMessages(res.data ?? []);
-          else setError(res?.error?.message ?? "No se pudo cargar el chat");
+          else {
+            setError(res?.error?.message ?? "No se pudo cargar el chat");
+            setErrorCode(res?.error?.code ?? "UNKNOWN");
+          }
         }
       } catch {
-        if (!cancelled) setError("No se pudo cargar el chat");
+        if (!cancelled) {
+          setError("No se pudo cargar el chat");
+          setErrorCode("UNKNOWN");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -66,6 +74,7 @@ export default function ChatConversation() {
   useEffect(() => {
     if (!conversationId) return;
 
+    if (!conversationId || loading || errorCode) return;
     const socket = new WebSocket(
       `ws://localhost:3001/ws/chat?conversationId=${conversationId}`,
     );
@@ -89,7 +98,7 @@ export default function ChatConversation() {
       socket.close();
       ws.current = null;
     };
-  }, [conversationId]);
+  }, [conversationId, loading, errorCode]);
 
   function displayName(m: ChatMessage): string {
     if (m.senderName) return m.senderName;
@@ -134,7 +143,12 @@ export default function ChatConversation() {
     }
   }
 
-  if (!conversationId) return <p>Conversación no encontrada</p>;
+  if (
+    (!loading && errorCode === "CONVERSATION_NOT_FOUND") ||
+    errorCode === "UNKNOWN" ||
+    errorCode === "FORBIDDEN"
+  )
+    return <p>Conversation not found</p>;
 
   return (
     <div className="mx-auto flex h-[calc(100vh-4rem)] w-full max-w-2xl flex-col gap-4 p-4">

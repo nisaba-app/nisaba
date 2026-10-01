@@ -54,3 +54,20 @@ async function getUsers(req: Request, res: Response) {
 export default {
   getUsers,
 };
+
+///////////////////////////////////////////////////////
+
+import { userRepository } from "./users.repository";
+import { type Request, type Response } from "express";
+
+async function getUser(req: Request, res: Response) {
+  const id = String(req.params.id);
+  const user = await userRepository.getById(id);
+
+  if (user) return res.sendSuccess({ data: user });
+  else return res.sendError({ code: "USER_NOT_FOUND" });
+}
+
+export default {
+  getUser,
+};

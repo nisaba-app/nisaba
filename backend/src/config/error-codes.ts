@@ -47,6 +47,10 @@ export const ERROR_CODES = {
     status: 404,
     message: "The requested agent was not found",
   },
+  USER_NOT_FOUND: {
+    status: 404,
+    message: "The requested user was not found",
+  },
   CONVERSATION_NOT_FOUND: {
     status: 404,
     message: "The requested conversation was not found",

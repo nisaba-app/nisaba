@@ -9,7 +9,9 @@ export async function isParticipant(
   if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   const me = req.session.user.id;
   const id = Number(req.params.id);
-  const ok = await conversationRepository.isParticipant(id, me);
-  if (!ok) return res.sendError({ code: "FORBIDDEN" });
+  const conv = await conversationRepository.getById(id);
+  if (!conv) return res.sendError({ code: "CONVERSATION_NOT_FOUND" });
+  if (conv.userId !== me && conv.partnerId !== me)
+    return res.sendError({ code: "FORBIDDEN" });
   return next();
 }
