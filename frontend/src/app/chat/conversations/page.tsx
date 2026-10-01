@@ -33,12 +33,9 @@ export default function ConversationsList() {
       {conversation.map((c) => {
         const otherName = c.userId === myId ? c.partnerName : c.userName;
         return (
-          <div>
+          <div key={c.id}>
             <Link href={`/chat/${c.id}`}>
-              <Card
-                key={c.id}
-                className="flex flex-row hover:bg-gray-200/20 justify-evenly"
-              >
+              <Card className="flex flex-row hover:bg-gray-200/20 justify-evenly">
                 <Avatar className="w-10 h-10">
                   <AvatarFallback>{c.id}</AvatarFallback>
                 </Avatar>
