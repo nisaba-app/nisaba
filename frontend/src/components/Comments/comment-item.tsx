@@ -10,10 +10,12 @@ export default function CommentItem({
   comment,
   discussionId,
   className,
+  deleted,
 }: {
   comment: Comment;
   discussionId: string;
   className: string;
+  deleted: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -21,13 +23,13 @@ export default function CommentItem({
     <div className={className}>
       <Card className="w-full sm:max-w-md">
         <CardContent>
-          <p>{comment.content}</p>
+          <p>{deleted ? "Deleted comment" :comment.content}</p>
         </CardContent>
-        <CardFooter>
+        {!deleted && (<CardFooter>
           <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)}>
             {open ? "Cancel" : "Reply"}
           </Button>
-        </CardFooter>
+        </CardFooter>)}        
       </Card>
       {open && (
         <CreateCommentForm discussionId={discussionId} parentId={comment.id} onSuccess={() => setOpen(false)}/>

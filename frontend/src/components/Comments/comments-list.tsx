@@ -10,34 +10,16 @@ type Props = {
   discussionId: string;
 };
 
-function computeDepths(comments: Comment[]) {
-  const byId = new Map(comments.map((c) => [c.id, c]));
-  const depths = new Map<string, number>();
-
-  function getDepth(c: Comment): number {
-    const catched = depths.get(c.id);
-    if (catched !== undefined) return catched;
-
-    const parent = c.parentId ? byId.get(c.parentId) : undefined;
-    const depth = parent ? getDepth(parent) +1 : 0;
-
-    depths.set(c.id, depth);
-    return depth;
-  }
-
-  comments.forEach(getDepth);
-  return depths;
-}
-
 export default function CommentList({ comments, discussionId }: Props) {
   const thread = flattenThread(comments)
     .filter(({ comment }) => comment.status === "visible");
   return (
     <>
-      {thread.map(({ comment, depth }) => (
+      {thread.map(({ comment, depth, deleted }) => (
         <CommentItem
           key={comment.id}
           comment={comment}
+          deleted={deleted}
           discussionId={discussionId}
           className={indent[Math.min(depth, max_depth)]}
         />
