@@ -1,0 +1,37 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import CreateCommentForm from "@/app/(app)/discussions/[discussionId]/create-comment-form";
+import type { Comment } from "@/types";
+
+export default function CommentItem({
+  comment,
+  discussionId,
+  className,
+}: {
+  comment: Comment;
+  discussionId: string;
+  className: string;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className={className}>
+      <Card className="w-full sm:max-w-md">
+        <CardContent>
+          <p>{comment.content}</p>
+        </CardContent>
+        <CardFooter>
+          <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)}>
+            {open ? "Cancel" : "Reply"}
+          </Button>
+        </CardFooter>
+      </Card>
+      {open && (
+        <CreateCommentForm discussionId={discussionId} parentId={comment.id} onSuccess={() => setOpen(false)}/>
+      )}
+    </div>
+  );
+}

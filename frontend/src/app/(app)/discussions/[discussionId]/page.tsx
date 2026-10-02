@@ -23,7 +23,7 @@ export default async function DiscussionPage({
       <p>Reply to original form:</p>
       <CreateCommentForm
         discussionId={discussionId}
-        parentId={data.comments[0].id}
+        parentId={null}
       />
     </>
   );
