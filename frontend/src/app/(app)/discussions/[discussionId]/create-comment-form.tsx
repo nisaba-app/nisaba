@@ -17,22 +17,26 @@ import {
 } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function CreateCommentForm({
   discussionId,
-  parentId,
+  parentId = null,
+  onSuccess,
 }: {
   discussionId: string;
-  parentId: string;
+  parentId?: string | null;
+  onSuccess?: () => void;
 }) {
   const [response, setResponse] = useState<string>("");
+  const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       content: "",
     },
   });
-
+  
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     console.log("Submitting new discussion ", formData);
     const { data, error } = await createComment(
@@ -41,8 +45,9 @@ export default function CreateCommentForm({
       formData,
     );
     if (data) {
-      console.log(data);
-      setResponse(JSON.stringify(data));
+      form.reset();
+      router.refresh();
+      onSuccess?.();
     } else if (error) {
       console.log(error.message);
       setResponse(JSON.stringify(error));
