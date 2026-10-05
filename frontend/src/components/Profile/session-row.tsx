@@ -1,0 +1,48 @@
+"use client";
+
+import SignOutButton from "@/components/Auth/button-sign-out";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { TableRow, TableCell } from "@/components/ui/table";
+import { authClient } from "@/lib/auth-client";
+import { Session } from "@/types";
+import { userAgentFromString } from "next/server";
+
+function parseUserAgent(userAgent: string | null | undefined): string {
+  if (!userAgent) return "Unknown";
+  const ua = userAgentFromString(userAgent);
+  if (!ua) return "Unknown";
+  if (ua.isBot) return "Bot";
+  return `${ua?.browser?.name || "Unknown browser"} (${ua?.os?.name || "Unknown OS"})`;
+}
+
+async function handleTerminateSession(token: string) {
+  await authClient.revokeSession({ token });
+}
+
+export default function SessionRow({
+  session,
+  current = false,
+}: {
+  session: Session["session"];
+  current: boolean;
+}) {
+  return (
+    <TableRow>
+      <TableCell>
+        <span>{parseUserAgent(session.userAgent)}</span>{" "}
+        {current && <Badge>current</Badge>}
+      </TableCell>
+      <TableCell>{session.createdAt.toDateString()}</TableCell>
+      <TableCell>
+        {current ? (
+          <SignOutButton />
+        ) : (
+          <Button onClick={() => handleTerminateSession(session.token)}>
+            terminate
+          </Button>
+        )}
+      </TableCell>
+    </TableRow>
+  );
+}

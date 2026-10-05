@@ -134,4 +134,7 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  * {
+    outline: dashed 1px rgba(255, 0, 0, 0);
+  }
 }

@@ -29,3 +29,11 @@ export async function getServerSession(headers: ReadonlyHeaders) {
     },
   });
 }
+
+export async function listServerSessions(headers: ReadonlyHeaders) {
+  return await authClientServer.listSessions({
+    fetchOptions: {
+      headers,
+    },
+  });
+}

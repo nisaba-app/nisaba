@@ -7,7 +7,27 @@ const authSchema = z.object({
   password: z.string().trim().min(3).max(255),
 });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: authSchema.shape.password,
+    newPassword: authSchema.shape.password,
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    error: "Passwords are the same",
+    path: ["newPassword"],
+  });
+
+export const changeEmailSchema = z.object({ newEmail: authSchema.shape.email });
+
 export const registerSchema = authSchema;
+
 export const loginSchema = authSchema.pick({ email: true, password: true });
+
 export const forgotPasswordSchema = authSchema.pick({ email: true });
+
 export const resetPasswordSchema = authSchema.pick({ password: true });
+
+export const editProfileSchema = authSchema.pick({
+  fullName: true,
+  name: true,
+});
