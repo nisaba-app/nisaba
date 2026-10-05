@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Button } from "../ui/button";
 import { authClient } from "@/lib/auth-client";
-import AuthPopover from "../Auth/AuthPopover";
+import AuthPopover from "../Auth/auth-popover";
+import SignOutButton from "../Auth/button-sign-out";
 
 export default function NavBar() {
   const router = useRouter();
@@ -14,20 +14,10 @@ export default function NavBar() {
     refetch, //refetch the session
   } = authClient.useSession();
 
-  async function handleSignOut() {
-    await authClient.signOut({
-      fetchOptions: {
-        onSuccess() {
-          router.push("/");
-        },
-      },
-    });
-  }
-
   return (
     <nav className="wfull flex gap-2 justify-end">
       {!session && <AuthPopover />}
-      {session && <Button onClick={handleSignOut}>Sign out</Button>}
+      {session && <SignOutButton />}
     </nav>
   );
 }

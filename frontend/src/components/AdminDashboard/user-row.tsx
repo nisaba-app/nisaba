@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/item";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Check, X } from "lucide-react";
-import AdminUserActions from "./actions";
+import AdminActions from "./admin-actions";
 import {
   Tooltip,
   TooltipContent,
@@ -67,11 +67,7 @@ export default function UserRow({ user }: { user: User }) {
       </TableCell>
       <TableCell>{user.createdAt.toDateString()}</TableCell>
       <TableCell>
-        <AdminUserActions
-          id={user.id}
-          email={user.email}
-          banned={user.banned}
-        />
+        <AdminActions id={user.id} email={user.email} banned={user.banned} />
       </TableCell>
     </TableRow>
   );

@@ -13,12 +13,12 @@ import { authClient } from "@/lib/auth-client";
 import { UserX, UserCheck, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import BanUserDialog from "./ban-user-dialog";
-import DeleteUserDialog from "./delete-user-dialog";
+import BanUserDialog from "./dialog-ban-user";
+import DeleteUserDialog from "./dialog-delete-user";
 import { toast } from "@/components/ui/toast";
 import { User } from "@/types";
 
-export default function AdminUserActions({
+export default function AdminActions({
   id,
   email,
   banned,
