@@ -5,7 +5,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import UserRow from "./UserRow";
+import UserRow from "./user-row";
 import { User } from "@/types";
 
 export default async function UsersTable({ users }: { users: User[] }) {

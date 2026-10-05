@@ -1,8 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm, useWatch } from "react-hook-form";
-import { useSearchParams } from "next/navigation";
+import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,9 +14,9 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema as formSchema } from "@/schemas";
 import { delay } from "@/lib/utils";
+import InputPassword from "./input-password";
 
 export default function LoginForm() {
-  const searchParams = useSearchParams();
   const {
     formState: { isSubmitting, errors },
     ...form
@@ -42,8 +41,6 @@ export default function LoginForm() {
     }
   }
 
-  const email = useWatch({ control: form.control, name: "email" });
-
   return (
     <form id="login" onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup>
@@ -52,7 +49,6 @@ export default function LoginForm() {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              {/* <FieldLabel htmlFor="login-email">Email address</FieldLabel> */}
               <Input
                 {...field}
                 id="login-email"
@@ -70,11 +66,9 @@ export default function LoginForm() {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              {/* <FieldLabel htmlFor="login-password">Password</FieldLabel> */}
-              <Input
+              <InputPassword
                 {...field}
                 id="login-password"
-                type="password"
                 aria-invalid={fieldState.invalid}
                 placeholder="Password"
                 autoComplete="off"

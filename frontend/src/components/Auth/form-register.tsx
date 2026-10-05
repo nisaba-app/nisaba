@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { useSearchParams } from "next/navigation";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
@@ -10,9 +9,9 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { delay } from "@/lib/utils";
 import { registerSchema as formSchema } from "@/schemas";
+import InputPassword from "./input-password";
 
 export default function RegisterForm() {
-  const searchParams = useSearchParams();
   const {
     formState: { isSubmitting, errors, isSubmitSuccessful },
     ...form
@@ -23,7 +22,6 @@ export default function RegisterForm() {
       name: "",
       email: "",
       password: "",
-      //passwordConfirm: "",
     },
   });
 
@@ -57,7 +55,6 @@ export default function RegisterForm() {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              {/* <FieldLabel htmlFor="register-full_name">Full name</FieldLabel> */}
               <Input
                 {...field}
                 id="register-full_name"
@@ -75,7 +72,6 @@ export default function RegisterForm() {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              {/* <FieldLabel htmlFor="register-name">Username</FieldLabel> */}
               <Input
                 {...field}
                 id="register-name"
@@ -92,7 +88,6 @@ export default function RegisterForm() {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              {/* <FieldLabel htmlFor="register-email">Email</FieldLabel> */}
               <Input
                 {...field}
                 id="register-email"
@@ -110,11 +105,9 @@ export default function RegisterForm() {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              {/* <FieldLabel htmlFor="register-password">Password</FieldLabel> */}
-              <Input
+              <InputPassword
                 {...field}
                 id="register-password"
-                type="password"
                 aria-invalid={fieldState.invalid}
                 placeholder="Password"
                 autoComplete="new-password"
@@ -123,28 +116,6 @@ export default function RegisterForm() {
             </Field>
           )}
         />
-        {/*             <Controller
-              name="passwordConfirm"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="register-password-confirm">
-                    Password
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="register-password-confirm"
-                    type="password"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="Repeat your password"
-                    autoComplete="new-password"
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            /> */}
         {errors?.root?.serverError.message && (
           <FieldError errors={[{ message: errors.root.serverError.message }]} />
         )}

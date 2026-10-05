@@ -1,6 +1,6 @@
 import { authClientServer, getServerSession } from "@/lib/auth-client";
 import { redirect } from "next/navigation";
-import UsersTable from "./users/UsersTable";
+import UsersTable from "@/components/AdminDashboard/users-table";
 import { headers } from "next/headers";
 import {
   Card,
@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import CreateUsers from "./users/create-users";
+import CreateUsers from "@/components/AdminDashboard/create-users";
 import Pagination from "@/components/Pagination/Pagination";
 import { User } from "@/types";
 

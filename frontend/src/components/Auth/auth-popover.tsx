@@ -7,10 +7,10 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import LoginForm from "./LoginForm";
+import LoginForm from "./form-login";
 import { useState } from "react";
-import RegisterForm from "./RegisterForm";
-import ForgotPasswordForm from "./ForgotPassword";
+import RegisterForm from "./form-register";
+import ForgotPasswordForm from "./form-forgot-password";
 
 export default function AuthPopover() {
   const [form, setForm] = useState<"login" | "register" | "forgot-password">(
