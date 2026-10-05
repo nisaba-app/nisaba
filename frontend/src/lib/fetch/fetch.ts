@@ -30,7 +30,7 @@ type ApiErrorResponse = {
   meta: null;
 };
 
-export async function apiFetch<T = void>(
+export async function apiFetch<T = unknown>(
   endpoint: string,
   {
     query,
