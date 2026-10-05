@@ -84,6 +84,13 @@ export const CommentEntity: EntityDefinition<Comment> = {
   queryKey: "comments",
   idColumn: comments.id,
   fields: commentsSearchFields,
+  hydrations: [
+    {
+      path: ["user"],
+      columns: ["name"],
+      as: "username",
+    },
+  ]
 };
 
 export async function searchComments(params: SearchParams) {

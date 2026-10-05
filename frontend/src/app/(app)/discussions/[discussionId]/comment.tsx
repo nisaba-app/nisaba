@@ -1,4 +1,4 @@
-import { Comment } from "@/lib/fetch";
+import { Comment } from "@/types/";
 import CreateCommentForm from "./create-comment-form";
 
 export default function DiscussionComment({ comment }: { comment: Comment }) {

@@ -5,7 +5,7 @@ import {
   text,
   primaryKey,
 } from "drizzle-orm/pg-core";
-import { books } from "./books.ts";
+import { books } from "./books";
 
 export const formats = pgTable(
   "formats",

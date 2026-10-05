@@ -6,7 +6,7 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 import { sql, type InferSelectModel } from "drizzle-orm";
-import { users } from "./users.ts";
+import { users } from "./users";
 
 export const agents = pgTable("agents", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),

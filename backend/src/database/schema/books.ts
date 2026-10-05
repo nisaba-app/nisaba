@@ -8,7 +8,7 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 import { sql, type InferSelectModel } from "drizzle-orm";
-import { domains } from "./domains.ts";
+import { domains } from "./domains";
 
 export const books = pgTable(
   "books",

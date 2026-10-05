@@ -65,7 +65,7 @@ export async function createComment(
   body: CreateComment,
 ) {
   return await apiPostFetch(`discussions/${discussionId}/comments`, {
-    parentId,
+    ...(parentId != null && {parentId}),
     ...body,
   });
 }

@@ -5,8 +5,8 @@ import {
   timestamp,
   text,
 } from "drizzle-orm/pg-core";
-import { books } from "./books.ts";
-import { users } from "./users.ts";
+import { books } from "./books";
+import { users } from "./users";
 import { sql, type InferSelectModel } from "drizzle-orm";
 
 export const discussions = pgTable("discussions", {

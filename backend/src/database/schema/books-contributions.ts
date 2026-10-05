@@ -1,8 +1,8 @@
 import { primaryKey } from "drizzle-orm/pg-core";
 import { integer, pgTable, varchar } from "drizzle-orm/pg-core";
 import type { InferSelectModel } from "drizzle-orm";
-import { agents } from "./agents.ts";
-import { books } from "./books.ts";
+import { agents } from "./agents";
+import { books } from "./books";
 
 export const booksContributions = pgTable(
   "books_contributions",

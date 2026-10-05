@@ -1,6 +1,6 @@
 import { primaryKey } from "drizzle-orm/pg-core";
-import { books } from "./books.ts";
-import { topics } from "./topics.ts";
+import { books } from "./books";
+import { topics } from "./topics";
 import { pgTable, integer } from "drizzle-orm/pg-core";
 
 export const booksTopics = pgTable(

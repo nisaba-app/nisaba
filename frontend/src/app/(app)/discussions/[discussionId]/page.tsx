@@ -11,20 +11,20 @@ export default async function DiscussionPage({
   const { data, error } = await fetchDiscussionById(discussionId);
 
   if (error) return <p>Error: {error.message}</p>;
+  console.log(data.comments[0])
 
   return (
     <>
-      <p>discussionId: {discussionId}</p>
-      <p>title: {data.title}</p>
-      {data.comments && (
-      <CommentList comments={data.comments} discussionId={discussionId} />
-        )}
-
       <p>Reply to original form:</p>
       <CreateCommentForm
         discussionId={discussionId}
         parentId={null}
       />
+      <p>title: {data.title}</p>
+      {data.comments && (
+      <CommentList comments={data.comments} discussionId={discussionId}/>
+        )}
+
     </>
   );
 }

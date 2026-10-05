@@ -1,6 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 import { type Book as BasicBook } from "$/database/schema/books";
-import { type Comment } from "$/database/schema/comments";
+import { type Comment as CommentRow } from "$/database/schema/comments";
 import { type Discussion } from "$/database/schema/discussions";
 import { type Agent } from "$/database/schema/agents";
 
@@ -20,6 +20,12 @@ export type Book = BasicBook & {
   domain: string;
 };
 
+export type Comment = Omit<CommentRow, "createdAt" | "updatedAt"> & {
+  createdAt: string;
+  updatedAt: string | null;
+  username: string | null;
+};
+
 // Agent  types
 export { type Agent };
 
@@ -28,5 +34,5 @@ export type DiscussionWithComments = Discussion & {
   comments: Comment[];
 };
 
-export { type Discussion, type Comment };
+export { type Discussion };
 export { type CreateDiscussion } from "../schemas";

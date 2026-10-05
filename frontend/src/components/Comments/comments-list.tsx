@@ -1,6 +1,6 @@
 import { Comment } from "@/types";
 import CommentItem from "./comment-item";
-import { flattenThread } from "@/schemas/comments";
+import { flattenThread, keepVisibleThread } from "@/schemas/comments";
 
 const indent = ["ml-0", "ml-20", "ml-40", "ml-80"];
 const max_depth = indent.length - 1;
@@ -11,8 +11,7 @@ type Props = {
 };
 
 export default function CommentList({ comments, discussionId }: Props) {
-  const thread = flattenThread(comments)
-    .filter(({ comment }) => comment.status === "visible");
+  const thread = keepVisibleThread(flattenThread(comments))
   return (
     <>
       {thread.map(({ comment, depth, deleted }) => (
