@@ -1,13 +1,16 @@
 import type { Request, Response } from "express";
 import { discussionsRepository } from "./discussions.repository";
-import { commentsRepository } from "../comments/comments.repository";
+import { searchComments } from "@/database/queries/comment.queries";
 import { searchDiscussions } from "@/database/queries/discussion.queries";
 
 async function getDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const discussion = await discussionsRepository.getById(discussionId);
   if (discussion) {
-    const comments = await commentsRepository.getByDiscussionId(discussion.id);
+    const { data: comments } = await searchComments({
+    filters: { discussionId },
+    pagination: { skipCount: true, pageSize: 100 },
+  });
     res.sendSuccess({ data: { ...discussion, comments } });
   } else {
     res.sendError({ code: "DISCUSSION_NOT_FOUND" });

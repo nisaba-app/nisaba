@@ -5,8 +5,8 @@ import {
   text,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
-import { users } from "./users.ts";
-import { discussions } from "./discussions.ts";
+import { users } from "./users";
+import { discussions } from "./discussions";
 import { sql, type InferSelectModel } from "drizzle-orm";
 
 export const comments = pgTable("comments", {
