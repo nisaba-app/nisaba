@@ -40,6 +40,7 @@ import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
 import agentRoutes from "./agents/agents.routes";
+import uploadRoutes from "./upload/upload.routes";
 import {
   nestedRouter as discussionCommentRouter,
   resourceRouter as commentResourceRouter,
@@ -65,11 +66,13 @@ app.get(
 // Catch-alls & Parsers
 app.use("/", logger);
 app.all("/api/auth/*splat", toNodeHandler(auth));
+app.use(express.static("public"));
 app.use(express.json({ limit: "200mb" }));
 
 // Feature-First API Routes
 app.use("/api/books", bookRoutes);
 app.use("/api/agents", agentRoutes);
+app.use("/api/upload", uploadRoutes);
 
 // Comments nested under discussions; individual comments flat
 app.use("/api/discussions", discussionResourceRouter);

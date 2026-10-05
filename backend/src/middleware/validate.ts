@@ -45,3 +45,11 @@ export function validateParams<T>(schema: ZodType<T>) {
     next();
   };
 }
+
+// Validate the existence of `req.file` populated by Multer
+export function validateFile(req: Request, res: Response, next: NextFunction) {
+  if (!req.file) {
+    return res.sendError({ code: "MISSING_FILE" });
+  }
+  next();
+}

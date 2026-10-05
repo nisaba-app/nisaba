@@ -28,7 +28,7 @@ export type SendErrorParams = {
 // Extend Express `response` object with `sendError` method
 response.sendError = function (
   this: Response<ApiErrorResponse>,
-  { code = "INTERNAL_ERROR", details = null }: SendErrorParams,
+  { code = "INTERNAL_ERROR", details = null }: SendErrorParams = {},
 ) {
   return this.status(ERROR_CODES[code].status).json({
     success: false,
