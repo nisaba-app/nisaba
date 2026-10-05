@@ -23,6 +23,10 @@ export const ERROR_CODES = {
     status: 400,
     message: "Invalid route parameters",
   },
+  MISSING_FILE: {
+    status: 400,
+    message: "Empty or missing file",
+  },
   AUTHENTICATION_REQUIRED: {
     status: 401,
     message: "Authentication credentials are required",

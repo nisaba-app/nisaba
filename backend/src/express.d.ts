@@ -7,6 +7,6 @@ declare module "express-serve-static-core" {
   }
   interface Response {
     sendSuccess({ data, meta, status }: SendSuccessParams): this;
-    sendError({ code, details }: SendErrorParams): this;
+    sendError({ code, details }?: SendErrorParams): this;
   }
 }
