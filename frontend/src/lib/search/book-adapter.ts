@@ -1,5 +1,5 @@
-import type { Book } from "@/lib/books";
-import type { ApiAgent, ApiBook } from "@/lib/fetch";
+import type { Book as DisplayBook } from "@/lib/books";
+import type { Agent, Book } from "@/types";
 
 export interface ApiBookCoverSource {
   smCoverImageUrl?: string;
@@ -28,7 +28,7 @@ export function getBookCoverUrl(
  * A missing cover becomes "" so the view renders a placeholder,
  * never `<img src=undefined>`.
  */
-export function mapApiBookToBook(apiBook: ApiBook): Book {
+export function mapApiBookToBook(apiBook: Book): DisplayBook {
   return {
     id: apiBook.id,
     kind: "book",
@@ -44,7 +44,7 @@ export function mapApiBookToBook(apiBook: ApiBook): Book {
  * `BookItem`/`CommandItem` gets a real filterable `value`.
  * Agents carry no cover, so cover is "" (placeholder, never undefined).
  */
-export function mapApiAgentToBook(agent: ApiAgent): Book {
+export function mapApiAgentToBook(agent: Agent): DisplayBook {
   return {
     id: agent.id,
     kind: "agent",

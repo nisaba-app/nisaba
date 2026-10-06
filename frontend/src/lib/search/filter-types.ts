@@ -1,4 +1,4 @@
-import type { ApiBook, ApiAgent, ApiUser } from "@/lib/fetch";
+import type { Agent, Book, User } from "@/types";
 import type { SearchArgs } from "./search-args";
 
 export interface FilterFieldGroup {
@@ -20,9 +20,9 @@ export interface FilterPanelState {
 }
 
 export interface SearchResults {
-  books: ApiBook[];
-  agents: ApiAgent[];
-  users: ApiUser[];
+  books: Book[];
+  agents: Agent[];
+  users: User[];
 }
 
 export interface ResultStatus {

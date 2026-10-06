@@ -7,35 +7,37 @@ import {
   CommandItem,
 } from "../../components/ui/command";
 import { GroupToggle } from "./group-toggle";
+import { getBookCoverUrl } from "./book-adapter";
 import { AGGREGATE_CATEGORY } from "./request-params";
 import { hasActiveFilters } from "./search-args";
-import type { ApiBook, ApiAgent, ApiUser } from "@/lib/fetch";
+import type { Agent, Book, User } from "@/types";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 
 const RESULT_LIST_CLASS =
   "min-h-12 max-h-100 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm scroll-pt-8 scroll-pb-1";
 
-function isAgent(item: ApiBook | ApiAgent | ApiUser): item is ApiAgent {
+function isAgent(item: Book | Agent | User): item is Agent {
   return "aliases" in item;
 }
 
-function getItemDisplay(item: ApiBook | ApiAgent | ApiUser): {
+interface ItemDisplay {
   title: string;
   subtitle: string;
   cover: string;
+  kind: "book" | "person";
   id: string | number;
-} {
+}
+
+function getItemDisplay(item: Book | Agent | User): ItemDisplay {
   if ("title" in item && "contributors" in item) {
     return {
       title: item.title,
       subtitle: item.contributors?.[0]?.author ?? "",
-      cover:
-        item.smCoverImageUrl ??
-        item.mdCoverImageUrl ??
-        item.lgCoverImageUrl ??
-        "",
+      cover: getBookCoverUrl(item) ?? "",
+      kind: "book",
       id: item.id,
     };
   }
@@ -43,17 +45,54 @@ function getItemDisplay(item: ApiBook | ApiAgent | ApiUser): {
     return {
       title: item.name,
       subtitle: item.aliases?.[0] ?? "",
-      cover: "",
+      cover: item.image ?? "",
+      kind: "person",
       id: item.id,
     };
   }
-  const userItem = item as ApiUser;
+  const userItem = item as User;
   return {
     title: userItem.fullName || userItem.name,
     subtitle: userItem.role ?? "",
     cover: userItem.image ?? "",
+    kind: "person",
     id: userItem.id,
   };
+}
+
+const THUMBNAIL_CLASS = {
+  book: "aspect-[1/1.6] h-[83px] w-auto",
+  person: "h-[52px] w-[52px]",
+} as const;
+
+function initialOf(title: string): string {
+  return title.trim().charAt(0).toUpperCase() || "?";
+}
+
+function ItemThumbnail({ info }: { info: ItemDisplay }) {
+  const box = THUMBNAIL_CLASS[info.kind];
+  if (!info.cover) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          box,
+          "flex shrink-0 items-center justify-center rounded bg-muted text-xs font-semibold text-muted-foreground",
+        )}
+      >
+        {initialOf(info.title)}
+      </span>
+    );
+  }
+  return (
+    <Image
+      src={info.cover}
+      alt={info.title}
+      className={cn(box, "shrink-0 rounded object-cover")}
+      width={52}
+      height={info.kind === "book" ? 83 : 52}
+    />
+  );
 }
 
 function SearchItem({
@@ -61,7 +100,7 @@ function SearchItem({
   onSelect,
   args,
 }: {
-  item: ApiBook | ApiAgent | ApiUser;
+  item: Book | Agent | User;
   onSelect: (args: SearchArgs) => void;
   args: SearchArgs;
   key?: string | number;
@@ -72,29 +111,7 @@ function SearchItem({
       value={`${info.title} — ${info.subtitle}`}
       onSelect={() => onSelect({ ...args, query: info.title })}
     >
-      {info.cover ? (
-        <Image
-          src={info.cover}
-          alt={info.title}
-          className={
-            "title" in item && "contributors" in item
-              ? "aspect-[1/1.6] h-[83px] w-auto rounded object-cover shrink-0"
-              : "aspect-square h-[52px] w-[52px] rounded object-cover shrink-0"
-          }
-          width={"title" in item && "contributors" in item ? 52 : 52}
-          height={"title" in item && "contributors" in item ? 83 : 52}
-        />
-      ) : (
-        <div
-          role="img"
-          aria-label={info.title}
-          className={
-            "title" in item && "contributors" in item
-              ? "aspect-[1/1.6] h-[83px] w-auto rounded shrink-0 bg-muted"
-              : "aspect-square h-[52px] w-[52px] rounded shrink-0 bg-muted"
-          }
-        />
-      )}
+      <ItemThumbnail info={info} />
       <div className="flex flex-col min-w-0">
         <span className="text-sm font-medium truncate">{info.title}</span>
         <span className="text-xs text-muted-foreground truncate">
@@ -152,7 +169,10 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     results.books.length + results.agents.length + results.users.length;
 
   if (totalResults === 0) {
-    if (currentArgs.query.trim().length === 0 && !hasActiveFilters(currentArgs)) {
+    if (
+      currentArgs.query.trim().length === 0 &&
+      !hasActiveFilters(currentArgs)
+    ) {
       return null;
     }
     return (
@@ -168,7 +188,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     const groups: {
       key: string;
       label: string;
-      items: (ApiBook | ApiAgent | ApiUser)[];
+      items: (Book | Agent | User)[];
     }[] = [];
     if (results.books.length > 0) {
       groups.push({ key: "Books", label: "Books", items: results.books });
@@ -210,7 +230,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
   }
 
   const groupKey = category;
-  const groupItems: (ApiBook | ApiAgent | ApiUser)[] =
+  const groupItems: (Book | Agent | User)[] =
     category === "Books"
       ? results.books
       : category === "Authors"

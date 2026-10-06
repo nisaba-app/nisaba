@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
         hostname: "gutenberg.pglaf.org",
         pathname: "/cache/epub/**",
       },
+      {
+        // Wikipedia thumbnails resolved by the parser with --wiki-images.
+        protocol: "https",
+        hostname: "thumb.wikimedia.org",
+        pathname: "/wikipedia/commons/**",
+      },
     ],
   },
 };
