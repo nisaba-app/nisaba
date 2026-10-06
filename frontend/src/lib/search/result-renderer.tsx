@@ -85,7 +85,7 @@ function ItemThumbnail({ info }: { info: ItemDisplay }) {
     );
   }
   return (
-    <Image
+    <img
       src={info.cover}
       alt={info.title}
       className={cn(box, "shrink-0 rounded object-cover")}
