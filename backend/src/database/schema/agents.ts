@@ -12,6 +12,7 @@ export const agents = pgTable("agents", {
   id: integer().primaryKey().generatedByDefaultAsIdentity(),
   name: varchar({ length: 255 }).notNull(),
   aliases: text().array(),
+  image: text("image"),
   bio: text(),
   externalUrls: text("external_urls").array(),
   userId: text("user_id")

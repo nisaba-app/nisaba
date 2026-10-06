@@ -16,10 +16,8 @@
 //     keep the data flow simple.
 // -----------------------------------------------------------------------------
 
-import { and, eq, isNull, type SQL, type InferInsertModel } from "drizzle-orm";
-import pLimit from "p-limit";
+import { and, eq, isNull} from "drizzle-orm";
 import { db } from "@/database/db";
-import type { PgTable, PgTransaction, AnyPgColumn } from "drizzle-orm/pg-core";
 import {
   books,
   agents,
@@ -35,10 +33,9 @@ import {
 import type {
   Book,
   BookAgent,
-  BookFormat,
-  BookTopic,
   UpsertResult,
 } from "../dto/books.types";
+import { mapAgentToRow } from "./agent-mapper";
 
 function validateBook(book: Book): string | null {
   if (!book.title?.trim()) return "title is required";
@@ -67,26 +64,13 @@ async function getOrCreateAgent(tx: any, agent: BookAgent): Promise<number> {
   if (row) {
     await tx
       .update(agents)
-      .set({
-        name: agent.name,
-        aliases: agent.aliases ?? [],
-        externalUrls: agent.external_urls ?? [],
-        birthDate: agent.birth_date,
-        deathDate: agent.death_date,
-      })
+      .set(mapAgentToRow(agent, row))
       .where(eq(agents.id, row.id));
     return row.id;
   }
   const [created] = await tx
     .insert(agents)
-    .values({
-      name: agent.name,
-      aliases: agent.aliases ?? [],
-      externalUrls: agent.external_urls ?? [],
-      birthDate: agent.birth_date,
-      deathDate: agent.death_date,
-      pgId: agent.pg_id,
-    })
+    .values({ ...mapAgentToRow(agent), pgId: agent.pg_id })
     .returning();
   return created!.id;
 }

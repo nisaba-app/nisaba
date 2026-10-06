@@ -12,6 +12,7 @@ export interface BookAgent {
   birth_date?: number;
   death_date?: number;
   external_urls?: string[];
+  image?: string;
 }
 
 export interface BookFormat {
