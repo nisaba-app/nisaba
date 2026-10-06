@@ -109,6 +109,7 @@ CLEAN_COMPOSE := $(DEV_COMPOSE) --profile seed
 .PHONY: clean fclean
 clean:
 	$(CLEAN_COMPOSE) down -v 2>/dev/null || true
+	$(PROD_COMPOSE) --profile seed down -v 2>/dev/null || true
 	rm -rf $(DEV_ARTIFACTS)
 
 fclean:
