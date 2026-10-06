@@ -17,34 +17,50 @@ export function formatDate(iso: string) {
 export default function CommentItem({
   comment,
   discussionId,
-  className,
-  deleted,
+  replyCount,
+  collapsed,
+  onToggle,
 }: {
   comment: Comment;
   discussionId: string;
-  className: string;
-  deleted: boolean;
+  replyCount: number;
+  collapsed: boolean;
+  onToggle: () => void;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className={className}>
+    <div>
       <Card className="w-full sm:max-w-md">
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {comment.username ?? "Usuario eliminado"} - {formatDate(comment.createdAt)}</p>
+          <p>
+            {comment.username ?? "Unknown user"} -{" "}
+            {formatDate(comment.createdAt)}
+          </p>
         </CardContent>
         <CardContent>
-          <p>{deleted ? "Deleted comment" : comment.content}</p>
+          <p>
+            {comment.status == "visible" ? comment.content : "Deleted comment"}
+          </p>
         </CardContent>
-        {!deleted && (<CardFooter>
-          <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)}>
-            {open ? "Cancel" : "Reply"}
-          </Button>
-        </CardFooter>)}        
+        {comment.status == "visible" && (
+          <CardFooter>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setOpen((o) => !o)}
+            >
+              {open ? "Cancel" : "Reply"}
+            </Button>
+          </CardFooter>
+        )}
       </Card>
       {open && (
-        <CreateCommentForm discussionId={discussionId} parentId={comment.id} onSuccess={() => setOpen(false)}/>
+        <CreateCommentForm
+          discussionId={discussionId}
+          parentId={comment.id}
+          onSuccess={() => setOpen(false)}
+        />
       )}
     </div>
   );

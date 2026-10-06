@@ -24,8 +24,8 @@ export default function CreateCommentForm({
   parentId = null,
   onSuccess,
 }: {
-  discussionId: string;
-  parentId?: string | null;
+  discussionId: number | string;
+  parentId?: number | null | string;
   onSuccess?: () => void;
 }) {
   const [response, setResponse] = useState<string>("");
@@ -36,7 +36,7 @@ export default function CreateCommentForm({
       content: "",
     },
   });
-  
+
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     console.log("Submitting new discussion ", formData);
     const { data, error } = await createComment(

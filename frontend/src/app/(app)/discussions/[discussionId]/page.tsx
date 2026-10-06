@@ -1,6 +1,7 @@
 import { fetchDiscussionById } from "@/lib/fetch";
 import CreateCommentForm from "./create-comment-form";
-import CommentList from "@/components/Comments/comments-list";
+import { buildTree } from "@/schemas/comments";
+import CommentTree from "@/components/Comments/comment-tree";
 
 export default async function DiscussionPage({
   params,
@@ -11,20 +12,19 @@ export default async function DiscussionPage({
   const { data, error } = await fetchDiscussionById(discussionId);
 
   if (error) return <p>Error: {error.message}</p>;
-  console.log(data.comments[0])
 
   return (
     <>
       <p>Reply to original form:</p>
-      <CreateCommentForm
-        discussionId={discussionId}
-        parentId={null}
-      />
+      <CreateCommentForm discussionId={discussionId} parentId={null} />
       <p>title: {data.title}</p>
       {data.comments && (
-      <CommentList comments={data.comments} discussionId={discussionId}/>
-        )}
-
+        //<CommentList comments={data.comments} discussionId={discussionId}
+        <CommentTree
+          nodes={buildTree(data.comments)}
+          discussionId={discussionId}
+        />
+      )}
     </>
   );
 }

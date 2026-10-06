@@ -3,6 +3,7 @@ import { CommentInsertSchema } from "../comments/comments.validation-schema";
 
 const DiscussionSchema = z.strictObject({
   discussionId: z.number(),
+  parentId: z.number().optional(),
   title: z.string(),
   bookId: z.number(),
   userId: z.string(),
@@ -13,6 +14,7 @@ const DiscussionSchema = z.strictObject({
 export const DiscussionInsertSchema = DiscussionSchema.pick({
   title: true,
   comment: true,
+  parentId: true,
 });
 
 export const DiscussionUpdateSchema = DiscussionSchema.pick({
