@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Bubble, BubbleContent, BubbleGroup } from "@/components/ui/bubble";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/fetch";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useRouter } from "next/navigation";
+import { ArrowLeft} from "lucide-react";
+import { InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group";
 
 type ChatMessage = {
   id: number;
@@ -15,22 +19,50 @@ type ChatMessage = {
   senderName?: string | null;
 };
 
+type Conversation = {
+  id: number;
+  userId: string;
+  partnerId: string;
+  userName: string | null;
+  partnerName: string | null;
+};
+
 export default function ChatConversation() {
+  const router = useRouter();
   const params = useParams();
   const rawId = params.id;
   const conversationId = Array.isArray(rawId) ? rawId[0] : rawId;
 
   const { data: session } = authClient.useSession();
   const myId = session?.user?.id;
-  const myName = session?.user?.name ?? null;
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [conversation, setConversation] = useState<Conversation | null>(null);
+  const [connected, setConnected] = useState(false);
   const ws = useRef<WebSocket | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    let cancelled = false;
+
+    apiFetch<Conversation>(`conversations/${conversationId}`, {
+      options: { credentials: "include" },
+    })
+      .then((res) => {
+        if (!cancelled && res?.success) setConversation(res.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [conversationId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -79,6 +111,11 @@ export default function ChatConversation() {
       `ws://localhost:3001/ws/chat?conversationId=${conversationId}`,
     );
     ws.current = socket;
+    setConnected(false);
+
+    socket.onopen = () => setConnected(true);
+    socket.onclose = () => setConnected(false);
+    socket.onerror = () => setConnected(false);
 
     socket.onmessage = (event) => {
       try {
@@ -95,20 +132,47 @@ export default function ChatConversation() {
     };
 
     return () => {
+      setConnected(false);
       socket.close();
       ws.current = null;
     };
   }, [conversationId, loading, errorCode]);
 
-  function displayName(m: ChatMessage): string {
-    if (m.senderName) return m.senderName;
-    if (myId && m.senderId === myId && myName) return myName;
-    const known = messages.find(
-      (other) => other.senderId === m.senderId && other.senderName,
-    );
-    if (known?.senderName) return known.senderName;
-    return m.senderId;
-  }
+  const otherName = (() => {
+    if (conversation && myId) {
+      const name =
+        conversation.userId === myId
+          ? conversation.partnerName
+          : conversation.userName;
+      if (name) return name;
+    }
+    const fromOther = messages.find((m) => m.senderId !== myId);
+    return fromOther?.senderName ?? "Cargando...";
+  })();
+
+  const initials =
+    otherName === "Cargando..."
+      ? "..."
+      : otherName
+      .split(" ")
+      .map((p) => p[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+
+  const groups = useMemo(()=>{
+    const out: ChatMessage[][] = [];
+    for (const m of messages)
+    {
+      const last = out[out.length - 1];
+      const lastSender = last?.[last.length - 1]?.senderId;
+      if (last && lastSender === m.senderId) last.push(m);
+      else out.push([m]);
+    }
+    return out;
+  }, [messages])
+
+  
 
   async function sendMessage(e?: React.FormEvent) {
     e?.preventDefault();
@@ -151,8 +215,29 @@ export default function ChatConversation() {
     return <p>Conversation not found</p>;
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-4rem)] w-full max-w-2xl flex-col gap-4 p-4">
-      <div className="flex-1 space-y-2 overflow-y-auto">
+    <div className="mx-auto flex h-[calc(100vh-4rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border bg-background">
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b px-3">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => router.back()}
+          aria-label="Volver"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <Avatar className="h-10 w-10">
+          <AvatarFallback>{initials}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-sm font-semibold">{otherName}</p>
+          <p className="text-xs text-muted-foreground">
+            {connected ? "en línea" : "desconectado"}
+          </p>
+        </div>
+      </header>
+
+      <div className="flex-1 space-y-2 overflow-y-auto p-4">
         {loading && (
           <p className="text-sm text-muted-foreground">Cargando mensajes…</p>
         )}
@@ -162,36 +247,34 @@ export default function ChatConversation() {
             Todavía no hay mensajes. ¡Escribe el primero abajo!
           </p>
         )}
-        <BubbleGroup>
-          {messages.map((m) => {
-            const mine = myId ? m.senderId === myId : false;
-            return (
-              <Bubble
-                key={m.id}
-                align={mine ? "end" : "start"}
-                variant={mine ? "default" : "secondary"}
-              >
-                <span
-                  className={`px-1 text-[11px] font-medium text-muted-foreground ${mine ? "self-end" : "self-start"}`}
-                >
-                  {mine && myName ? `${myName} (tú)` : displayName(m)}
-                </span>
-                <BubbleContent>{m.text}</BubbleContent>
-              </Bubble>
-            );
-          })}
-        </BubbleGroup>
+        <div className="flex flex-col gap-4">
+          {groups.map((g, i) => (
+            <BubbleGroup key={i} className="gap-1 m-0">
+              {g.map((m) => {
+                const mine = myId ? m.senderId === myId : false;
+                return (
+                  <Bubble key={m.id} align={mine ? "end" : "start"} variant={mine ? "default" : "secondary"}>
+                    <BubbleContent className="my-0">{m.text}</BubbleContent>
+                  </Bubble>
+                )
+              })}
+            </BubbleGroup>
+          )) }
+        </div>
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={sendMessage} className="flex gap-2">
-        <Input
+      <form onSubmit={sendMessage} className="flex shrink-0 gap-2 border-t p-3">
+        <InputGroupTextarea
           value={draft}
+          id="block-end-textarea"
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Escribe un mensaje…"
           autoComplete="off"
         />
-        <Button type="submit">Enviar</Button>
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton variant="default" size="sm" className="ml-auto" onClick={()=>sendMessage()}>Send</InputGroupButton>
+        </InputGroupAddon>
       </form>
     </div>
   );

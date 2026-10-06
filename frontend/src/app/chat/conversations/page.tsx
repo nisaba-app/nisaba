@@ -32,14 +32,15 @@ export default function ConversationsList() {
     <ul>
       {conversation.map((c) => {
         const otherName = c.userId === myId ? c.partnerName : c.userName;
+        const initials = (otherName ?? "?").slice(0, 2).toUpperCase();
         return (
           <div key={c.id}>
             <Link href={`/chat/${c.id}`}>
               <Card className="flex flex-row hover:bg-gray-200/20 justify-evenly">
                 <Avatar className="w-10 h-10">
-                  <AvatarFallback>{c.id}</AvatarFallback>
+                  <AvatarFallback>{initials}</AvatarFallback>
                 </Avatar>
-                <CardTitle>{c.partnerName}</CardTitle>
+                <CardTitle>{otherName}</CardTitle>
               </Card>
             </Link>
           </div>
