@@ -6,7 +6,7 @@
 # Invoked by: docker compose --profile seed run --rm seeder
 # -----------------------------------------------------------------------------
 
-ARG GUTENBERG_PARSER_VERSION=1.4.0
+ARG GUTENBERG_PARSER_VERSION=1.5.0
 ARG GUTENBERG_PARSER_ARCH=x86_64-unknown-linux-gnu
 
 # Fetch and extract gutenberg parser binary

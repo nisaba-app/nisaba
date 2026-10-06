@@ -69,6 +69,7 @@ async function runParser(
     "--bridge",
     "--mirror",
     mirror,
+    "--wiki-images"
   ];
   if (maxResults) args.push("--max-results", String(maxResults));
   if (includeLicensed) args.push("--include-licensed");
