@@ -20,6 +20,9 @@
 # production
 /build
 
+#drizzle
+drizzle
+
 # misc
 .DS_Store
 *.pem
