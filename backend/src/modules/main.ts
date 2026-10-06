@@ -15,12 +15,6 @@
 import app from "./app";
 import { main as seedUsers } from "../../scripts/seed-users";
 import { main as seedDomains } from "../../scripts/seed-domains";
-<<<<<<< HEAD
-
-const PORT = process.env.PORT || 3001;
-
-app
-=======
 import WebSocket, { WebSocketServer } from "ws";
 import { createServer, request } from "http";
 import type { Request, Response } from "express";
@@ -87,7 +81,6 @@ server.on("upgrade", async (request, socket, head) => {
 });
 
 server
->>>>>>> c8c036f (wip)
   .listen(PORT, async () => {
     console.log(`Server listening on port ${PORT}`);
     try {

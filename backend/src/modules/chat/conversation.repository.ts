@@ -50,7 +50,7 @@ export const conversationRepository = {
   },
   async isParticipant(id: number, me: string): Promise<boolean> {
     const [row] = await db
-      .select()
+      .select({ id: conversations.id })
       .from(conversations)
       .where(
         and(
@@ -63,10 +63,18 @@ export const conversationRepository = {
     return false;
   },
 
-  async getById(id: number): Promise<conversationsSelect | undefined> {
+  async getById(id: number): Promise<ConversationWithPartner | undefined> {
     const [row] = await db
-      .select()
+      .select({
+        id: conversations.id,
+        userId: conversations.userId,
+        partnerId: conversations.partnerId,
+        userName: owner.name,
+        partnerName: partner.name,
+      })
       .from(conversations)
+      .leftJoin(owner, eq(conversations.userId, owner.id))
+      .leftJoin(partner, eq(conversations.partnerId, partner.id))
       .where(eq(conversations.id, id))
       .limit(1);
     return row;
