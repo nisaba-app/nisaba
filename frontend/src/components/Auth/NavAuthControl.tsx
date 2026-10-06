@@ -2,7 +2,7 @@
 
 import type { AuthSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
-import AuthPopover from "./AuthPopover";
+import AuthPopover from "../Auth/auth-popover";
 import UserAvatar from "./UserAvatar";
 
 export type NavAuthControlProps = {
