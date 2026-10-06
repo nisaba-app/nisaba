@@ -10,29 +10,14 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { InputGroupAddon, InputGroupButton } from "@/components/ui/input-group";
 import { authClient } from "@/lib/auth-client";
 import { changePasswordSchema as formSchema } from "@/schemas";
 import { toast } from "@/components/ui/toast";
 import { useState } from "react";
-import { ChevronDown, ChevronUp, EyeIcon, EyeOffIcon } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import InputPassword from "../Auth/input-password";
 
 type FormSchema = z.infer<typeof formSchema>;
-type FormField = keyof FormSchema;
-type Field = { name: FormField; label: string; placeholder: string };
-const fields: Field[] = [
-  {
-    name: "currentPassword",
-    label: "Current password",
-    placeholder: "Enter your current password",
-  },
-  {
-    name: "newPassword",
-    label: "New password",
-    placeholder: "Enter your new password",
-  },
-];
 
 export default function PasswordForm() {
   const {
@@ -85,24 +70,25 @@ export default function PasswordForm() {
           </Button>
         </div>
 
-        {isEditing &&
-          fields.map(({ name, label, placeholder }) => (
+        {isEditing && (
+          <>
             <Controller
-              key={name}
-              name={name}
+              name="currentPassword"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field
                   data-invalid={fieldState.invalid}
                   className="flex sm:flex-row"
                 >
-                  <FieldLabel htmlFor={"password-" + name}>{label}:</FieldLabel>
+                  <FieldLabel htmlFor={"password-" + "currentPassword"}>
+                    Current password:
+                  </FieldLabel>
                   <div className="flex flex-col gap-2">
                     <InputPassword
                       {...field}
-                      id={"password-" + name}
+                      id={"password-" + "currentPassword"}
                       aria-invalid={fieldState.invalid}
-                      placeholder={placeholder}
+                      placeholder="Enter your current password"
                       autoComplete="off"
                     />
                     {fieldState.invalid && (
@@ -112,7 +98,39 @@ export default function PasswordForm() {
                 </Field>
               )}
             />
-          ))}
+            <Controller
+              name="newPassword"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="flex sm:flex-row"
+                >
+                  <FieldLabel htmlFor={"password-" + "newPassword"}>
+                    New password:
+                  </FieldLabel>
+                  <div className="flex flex-col gap-2">
+                    <InputPassword
+                      {...field}
+                      id={"password-" + "newPassword"}
+                      aria-invalid={fieldState.invalid}
+                      placeholder="Enter your new password"
+                      autoComplete="off"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                    {errors?.root?.serverError.message && (
+                      <FieldError
+                        errors={[{ message: errors.root.serverError.message }]}
+                      />
+                    )}
+                  </div>
+                </Field>
+              )}
+            />
+          </>
+        )}
         {isEditing && (
           <Field orientation="horizontal" className="justify-end">
             <Button type="submit" form="password-form" disabled={isSubmitting}>
@@ -120,41 +138,7 @@ export default function PasswordForm() {
             </Button>
           </Field>
         )}
-        {errors?.root?.serverError.message && (
-          <FieldError errors={[{ message: errors.root.serverError.message }]} />
-        )}
       </FieldGroup>
     </form>
   );
 }
-
-/* 
-
-
-          <Field data-invalid={false} className="flex sm:flex-row">
-            <FieldLabel htmlFor="password-placeholder">Password:</FieldLabel>
-            <ButtonGroup>
-              <InputGroup>
-                <InputGroupInput
-                  id="password-placeholder"
-                  type="password"
-                  defaultValue="*****"
-                  placeholder="*****"
-                  autoComplete="off"
-                  readOnly={true}
-                  disabled={true}
-                />
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton
-                    type="button"
-                    size="icon-xs"
-                    onClick={() => setIsEditing(true)}
-                  >
-                    <SquarePen />
-                  </InputGroupButton>
-                </InputGroupAddon>
-              </InputGroup>
-            </ButtonGroup>
-          </Field>
-
-*/

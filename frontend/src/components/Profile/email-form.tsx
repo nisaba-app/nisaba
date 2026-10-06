@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
-import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldError,
@@ -12,25 +11,17 @@ import {
 } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
 import { changeEmailSchema as formSchema } from "@/schemas";
-import { Save, SquarePen, Undo2 } from "lucide-react";
 import { User } from "@/types";
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { ButtonGroup } from "@/components/ui/button-group";
-import { Spinner } from "@/components/ui/spinner";
 import { delay } from "@/lib/utils";
+import InputEditable from "../Auth/input-editable";
 
 type FormSchema = z.infer<typeof formSchema>;
 
 export default function EmailForm({ email }: Pick<User, "email">) {
   const {
-    formState: { isSubmitting, errors, isDirty },
+    formState: { isSubmitting, isSubmitSuccessful, errors, isDirty },
     ...form
   } = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
@@ -55,6 +46,7 @@ export default function EmailForm({ email }: Pick<User, "email">) {
       ...formData,
     });
     if (data) {
+      form.reset({ ...formData });
       toast.add({
         type: "success",
         title: "Saved",
@@ -82,51 +74,19 @@ export default function EmailForm({ email }: Pick<User, "email">) {
             >
               <FieldLabel htmlFor="new-email">Email:</FieldLabel>
               <div className="flex flex-col gap-2">
-                <ButtonGroup className="w-full">
-                  <InputGroup>
-                    <InputGroupInput
-                      {...field}
-                      id="new-email"
-                      type="email"
-                      aria-invalid={fieldState.invalid}
-                      autoComplete="off"
-                      readOnly={!isEditing}
-                      disabled={!isEditing}
-                    />
-                    <InputGroupAddon align="inline-end">
-                      {isEditing ? (
-                        <InputGroupButton
-                          type="button"
-                          size="icon-xs"
-                          onClick={() => {
-                            form.resetField(field.name);
-                            setIsEditing(false);
-                          }}
-                        >
-                          <Undo2 />
-                        </InputGroupButton>
-                      ) : (
-                        <InputGroupButton
-                          type="button"
-                          size="icon-xs"
-                          onClick={() => setIsEditing(true)}
-                        >
-                          <SquarePen />
-                        </InputGroupButton>
-                      )}
-                    </InputGroupAddon>
-                  </InputGroup>
-                  {isEditing && (
-                    <Button
-                      type="submit"
-                      form="email-form"
-                      disabled={isSubmitting}
-                      variant="outline"
-                    >
-                      {isSubmitting ? <Spinner /> : <Save />}
-                    </Button>
-                  )}
-                </ButtonGroup>
+                <InputEditable
+                  {...field}
+                  id="new-email"
+                  type="email"
+                  aria-invalid={fieldState.invalid}
+                  autoComplete="off"
+                  readOnly={!isEditing}
+                  disabled={!isEditing}
+                  field={field}
+                  resetField={() => form.resetField(field.name)}
+                  isSubmitting={isSubmitting}
+                  isSubmitSuccessful={isSubmitSuccessful}
+                />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
                 )}
