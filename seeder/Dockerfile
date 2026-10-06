@@ -3,10 +3,11 @@
 # bulk-import endpoint.
 # The parser binary is downloaded from the project GitHub releases at build time.
 # Version and architecture can be overridden via build args.
-# Invoked by: docker compose --profile seed run --rm seeder
+# Invoked by: make seed (delegated from `make up seeder`), which removes the
+# container and this image once the run finishes
 # -----------------------------------------------------------------------------
 
-ARG GUTENBERG_PARSER_VERSION=1.5.0
+ARG GUTENBERG_PARSER_VERSION=1.5.1
 ARG GUTENBERG_PARSER_ARCH=x86_64-unknown-linux-gnu
 
 # Fetch and extract gutenberg parser binary

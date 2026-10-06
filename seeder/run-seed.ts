@@ -10,8 +10,10 @@
 //   MIRROR               - predefined mirror key or custom URL (default: gutenberg)
 //   INCLUDE_LICENSED     - "true" to include non-public-domain ebooks
 //   CONTINUE_ON_ERROR    - "true" to continue after a failed chunk
+//   USE_WIKI_IMAGES      - "true" to pass --wiki-images to parser
 //
-// Invoked by: docker compose --profile seed run --rm seeder
+// Invoked by: make seed (delegated from `make up seeder`), which removes the
+// container and its image once this run finishes.
 // -----------------------------------------------------------------------------
 
 import { readdir, readFile, rm, mkdtemp } from "node:fs/promises";
@@ -53,12 +55,17 @@ function getEnvInt(name: string, fallback: number): number {
   return Number.isNaN(n) ? fallback : n;
 }
 
+interface ParserOptions {
+  maxResults: number | null;
+  mirror: string;
+  includeLicensed: boolean;
+  useWikiImages: boolean;
+}
+
 async function runParser(
   outputDir: string,
   chunkSize: number,
-  maxResults: number | null,
-  mirror: string,
-  includeLicensed: boolean,
+  options: ParserOptions,
 ): Promise<void> {
   const args = [
     "--download",
@@ -68,11 +75,11 @@ async function runParser(
     String(chunkSize),
     "--bridge",
     "--mirror",
-    mirror,
-    "--wiki-images"
+    options.mirror
   ];
-  if (maxResults) args.push("--max-results", String(maxResults));
-  if (includeLicensed) args.push("--include-licensed");
+  if (options.maxResults) args.push("--max-results", String(options.maxResults));
+  if (options.includeLicensed) args.push("--include-licensed");
+  if (options.useWikiImages) args.push("--wiki-images");
 
   console.log(`[seeder] launching gutenberg_parser ${args.join(" ")}`);
 
@@ -225,6 +232,7 @@ async function main() {
   const mirror = getEnv("MIRROR");
   const includeLicensed = getEnvBool("INCLUDE_LICENSED", false);
   const continueOnError = getEnvBool("CONTINUE_ON_ERROR", false);
+  const useWikiImages = getEnvBool("USE_WIKI_IMAGES", false);
 
   if (!apiKey) {
     console.error("[seeder] SEED_API_KEY_FILE is required");
@@ -236,7 +244,12 @@ async function main() {
   console.log(`[seeder] chunk size: ${chunkSize}`);
 
   try {
-    await runParser(tmpDir, chunkSize, maxResults, mirror, includeLicensed);
+    await runParser(tmpDir, chunkSize, {
+      maxResults,
+      mirror,
+      includeLicensed,
+      useWikiImages
+    });
     await uploadChunks(tmpDir, backendUrl, apiKey, continueOnError);
   } catch (err) {
     console.error(

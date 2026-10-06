@@ -186,7 +186,8 @@ All commands go through `make`. The environment defaults to `dev`; add `prod` to
 | :-------------------- | :------------------------------------------------------------------------------ |
 | `make up`             | Build and start the dev stack (foreground). Auto-creates `.env`.                |
 | `make up prod`        | Build and start the prod stack (detached).                                      |
-| `make up <service>`   | Start only the specified service(s) (e.g. `make up backend`, `make up seeder`). |
+| `make up <service>`   | Start only the specified service(s) (e.g. `make up backend`, `make up seeder`). `seeder` delegates to `make seed`. |
+| `make seed [prod]`    | Build, run, and delete the one-shot `seeder` (container + image).                            |
 | `make down`           | Stop the stack (dev by default). Keep volumes.                                  |
 | `make down prod`      | Stop the prod stack.                                                            |
 | `make down <service>` | Stop specific service(s).                                                       |
@@ -208,13 +209,17 @@ All commands go through `make`. The environment defaults to `dev`; add `prod` to
 
 ### Seeder
 
-The `seeder` uses the `seed` profile and is fully exposed through the `Makefile`. The dispatcher adds `--profile seed` automatically when `seeder` appears in the command:
+The `seeder` is a one-shot job on the `seed` profile. `make seed` is its single entry point: it builds the image, runs the container attached so the exit code is observed, then deletes **both the container and the image**. Nothing survives the run — the next `seed` rebuilds from scratch.
 
 ```bash
-make up seeder              # Same as: docker compose ... --profile seed up --build --no-deps seeder
-make seeder up              # Also works
-make logs seeder            # Tails seeder
+make seed                  # Build, run, then delete container + image
+make seed prod             # Same against the prod compose file
+make up seeder             # Alias — delegates to `make seed`
+make seeder up             # Also works
+make logs seeder           # Tail seeder (only while it is running)
 ```
+
+Cleanup runs whether the seeder succeeds or fails, and `make seed` exits with the seeder's own exit code. A stale container or image from an interrupted run is absorbed by the next `seed`, since `up` reuses it and the cleanup step removes it afterwards.
 
 ### Cleanup
 

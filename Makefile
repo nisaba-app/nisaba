@@ -44,14 +44,18 @@ ENV       := $(if $(ENV_ARG),prod,dev)
 DETACH    := $(if $(ENV_ARG),-d,)
 COMPOSE   := $(if $(ENV_ARG),$(PROD_COMPOSE),$(DEV_COMPOSE))
 # Remove target and environment words, leaving only service name for docker cmds
-ARGS      := $(filter-out up down shell logs clean fclean help .env dev prod restart rebuild,$(ALL_ARGS))
+ARGS      := $(filter-out up down shell logs clean fclean help .env dev prod restart rebuild seed,$(ALL_ARGS))
 HAS_SEEDER := $(filter seeder,$(ARGS))
 PROFILE    := $(if $(HAS_SEEDER),--profile seed,)
 NO_DEPS    := $(if $(HAS_SEEDER),--no-deps,)
 
 .PHONY: up
 up: require-docker .env
+ifeq ($(HAS_SEEDER),)
 	$(COMPOSE) $(PROFILE) up $(NO_DEPS) --build $(DETACH) $(ARGS)
+else
+	@$(MAKE) --no-print-directory seed $(ENV_ARG)
+endif
 
 .PHONY: down
 down: require-docker
@@ -67,7 +71,25 @@ restart: require-docker
 
 .PHONY: rebuild
 rebuild: require-docker
+ifeq ($(HAS_SEEDER),)
 	$(COMPOSE) $(PROFILE) up $(NO_DEPS) --build --force-recreate $(DETACH) $(ARGS)
+else
+	@$(MAKE) --no-print-directory seed $(ENV_ARG)
+endif
+
+# Seeder is one-shot: run it attached so the container's exit code is observed,
+# then delete the container and its image so no seed artifact survives the run.
+# --exit-code-from is required; plain `compose up` swallows a non-zero exit.
+.PHONY: seed
+seed: require-docker .env
+	@status=0; \
+	$(COMPOSE) --profile seed up --no-deps --build \
+		--abort-on-container-exit --exit-code-from seeder seeder || status=$$?; \
+	seed_image=$$($(COMPOSE) --profile seed images -q seeder); \
+	echo "[seed] removing seeder container and image"; \
+	$(COMPOSE) --profile seed rm -f seeder >/dev/null || true; \
+	if [ -n "$$seed_image" ]; then docker image rm -f "$$seed_image" >/dev/null || true; fi; \
+	exit $$status
 
 .PHONY: logs
 logs: require-docker
@@ -82,6 +104,7 @@ help:
 	@echo ""
 	@echo "  up [dev|prod] [service...]    Start stack / services"
 	@echo "  down [dev|prod] [service...]  Stop/remove stack or services"
+	@echo "  seed [dev|prod]               Run seeder, then delete its container + image"
 	@echo "  shell [dev|prod] [service...] Shell in service (default: backend)"
 	@echo "  restart [dev|prod] [service...] Restart stack or services"
 	@echo "  rebuild [dev|prod] [service...] Rebuild and recreate stack or services"
@@ -93,7 +116,8 @@ help:
 	@echo "  make up                      Start dev stack"
 	@echo "  make up prod                 Start prod (detached)"
 	@echo "  make up backend              Start just backend"
-	@echo "  make up seeder               Start seeder (with seed profile)"
+	@echo "  make seed                    Run seeder (cleans up after itself)"
+	@echo "  make up seeder               Same as make seed"
 	@echo "  make shell frontend          Shell into frontend"
 	@echo "  make restart          		  Restart stack"
 	@echo "  make restart backend         Restart dev backend"
