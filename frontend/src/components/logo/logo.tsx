@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { cn } from "../../lib/utils";
 
@@ -40,16 +41,18 @@ export const Logo = React.forwardRef<HTMLDivElement, LogoProps>(
     const showType = variant === "typeOnly" || variant === "both";
 
     return (
-      <div
-        ref={ref}
-        role="img"
-        aria-label={label}
-        className={cn(logoVariants({ variant }), className)}
-        {...props}
-      >
-        {showIcon && icon}
-        {showType && type}
-      </div>
+      <Link href="/" className="no-underline">
+        <div
+          ref={ref}
+          role="img"
+          aria-label={label}
+          className={cn(logoVariants({ variant }), className)}
+          {...props}
+        >
+          {showIcon && icon}
+          {showType && type}
+        </div>
+      </Link>
     );
   },
 );
