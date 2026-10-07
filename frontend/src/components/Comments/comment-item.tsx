@@ -27,41 +27,54 @@ export default function CommentItem({
   collapsed: boolean;
   onToggle: () => void;
 }) {
-  const [open, setOpen] = useState(false);
 
-  return (
-    <div>
-      <Card className="w-full sm:max-w-md">
-        <CardContent>
-          <p>
-            {comment.username ?? "Unknown user"} -{" "}
-            {formatDate(comment.createdAt)}
-          </p>
-        </CardContent>
-        <CardContent>
-          <p>
-            {comment.status == "visible" ? comment.content : "Deleted comment"}
-          </p>
-        </CardContent>
-        {comment.status == "visible" && (
-          <CardFooter>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setOpen((o) => !o)}
-            >
-              {open ? "Cancel" : "Reply"}
+  const [open, setOpen] = useState(false);
+  const replyLabel = replyCount === 1 ? "reply" : "replies"
+
+ return (
+  <div>
+    <Card className="w-full sm:max-w-md">
+      <CardContent>
+        <p>
+          {comment.username ?? "Unknown user"} -{" "}
+          {formatDate(comment.createdAt)}
+        </p>
+      </CardContent>
+
+      <CardContent>
+        <p>
+          {comment.status === "visible"
+            ? comment.content
+            : "Deleted comment"}
+        </p>
+      </CardContent>
+
+      {comment.status === "visible" && (
+        <CardFooter>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? "Cancel" : "Reply"}
+          </Button>
+
+          {replyCount > 0 && (
+            <Button variant="ghost" size="sm" onClick={onToggle}>
+              {collapsed ? `Show ${replyCount} ${replyLabel}` : `Hide ${replyLabel}`}
             </Button>
-          </CardFooter>
-        )}
-      </Card>
-      {open && (
-        <CreateCommentForm
-          discussionId={discussionId}
-          parentId={comment.id}
-          onSuccess={() => setOpen(false)}
-        />
+          )}
+        </CardFooter>
       )}
-    </div>
-  );
+    </Card>
+
+    {open && (
+      <CreateCommentForm
+        discussionId={discussionId}
+        parentId={comment.id}
+        onSuccess={() => setOpen(false)}
+      />
+    )}
+  </div>
+);
 }
