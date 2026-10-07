@@ -47,6 +47,8 @@
   --accent: oklch(54.601% 0.10266 165.661);
   --accent-foreground: oklch(100% 0.00011 271.152);
 
+  --constructive: oklch(0.577 0.245 150.069);
+
   --destructive: oklch(0.5 0.18 26);
   --destructive-foreground: oklch(0.99 0 0);
 
@@ -115,6 +117,8 @@
   --accent: oklch(0.27 0.035 95);
   --accent-foreground: oklch(0.92 0.02 95);
 
+  --constructive: oklch(0.577 0.245 150.069);
+
   --destructive: oklch(0.52 0.18 26);
   --destructive-foreground: oklch(0.99 0 0);
 
@@ -136,26 +140,25 @@
   --sidebar-accent-foreground: oklch(0.8499 0.0816 126.3319);
   --sidebar-border: oklch(0.3001 0.0114 128.8907);
   --sidebar-ring: oklch(0.8198 0.1485 126.0486);
-  --font-sans: Segoe UI, Helvetica Neue, Helvetica, Lucida Grande, Arial, Ubuntu, Cantarell, Fira Sans, sans-serif;
+  --font-sans:
+    Segoe UI, Helvetica Neue, Helvetica, Lucida Grande, Arial, Ubuntu,
+    Cantarell, Fira Sans, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+  --font-mono:
+    SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New,
+    monospace;
   --shadow-2xs: 0px 4px 4px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0px 4px 4px 0px hsl(0 0% 0% / 0.05);
   --shadow-sm:
-    0px 4px 4px 0px hsl(0 0% 0% / 0.1),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+    0px 4px 4px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
   --shadow:
-    0px 4px 4px 0px hsl(0 0% 0% / 0.1),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+    0px 4px 4px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
   --shadow-md:
-    0px 4px 4px 0px hsl(0 0% 0% / 0.1),
-    0px 2px 4px -1px hsl(0 0% 0% / 0.1);
+    0px 4px 4px 0px hsl(0 0% 0% / 0.1), 0px 2px 4px -1px hsl(0 0% 0% / 0.1);
   --shadow-lg:
-    0px 4px 4px 0px hsl(0 0% 0% / 0.1),
-    0px 4px 6px -1px hsl(0 0% 0% / 0.1);
+    0px 4px 4px 0px hsl(0 0% 0% / 0.1), 0px 4px 6px -1px hsl(0 0% 0% / 0.1);
   --shadow-xl:
-    0px 4px 4px 0px hsl(0 0% 0% / 0.1),
-    0px 8px 10px -1px hsl(0 0% 0% / 0.1);
+    0px 4px 4px 0px hsl(0 0% 0% / 0.1), 0px 8px 10px -1px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0px 4px 4px 0px hsl(0 0% 0% / 0.25);
 }
 
