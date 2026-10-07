@@ -228,19 +228,22 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
-}
-button:not(:disabled),
-[role="button"]:not(:disabled) {
-  cursor: pointer;
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 
   .typeset {
     font-family: var(--font-serif);
     letter-spacing: var(--tracking-normal);
     line-height: 1.2;
   }
+
   * {
     outline: dashed 1px rgba(255, 0, 0, 0);
   }
