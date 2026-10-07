@@ -87,6 +87,7 @@ services:
       - MIRROR=${MIRROR:-gutenberg}
       - INCLUDE_LICENSED=${INCLUDE_LICENSED:-false}
       - CONTINUE_ON_ERROR=${CONTINUE_ON_ERROR:-false}
+      - USE_WIKI_IMAGES=${USE_WIKI_IMAGES:-false}
     depends_on:
       backend:
         condition: service_healthy
