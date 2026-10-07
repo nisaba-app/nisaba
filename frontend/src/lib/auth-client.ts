@@ -13,8 +13,6 @@ export const authClient = createAuthClient({
   baseURL: "http://localhost:3001",
 });
 
-export type AuthSession = typeof authClient.$Infer.Session;
-
 export const authClientServer = createAuthClient({
   plugins: [
     //inferAdditionalFields<typeof auth>(),
