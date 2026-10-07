@@ -14,8 +14,6 @@ type NavBarAuthProps = {
   isPending: boolean;
 };
 
-//export type NavBarSubProps = React.HTMLAttributes<HTMLElement>;
-
 export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
   const [searchOpen, setSearchOpen] = React.useState(false);
   const toggleButtonRef = React.useRef<HTMLButtonElement>(null);
