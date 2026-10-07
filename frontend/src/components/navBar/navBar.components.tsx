@@ -6,11 +6,11 @@ import { Logo } from "../logo/logo";
 import { Button } from "../ui/button";
 import { BookSearch } from "../search/search";
 import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
-import type { AuthSession } from "@/lib/auth-client";
+import type { Session } from "@/types";
 import NavAuthControl from "../Auth/NavAuthControl";
 
 type NavBarAuthProps = {
-  session: AuthSession | null;
+  session: Session | null;
   isPending: boolean;
 };
 
