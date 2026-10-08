@@ -18,11 +18,14 @@ export const QueryParamsSchema = z.strictObject({
   dir: z.string().optional(),
 });
 
-//export const IdParamSchema = z.coerce.number().nonnegative();
-
 export const IdParamSchema = z.object({
   id: z.coerce.number().nonnegative().max(2147483647),
 });
 
+export const UserIdParamSchema = z.object({
+  userId: z.string(),
+});
+
 export type QueryParamsSchema = z.infer<typeof QueryParamsSchema>;
 export type IdParamSchema = z.infer<typeof IdParamSchema>;
+export type UserIdParamSchema = z.infer<typeof UserIdParamSchema>;

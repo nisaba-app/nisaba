@@ -82,7 +82,29 @@ async function deleteAvatar(req: Request, res: Response) {
   return res.sendSuccess({ data: { image: pathToUrl(req.session.user.id) } });
 }
 
+async function deleteAvatarByUserId(req: Request, res: Response) {
+  const userId = req.params.userId as string;
+
+  // Build path to avatar file
+  const avatarPath = path.join(VOLUME_PATH, UPLOADS_PATH, userId, "avatar.png");
+
+  // Delete file
+  // TO DO: Delete empty directory?
+  await rm(avatarPath, { force: true });
+
+  // Update user profile
+  const data = await auth.api.adminUpdateUser({
+    body: { userId, data: { image: "" } },
+    headers: fromNodeHeaders(req.headers),
+  });
+  if (!data) return res.sendError();
+
+  // Send success response
+  return res.sendSuccess({ data: { image: pathToUrl(userId) } });
+}
+
 export default {
   uploadAvatar,
   deleteAvatar,
+  deleteAvatarByUserId,
 };

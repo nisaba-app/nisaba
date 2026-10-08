@@ -1,6 +1,6 @@
 import type { Roles } from "@/config";
 
-const RESOURCES = ["comment", "discussion"] as const;
+const RESOURCES = ["comment", "discussion", "avatar"] as const;
 
 const ACTIONS = [
   "create",
@@ -18,8 +18,13 @@ const PERMISSIONS: Record<Roles, Record<Resource, Action[]>> = {
   user: {
     comment: ["create", "update:own", "delete:own"],
     discussion: ["create", "update:own"],
+    avatar: ["create", "delete:own"],
   },
-  admin: { comment: [...ACTIONS], discussion: [...ACTIONS] },
+  admin: {
+    comment: [...ACTIONS],
+    discussion: [...ACTIONS],
+    avatar: [...ACTIONS],
+  },
 };
 
 export {

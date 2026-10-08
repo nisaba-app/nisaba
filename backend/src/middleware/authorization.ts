@@ -1,10 +1,15 @@
 import type { NextFunction, Request, Response } from "express";
 import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
-import type { Action, BaseAction, Resource, Roles } from "@/config";
+import {
+  type Action,
+  type BaseAction,
+  type Resource,
+  type Roles,
+} from "@/config";
 import { commentsRepository } from "@/modules/comments/comments.repository";
 import { discussionsRepository } from "@/modules/discussions/discussions.repository";
-import { agentsRepository } from "@/modules/agents/agents.repository";
+import { userRepository } from "@/modules/users/users.repository";
 
 // Get user session from Better Auth api and attach it to `req.session`
 // Send 401 Authentication Required error response if invalid or no session
@@ -40,6 +45,7 @@ async function hasPermission(
 const repositories: Record<Resource, any> = {
   comment: commentsRepository,
   discussion: discussionsRepository,
+  avatar: userRepository,
 };
 
 // Return `true` if passed `userId` is the owner of the resource
@@ -65,13 +71,17 @@ export function isAuthorized(resource: Resource, action: BaseAction) {
     if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
     const { user } = req.session;
 
-    const hasAnyPermission = await hasPermission(user.role, resource, action);
+    const hasAnyPermission = await hasPermission(
+      user.role as Roles,
+      resource,
+      action,
+    );
     if (hasAnyPermission) {
       return next();
     }
 
     const hasOwnPermission = await hasPermission(
-      user.role,
+      user.role as Roles,
       resource,
       `${action}:own` as Action,
     );
