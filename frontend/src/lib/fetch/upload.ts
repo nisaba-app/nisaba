@@ -28,3 +28,15 @@ export async function deleteAvatar() {
     },
   });
 }
+
+export async function deleteAvatarByUserId(userId: string) {
+  return await apiFetch<ImageURL>("upload/avatar/" + userId, {
+    options: {
+      method: "DELETE",
+      headers: {
+        Accept: "application/json",
+      },
+      credentials: "include",
+    },
+  });
+}

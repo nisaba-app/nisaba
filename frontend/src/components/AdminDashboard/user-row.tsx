@@ -56,7 +56,9 @@ export default function UserRow({ user }: { user: User }) {
               </TooltipTrigger>
               <TooltipContent className="flex-col">
                 <p>
-                  Banned until {user?.banExpires?.toDateString() || "Unknown"}
+                  {user?.banExpires
+                    ? `Banned until ${user.banExpires.toDateString()}`
+                    : "Banned forever"}
                 </p>
                 <p>{user.banReason || "No reason"}</p>
               </TooltipContent>

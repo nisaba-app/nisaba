@@ -19,9 +19,14 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "@/components/ui/toast";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { deleteAvatarByUserId } from "@/lib/fetch";
+import { useState } from "react";
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -33,7 +38,7 @@ export default function EditUserForm({
   closeDialog: (opts?: { refresh?: boolean }) => void;
 }) {
   const {
-    formState: { errors, dirtyFields },
+    formState: { errors, dirtyFields, isDirty },
     ...form
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -42,12 +47,30 @@ export default function EditUserForm({
       name: user.name,
       email: user.email,
       emailVerified: user.emailVerified,
-      //image: user.image || undefined,
       role: roleSchema.catch("user").parse(user.role),
     },
   });
 
+  const [avatar, setAvatar] = useState<User["image"]>(user.image);
+
   async function onSubmit(formData: FormValues) {
+    if (!isDirty && avatar != user.image) {
+      closeDialog({ refresh: true });
+      toast.add({
+        type: "success",
+        title: "Saved",
+        description: "Your changes have been saved",
+      });
+      return;
+    }
+    if (!isDirty) {
+      closeDialog();
+      toast.add({
+        type: "warning",
+        description: "No changes have been saved",
+      });
+      return;
+    }
     const changedFormData = Object.fromEntries(
       Object.entries(formData).filter(([key]) => key in dirtyFields),
     );
@@ -55,12 +78,30 @@ export default function EditUserForm({
       userId: user.id,
       data: changedFormData,
     });
+    if (data) {
+      closeDialog({ refresh: true });
+      toast.add({
+        type: "success",
+        title: "Saved",
+        description: "Your changes have been saved",
+      });
+    }
     if (error) {
       form.setError("root.serverError", {
         message: error.message || "Unexpected error",
       });
-    } else {
-      closeDialog({ refresh: true });
+    }
+  }
+
+  async function handleDeleteAvatar() {
+    const { data, error } = await deleteAvatarByUserId(user.id);
+    if (error) {
+      form.setError("root.serverError", {
+        message: error.message || "Unexpected error",
+      });
+    }
+    if (data) {
+      setAvatar(null);
     }
   }
 
@@ -159,7 +200,7 @@ export default function EditUserForm({
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid} orientation="horizontal">
               <FieldLabel htmlFor="edit-user-role" className="w-full">
-                Role
+                Role:
               </FieldLabel>
               <Select
                 name={field.name}
@@ -187,23 +228,25 @@ export default function EditUserForm({
           )}
         />
 
-        {/* <Controller
-          name="image"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="edit-user-image">Avatar URL:</FieldLabel>
-              <Input
-                {...field}
-                id="edit-user-image"
-                type="text"
-                aria-invalid={fieldState.invalid}
-                autoComplete="off"
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
+        <Field orientation="horizontal">
+          <FieldLabel className="w-full">Avatar:</FieldLabel>
+          {avatar ? (
+            <div className="w-full flex justify-between items-center gap-2">
+              <Avatar size="lg">
+                <AvatarImage src={avatar} />
+              </Avatar>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={handleDeleteAvatar}
+              >
+                Delete avatar
+              </Button>
+            </div>
+          ) : (
+            <p className="w-full">None</p>
           )}
-        /> */}
+        </Field>
 
         {errors?.root?.serverError.message && (
           <FieldError errors={[{ message: errors.root.serverError.message }]} />

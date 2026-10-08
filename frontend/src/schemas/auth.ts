@@ -38,6 +38,5 @@ export const editUserSchema = authSchema
   .pick({ fullName: true, name: true, email: true })
   .extend({
     role: roleSchema,
-    //image: z.string(),
     emailVerified: z.boolean(),
   });

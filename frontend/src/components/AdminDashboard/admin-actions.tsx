@@ -56,7 +56,7 @@ export default function AdminActions({ user }: { user: User }) {
           )}
 
           <DialogMenuItem
-            onSelect={() => setDialog("ban")}
+            onSelect={() => setDialog("delete")}
             variant="destructive"
           >
             <Trash /> Delete user

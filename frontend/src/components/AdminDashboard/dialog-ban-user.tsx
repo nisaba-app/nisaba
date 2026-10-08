@@ -29,10 +29,19 @@ type BanUserDialogProps = Pick<User, "id" | "email"> & {
 };
 
 const expirations = [
-  { label: "1 week", value: 60 * 60 * 24 * 7 },
-  { label: "3 days", value: 60 * 60 * 24 * 3 },
   { label: "1 day", value: 60 * 60 * 24 },
+  { label: "3 days", value: 60 * 60 * 24 * 3 },
+  { label: "1 week", value: 60 * 60 * 24 * 7 },
+  { label: "30 days", value: 60 * 60 * 24 * 30 },
+  { label: "Permanent", value: 0 },
 ];
+
+function formatBanTime(seconds: number) {
+  console.log("seconds", seconds);
+  if (!seconds || seconds < 1) return "permanently";
+  if (seconds == 60 * 60 * 24) return "for 1 day";
+  return `for ${Number(Math.floor(seconds / 86400))} days`;
+}
 
 export default function BanUserDialog({
   id: userId,
@@ -63,7 +72,7 @@ export default function BanUserDialog({
       toast.add({
         type: "success",
         title: "Banned user",
-        description: `User ${email} has been banned for ${Number(Math.floor(e.target.banExpiresIn.value / 86400))} days`,
+        description: `User ${email} has been banned ${formatBanTime(e.target.banExpiresIn.value)}`,
       });
     }
   }
@@ -85,7 +94,7 @@ export default function BanUserDialog({
               form="form-ban"
               name="banExpiresIn"
               items={expirations}
-              defaultValue={60 * 60 * 24 * 7}
+              defaultValue={60 * 60 * 24}
             >
               <SelectTrigger id="expiration">
                 <SelectValue />
