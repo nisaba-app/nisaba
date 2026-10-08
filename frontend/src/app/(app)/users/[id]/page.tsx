@@ -1,10 +1,6 @@
 "use client";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/fetch";
 import type { Conversations } from "@ft/shared/schema";
 import { useParams, useRouter } from "next/navigation";
