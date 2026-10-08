@@ -13,15 +13,13 @@ import { authClient } from "@/lib/auth-client";
 import { User } from "@/types";
 
 type DeleteUserDialogProps = Pick<User, "id" | "email"> & {
-  setOpen: (open: boolean) => void;
-  setDialog: (dialog: "delete" | "ban" | null) => void;
+  closeDialog: (opts?: { refresh?: boolean }) => void;
 };
 
 export default function DeleteUserDialog({
   id,
   email,
-  setOpen,
-  setDialog,
+  closeDialog,
 }: DeleteUserDialogProps) {
   const router = useRouter();
 
@@ -31,8 +29,7 @@ export default function DeleteUserDialog({
   ) {
     e.preventDefault();
     const { data, error } = await authClient.admin.removeUser({ userId: id });
-    setOpen(false);
-    setDialog(null);
+    closeDialog();
     if (error)
       toast.add({
         type: "error",

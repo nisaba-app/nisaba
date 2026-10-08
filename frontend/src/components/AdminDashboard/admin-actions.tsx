@@ -1,50 +1,35 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { MoreHorizontalIcon } from "lucide-react";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { MoreHorizontalIcon, SquarePen } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { authClient } from "@/lib/auth-client";
-import { UserX, UserCheck, Trash } from "lucide-react";
+import { UserX, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import BanUserDialog from "./dialog-ban-user";
 import DeleteUserDialog from "./dialog-delete-user";
-import { toast } from "@/components/ui/toast";
 import { User } from "@/types";
+import EditUserDialog from "./dialog-edit-user";
+import UnbanMenuItem from "./menu-item-unban";
+import DialogMenuItem from "./menu-item-dialog";
 
-export default function AdminActions({
-  id,
-  email,
-  banned,
-}: Pick<User, "id" | "email" | "banned">) {
+export default function AdminActions({ user }: { user: User }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [dialog, setDialog] = useState<"ban" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"ban" | "delete" | "edit" | null>(null);
 
-  async function handleUnban(userId: string) {
-    const { data, error } = await authClient.admin.unbanUser({ userId });
-    router.refresh();
-    if (error)
-      toast.add({
-        type: "error",
-        title: error.statusText,
-        description: error.message,
-      });
-    else if (data) {
-      router.refresh();
-      toast.add({
-        type: "success",
-        title: "Unbanned user",
-        description: `User ${email} has been unbanned`,
-      });
-    }
+  function closeDialog({ refresh = false }: { refresh?: boolean } = {}) {
+    setOpen(false);
+    setDialog(null);
+    if (refresh) router.refresh();
   }
+
+  const { id, email, banned } = user;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -58,49 +43,34 @@ export default function AdminActions({
           }
         />
         <DropdownMenuContent align="end">
-          {banned && (
-            <DropdownMenuItem onClick={() => handleUnban(id)}>
-              <UserCheck /> Unban user
-            </DropdownMenuItem>
+          <DialogMenuItem onSelect={() => setDialog("edit")}>
+            <SquarePen /> Edit user
+          </DialogMenuItem>
+
+          {banned ? (
+            <UnbanMenuItem id={id} email={email} />
+          ) : (
+            <DialogMenuItem onSelect={() => setDialog("ban")}>
+              <UserX /> Ban user
+            </DialogMenuItem>
           )}
-          {!banned && (
-            <DialogTrigger
-              nativeButton={false}
-              render={
-                <DropdownMenuItem onClick={() => setDialog("ban")}>
-                  <UserX /> Ban user
-                </DropdownMenuItem>
-              }
-            />
-          )}
-          <DialogTrigger
-            nativeButton={false}
-            render={
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => setDialog("delete")}
-              >
-                <Trash /> Delete user
-              </DropdownMenuItem>
-            }
-          />
+
+          <DialogMenuItem
+            onSelect={() => setDialog("ban")}
+            variant="destructive"
+          >
+            <Trash /> Delete user
+          </DialogMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {open && dialog == "delete" && (
-        <DeleteUserDialog
-          id={id}
-          email={email}
-          setOpen={setOpen}
-          setDialog={setDialog}
-        />
+        <DeleteUserDialog id={id} email={email} closeDialog={closeDialog} />
       )}
       {open && dialog == "ban" && (
-        <BanUserDialog
-          id={id}
-          email={email}
-          setOpen={setOpen}
-          setDialog={setDialog}
-        />
+        <BanUserDialog id={id} email={email} closeDialog={closeDialog} />
+      )}
+      {open && dialog == "edit" && (
+        <EditUserDialog user={user} closeDialog={closeDialog} />
       )}
     </Dialog>
   );

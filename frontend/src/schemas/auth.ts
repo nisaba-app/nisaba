@@ -31,3 +31,13 @@ export const editProfileSchema = authSchema.pick({
   fullName: true,
   name: true,
 });
+
+export const roleSchema = z.enum(["admin", "user"]);
+
+export const editUserSchema = authSchema
+  .pick({ fullName: true, name: true, email: true })
+  .extend({
+    role: roleSchema,
+    //image: z.string(),
+    emailVerified: z.boolean(),
+  });
