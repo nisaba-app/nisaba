@@ -1,16 +1,21 @@
 import { fetchBook, fetchDiscussions } from "@/lib/fetch";
 import DiscussionTable from "@/components/Discussions/discussion-table";
 import CreateDiscussionForm from "./create-discussion-form";
+import Pagination from "@/components/Pagination/Pagination";
 
 export default async function BookPage({
   params,
   searchParams,
 }: {
   params: Promise<{ bookId: string }>;
-  searchParams: Promise<URLSearchParams>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
+
+  const sp = await searchParams;
+  const query = new URLSearchParams();
+  if (sp.page) query.set("page", sp.page);
   const { bookId } = await params;
-  const query = await searchParams;
+  //const query = await searchParams;
   const { data, error } = await fetchBook(bookId);
   const {
     data: discussions,
@@ -62,17 +67,16 @@ export default async function BookPage({
           {discerror || !metadisc ? (
             <p>{discerror?.message}</p>
           ) : (
+            <>
             <DiscussionTable discussions={discussions} meta={metadisc} />
+            <Pagination page={metadisc.page} totalPages={metadisc.totalPages} />
+            </>
           )}
           <p>Vamos a probar cosas</p>
         </div>
         <div className="flex flex-col items-center">
-          {discerror || !metadisc ? (
-            <p>{discerror?.message}</p>
-          ) : (
-            <CreateDiscussionForm bookId={bookId} />
-          )}
-        </div>
+          <CreateDiscussionForm bookId={bookId} />
+          </div>
       </div>
     </>
   );
