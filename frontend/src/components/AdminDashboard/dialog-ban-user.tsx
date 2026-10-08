@@ -25,8 +25,7 @@ import {
 import { User } from "@/types";
 
 type BanUserDialogProps = Pick<User, "id" | "email"> & {
-  setOpen: (open: boolean) => void;
-  setDialog: (dialog: "delete" | "ban" | null) => void;
+  closeDialog: (opts?: { refresh?: boolean }) => void;
 };
 
 const expirations = [
@@ -38,8 +37,7 @@ const expirations = [
 export default function BanUserDialog({
   id: userId,
   email,
-  setOpen,
-  setDialog,
+  closeDialog,
 }: BanUserDialogProps) {
   const router = useRouter();
 
@@ -53,8 +51,7 @@ export default function BanUserDialog({
       banReason: e.target.banReason.value,
       banExpiresIn: Number(e.target.banExpiresIn.value),
     });
-    setOpen(false);
-    setDialog(null);
+    closeDialog();
     if (error)
       toast.add({
         type: "error",

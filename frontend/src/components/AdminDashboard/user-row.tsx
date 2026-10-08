@@ -30,7 +30,6 @@ export default function UserRow({ user }: { user: User }) {
           </ItemMedia>
           <ItemContent>
             <ItemTitle>{user.name}</ItemTitle>
-            {/* <ItemDescription>{user.fullName}</ItemDescription> */}
             <ItemDescription>{user.email}</ItemDescription>
           </ItemContent>
         </Item>
@@ -67,7 +66,7 @@ export default function UserRow({ user }: { user: User }) {
       </TableCell>
       <TableCell>{user.createdAt.toDateString()}</TableCell>
       <TableCell>
-        <AdminActions id={user.id} email={user.email} banned={user.banned} />
+        <AdminActions user={user} />
       </TableCell>
     </TableRow>
   );
