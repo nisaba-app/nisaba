@@ -8,9 +8,9 @@ async function getDiscussion(req: Request, res: Response) {
   const discussion = await discussionsRepository.getById(discussionId);
   if (discussion) {
     const { data: comments } = await searchComments({
-    filters: { discussionId },
-    pagination: { skipCount: true, pageSize: 100 },
-  });
+      filters: { discussionId },
+      pagination: { skipCount: true, pageSize: 100 },
+    });
     res.sendSuccess({ data: { ...discussion, comments } });
   } else {
     res.sendError({ code: "DISCUSSION_NOT_FOUND" });
@@ -20,11 +20,12 @@ async function getDiscussion(req: Request, res: Response) {
 async function getDiscussionsByBookId(req: Request, res: Response) {
   const bookId = Number(req.params.id);
   const { page, pageSize, by, dir, ...filters } = req.query;
-  const {data, meta} = await searchDiscussions({
-    filters: {...filters, bookId},
+  const DISCUSSION_PAGE_SIZE = 5;
+  const { data, meta } = await searchDiscussions({
+    filters: { ...filters, bookId },
     pagination: {
       page: page !== undefined ? Number(page) : undefined,
-      pageSize: pageSize != undefined ? Number(pageSize) : undefined,
+      pageSize: pageSize != undefined ? Number(pageSize) : DISCUSSION_PAGE_SIZE,
     },
     sort: {
       by: by !== undefined ? String(by) : undefined,

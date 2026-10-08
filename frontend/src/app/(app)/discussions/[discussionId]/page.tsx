@@ -19,7 +19,6 @@ export default async function DiscussionPage({
       <CreateCommentForm discussionId={discussionId} parentId={null} />
       <p>title: {data.title}</p>
       {data.comments && (
-        //<CommentList comments={data.comments} discussionId={discussionId}
         <CommentTree
           nodes={buildTree(data.comments)}
           discussionId={discussionId}
