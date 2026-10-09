@@ -77,9 +77,10 @@ export default function ChatConversation() {
       setError(null);
       setErrorCode(null);
       try {
-        const res = await apiFetch(`conversations/${conversationId}/messages`, {
-          options: { credentials: "include" },
-        });
+        const res = await apiFetch<ChatMessage[]>(
+          `conversations/${conversationId}/messages`,
+          { options: { credentials: "include" } },
+        );
         if (!cancelled) {
           if (res?.success) setMessages(res.data ?? []);
           else {
