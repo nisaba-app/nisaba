@@ -2,9 +2,9 @@ import type { Book as DisplayBook } from "@/lib/books";
 import type { Agent, Book } from "@/types";
 
 export interface ApiBookCoverSource {
-  smCoverImageUrl?: string;
-  mdCoverImageUrl?: string;
-  lgCoverImageUrl?: string;
+  smCoverImageUrl?: string | null;
+  mdCoverImageUrl?: string | null;
+  lgCoverImageUrl?: string | null;
 }
 
 /**
@@ -18,7 +18,8 @@ export function getBookCoverUrl(
   return (
     source?.smCoverImageUrl ??
     source?.mdCoverImageUrl ??
-    source?.lgCoverImageUrl
+    source?.lgCoverImageUrl ??
+    undefined
   );
 }
 

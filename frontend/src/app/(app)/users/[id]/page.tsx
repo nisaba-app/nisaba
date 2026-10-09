@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/fetch";
+import { Conversations } from "$/database/schema";
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
@@ -8,8 +9,8 @@ export default function UserProfile() {
   const params = useParams();
   const id = params.id;
   const rawId = String(id);
-  const [error, setError] = useState<String | null>(null);
-  const [errorCode, setErrorCode] = useState("UNKNOWN");
+  const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>("UNKNOWN");
   const router = useRouter();
 
   async function getUser(id: string) {
@@ -26,7 +27,7 @@ export default function UserProfile() {
   }
 
   async function createConversation(rawId: string) {
-    const res = await apiFetch(`conversations`, {
+    const res = await apiFetch<Conversations>(`conversations`, {
       options: {
         method: "POST",
         credentials: "include",
