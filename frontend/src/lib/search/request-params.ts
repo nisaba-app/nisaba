@@ -57,10 +57,14 @@ export function buildRequestParams(
   const config = ENTITY_CONFIG[entityCategory];
   if (config === undefined) return params;
 
-  const facetKeys = supportsFacets(panelCategory) ? config.facetKeys : undefined;
+  const facetKeys = supportsFacets(panelCategory)
+    ? config.facetKeys
+    : undefined;
   if (facetKeys !== undefined) {
     for (const [facet, valuesKey] of Object.entries(VALUES_BY_FACET)) {
-      state[valuesKey].forEach((value) => params.append(facetKeys[facet], value));
+      state[valuesKey].forEach((value) =>
+        params.append(facetKeys[facet], value),
+      );
     }
   }
 

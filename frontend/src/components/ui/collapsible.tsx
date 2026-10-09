@@ -39,7 +39,7 @@ function Collapsible({
             {
               onClick: handleToggle,
               "aria-expanded": isOpen,
-            }
+            },
           );
         }
         if (React.isValidElement(child) && child.type === CollapsibleContent) {
@@ -47,7 +47,7 @@ function Collapsible({
             child as React.ReactElement<{ open?: boolean }>,
             {
               open: isOpen,
-            }
+            },
           );
         }
         return child;
@@ -66,7 +66,7 @@ function CollapsibleTrigger({
       type="button"
       className={cn(
         "flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        className
+        className,
       )}
       {...props}
     >
@@ -74,7 +74,7 @@ function CollapsibleTrigger({
       <ChevronDown
         className={cn(
           "ml-2 h-4 w-4 shrink-0 transition-transform duration-200",
-          props["aria-expanded"] ? "rotate-180" : "rotate-0"
+          props["aria-expanded"] ? "rotate-180" : "rotate-0",
         )}
       />
     </button>
@@ -92,7 +92,7 @@ function CollapsibleContent({
       className={cn(
         "overflow-hidden transition-all duration-300 ease-in-out",
         open ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0",
-        className
+        className,
       )}
       {...props}
     >

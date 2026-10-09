@@ -21,7 +21,7 @@
     ],
     "paths": {
       "@/*": ["./src/*", "../backend/src/*", "./shared/*"],
-      "$/*": ["../backend/src/*", "./shared/*"],
+      "$/*": ["../backend/src/*", "./shared/*"]
     }
   },
   "include": [
