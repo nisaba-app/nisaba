@@ -90,7 +90,7 @@ export const CommentEntity: EntityDefinition<Comment> = {
       columns: ["name"],
       as: "username",
     },
-  ]
+  ],
 };
 
 export async function searchComments(params: SearchParams) {

@@ -31,4 +31,4 @@ export const comments = pgTable("comments", {
 
 export type commentInsert = typeof comments.$inferInsert;
 export type commentSelect = typeof comments.$inferSelect;
-export type Comment = InferSelectModel <typeof comments>
+export type Comment = InferSelectModel<typeof comments>;

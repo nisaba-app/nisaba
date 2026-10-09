@@ -8,4 +8,4 @@ export const domains = pgTable("domains", {
 
 export type domainsInsert = typeof domains.$inferInsert;
 export type domainsSelect = typeof domains.$inferSelect;
-export type Domain = InferSelectModel <typeof domains>
+export type Domain = InferSelectModel<typeof domains>;

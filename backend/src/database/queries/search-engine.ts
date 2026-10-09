@@ -23,7 +23,15 @@ type Hop = {
   on: [PgColumn, PgColumn]; // Enlace entre la columna de la tabla anterior y la columna de la tabla actual.
 };
 
-type Operator = "ilike" | "eq" | "gte" | "lte" | "arrayContains" | "fuzzy" | "word_similarity" | "strict_word_similarity"; // Necesitamos que sea el motor y no nostros quien decida que operador usar.
+type Operator =
+  | "ilike"
+  | "eq"
+  | "gte"
+  | "lte"
+  | "arrayContains"
+  | "fuzzy"
+  | "word_similarity"
+  | "strict_word_similarity"; // Necesitamos que sea el motor y no nostros quien decida que operador usar.
 
 export type SearchableField =
   | {

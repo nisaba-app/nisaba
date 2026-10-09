@@ -48,7 +48,10 @@ export const domainsRepository = {
   },
 
   async delete(id: number): Promise<domainsSelect | undefined> {
-    const [row] = await db.delete(domains).where(eq(domains.id, id)).returning();
+    const [row] = await db
+      .delete(domains)
+      .where(eq(domains.id, id))
+      .returning();
     return row;
   },
 

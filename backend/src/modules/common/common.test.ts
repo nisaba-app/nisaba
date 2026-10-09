@@ -6,15 +6,22 @@
 // Covers QueryParamsSchema and IdParamSchema parsing and validation.
 // -----------------------------------------------------------------------------
 import { describe, it, expect } from "vitest";
-import {
-  QueryParamsSchema,
-  IdParamSchema,
-} from "./zod-schemas";
+import { QueryParamsSchema, IdParamSchema } from "./zod-schemas";
 
 describe("QueryParamsSchema", () => {
   it("accepts valid pagination parameters", () => {
-    const result = QueryParamsSchema.parse({ page: 1, pageSize: 10, by: "id", dir: "asc" });
-    expect(result).toMatchObject({ page: 1, pageSize: 10, by: "id", dir: "asc" });
+    const result = QueryParamsSchema.parse({
+      page: 1,
+      pageSize: 10,
+      by: "id",
+      dir: "asc",
+    });
+    expect(result).toMatchObject({
+      page: 1,
+      pageSize: 10,
+      by: "id",
+      dir: "asc",
+    });
   });
 
   it("accepts empty object", () => {

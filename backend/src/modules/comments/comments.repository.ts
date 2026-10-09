@@ -111,7 +111,7 @@ export const commentsRepository = {
       .returning();
     return rows;
   },
-  
+
   async upsertById(
     values: commentInsert & { id: number },
   ): Promise<commentSelect | undefined> {
@@ -140,5 +140,4 @@ export const commentsRepository = {
   async getByParentId(parentId: number): Promise<commentSelect[]> {
     return db.select().from(comments).where(eq(comments.parentId, parentId));
   },
-
 };

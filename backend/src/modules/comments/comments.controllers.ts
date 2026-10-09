@@ -6,11 +6,9 @@ import { searchComments } from "@/database/queries/comment.queries";
 // GET /api/comments?parentId=<id>
 async function getCommentsByParentIdQuery(req: Request, res: Response) {
   const parentIdParam = req.query.parentId;
-  if (!parentIdParam)
-    return res.sendError({ code: "BAD_REQUEST" });
+  if (!parentIdParam) return res.sendError({ code: "BAD_REQUEST" });
   const parentId = Number(parentIdParam);
-  if (Number.isNaN(parentId))
-    return res.sendError({ code: "INVALID_PARAMS" });
+  if (Number.isNaN(parentId)) return res.sendError({ code: "INVALID_PARAMS" });
   const comments = await commentsRepository.getByParentId(parentId);
   res.sendSuccess({ data: comments });
 }

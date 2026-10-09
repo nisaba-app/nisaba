@@ -16,7 +16,7 @@
 //     keep the data flow simple.
 // -----------------------------------------------------------------------------
 
-import { and, eq, isNull} from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/database/db";
 import {
   books,
@@ -30,11 +30,7 @@ import {
   booksGenres,
   booksTopics,
 } from "@/database/schema";
-import type {
-  Book,
-  BookAgent,
-  UpsertResult,
-} from "../dto/books.types";
+import type { Book, BookAgent, UpsertResult } from "../dto/books.types";
 import { mapAgentToRow } from "./agent-mapper";
 
 function validateBook(book: Book): string | null {
@@ -49,10 +45,7 @@ function validateBook(book: Book): string | null {
 async function getOrCreateDomain(tx: any, name: string): Promise<number> {
   const [row] = await tx.select().from(domains).where(eq(domains.name, name));
   if (row) return row.id;
-  const [created] = await tx
-    .insert(domains)
-    .values({ name })
-    .returning();
+  const [created] = await tx.insert(domains).values({ name }).returning();
   return created!.id;
 }
 
@@ -78,10 +71,7 @@ async function getOrCreateAgent(tx: any, agent: BookAgent): Promise<number> {
 async function getOrCreateGenre(tx: any, name: string): Promise<number> {
   const [row] = await tx.select().from(genres).where(eq(genres.name, name));
   if (row) return row.id;
-  const [created] = await tx
-    .insert(genres)
-    .values({ name })
-    .returning();
+  const [created] = await tx.insert(genres).values({ name }).returning();
   return created!.id;
 }
 

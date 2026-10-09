@@ -8,4 +8,4 @@ export const genres = pgTable("genres", {
 
 export type genreInsert = typeof genres.$inferInsert;
 export type genreSelect = typeof genres.$inferSelect;
-export type Genre = InferSelectModel <typeof genres>
+export type Genre = InferSelectModel<typeof genres>;
