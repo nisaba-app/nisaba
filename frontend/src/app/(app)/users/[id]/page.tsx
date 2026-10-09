@@ -2,7 +2,7 @@
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/fetch";
-import type { Conversations } from "@ft/shared/schema";
+import { Conversations } from "$/database/schema";
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect, Fragment } from "react";
 import Link from "next/link";
