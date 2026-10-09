@@ -51,11 +51,11 @@ function TreeNode({
       />
 
       {!collapsed && (
-          <CommentTree
-            nodes={node.children}
-            depth={depth + 1}
-            discussionId={discussionId}
-          />
+        <CommentTree
+          nodes={node.children}
+          depth={depth + 1}
+          discussionId={discussionId}
+        />
       )}
     </div>
   );

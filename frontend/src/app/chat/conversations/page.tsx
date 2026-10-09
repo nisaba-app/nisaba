@@ -18,9 +18,12 @@ export default function ConversationsList() {
     [],
   );
   async function getConversations() {
-    const response = await apiFetch<ConversationWithPartner[]>(`conversations`, {
-      options: { credentials: "include" },
-    });
+    const response = await apiFetch<ConversationWithPartner[]>(
+      `conversations`,
+      {
+        options: { credentials: "include" },
+      },
+    );
     if (response?.success) setConversation(response.data ?? []);
   }
 

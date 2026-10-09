@@ -9,8 +9,12 @@ import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/fetch";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useRouter } from "next/navigation";
-import { ArrowLeft} from "lucide-react";
-import { InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group";
+import { ArrowLeft } from "lucide-react";
+import {
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
 
 type ChatMessage = {
   id: number;
@@ -155,25 +159,22 @@ export default function ChatConversation() {
     otherName === "Cargando..."
       ? "..."
       : otherName
-      .split(" ")
-      .map((p) => p[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
+          .split(" ")
+          .map((p) => p[0])
+          .slice(0, 2)
+          .join("")
+          .toUpperCase();
 
-  const groups = useMemo(()=>{
+  const groups = useMemo(() => {
     const out: ChatMessage[][] = [];
-    for (const m of messages)
-    {
+    for (const m of messages) {
       const last = out[out.length - 1];
       const lastSender = last?.[last.length - 1]?.senderId;
       if (last && lastSender === m.senderId) last.push(m);
       else out.push([m]);
     }
     return out;
-  }, [messages])
-
-  
+  }, [messages]);
 
   async function sendMessage(e?: React.FormEvent) {
     e?.preventDefault();
@@ -254,13 +255,17 @@ export default function ChatConversation() {
               {g.map((m) => {
                 const mine = myId ? m.senderId === myId : false;
                 return (
-                  <Bubble key={m.id} align={mine ? "end" : "start"} variant={mine ? "default" : "secondary"}>
+                  <Bubble
+                    key={m.id}
+                    align={mine ? "end" : "start"}
+                    variant={mine ? "default" : "secondary"}
+                  >
                     <BubbleContent className="my-0">{m.text}</BubbleContent>
                   </Bubble>
-                )
+                );
               })}
             </BubbleGroup>
-          )) }
+          ))}
         </div>
         <div ref={bottomRef} />
       </div>
@@ -274,7 +279,14 @@ export default function ChatConversation() {
           autoComplete="off"
         />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton variant="default" size="sm" className="ml-auto" onClick={()=>sendMessage()}>Send</InputGroupButton>
+          <InputGroupButton
+            variant="default"
+            size="sm"
+            className="ml-auto"
+            onClick={() => sendMessage()}
+          >
+            Send
+          </InputGroupButton>
         </InputGroupAddon>
       </form>
     </div>

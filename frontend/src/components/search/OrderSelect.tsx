@@ -7,7 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ORDER_ALPHABETICAL, ORDER_RELEVANCE } from "@/lib/search/request-params";
+import {
+  ORDER_ALPHABETICAL,
+  ORDER_RELEVANCE,
+} from "@/lib/search/request-params";
 
 export interface OrderSelectProps {
   order: string;
@@ -15,7 +18,11 @@ export interface OrderSelectProps {
   className?: string;
 }
 
-export function OrderSelect({ order, onOrderChange, className }: OrderSelectProps) {
+export function OrderSelect({
+  order,
+  onOrderChange,
+  className,
+}: OrderSelectProps) {
   return (
     <div className={className}>
       <Select
