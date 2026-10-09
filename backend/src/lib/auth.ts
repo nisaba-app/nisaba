@@ -55,7 +55,7 @@ import {
   resetPasswordTemplate,
 } from "../mail/templates";
 import { ac, admin, user } from "./access-control";
-import { ROLES } from "@/config";
+// import { ROLES } from "@/config";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", usePlural: true }),

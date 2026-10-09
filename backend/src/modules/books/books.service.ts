@@ -43,22 +43,22 @@ export const booksService = {
   ): Promise<booksSelect | undefined> {
     return await db.transaction(async (tx) => {
       const bookValues: booksInsert = {
-      title: data.title,
-      description: data.description ?? null,
-      langCode: data.langCode,
-      pgId: data.pgId ?? null,
-      domainId: data.domainId ?? null,
-      issuedDate: data.issuedDate ?? null,
-      licenseStatement: data.licenseStatement ?? "unknown",
-      viewCount: data.viewCount ?? 0,
-      downloadCount: data.downloadCount ?? 0,
-      pgDownloadCount: data.pgDownloadCount ?? 0,
-      mdCoverImageUrl: data.mdCoverImageUrl ?? null,
-      smCoverImageUrl: data.smCoverImageUrl ?? null,
-      lgCoverImageUrl: data.lgCoverImageUrl ?? null,
-    };
+        title: data.title,
+        description: data.description ?? null,
+        langCode: data.langCode,
+        pgId: data.pgId ?? null,
+        domainId: data.domainId ?? null,
+        issuedDate: data.issuedDate ?? null,
+        licenseStatement: data.licenseStatement ?? "unknown",
+        viewCount: data.viewCount ?? 0,
+        downloadCount: data.downloadCount ?? 0,
+        pgDownloadCount: data.pgDownloadCount ?? 0,
+        mdCoverImageUrl: data.mdCoverImageUrl ?? null,
+        smCoverImageUrl: data.smCoverImageUrl ?? null,
+        lgCoverImageUrl: data.lgCoverImageUrl ?? null,
+      };
 
-    const [book] = await tx.insert(books).values(bookValues).returning();
+      const [book] = await tx.insert(books).values(bookValues).returning();
 
       if (!book) return undefined;
 

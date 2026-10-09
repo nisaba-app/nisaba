@@ -26,4 +26,4 @@ export const discussions = pgTable("discussions", {
 
 export type discussionInsert = typeof discussions.$inferInsert;
 export type discussionSelect = typeof discussions.$inferSelect;
-export type Discussion = InferSelectModel <typeof discussions>
+export type Discussion = InferSelectModel<typeof discussions>;

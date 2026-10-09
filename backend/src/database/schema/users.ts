@@ -33,4 +33,4 @@ export const users = pgTable("users", {
 
 export type userInsert = typeof users.$inferInsert;
 export type userSelect = typeof users.$inferSelect;
-export type User = InferSelectModel <typeof users>
+export type User = InferSelectModel<typeof users>;

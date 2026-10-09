@@ -1,5 +1,5 @@
 import { integer, pgTable, serial, text, index } from "drizzle-orm/pg-core";
-import { sql, type InferSelectModel } from "drizzle-orm";
+import { type InferSelectModel } from "drizzle-orm";
 import { conversations, users } from "./";
 
 export const messages = pgTable(

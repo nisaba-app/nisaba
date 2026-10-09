@@ -25,9 +25,8 @@ async function getAllAgents(req: Request, res: Response) {
     sort: {
       by: by !== undefined ? String(by) : undefined,
       dir: dir !== undefined ? String(dir) : undefined,
-    }
-  }
-  )
+    },
+  });
   return res.sendSuccess({ data, meta });
 }
 
