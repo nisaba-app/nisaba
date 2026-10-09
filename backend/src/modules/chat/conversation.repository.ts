@@ -21,7 +21,8 @@ export const conversationRepository = {
     me: string,
     values: ConversationInsertSchema,
   ): Promise<conversationsSelect> {
-    const [a, b] = [me, values.partnerId].sort();
+    const a = me < values.partnerId ? me : values.partnerId;
+    const b = me < values.partnerId ? values.partnerId : me;
     const [row] = await db
       .select()
       .from(conversations)
@@ -32,7 +33,7 @@ export const conversationRepository = {
       .insert(conversations)
       .values({ userId: a, partnerId: b })
       .returning();
-    return newRow;
+    return newRow!;
   },
   async listMine(me: string): Promise<ConversationWithPartner[]> {
     return await db
