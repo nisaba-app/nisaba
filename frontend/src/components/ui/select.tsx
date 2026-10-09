@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-import * as React from "react";
-import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { cn } from "@/lib/utils";
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
-
-=======
 "use client";
 
 import * as React from "react";
@@ -12,7 +5,6 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "@/lib/utils";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 
->>>>>>> 44bf1b8 (feat: added discussion creation form to the book page)
 const Select = SelectPrimitive.Root;
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
