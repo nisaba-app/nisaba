@@ -21,3 +21,7 @@ export const messages = pgTable(
     ),
   }),
 );
+
+export type messageInsert = typeof messages.$inferInsert;
+export type messageSelect = typeof messages.$inferSelect;
+export type Message = InferSelectModel<typeof messages>;
