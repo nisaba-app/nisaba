@@ -52,14 +52,14 @@ export default function UserAvatar({ user }: { user: User }) {
           <p className="truncate">{displayName}</p>
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
         </DropdownMenuItem>
-        <Link href="profile">
+        <Link href="/profile">
           <DropdownMenuItem>
             <UserIcon />
             Profile
           </DropdownMenuItem>
         </Link>
         {user.role == "admin" && (
-          <Link href="admin">
+          <Link href="/admin">
             <DropdownMenuItem>
               <SettingsIcon />
               Admin
