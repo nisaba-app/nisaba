@@ -1,10 +1,23 @@
 import { Book as BookIcon, Users, Globe, PenTool } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
-import { AGGREGATE_CATEGORY } from "@/lib/search/request-params";
+import { cn } from "@/lib/utils";
+import {
+  SEARCH_CATEGORIES,
+  SEARCH_CATEGORY_LIST,
+  type SearchCategory,
+} from "@/lib/search/request-params";
+
+const CATEGORY_ICONS = {
+  All: Globe,
+  Books: BookIcon,
+  Authors: PenTool,
+  Users: Users,
+} satisfies Record<SearchCategory, LucideIcon>;
 
 export interface CategoryToggleProps {
-  category: string;
-  onCategoryChange: (c: string) => void;
+  category: SearchCategory;
+  onCategoryChange: (c: SearchCategory) => void;
 }
 
 export function CategoryToggle({
@@ -13,55 +26,25 @@ export function CategoryToggle({
 }: CategoryToggleProps) {
   return (
     <div className="flex items-center gap-2">
-      <Toggle
-        pressed={category === AGGREGATE_CATEGORY}
-        onPressedChange={() => onCategoryChange(AGGREGATE_CATEGORY)}
-        aria-label="All"
-      >
-        <Globe className="size-4" />
-        <span className="ml-1 phone:hidden tablet:inline desktop:inline">
-          All
-        </span>
-        <span className="ml-1 phone:inline tablet:hidden desktop:hidden">
-          {category === AGGREGATE_CATEGORY ? "All" : ""}
-        </span>
-      </Toggle>
-      <Toggle
-        pressed={category === "Books"}
-        onPressedChange={() => onCategoryChange("Books")}
-      >
-        <BookIcon className="size-4" />
-        <span className="ml-1 phone:hidden tablet:inline desktop:inline">
-          Books
-        </span>
-        <span className="ml-1 phone:inline tablet:hidden desktop:hidden">
-          {category === "Books" ? "Books" : ""}
-        </span>
-      </Toggle>
-      <Toggle
-        pressed={category === "Authors"}
-        onPressedChange={() => onCategoryChange("Authors")}
-      >
-        <PenTool className="size-4" />
-        <span className="ml-1 phone:hidden tablet:inline desktop:inline">
-          Authors
-        </span>
-        <span className="ml-1 phone:inline tablet:hidden desktop:hidden">
-          {category === "Authors" ? "Authors" : ""}
-        </span>
-      </Toggle>
-      <Toggle
-        pressed={category === "Users"}
-        onPressedChange={() => onCategoryChange("Users")}
-      >
-        <Users className="size-4" />
-        <span className="ml-1 phone:hidden tablet:inline desktop:inline">
-          Users
-        </span>
-        <span className="ml-1 phone:inline tablet:hidden desktop:hidden">
-          {category === "Users" ? "Users" : ""}
-        </span>
-      </Toggle>
+      {SEARCH_CATEGORY_LIST.map((key) => {
+        const { label } = SEARCH_CATEGORIES[key];
+        const Icon = CATEGORY_ICONS[key];
+        const active = category === key;
+        return (
+          <Toggle
+            key={key}
+            pressed={active}
+            onPressedChange={() => onCategoryChange(key)}
+            aria-label={label}
+            className="shrink-0 phone:aria-[pressed=false]:w-8 phone:aria-[pressed=false]:px-0"
+          >
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <span className={cn("ml-1", !active && "phone:hidden")}>
+              {label}
+            </span>
+          </Toggle>
+        );
+      })}
     </div>
   );
 }

@@ -8,13 +8,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  ORDER_ALPHABETICAL,
+  SEARCH_ORDERS,
+  SEARCH_ORDER_LIST,
   ORDER_RELEVANCE,
+  type SearchOrder,
 } from "@/lib/search/request-params";
 
 export interface OrderSelectProps {
-  order: string;
-  onOrderChange: (v: string) => void;
+  order: SearchOrder;
+  onOrderChange: (v: SearchOrder) => void;
   className?: string;
 }
 
@@ -35,8 +37,11 @@ export function OrderSelect({
         <SelectContent>
           <SelectGroup>
             <SelectLabel>Order by</SelectLabel>
-            <SelectItem value={ORDER_RELEVANCE}>Relevance</SelectItem>
-            <SelectItem value={ORDER_ALPHABETICAL}>Alphabetically</SelectItem>
+            {SEARCH_ORDER_LIST.map((value) => (
+              <SelectItem key={value} value={value}>
+                {SEARCH_ORDERS[value].label}
+              </SelectItem>
+            ))}
           </SelectGroup>
         </SelectContent>
       </Select>

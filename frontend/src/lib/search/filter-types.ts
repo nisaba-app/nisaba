@@ -1,5 +1,6 @@
 import type { Agent, Book, User } from "@/types";
 import type { SearchArgs } from "./search-args";
+import type { SearchCategory } from "./request-params";
 
 export interface FilterFieldGroup {
   values: string[];
@@ -7,11 +8,11 @@ export interface FilterFieldGroup {
 }
 
 export interface FilterHandlers {
-  onCategoryChange: (category: string) => void;
+  onCategoryChange: (category: SearchCategory) => void;
   onDomainChange: (values: string[]) => void;
   onGenreChange: (values: string[]) => void;
   onTopicChange: (values: string[]) => void;
-  onOrderChange: (value: string) => void;
+  onOrderChange: (value: SearchArgs["order"]) => void;
 }
 
 export interface FilterPanelState {
@@ -28,7 +29,7 @@ export interface SearchResults {
 export interface ResultStatus {
   loading: boolean;
   results: SearchResults;
-  category: string;
+  category: SearchCategory;
 }
 
 export interface ResultSelection {

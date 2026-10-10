@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/fetch";
+import type { FacetGroup } from "./request-params";
 
-export function useFilterOptions(
-  type: "domains" | "genres" | "topics",
-  q?: string,
-) {
+export function useFilterOptions(type: FacetGroup, q?: string) {
   const [options, setOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 

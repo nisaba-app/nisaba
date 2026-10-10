@@ -3,15 +3,19 @@ import { Filter, Search } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { Command as CommandPrimitive } from "cmdk";
 import { cn } from "@/lib/utils";
-import { AGGREGATE_CATEGORY } from "@/lib/search/request-params";
+import {
+  AGGREGATE_CATEGORY,
+  getCategoryLabel,
+} from "@/lib/search/request-params";
+import type { SearchCategory } from "@/lib/search/request-params";
 
 export interface SearchInputFlatProps extends Omit<
   React.ComponentPropsWithoutRef<"div">,
   "onChange"
 > {
   query: string;
-  onQueryChange: (query: string) => void;
-  category?: string;
+  onQueryChange: (q: string) => void;
+  category?: SearchCategory;
   filterActive?: boolean;
   onFilterToggle?: (active: boolean) => void;
   hasActiveFilters?: boolean;
@@ -29,7 +33,7 @@ export interface SearchInputLegacyProps {
   input: {
     query: string;
     onQueryChange: (q: string) => void;
-    category?: string;
+    category?: SearchCategory;
     onFocus?: () => void;
     onBlur?: () => void;
   };
@@ -94,7 +98,7 @@ export function SearchInput(rawProps: SearchInputProps) {
   } = props;
 
   const targetRef = inputRef ?? ref;
-  const defaultPlaceholder = `Search ${category.toLowerCase()}...`;
+  const defaultPlaceholder = `Search ${getCategoryLabel(category).toLowerCase()}...`;
 
   return (
     <div

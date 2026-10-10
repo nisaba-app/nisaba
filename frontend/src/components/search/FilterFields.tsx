@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/collapsible";
 import { useFilterOptions } from "@/lib/search/filter-options";
 import { useDebounce } from "@/lib/hooks/use-debounce";
+import type { FacetGroup } from "@/lib/search/request-params";
 import type { FilterFieldGroup } from "@/lib/search/filter-types";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +53,14 @@ export function FilterFields({
     topicsGroup.onChange(values);
   };
 
-  const filterConfigs = [
+  const filterConfigs: {
+    name: FacetGroup;
+    label: string;
+    placeholder: string;
+    options: string[];
+    group: FilterFieldGroup;
+    onInputChange: ((v: string) => void) | undefined;
+  }[] = [
     {
       name: "domains",
       label: "Domains",
