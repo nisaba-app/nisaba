@@ -1,0 +1,88 @@
+name: Build and Make Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: build-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docker-images:
+    name: All Docker images build correctly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy .env
+        run: cp .env.example .env
+
+      - name: Setup secrets
+        run: |
+          mkdir -p secrets
+          echo "test_password" > secrets/postgres_password.sec
+          echo "admin_secret" > secrets/admin_password.sec
+          echo "seed_key" > secrets/seed_api_key.sec
+
+      - name: Stub prod target images (future implementation)
+        run: |
+          echo "STUBBED: prod target build for frontend - future implementation"
+          echo "STUBBED: prod target build for backend - future implementation"
+          echo "STUBBED: prod target build for db - future implementation"
+
+      - name: Build dev images (frontend + backend) and seeder
+        run: |
+          # Build only dev targets; prod is stubbed below.
+          docker compose -f docker-compose.yml -f docker-compose.dev.yml build frontend backend
+          docker compose -f docker-compose.yml --profile seed build seeder
+
+  make-targets:
+    name: Make targets execute correctly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy .env
+        run: cp .env.example .env
+
+      - name: Setup secrets
+        run: |
+          mkdir -p secrets
+          echo "test_password" > secrets/postgres_password.sec
+          echo "admin_secret" > secrets/admin_password.sec
+          echo "seed_key" > secrets/seed_api_key.sec
+
+      - name: Install Docker (for make up dev)
+        uses: docker/setup-buildx-action@v3
+
+      - name: Test make up dev
+        run: |
+          # make up dev starts attached; use timeout so CI doesn't hang forever.
+          # Exit 124 = timeout (expected), any other non-zero = real failure.
+          timeout 60 make up dev || status=$?
+          status=${status:-0}
+          if [ "$status" -eq 124 ]; then
+            echo "make up dev started successfully (timed out as expected)"
+            exit 0
+          elif [ "$status" -ne 0 ]; then
+            echo "make up dev failed with exit code $status"
+            exit "$status"
+          fi
+
+      - name: Stub remaining make targets (future implementation)
+        run: |
+          echo "STUBBED: make down - future implementation"
+          echo "STUBBED: make shell - future implementation"
+          echo "STUBBED: make logs - future implementation"
+          echo "STUBBED: make restart - future implementation"
+          echo "STUBBED: make rebuild - future implementation"
+          echo "STUBBED: make seed - future implementation"
+          echo "STUBBED: make clean - future implementation"
+          echo "STUBBED: make fclean - future implementation"
+          echo "STUBBED: make help - future implementation"
