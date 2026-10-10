@@ -11,6 +11,8 @@ import {
   AGGREGATE_CATEGORY,
   ORDER_RELEVANCE,
   buildRequestParams,
+  type EntityCategory,
+  type SearchCategory,
   type FilterState,
 } from "@/lib/search/request-params";
 import { useDebounce } from "@/lib/hooks/use-debounce";
@@ -40,11 +42,11 @@ const EMPTY_RESULTS: SearchResults = Object.freeze({
  */
 async function fetchCategorizedSearch(
   query: string,
-  category: string,
+  category: SearchCategory,
   filters: FilterState,
   signal: AbortSignal,
 ): Promise<SearchResults> {
-  const buildParams = (entityCategory: string) =>
+  const buildParams = (entityCategory: EntityCategory) =>
     buildRequestParams(category, entityCategory, query, filters);
 
   if (category === "Books") {

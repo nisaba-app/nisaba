@@ -8,6 +8,7 @@ import { ResultRenderer } from "@/lib/search/result-renderer";
 import { isSearchableQuery } from "@/lib/search/search-args";
 import { useSearchStore } from "./search-store";
 import type { SearchArgs } from "@/lib/search/search-args";
+import type { SearchCategory } from "@/lib/search/request-params";
 import { cn } from "@/lib/utils";
 
 export interface BookSearchProps {
@@ -48,7 +49,7 @@ export function BookSearch({
   // --- Handlers ---
 
   const handleCategoryChange = React.useCallback(
-    (nextCategory: string) => {
+    (nextCategory: SearchCategory) => {
       updateFilter("category", nextCategory);
     },
     [updateFilter],

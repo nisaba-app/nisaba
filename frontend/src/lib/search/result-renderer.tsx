@@ -9,7 +9,13 @@ import {
 } from "../../components/ui/command";
 import { GroupToggle } from "./group-toggle";
 import { getBookCoverUrl } from "./book-adapter";
-import { AGGREGATE_CATEGORY } from "./request-params";
+import {
+  AGGREGATE_CATEGORY,
+  ENTITY_CATEGORIES,
+  SEARCH_CATEGORIES,
+  getCategoryLabel,
+  type EntityCategory,
+} from "./request-params";
 import { hasActiveFilters } from "./search-args";
 import type { Agent, Book, User } from "@/types";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
@@ -98,12 +104,12 @@ function ItemThumbnail({ info }: { info: ItemDisplay }) {
 
 function SearchItem({
   item,
-  label,
+  category,
   onSelect,
   args,
 }: {
   item: Book | Agent | User;
-  label: string;
+  category: EntityCategory;
   onSelect: (args: SearchArgs) => void;
   args: SearchArgs;
 }) {
@@ -113,7 +119,7 @@ function SearchItem({
   // clicks, and is only prevented from navigating a second time.
   const modifiedClick = useRef(false);
   const info = getItemDisplay(item);
-  const href = getItemLink(label, info.id);
+  const href = getItemLink(category, info.id);
 
   return (
     <Link
@@ -152,10 +158,8 @@ export interface ResultRendererProps {
   selection: ResultSelection;
 }
 
-export function getItemLink(label: string, id: string | number) {
-  if (label === "Authors") return `/agents/${id}`;
-  else if (label === "Users") return `/users/${id}`;
-  else return `/books/${id}`;
+export function getItemLink(category: EntityCategory, id: string | number) {
+  return `${SEARCH_CATEGORIES[category].routePrefix}/${id}`;
 }
 
 export function ResultRenderer({ status, selection }: ResultRendererProps) {
@@ -185,7 +189,9 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
   if (loading) {
     return (
       <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
-        <CommandEmpty>Searching {category.toLowerCase()}...</CommandEmpty>
+        <CommandEmpty>
+          Searching {getCategoryLabel(category).toLowerCase()}...
+        </CommandEmpty>
       </CommandList>
     );
   }
@@ -203,27 +209,18 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     return (
       <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
         <CommandEmpty className="text-muted-foreground">
-          No {category.toLowerCase()} found.
+          No {getCategoryLabel(category).toLowerCase()} found.
         </CommandEmpty>
       </CommandList>
     );
   }
 
   if (category === AGGREGATE_CATEGORY) {
-    const groups: {
-      key: string;
-      label: string;
-      items: (Book | Agent | User)[];
-    }[] = [];
-    if (results.books.length > 0) {
-      groups.push({ key: "Books", label: "Books", items: results.books });
-    }
-    if (results.agents.length > 0) {
-      groups.push({ key: "Authors", label: "Authors", items: results.agents });
-    }
-    if (results.users.length > 0) {
-      groups.push({ key: "Users", label: "Users", items: results.users });
-    }
+    const groups = ENTITY_CATEGORIES.map((key) => ({
+      key,
+      label: getCategoryLabel(key),
+      items: results[SEARCH_CATEGORIES[key].resultsKey],
+    })).filter(({ items }) => items.length > 0);
 
     return (
       <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
@@ -234,7 +231,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
                 <SearchItem
                   key={`${key}:${"id" in item ? String(item.id) : idx}`}
                   item={item}
-                  label={label}
+                  category={key}
                   args={currentArgs}
                   onSelect={onSelect}
                 />
@@ -251,23 +248,18 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     );
   }
 
-  const groupKey = category;
-  const groupItems: (Book | Agent | User)[] =
-    category === "Books"
-      ? results.books
-      : category === "Authors"
-        ? results.agents
-        : results.users;
+  const groupLabel = getCategoryLabel(category);
+  const groupItems = results[SEARCH_CATEGORIES[category].resultsKey];
 
   return (
     <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
       <CommandGroup>
-        <GroupToggle groupKey={groupKey} label={groupKey}>
+        <GroupToggle groupKey={category} label={groupLabel}>
           {groupItems.map((item, idx) => (
             <SearchItem
-              key={`${groupKey}:${"id" in item ? String(item.id) : idx}`}
+              key={`${category}:${"id" in item ? String(item.id) : idx}`}
               item={item}
-              label={groupKey}
+              category={category}
               args={currentArgs}
               onSelect={onSelect}
             />
