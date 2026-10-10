@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useRef, useState, useEffect } from "react";
 import {
   CommandList,
@@ -97,28 +98,52 @@ function ItemThumbnail({ info }: { info: ItemDisplay }) {
 
 function SearchItem({
   item,
+  label,
   onSelect,
   args,
 }: {
   item: Book | Agent | User;
+  label: string;
   onSelect: (args: SearchArgs) => void;
   args: SearchArgs;
-  key?: string | number;
 }) {
+  const router = useRouter();
+  // cmdk routes both clicks and Enter through onSelect, so it owns
+  // navigation. The anchor stays for semantics, prefetch and modified
+  // clicks, and is only prevented from navigating a second time.
+  const modifiedClick = useRef(false);
   const info = getItemDisplay(item);
+  const href = getItemLink(label, info.id);
+
   return (
-    <CommandItem
-      value={`${info.title} — ${info.subtitle}`}
-      onSelect={() => onSelect({ ...args, query: info.title })}
+    <Link
+      href={href}
+      onClick={(e) => {
+        if (modifiedClick.current) return;
+        e.preventDefault();
+      }}
     >
-      <ItemThumbnail info={info} />
-      <div className="flex flex-col min-w-0">
-        <span className="text-sm font-medium truncate">{info.title}</span>
-        <span className="text-xs text-muted-foreground truncate">
-          {info.subtitle}
-        </span>
-      </div>
-    </CommandItem>
+      <CommandItem
+        value={`${info.title} — ${info.subtitle}`}
+        onPointerDown={(e) => {
+          modifiedClick.current =
+            e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+        }}
+        onSelect={() => {
+          if (modifiedClick.current) return;
+          onSelect({ ...args, query: info.title });
+          router.push(href);
+        }}
+      >
+        <ItemThumbnail info={info} />
+        <div className="flex flex-col min-w-0">
+          <span className="text-sm font-medium truncate">{info.title}</span>
+          <span className="text-xs text-muted-foreground truncate">
+            {info.subtitle}
+          </span>
+        </div>
+      </CommandItem>
+    </Link>
   );
 }
 
@@ -206,16 +231,13 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
           <CommandGroup key={key}>
             <GroupToggle groupKey={key} label={label}>
               {items.map((item, idx) => (
-                <Link
-                  href={getItemLink(label, item.id)}
+                <SearchItem
                   key={`${key}:${"id" in item ? String(item.id) : idx}`}
-                >
-                  <SearchItem
-                    item={item}
-                    args={currentArgs}
-                    onSelect={onSelect}
-                  />
-                </Link>
+                  item={item}
+                  label={label}
+                  args={currentArgs}
+                  onSelect={onSelect}
+                />
               ))}
             </GroupToggle>
           </CommandGroup>
@@ -242,12 +264,13 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
       <CommandGroup>
         <GroupToggle groupKey={groupKey} label={groupKey}>
           {groupItems.map((item, idx) => (
-            <Link
-              href={getItemLink(groupKey, item.id)}
+            <SearchItem
               key={`${groupKey}:${"id" in item ? String(item.id) : idx}`}
-            >
-              <SearchItem item={item} args={currentArgs} onSelect={onSelect} />
-            </Link>
+              item={item}
+              label={groupKey}
+              args={currentArgs}
+              onSelect={onSelect}
+            />
           ))}
         </GroupToggle>
       </CommandGroup>
