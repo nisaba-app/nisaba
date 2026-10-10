@@ -182,13 +182,26 @@ export function BookSearch({
 
   const handleKeyDown = React.useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleSubmit();
-      }
+      if (e.key !== "Enter") return;
+      // With results rendered, Enter must open the highlighted item (cmdk's
+      // select). Only fall back to submitting when there is nothing to open.
+      if (dropdownOpen && totalResults > 0) return;
+      e.preventDefault();
+      handleSubmit();
     },
-    [handleSubmit],
+    [dropdownOpen, totalResults, handleSubmit],
   );
+
+  // Clicking a result navigates without unmounting this component, and that
+  // click lands inside the dropdown, so useClickOutside treats it as inside.
+  // Dismiss on route change instead; adjusting state during render also covers
+  // back/forward, where the pathname returns to a previously seen value.
+  const [routePath, setRoutePath] = React.useState(pathname);
+  if (routePath !== pathname) {
+    setRoutePath(pathname);
+    setManualClose(true);
+    setFilterActive(false);
+  }
 
   React.useEffect(() => {
     if (!isSearchableQuery(debouncedQuery) && !activeFilters) return;
