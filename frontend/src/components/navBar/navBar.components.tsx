@@ -1,10 +1,10 @@
 "use client";
-import * as React from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Logo } from "../logo/logo";
 import { Button } from "../ui/button";
 import { BookSearch } from "../search/search";
+import { useSearchStore } from "../search/search-store";
 import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
 import type { Session } from "@/types";
 import NavAuthControl from "../Auth/NavAuthControl";
@@ -15,8 +15,7 @@ type NavBarAuthProps = {
 };
 
 export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
-  const [searchOpen, setSearchOpen] = React.useState(false);
-  const toggleButtonRef = React.useRef<HTMLButtonElement>(null);
+  const { searchVisible, toggleSearch } = useSearchStore();
   return (
     <nav
       //ref={ref}
@@ -31,13 +30,13 @@ export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
           <div className="flex-1 min-w-0" />
           <div className="flex items-center float-right gap-2">
             <Button
-              ref={toggleButtonRef}
+              data-search-root=""
               variant="secondary"
               size="icon-xl"
-              aria-label={searchOpen ? "Close search" : "Open search"}
-              onClick={() => setSearchOpen((v) => !v)}
+              aria-label={searchVisible ? "Close search" : "Open search"}
+              onClick={toggleSearch}
             >
-              {searchOpen ? (
+              {searchVisible ? (
                 <X className="size-4" />
               ) : (
                 <Search className="size-4" />
@@ -46,14 +45,9 @@ export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
             <NavAuthControl session={session} isPending={isPending} />
           </div>
         </div>
-        {searchOpen && (
+        {searchVisible && (
           <div className="w-full pt-2">
-            <BookSearch
-              className="w-full"
-              fullWidth
-              onClose={() => setSearchOpen(false)}
-              toggleButtonRef={toggleButtonRef}
-            />
+            <BookSearch className="w-full" fullWidth />
           </div>
         )}
       </div>
@@ -64,8 +58,7 @@ export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
 NavBarMobile.displayName = "NavBarMobile";
 
 export const NavBarTablet = ({ session, isPending }: NavBarAuthProps) => {
-  const [searchOpen, setSearchOpen] = React.useState(false);
-  const toggleButtonRef = React.useRef<HTMLButtonElement>(null);
+  const { searchVisible, toggleSearch } = useSearchStore();
   return (
     <nav
       // ref={ref}
@@ -80,13 +73,13 @@ export const NavBarTablet = ({ session, isPending }: NavBarAuthProps) => {
           <div className="flex-1 min-w-0" />
           <div className="flex items-center float-right gap-2">
             <Button
-              ref={toggleButtonRef}
+              data-search-root=""
               variant="secondary"
               size="icon-xl"
-              aria-label={searchOpen ? "Close search" : "Open search"}
-              onClick={() => setSearchOpen((v) => !v)}
+              aria-label={searchVisible ? "Close search" : "Open search"}
+              onClick={toggleSearch}
             >
-              {searchOpen ? (
+              {searchVisible ? (
                 <X className="size-4" />
               ) : (
                 <Search className="size-4" />
@@ -95,14 +88,9 @@ export const NavBarTablet = ({ session, isPending }: NavBarAuthProps) => {
             <NavAuthControl session={session} isPending={isPending} />
           </div>
         </div>
-        {searchOpen && (
+        {searchVisible && (
           <div className="w-full pt-2">
-            <BookSearch
-              className="w-full"
-              fullWidth
-              onClose={() => setSearchOpen(false)}
-              toggleButtonRef={toggleButtonRef}
-            />
+            <BookSearch className="w-full" fullWidth />
           </div>
         )}
       </div>

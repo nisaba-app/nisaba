@@ -89,10 +89,9 @@ function SelectContent({
           )}
           {...props}
           onMouseDown={(event) => {
-            // Keep the press inside the popup: the search field listens for
-            // mousedown on the document to detect an outside click, which
-            // otherwise closed the panel on the very interaction that
-            // opened it.
+            // Keep presses inside the popup: it's portalled outside the search
+            // root, so the navbar's outside-mousedown handler would otherwise
+            // dismiss it on open.
             event.stopPropagation();
             onMouseDown?.(event);
           }}
