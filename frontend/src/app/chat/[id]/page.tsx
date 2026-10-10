@@ -3,18 +3,13 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Bubble, BubbleContent, BubbleGroup } from "@/components/ui/bubble";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/fetch";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import {
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupTextarea,
-} from "@/components/ui/input-group";
+import { ArrowLeft, CornerDownLeft, Send } from "lucide-react";
+import { InputGroupTextarea } from "@/components/ui/input-group";
 
 type ChatMessage = {
   id: number;
@@ -209,6 +204,13 @@ export default function ChatConversation() {
     }
   }
 
+  function handleComposerKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    // Enter y Ctrl+Enter envían; Shift+Enter deja el salto de línea nativo.
+    if (e.key !== "Enter" || e.shiftKey) return;
+    e.preventDefault();
+    e.currentTarget.form?.requestSubmit();
+  }
+
   if (
     (!loading && errorCode === "CONVERSATION_NOT_FOUND") ||
     errorCode === "UNKNOWN" ||
@@ -270,24 +272,35 @@ export default function ChatConversation() {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={sendMessage} className="flex shrink-0 gap-2 border-t p-3">
+      <form
+        onSubmit={sendMessage}
+        className="flex shrink-0 items-end gap-2 border-t p-3"
+      >
         <InputGroupTextarea
           value={draft}
           id="block-end-textarea"
           onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleComposerKeyDown}
           placeholder="Escribe un mensaje…"
           autoComplete="off"
         />
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            variant="default"
-            size="sm"
-            className="ml-auto"
-            onClick={() => sendMessage()}
+        <Button
+          type="submit"
+          variant="default"
+          size="xl"
+          className="phone:w-11 phone:gap-0 phone:px-0"
+          title="Enviar — Enter o Ctrl+Enter. Shift+Enter para salto de línea."
+          aria-keyshortcuts="Enter Control+Enter"
+        >
+          <Send className="size-4 desktop:hidden" />
+          <span className="phone:sr-only">Send</span>
+          <kbd
+            aria-hidden="true"
+            className="hidden items-center rounded-[calc(var(--radius)-6px)] border border-primary-foreground/25 bg-primary-foreground/10 p-1 leading-none text-primary-foreground/85 desktop:flex"
           >
-            Send
-          </InputGroupButton>
-        </InputGroupAddon>
+            <CornerDownLeft className="size-3.5" />
+          </kbd>
+        </Button>
       </form>
     </div>
   );
