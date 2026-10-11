@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/fetch";
-import { Conversations } from "$/database/schema";
+import type { Conversations } from "@ft/shared/schema";
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 

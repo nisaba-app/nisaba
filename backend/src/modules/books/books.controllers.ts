@@ -13,7 +13,7 @@ import {
   domains,
   booksGenres,
   booksTopics,
-} from "@/database/schema";
+} from "@ft/shared/schema";
 import { booksRepository } from "./books.repository";
 import { booksService } from "./books.service";
 import { searchBooks } from "@/database/queries/book.queries";

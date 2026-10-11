@@ -1,0 +1,50 @@
+# -----------------------------------------------------------------------------
+# Root Docker build context ignore.
+#
+# Both services build from the repo root (they are npm workspaces, so the build
+# needs every workspace manifest plus the root lockfile).
+# -----------------------------------------------------------------------------
+
+# dependencies (never bake these; `npm ci` runs inside the image)
+node_modules
+**/node_modules
+.npm
+
+# build output
+**/.next
+**/dist
+**/out
+**/*.tsbuildinfo
+**/.pglite
+
+# VCS / tooling metadata
+.git
+.gitignore
+.github
+.vscode
+.devcontainer
+
+# Runtime-injected configuration and secrets — mounted at runtime, never baked.
+# Baking these into an image layer is unrecoverable once the image is pushed.
+secrets
+**/secrets
+**/.env
+**/.env.*
+**/.env*
+
+# docs / scaffolding not needed to build
+openwiki
+resources
+infra
+**/*.md
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# misc
+.DS_Store
+*.pem

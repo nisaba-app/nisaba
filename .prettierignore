@@ -1,2 +1,18 @@
 node_modules
 .next
+dist
+out
+*.tsbuildinfo
+.pglite
+
+# Generated database migrations.
+backend/drizzle
+
+# Runtime-injected configuration and secrets.
+secrets
+.env
+.env.*
+!.env.example
+
+# docs
+*.md

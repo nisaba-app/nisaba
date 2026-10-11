@@ -21,12 +21,12 @@ import {
   type SearchParams,
 } from "@/database/queries/search-engine";
 import { db } from "../../database/db";
-import { comments, discussions } from "../../database/schema";
+import { comments, discussions } from "@ft/shared/schema";
 import type {
   Discussion,
   discussionInsert,
   discussionSelect,
-} from "../../database/schema";
+} from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
 import { BookEntity } from "@/database/queries/book.queries";
 import { DiscussionEntity } from "@/database/queries/discussion.queries";

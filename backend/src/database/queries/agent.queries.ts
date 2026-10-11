@@ -10,7 +10,7 @@ import {
   booksTopics,
   topics,
   type Agent,
-} from "../schema";
+} from "@ft/shared/schema";
 import { type EntityDefinition } from "./hydrance";
 import {
   type SearchableField,

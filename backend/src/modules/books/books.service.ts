@@ -11,11 +11,11 @@ import {
   booksContributions,
   booksGenres,
   booksTopics,
-} from "../../database/schema";
+} from "@ft/shared/schema";
 import { agentsRepository } from "../agents/agents.repository";
 import { genresRepository } from "../genres/genres.repository";
 import { topicsRepository } from "../topics/topics.repository";
-import type { booksSelect, booksInsert } from "../../database/schema";
+import type { booksSelect, booksInsert } from "@ft/shared/schema";
 
 export interface BookNestedInput {
   title: string;

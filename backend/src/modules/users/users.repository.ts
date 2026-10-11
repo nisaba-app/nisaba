@@ -1,5 +1,5 @@
 import { db } from "@/database/db";
-import { users, type userSelect } from "@/database/schema";
+import { users, type userSelect } from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
 
 export const userRepository = {

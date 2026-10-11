@@ -17,14 +17,11 @@
 
   "customizations": {
     "vscode": {
-      "extensions": [
-        "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode"
-      ],
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"],
       "settings": {
         "editor.formatOnSave": true
       }
     }
   },
-  "postCreateCommand": "npm install"
+  "postCreateCommand": "npm install --workspace @ft/backend"
 }

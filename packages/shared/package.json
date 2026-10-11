@@ -1,0 +1,30 @@
+{
+  "name": "@ft/shared",
+  "version": "0.0.0",
+  "description": "Code and types shared between the frontend and the backend",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config/index.ts",
+    "./access-control": "./src/access-control.ts",
+    "./schema": "./src/database/schema/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "format": "npx prettier --check .",
+    "format:fix": "npx prettier --write ."
+  },
+  "dependencies": {
+    "better-auth": "1.7.6",
+    "drizzle-orm": "^0.45.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "eslint": "^9.39.5",
+    "prettier": "3.9.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.1"
+  }
+}

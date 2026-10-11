@@ -1,5 +1,11 @@
-import { comments, users, agents, discussions, books } from "../schema";
-import type { Comment } from "../schema/comments";
+import {
+  comments,
+  users,
+  agents,
+  discussions,
+  books,
+  type Comment,
+} from "@ft/shared/schema";
 import {
   type SearchableField,
   searchEntities,

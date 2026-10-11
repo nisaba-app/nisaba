@@ -20,8 +20,8 @@
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
-import { topics } from "../../database/schema";
-import type { topicsInsert, topicsSelect } from "../../database/schema";
+import { topics } from "@ft/shared/schema";
+import type { topicsInsert, topicsSelect } from "@ft/shared/schema";
 import { eq, isNull } from "drizzle-orm";
 type Tx = PgTransaction<any, any, any>;
 

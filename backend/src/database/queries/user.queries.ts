@@ -5,8 +5,8 @@ import {
   discussions,
   comments,
   agents,
-} from "../schema";
-import type { User } from "../schema/users";
+  type User,
+} from "@ft/shared/schema";
 import {
   type SearchableField,
   type SearchParams,

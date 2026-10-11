@@ -1,4 +1,4 @@
-import { topics, books, booksTopics, type Topic } from "../schema";
+import { topics, books, booksTopics, type Topic } from "@ft/shared/schema";
 import {
   type SearchableField,
   type SearchParams,

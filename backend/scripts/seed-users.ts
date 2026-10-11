@@ -1,5 +1,5 @@
 import { db } from "../src/database/db";
-import { users } from "../src/database/schema";
+import { users } from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
 
 function getEnv(key: string): string {

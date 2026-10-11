@@ -1,4 +1,4 @@
-import type { Roles } from "@/config";
+import type { Roles } from "./index.ts";
 
 const RESOURCES = ["comment", "discussion", "avatar"] as const;
 

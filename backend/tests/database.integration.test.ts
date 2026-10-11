@@ -15,7 +15,7 @@
 //   booksContributions,
 //   booksTopics,
 //   booksGenres,
-// } from "../../database/schema";
+// } from "@ft/shared/schema";
 
 // /* El objetivo es comprobar que la base de datos está en el estado esperado antes de empezar el resto de pruebas.
 

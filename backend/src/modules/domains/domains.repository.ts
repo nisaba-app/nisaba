@@ -16,8 +16,8 @@
 //   - getByName(name)          → fetch domain by name, return row
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
-import { domains } from "../../database/schema";
-import type { domainsInsert, domainsSelect } from "../../database/schema";
+import { domains } from "@ft/shared/schema";
+import type { domainsInsert, domainsSelect } from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
 
 export const domainsRepository = {

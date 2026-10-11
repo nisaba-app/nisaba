@@ -1,5 +1,10 @@
-import { domains, genres, books, domainsGenres } from "../schema";
-import type { Domain } from "../schema/domains";
+import {
+  domains,
+  genres,
+  books,
+  domainsGenres,
+  type Domain,
+} from "@ft/shared/schema";
 import {
   type SearchableField,
   type SearchParams,

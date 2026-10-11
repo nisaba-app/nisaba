@@ -75,9 +75,10 @@ async function runParser(
     String(chunkSize),
     "--bridge",
     "--mirror",
-    options.mirror
+    options.mirror,
   ];
-  if (options.maxResults) args.push("--max-results", String(options.maxResults));
+  if (options.maxResults)
+    args.push("--max-results", String(options.maxResults));
   if (options.includeLicensed) args.push("--include-licensed");
   if (options.useWikiImages) args.push("--wiki-images");
 
@@ -248,7 +249,7 @@ async function main() {
       maxResults,
       mirror,
       includeLicensed,
-      useWikiImages
+      useWikiImages,
     });
     await uploadChunks(tmpDir, backendUrl, apiKey, continueOnError);
   } catch (err) {

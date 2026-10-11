@@ -12,7 +12,7 @@
 //   booksContributions,
 //   booksTopics,
 //   formats,
-// } from "../../database/schema";
+// } from "@ft/shared/schema";
 
 // import { eq } from "drizzle-orm";
 

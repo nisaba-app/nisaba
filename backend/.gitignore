@@ -23,15 +23,9 @@
 # production
 /build
 
-#drizzle
-drizzle
-
 # misc
 .DS_Store
 *.pem
-
-# drizzle
-drizzle/*
 
 # debug
 npm-debug.log*
