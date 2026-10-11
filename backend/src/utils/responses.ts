@@ -1,5 +1,5 @@
 import { response, type Response } from "express";
-import { ERROR_CODES } from "../config/error-codes";
+import { ERROR_CODES } from "@ft/shared/config";
 import type {
   ApiErrorResponse,
   ApiMetaResponse,

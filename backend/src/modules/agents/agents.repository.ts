@@ -20,8 +20,8 @@
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
-import { agents, type Agent} from "../../database/schema";
-import type { agentInsert, agentSelect } from "../../database/schema";
+import { agents, type Agent} from "@ft/shared/schema";
+import type { agentInsert, agentSelect } from "@ft/shared/schema";
 import { eq, sql } from "drizzle-orm";
 import { AgentsEntity } from "@/database/queries/agent.queries";
 import { searchEntities, type SearchParams } from "@/database/queries/search-engine";

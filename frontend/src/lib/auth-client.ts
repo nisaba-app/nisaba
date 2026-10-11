@@ -1,7 +1,6 @@
 import { inferAdditionalFields, adminClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-//import type { auth } from "$/lib/auth";
-import { ac, admin, user } from "$/lib/access-control";
+import { ac, admin, user } from "@ft/shared/access-control";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 
 export const authClient = createAuthClient({

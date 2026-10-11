@@ -26,7 +26,9 @@ MAKEFLAGS += --no-print-directory
 DEV_COMPOSE  := docker compose -f docker-compose.yml -f docker-compose.dev.yml
 PROD_COMPOSE := docker compose -f docker-compose.yml
 
-DEV_ARTIFACTS := frontend/.next frontend/node_modules frontend/next-env.d.ts backend/node_modules
+# Local artifacts created by a host-side `npm install` / `next build`.
+DEV_ARTIFACTS := node_modules frontend/node_modules backend/node_modules \
+                 packages/shared/node_modules frontend/.next frontend/next-env.d.ts
 
 # Dummy targets so extra words (dev/prod/services) don't break make.
 .PHONY: dev prod seeder backend frontend db
@@ -43,8 +45,9 @@ ENV_ARG   := $(filter prod,$(ALL_ARGS))
 ENV       := $(if $(ENV_ARG),prod,dev)
 DETACH    := $(if $(ENV_ARG),-d,)
 COMPOSE   := $(if $(ENV_ARG),$(PROD_COMPOSE),$(DEV_COMPOSE))
+
 # Remove target and environment words, leaving only service name for docker cmds
-ARGS      := $(filter-out up down shell logs clean fclean help .env dev prod restart rebuild seed,$(ALL_ARGS))
+ARGS      := $(filter-out up down shell logs clean fclean help .env dev prod restart rebuild seed seed-admin,$(ALL_ARGS))
 HAS_SEEDER := $(filter seeder,$(ARGS))
 PROFILE    := $(if $(HAS_SEEDER),--profile seed,)
 NO_DEPS    := $(if $(HAS_SEEDER),--no-deps,)
@@ -95,6 +98,14 @@ seed: require-docker .env
 logs: require-docker
 	$(COMPOSE) $(PROFILE) logs -f $(ARGS)
 
+# Idempotent: if the admin already exists it exits without touching the
+# account, so it is safe to re-run and never resets a rotated password.
+.PHONY: seed-admin
+seed-admin: require-docker .env
+	@status=0; \
+	$(COMPOSE) exec -T backend npm run seed:admin || status=$$?; \
+	exit $$status
+
 # ---------------------------------------------------------------------------
 # Help
 # ---------------------------------------------------------------------------
@@ -105,9 +116,10 @@ help:
 	@echo "  up [dev|prod] [service...]    Start stack / services"
 	@echo "  down [dev|prod] [service...]  Stop/remove stack or services"
 	@echo "  seed [dev|prod]               Run seeder, then delete its container + image"
+	@echo "  seed-admin [dev|prod]         Bootstrap the admin account (idempotent)"
 	@echo "  shell [dev|prod] [service...] Shell in service (default: backend)"
-	@echo "  restart [dev|prod] [service...] Restart stack or services"
-	@echo "  rebuild [dev|prod] [service...] Rebuild and recreate stack or services"
+	@echo "  restart [dev|prod] [service...] Restart stack / services"
+	@echo "  rebuild [dev|prod] [service...] Rebuild and recreate stack / services"
 	@echo "  logs [dev|prod] [service...]  Tail logs (default: all)"
 	@echo "  clean                         Stop dev + remove artifacts"
 	@echo "  fclean                        Full purge"
@@ -118,6 +130,7 @@ help:
 	@echo "  make up backend              Start just backend"
 	@echo "  make seed                    Run seeder (cleans up after itself)"
 	@echo "  make up seeder               Same as make seed"
+	@echo "  make seed-admin              Bootstrap the admin account (stack must be up)"
 	@echo "  make shell frontend          Shell into frontend"
 	@echo "  make restart          		  Restart stack"
 	@echo "  make restart backend         Restart dev backend"

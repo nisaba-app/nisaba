@@ -54,7 +54,7 @@ import {
   emailVerificationTemplate,
   resetPasswordTemplate,
 } from "../mail/templates";
-import { ac, admin, user } from "./access-control";
+import { ac, admin, user } from "@ft/shared/access-control";
 // import { ROLES } from "@/config";
 
 export const auth = betterAuth({

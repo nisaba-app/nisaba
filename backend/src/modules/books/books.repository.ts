@@ -17,8 +17,8 @@
 //   - upsertByPgId(values)     → insert or update by pg_id, return row
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
-import { books } from "../../database/schema";
-import type { booksInsert, booksSelect } from "../../database/schema";
+import { books } from "@ft/shared/schema";
+import type { booksInsert, booksSelect } from "@ft/shared/schema";
 import { eq, sql } from "drizzle-orm";
 
 export const booksRepository = {

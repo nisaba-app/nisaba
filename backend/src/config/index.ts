@@ -1,5 +1,9 @@
-export * from "./cors-options.ts";
-export * from "./default-schema-parameters.ts";
-export * from "./error-codes.ts";
-export * from "./permissions.ts";
-export * from "./roles.ts";
+// -----------------------------------------------------------------------------
+// Backend Config Facade
+//
+// Re-exports the shared config surface plus the backend-only pieces, so that
+// `import { ... } from "@/config"` keeps resolving inside the backend.
+// -----------------------------------------------------------------------------
+
+export * from "@ft/shared/config";
+export * from "./cors-options";

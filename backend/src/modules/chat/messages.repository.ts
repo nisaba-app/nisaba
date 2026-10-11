@@ -4,7 +4,7 @@ import {
   users,
   type messageInsert,
   type messageSelect,
-} from "../../database/schema";
+} from "@ft/shared/schema";
 import { eq, asc } from "drizzle-orm";
 
 export type MessageWithSender = messageSelect & { senderName: string | null };

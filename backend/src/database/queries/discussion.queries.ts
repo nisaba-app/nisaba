@@ -4,7 +4,7 @@ import {
   agents,
   comments,
   type Discussion,
-} from "../schema";
+} from "@ft/shared/schema";
 import {
   type SearchableField,
   type SearchParams,

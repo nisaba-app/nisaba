@@ -26,8 +26,8 @@
 //   - getByParentId(parentId)         → fetch replies to a comment
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
-import { comments } from "../../database/schema";
-import type { commentInsert, commentSelect } from "../../database/schema";
+import { comments } from "@ft/shared/schema";
+import type { commentInsert, commentSelect } from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
 
 export const commentsRepository = {

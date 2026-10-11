@@ -1,4 +1,8 @@
-import { PERMISSIONS } from "@/config";
+// Relative import, not the `@/config` alias: this package is compiled by each
+// consumer (Next's SWC, tsx, Vite), and all of them resolve path aliases against
+// the CONSUMER's tsconfig. An alias here would silently point at the consumer's
+// own `src/config`.
+import { PERMISSIONS } from "./config/index.ts";
 import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements, adminAc } from "better-auth/plugins/admin/access";
 

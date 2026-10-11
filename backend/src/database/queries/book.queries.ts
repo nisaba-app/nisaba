@@ -11,7 +11,7 @@ import {
   comments,
   booksGenres,
   type Book,
-} from "../schema";
+} from "@ft/shared/schema";
 import { type EntityDefinition } from "./hydrance";
 import {
   searchEntities,

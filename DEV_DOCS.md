@@ -21,31 +21,80 @@ The project is orchestrated through a central [`Makefile`](./Makefile) that driv
 
 | Piece               | File                                                 | Purpose                                                                                                                                  |
 | :------------------ | :--------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
-| Compose base        | [`docker-compose.yml`](./docker-compose.yml)         | `frontend`, `backend`, `db`, `seeder` services, networks, volumes, secrets.                                                              |
-| Compose dev overlay | [`docker-compose.dev.yml`](./docker-compose.dev.yml) | Bind mounts for hot-reload and host UID/GID remapping.                                                                                   |
+| Compose base        | [`docker-compose.yml`](./docker-compose.yml)         | `frontend`, `backend`, `db`, `seeder` services, networks, volumes, secrets. Both node services build from the **repo root**.              |
+| Compose dev overlay | [`docker-compose.dev.yml`](./docker-compose.dev.yml) | Bind mounts for hot-reload and node_modules volume masking.                                                                              |
 | Make targets        | [`Makefile`](./Makefile)                             | Direct targets (`up`/`down`/`shell`/`logs`/`clean`/`fclean`/`help`). Env: `dev` (default) or `prod`. Services passed as positional args. |
 | Env template        | [`.env.example`](./.env.example)                     | Copy to `.env`; see [Environment Variables & Secrets](#environment-variables--secrets).                                                  |
+| npm config          | [`.npmrc`](./.npmrc)                                 | Pins peer-dependency resolution. See [npm workspaces](#npm-workspaces--shared-package).                                                  |
 
 ### Repository layout
 
+This repository is an **npm workspace** monorepo: one root `package.json`, one
+root `package-lock.json`, and three workspace packages. Both services build
+from the repo root so `npm ci` can see every workspace manifest.
+
 ```
 .
-├── Makefile                # All orchestration (Docker Compose + cleanup)
-├── docker-compose.yml      # Base compose definition (prod target)
-├── docker-compose.dev.yml  # Dev overlay (development target + bind mounts)
-├── .env.example            # Env template (copy to .env)
-├── secrets/                # Docker secrets (gitignored, .gitkeep kept)
+├── package.json          # Root workspace manifest (workspaces: packages/*, backend, frontend)
+├── package-lock.json     # SINGLE lockfile for the whole repo
+├── .npmrc                # legacy-peer-deps=true (see "npm workspaces & shared package")
+├── .dockerignore         # Build-context ignore for the repo-root builds
+├── Makefile              # All orchestration (Docker Compose + cleanup)
+├── docker-compose.yml    # Base compose definition (prod target)
+├── docker-compose.dev.yml# Dev overlay (development target + bind mounts)
+├── .env.example          # Env template (copy to .env)
+├── secrets/              # Docker secrets (gitignored, .gitkeep kept)
 │   ├── postgres_password.sec
-│   └── admin_password.sec   # Admin seed secret (bootstrapped by first-time setup)
-├── backend/                # Express + Drizzle ORM + TypeScript API (port 3001, 3002)
-│   ├── scripts/             # Admin/user seeding scripts (`seed-users.ts`, `seed-admin.ts`)
-│   └── Dockerfile          # base / development / prod build targets
-├── frontend/               # Next.js app (port 3000)
-│   └── Dockerfile          # base / development / prod build targets
-├── seeder/                 # Data seeder (profile: seed)
+│   └── admin_password.sec   # Admin seed secret (consumed by `make seed-admin`)
+├── packages/shared/      # @ft/shared — code/types used by BOTH applications
+│   ├── src/config/       # PERMISSIONS, ROLES, ERROR_CODES, schema defaults
+│   ├── src/access-control.ts  # Better Auth ac / user / admin roles
+│   └── src/database/schema/  # Drizzle tables + inferred row types
+├── backend/              # Express + Drizzle ORM + TypeScript API (port 3001, 3002)
+│   ├── scripts/          # `build-migrations.sh`, `seed-admin.ts`, `seed-users.ts`, …
+│   ├── drizzle/          # GENERATED migrations — committed, applied at startup
+│   └── Dockerfile        # base / deps / development / builder / prod-deps / prod
+├── frontend/             # Next.js app (port 3000)
+│   └── Dockerfile        # base / deps / development / builder / prod
+├── seeder/               # Data seeder (profile: seed)
 │   └── Dockerfile
-└── infra/nginx/            # Reserved for a future reverse proxy (empty scaffolding)
+└── infra/nginx/          # Reserved for a future reverse proxy (empty scaffolding)
 ```
+
+### npm workspaces & shared package
+
+`@ft/shared` ships **TypeScript source, with no build step**. Each consumer
+compiles it:
+
+| Consumer   | Mechanism                                                                     |
+| :--------- | :---------------------------------------------------------------------------- |
+| `backend`  | `tsx` (dev + prod runtime) and `tsc` (typecheck)                                |
+| `frontend` | Next `transpilePackages: ["@ft/shared"]`                                       |
+| `tests`    | Vitest/Vite resolves the workspace symlink to its real path and transforms it  |
+
+Subpath exports keep the surface explicit:
+
+| Specifier                    | Contents                                       |
+| :--------------------------- | :--------------------------------------------- |
+| `@ft/shared`                 | Everything (barrel)                            |
+| `@ft/shared/config`          | `PERMISSIONS`, `ROLES`, `ERROR_CODES`, …      |
+| `@ft/shared/access-control`  | `ac`, `user`, `admin` (Better Auth roles)      |
+| `@ft/shared/schema`          | Drizzle tables + inferred row types            |
+
+Two rules keep this working:
+
+1. **No path aliases inside `@ft/shared`.** Next, tsx, and Vite all resolve path
+   aliases against the *consumer's* tsconfig, so an `@/…` import inside the
+   package would silently resolve to the consumer's own `src/`. Shared code uses
+   relative imports only.
+2. **The frontend must import schema types with `import type`.** They are erased
+   at build time; a value import would pull `drizzle-orm` and the entire schema
+   into the browser bundle.
+
+`.npmrc` sets `legacy-peer-deps=true`. `better-auth` declares `drizzle-kit` and
+`vitest` as *optional peer* dependencies; without this flag npm records them as
+reachable from a production edge and `npm ci --omit=dev` keeps installing them,
+shipping ~26 MB of dev tooling into the production image.
 
 ---
 
@@ -62,15 +111,106 @@ The project is orchestrated through a central [`Makefile`](./Makefile) that driv
 
 ### Multi-stage build targets
 
-Both frontend and backend Dockerfiles use a `node:26-alpine` base and define three named targets. The compose files select the target via `build.target`:
+Both Dockerfiles use a `node:26-alpine` base and build from the **repo root**
+(they are npm workspaces). The compose files select the final target via
+`build.target`:
 
-| Target        | Image stage                                           | Entrypoint                                            | Selected by              |
-| :------------ | :---------------------------------------------------- | :---------------------------------------------------- | :----------------------- |
-| `base`        | Installs dependencies as the unprivileged `node` user | — (not run directly)                                  | —                        |
-| `development` | `base` + `NODE_ENV=development`                       | `npm run dev` (with hot-reload)                       | `docker-compose.dev.yml` |
-| `prod`        | `base` + `NODE_ENV=production`                        | `npm run start` (frontend runs `npm run build` first) | `docker-compose.yml`     |
+**Backend** ([`backend/Dockerfile`](./backend/Dockerfile))
 
-The `UID`/`GID` build args remap the container's `node` user to the host user so files created inside containers are owned correctly on shared mounts (see [Host UID/GID remapping](#host-uidgid-remapping)).
+| Target     | What it does                                                                                  |
+| :--------- | :--------------------------------------------------------------------------------------------- |
+| `base`     | `WORKDIR /workspace` — the workspace root                                                     |
+| `deps`     | `npm ci` with the full dev tree                                                                 |
+| `development` | `deps` + source; `tsx watch`                                                                  |
+| `builder`  | `deps` + source; runs `build:migrations`, then `build` (a `tsc --noEmit` gate)                |
+| `prod-deps` | `base` + `npm ci --omit=dev` — the production dependency tree only                           |
+| `prod`     | runtime image: `prod-deps` + source + `packages/`; runs `tsx`                                  |
+
+**Frontend** ([`frontend/Dockerfile`](./frontend/Dockerfile))
+
+| Target       | What it does                                                                                       |
+| :----------- | :-------------------------------------------------------------------------------------------------- |
+| `base`       | `WORKDIR /workspace`                                                                                 |
+| `deps`       | `npm ci` with the full dev tree                                                                       |
+| `development`| `deps` + source; `next dev`                                                                          |
+| `builder`    | `deps` + source; `next build` → standalone output                                                     |
+| `prod`       | standalone output only. Because `outputFileTracingRoot` is the repo root, the standalone tree mirrors the repo: the entrypoint is `frontend/server.js`, not `server.js` |
+
+#### Why `npm prune` is not used
+
+In a workspace, `npm prune --omit=dev` reports "up to date" and removes nothing —
+it reifies against a lockfile that still lists devDependencies. The production
+image therefore gets a **fresh `npm ci --omit=dev`** in its own `prod-deps`
+stage rather than a prune of the builder's tree.
+
+#### Dependency installs are scoped per service
+
+npm hoists the whole workspace into one `node_modules`, so a plain `npm ci`
+installs every service's dependencies into every image. Each stage therefore
+scopes its install:
+
+| Stage                | Command                                             |
+| :------------------- | :-------------------------------------------------- |
+| backend `deps`       | `npm ci --workspace @ft/backend`                    |
+| backend `prod-deps`  | `npm ci --omit=dev --workspace @ft/backend`         |
+| frontend `deps`      | `npm ci --workspace @ft/frontend`                   |
+
+This keeps each image free of the other service's packages — notably, the
+production backend image no longer ships `next` and `react` (132 vs 294
+directories).
+
+Only the manifests each service actually needs are copied into its install
+stages: `backend` and `packages/shared` for the backend image, `frontend` and
+`packages/shared` for the frontend image. The two services share no code, so
+neither image needs the other's manifest, and `npm ci` completes against the
+root lockfile with the other workspace simply absent. (`COPY --link . /workspace/`
+later in the `development`/`builder` stages pulls in the whole repo regardless,
+by which point the install has already run.)
+
+#### The backend runs TypeScript directly
+
+There is no compiled `dist/`. The backend runs under `tsx` in development **and
+production**, so `npm run build` is a `tsc --noEmit` typecheck gate rather than
+an emit step. `tsx` is therefore a runtime `dependency`, as is
+`@electric-sql/pglite` (statically imported by `src/database/db.ts`, so it would
+crash the container if pruned).
+
+### Database migrations
+
+| Phase      | What happens                                                                                     | Tool                     |
+| :--------- | :------------------------------------------------------------------------------------------------ | :----------------------- |
+| Build time | `build:migrations` runs drizzle-kit against `packages/shared`, emitting `backend/drizzle/`          | `drizzle-kit` (dev only) |
+| Repo       | `backend/drizzle/` is **committed** so every environment applies identical SQL                      | —                        |
+| Deploy     | The entrypoint applies pending migrations before the server starts                                  | `drizzle-orm` migrator  |
+
+`drizzle-kit` is a devDependency and is **absent from the runtime image**. The
+migration set is fixed at build time rather than diffed against the live schema
+while the app boots.
+
+Custom SQL that drizzle-kit cannot express (extensions, triggers, functions)
+lives in `backend/src/database/migrations/*.sql` and is spliced into an empty
+`--custom` migration by [`build-migrations.sh`](./backend/scripts/build-migrations.sh).
+The script is idempotent — re-running emits nothing new.
+
+**After changing the Drizzle schema**, regenerate and commit:
+
+```bash
+npm run build:migrations --workspace @ft/backend
+```
+
+### Admin bootstrapping
+
+Admin creation is a **separate, explicit, idempotent operation**, not a side
+effect of every container start:
+
+```bash
+make seed-admin          # stack must be running
+```
+
+It uses the project's pinned `better-auth` rather than `npx auth@latest`, which
+downloads unpinned code at deploy time. If the admin already exists the script
+exits without touching the account, so re-running can never create a duplicate
+or reset a rotated password.
 
 ### Compose files and their roles
 
@@ -131,7 +271,7 @@ Admin seed variables (used by `seed-admin` script at startup):
 
 - **File**: `secrets/postgres_password.sec` (bootstrapped with placeholder `password`; must be updated for production). The `.gitkeep` placeholder is committed to preserve the directory structure.
 - **Usage**: mounted by the `db` container at `/run/secrets/postgres_password` via `POSTGRES_PASSWORD_FILE`. The backend reads the same file to build its DB connection; no `DATABASE_URL` env var is used.
-- **Admin secret**: `secrets/admin_password.sec` mounted at `/run/secrets/admin_password` via `ADMIN_PASSWORD_FILE`. The backend runs `seedAdmin()` on startup using these values.
+- **Admin secret**: `secrets/admin_password.sec` mounted at `/run/secrets/admin_password` via `ADMIN_PASSWORD_FILE`. Consumed by `make seed-admin` (`backend/scripts/seed-admin.ts`), which is idempotent — see [Admin bootstrapping](#admin-bootstrapping).
 - **Seeder secret**: `secrets/seed_api_key.sec` mounted at `/run/secrets/seed_api_key` via `SEED_API_KEY_FILE`. The backend import middleware and seeder read this file.
 
 ### First-time setup
@@ -188,6 +328,7 @@ All commands go through `make`. The environment defaults to `dev`; add `prod` to
 | `make up prod`        | Build and start the prod stack (detached).                                      |
 | `make up <service>`   | Start only the specified service(s) (e.g. `make up backend`, `make up seeder`). `seeder` delegates to `make seed`. |
 | `make seed [prod]`    | Build, run, and delete the one-shot `seeder` (container + image).                            |
+| `make seed-admin [prod]` | Bootstrap the admin account in a running backend (idempotent).                          |
 | `make down`           | Stop the stack (dev by default). Keep volumes.                                  |
 | `make down prod`      | Stop the prod stack.                                                            |
 | `make down <service>` | Stop specific service(s).                                                       |
@@ -239,7 +380,8 @@ Cleanup runs whether the seeder succeeds or fails, and `make seed` exits with th
 - **Dependency ordering & healthchecks**: `backend` waits for `db` (`pg_isready`, `service_healthy`); `frontend` waits for `backend` (`wget` on `/ping`).
 - **CORS / Auth origin**: configured via `FRONTEND_URL` (`http://localhost:3000` by default). The backend uses this for `cors` origin and `better-auth` `trustedOrigins`. Update `.env` and backend code (`app.ts`, `auth.ts`) together.
 - **Secrets**: the DB password is injected into `db` via a Docker secret file (`/run/secrets/postgres_password`), not a plain env var. The backend reads the same secret file (`POSTGRES_PASSWORD_FILE`) to construct its DB URL; no `DATABASE_URL` env var is used.
-- **Volume masking**: named volumes (`frontend_node_modules`, `backend_node_modules`) are mounted over `node_modules` to prevent host-installed packages (compiled against different glibc/node versions) from leaking into Alpine containers, and to avoid root-owned files blocking host deletes.
+- **Volume masking**: named volumes are mounted over `node_modules` to prevent host-installed packages (compiled against different glibc/node versions) from leaking into Alpine containers, and to avoid root-owned files blocking host deletes. Because npm workspaces **hoist to the repo root**, the mask that matters is `*/root_node_modules` at `/workspace/node_modules`; the per-service `frontend_node_modules` / `backend_node_modules` volumes cover the few packages that could not be hoisted (the frontend's `@types/node` ^20 and `typescript` ^5 conflict with the backend's ^26 / ^6). The root volumes are **deliberately separate per service** — sharing one would let whichever container starts first seed the other with a different hoisted tree.
+- **Shared package bind mount**: `./packages` is mounted into both services, so editing `@ft/shared` hot-reloads the backend (`tsx watch`) and the frontend (Turbopack).
 
 ---
 

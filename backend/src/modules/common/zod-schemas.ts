@@ -4,11 +4,7 @@
 // Shared validation schemas used across modules. Defines QueryParamsSchema
 // (pagination, sorting) and IdParamSchema (numeric non-negative id).
 // -----------------------------------------------------------------------------
-import {
-  MINPAGE,
-  PAGESIZEMAX,
-  PAGESIZEMIN,
-} from "../../config/default-schema-parameters";
+import { MINPAGE, PAGESIZEMAX, PAGESIZEMIN } from "@ft/shared/config";
 import * as z from "zod";
 
 export const QueryParamsSchema = z.strictObject({

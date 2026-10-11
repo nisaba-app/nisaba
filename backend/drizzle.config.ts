@@ -35,7 +35,7 @@ function getUrl(): string {
 
 export default defineConfig({
   out: "./drizzle",
-  schema: "./src/database/schema/index.ts",
+  schema: "../packages/shared/src/database/schema/index.ts",
   dialect: "postgresql",
   dbCredentials: buildCredentials(),
 });

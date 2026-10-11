@@ -18,8 +18,8 @@
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
-import { genres } from "../../database/schema";
-import type { genreInsert, genreSelect } from "../../database/schema";
+import { genres } from "@ft/shared/schema";
+import type { genreInsert, genreSelect } from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
 type Tx = PgTransaction<any, any, any>;
 

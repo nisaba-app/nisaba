@@ -30,15 +30,11 @@ jobs:
           echo "admin_secret" > secrets/admin_password.sec
           echo "seed_key" > secrets/seed_api_key.sec
 
-      - name: Stub prod target images (future implementation)
-        run: |
-          echo "STUBBED: prod target build for frontend - future implementation"
-          echo "STUBBED: prod target build for backend - future implementation"
-          echo "STUBBED: prod target build for db - future implementation"
+      - name: Build prod images (frontend + backend)
+        run: docker compose -f docker-compose.yml build frontend backend
 
       - name: Build dev images (frontend + backend) and seeder
         run: |
-          # Build only dev targets; prod is stubbed below.
           docker compose -f docker-compose.yml -f docker-compose.dev.yml build frontend backend
           docker compose -f docker-compose.yml --profile seed build seeder
 
@@ -75,6 +71,25 @@ jobs:
             exit "$status"
           fi
 
+      - name: Test make up prod
+        run: |
+          make up prod
+
+      - name: Verify the prod stack serves
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3001/ping > /dev/null; then break; fi
+            echo "waiting for backend ($i/30)..."
+            sleep 2
+          done
+          curl -sf http://localhost:3001/ping
+          echo
+          curl -sf -o /dev/null -w "frontend HTTP %{http_code}\n" http://localhost:3000/
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker-compose.yml down -v
+
       - name: Stub remaining make targets (future implementation)
         run: |
           echo "STUBBED: make down - future implementation"
@@ -83,6 +98,7 @@ jobs:
           echo "STUBBED: make restart - future implementation"
           echo "STUBBED: make rebuild - future implementation"
           echo "STUBBED: make seed - future implementation"
+          echo "STUBBED: make seed-admin - future implementation"
           echo "STUBBED: make clean - future implementation"
           echo "STUBBED: make fclean - future implementation"
           echo "STUBBED: make help - future implementation"

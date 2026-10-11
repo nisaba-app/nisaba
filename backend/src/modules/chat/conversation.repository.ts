@@ -3,7 +3,7 @@ import {
   conversations,
   users,
   type conversationsSelect,
-} from "../../database/schema";
+} from "@ft/shared/schema";
 import { eq, and, or } from "drizzle-orm";
 import type { ConversationInsertSchema } from "./conversation.validation-schema";
 import { aliasedTable } from "drizzle-orm";
