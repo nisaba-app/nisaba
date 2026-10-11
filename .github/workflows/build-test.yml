@@ -49,6 +49,11 @@ jobs:
           echo "admin_secret" > secrets/admin_password.sec
           echo "seed_key" > secrets/seed_api_key.sec
           chmod 600 secrets/*.sec
+          # Compose mounts secret files with host uid/gid and mode intact. The
+          # backend image runs as `USER node` (uid 1000), so a 0600 file owned by
+          # the runner user (uid 1001) is unreadable in-container (EACCES).
+          # Chown last: the runner cannot chmod files it no longer owns.
+          sudo chown 1000:1000 secrets/*.sec
 
       - name: Build additional targets (if specified)
         if: matrix.extra_build != ''
@@ -98,6 +103,11 @@ jobs:
           echo "admin_secret" > secrets/admin_password.sec
           echo "seed_key" > secrets/seed_api_key.sec
           chmod 600 secrets/*.sec
+          # Compose mounts secret files with host uid/gid and mode intact. The
+          # backend image runs as `USER node` (uid 1000), so a 0600 file owned by
+          # the runner user (uid 1001) is unreadable in-container (EACCES).
+          # Chown last: the runner cannot chmod files it no longer owns.
+          sudo chown 1000:1000 secrets/*.sec
 
       - name: Verify Makefile syntax and target existence
         run: |
