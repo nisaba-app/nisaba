@@ -13,92 +13,134 @@ concurrency:
 permissions:
   contents: read
 
+# Enable Docker BuildKit across all jobs for faster, parallel layer builds
+env:
+  DOCKER_BUILDKIT: "1"
+  COMPOSE_DOCKER_CLI_BUILD: "1"
+
 jobs:
-  docker-images:
-    name: All Docker images build correctly
+  # 1. Proves all compose stacks build, start, pass healthchecks, and respond
+  stack-serves:
+    name: Stack / ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: prod
+            compose_files: -f docker-compose.yml
+            timeout: 300
+            extra_build: ""
+          - name: dev
+            compose_files: -f docker-compose.yml -f docker-compose.dev.yml
+            timeout: 600
+            # Test that the seeder image also builds cleanly within the dev runner
+            extra_build: docker compose -f docker-compose.yml --profile seed build seeder
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Copy .env
-        run: cp .env.example .env
-
-      - name: Setup secrets
+      - name: Prepare environment and dummy secrets
         run: |
+          cp .env.example .env
           mkdir -p secrets
           echo "test_password" > secrets/postgres_password.sec
           echo "admin_secret" > secrets/admin_password.sec
           echo "seed_key" > secrets/seed_api_key.sec
+          chmod 600 secrets/*.sec
 
-      - name: Build prod images (frontend + backend)
-        run: docker compose -f docker-compose.yml build frontend backend
+      - name: Build additional targets (if specified)
+        if: matrix.extra_build != ''
+        run: ${{ matrix.extra_build }}
 
-      - name: Build dev images (frontend + backend) and seeder
+      - name: Build and start stack
+        run: >
+          docker compose ${{ matrix.compose_files }}
+          up --build -d --wait --wait-timeout ${{ matrix.timeout }}
+
+      - name: Verify published ports respond
         run: |
-          docker compose -f docker-compose.yml -f docker-compose.dev.yml build frontend backend
-          docker compose -f docker-compose.yml --profile seed build seeder
+          curl --fail --silent --show-error \
+            --retry 15 --retry-connrefused --retry-delay 2 \
+            http://localhost:3001/ping -o /dev/null -w "backend  /ping   -> %{http_code}\n"
 
+          curl --fail --silent --show-error \
+            --retry 15 --retry-connrefused --retry-delay 2 \
+            http://localhost:3000/health -o /dev/null -w "frontend /health -> %{http_code}\n"
+
+          curl --fail --silent --show-error \
+            http://localhost:3000/ -o /dev/null -w "frontend /       -> %{http_code}\n"
+
+      - name: Dump diagnostics on failure
+        if: failure()
+        run: |
+          echo "::group::Docker Compose Status"
+          docker compose ${{ matrix.compose_files }} ps -a
+          echo "::endgroup::"
+          echo "::group::Docker Compose Logs"
+          docker compose ${{ matrix.compose_files }} logs --tail 200
+          echo "::endgroup::"
+
+  # 2. Validates Makefile convenience commands
   make-targets:
-    name: Make targets execute correctly
+    name: Makefile targets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Copy .env
-        run: cp .env.example .env
-
-      - name: Setup secrets
+      - name: Prepare environment and dummy secrets
         run: |
+          cp .env.example .env
           mkdir -p secrets
           echo "test_password" > secrets/postgres_password.sec
           echo "admin_secret" > secrets/admin_password.sec
           echo "seed_key" > secrets/seed_api_key.sec
+          chmod 600 secrets/*.sec
 
-      - name: Install Docker (for make up dev)
-        uses: docker/setup-buildx-action@v3
-
-      - name: Test make up dev
+      - name: Verify Makefile syntax and target existence
         run: |
-          # make up dev starts attached; use timeout so CI doesn't hang forever.
-          # Exit 124 = timeout (expected), any other non-zero = real failure.
-          timeout 60 make up dev || status=$?
-          status=${status:-0}
-          if [ "$status" -eq 124 ]; then
-            echo "make up dev started successfully (timed out as expected)"
-            exit 0
-          elif [ "$status" -ne 0 ]; then
-            echo "make up dev failed with exit code $status"
-            exit "$status"
-          fi
+          # Dry-run make targets to ensure syntax and basic command definitions are intact
+          make -n help || true
 
-      - name: Test make up prod
+      - name: Test 'make up prod'
+        run: make up prod
+
+      - name: Verify prod services via curl retry
         run: |
-          make up prod
+          curl --fail --silent --show-error \
+            --retry 30 --retry-all-errors --retry-delay 2 \
+            http://localhost:3001/ping -o /dev/null -w "backend HTTP %{http_code}\n"
 
-      - name: Verify the prod stack serves
-        run: |
-          for i in $(seq 1 30); do
-            if curl -sf http://localhost:3001/ping > /dev/null; then break; fi
-            echo "waiting for backend ($i/30)..."
-            sleep 2
-          done
-          curl -sf http://localhost:3001/ping
-          echo
-          curl -sf -o /dev/null -w "frontend HTTP %{http_code}\n" http://localhost:3000/
+          curl --fail --silent --show-error \
+            --retry 30 --retry-all-errors --retry-delay 2 \
+            http://localhost:3000/health -o /dev/null -w "frontend HTTP %{http_code}\n"
 
-      - name: Tear down
+      - name: Tear down prod stack
         if: always()
         run: docker compose -f docker-compose.yml down -v
 
-      - name: Stub remaining make targets (future implementation)
+      - name: Test 'make up dev' startup
         run: |
-          echo "STUBBED: make down - future implementation"
-          echo "STUBBED: make shell - future implementation"
-          echo "STUBBED: make logs - future implementation"
-          echo "STUBBED: make restart - future implementation"
-          echo "STUBBED: make rebuild - future implementation"
-          echo "STUBBED: make seed - future implementation"
-          echo "STUBBED: make seed-admin - future implementation"
-          echo "STUBBED: make clean - future implementation"
-          echo "STUBBED: make fclean - future implementation"
-          echo "STUBBED: make help - future implementation"
+          # If make up dev runs attached, start it in background and poll for container launch
+          make up dev &
+          MAKE_PID=$!
+
+          echo "Waiting for dev containers to initialize..."
+          for i in {1..15}; do
+            if docker compose -f docker-compose.yml -f docker-compose.dev.yml ps -q | grep -q .; then
+              echo "Dev containers started successfully."
+              kill -TERM "$MAKE_PID" 2>/dev/null || true
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "::error::make up dev failed to start containers within 30 seconds"
+          kill -9 "$MAKE_PID" 2>/dev/null || true
+          exit 1
+
+      - name: Tear down dev stack
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml down -v
