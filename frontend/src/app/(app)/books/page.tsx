@@ -10,9 +10,9 @@ export default async function BooksPage({
   if (error) return <p>{error.message}</p>;
 
   return (
-    <>
+    <div className="mt-20">
       <h2>Prueba</h2>
       {data.length == 0 && <p>No results</p>}
-    </>
+    </div>
   );
 }
