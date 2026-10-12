@@ -32,7 +32,7 @@ export default function ConversationsList() {
   }, []);
 
   return (
-    <ul>
+    <ul className="mt-20">
       {conversation.map((c) => {
         const otherName = c.userId === myId ? c.partnerName : c.userName;
         const initials = (otherName ?? "?").slice(0, 2).toUpperCase();

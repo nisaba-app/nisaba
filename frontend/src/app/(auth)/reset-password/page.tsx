@@ -7,5 +7,9 @@ export default async function ResetPasswordPage({
 }) {
   const token = (await searchParams).token;
   if (!token || Array.isArray(token)) return <p>Redirect to error page</p>;
-  return <ResetPasswordForm token={token} />;
+  return (
+    <div className="mt-20">
+      <ResetPasswordForm token={token} />
+    </div>
+  );
 }
