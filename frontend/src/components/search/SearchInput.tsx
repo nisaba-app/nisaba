@@ -146,6 +146,7 @@ export function SearchInput(rawProps: SearchInputProps) {
       {/* Command Primitive Input */}
       <CommandPrimitive.Input
         ref={targetRef}
+        data-search-input=""
         value={query}
         onValueChange={onQueryChange}
         onFocus={onFocus}
