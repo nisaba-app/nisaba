@@ -14,8 +14,9 @@ export default async function DiscussionPage({
   if (error) return <p>Error: {error.message}</p>;
 
   return (
-    <>
-      <p>Reply to original form:</p>
+    <div className="mt-20">
+      <>
+        <p>Reply to original form:</p>
       <CreateCommentForm discussionId={discussionId} parentId={null} />
       <p>title: {data.title}</p>
       {data.comments && (
@@ -24,6 +25,7 @@ export default async function DiscussionPage({
           discussionId={discussionId}
         />
       )}
-    </>
+      </>
+    </div>
   );
 }

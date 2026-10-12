@@ -1,3 +1,7 @@
 export default function DiscussionPage() {
-  return <p>Top 10 discussions</p>;
+  return (
+    <div className="mt-20">
+      <p>Top 10 discussions</p>
+    </div>
+  );
 }
