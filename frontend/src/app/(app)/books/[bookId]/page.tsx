@@ -26,8 +26,9 @@ export default async function BookPage({
   if (data.length == 0) return <p>Book not found</p>;
   const [book] = data;
   return (
-    <>
-      <div className="flex flex-col gap-4">
+    <div className="mt-20">
+      <>
+        <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center">
           <h1> {book.title} </h1>
         </div>
@@ -80,6 +81,7 @@ export default async function BookPage({
           <CreateDiscussionForm bookId={bookId} />
         </div>
       </div>
-    </>
+      </>
+    </div>
   );
 }
