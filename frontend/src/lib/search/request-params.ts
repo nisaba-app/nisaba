@@ -41,7 +41,7 @@ export const ENTITY_SEARCH_CONFIG = {
     label: "Books",
     searchField: "title",
     facetKeys: { domains: "domains", genres: "genres", topics: "topics" },
-    pageSize: { single: 20, aggregate: 20 },
+    pageSize: { single: 20, aggregate: 10 },
     resultsKey: "books",
     routePrefix: "/books",
   },

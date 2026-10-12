@@ -31,6 +31,29 @@ export const SEARCH_DEBOUNCE_MS = 350;
  */
 export const SEARCH_ROOT_SELECTOR = "[data-search-root]";
 
+export const SEARCH_INPUT_SELECTOR = "[data-search-input]";
+
+export const SEARCH_BACKDROP_SELECTOR = "[data-search-backdrop]";
+
+/**
+ * A "put the cursor in the navbar search" request.
+ * The search is a shared navbar affordance, so any surface may ask for it.
+ */
+export const SEARCH_FOCUS_EVENT = "transcendence:search-focus";
+
+export interface SearchFocusDetail {
+  category?: SearchCategory;
+}
+
+export function requestSearchFocus(category?: SearchCategory): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<SearchFocusDetail>(SEARCH_FOCUS_EVENT, {
+      detail: { category },
+    }),
+  );
+}
+
 const EMPTY_RESULTS: SearchResults = Object.freeze({
   books: [],
   agents: [],
@@ -109,6 +132,7 @@ export interface SearchStore {
   totalResults: number;
   searchVisible: boolean;
   toggleSearch: () => void;
+  closeSearch: () => void;
 }
 
 const SearchStoreContext = React.createContext<SearchStore | null>(null);
@@ -125,6 +149,8 @@ const SearchStoreContext = React.createContext<SearchStore | null>(null);
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const requestIdRef = React.useRef(0);
+  const [focusRequest, setFocusRequest] = React.useState(0);
+  const focusPendingRef = React.useRef(false);
 
   const [filters, setFilters] = React.useState<FilterState>(() => ({
     category: pathname === "/books" ? "Books" : AGGREGATE_CATEGORY,
@@ -140,7 +166,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     data: SearchResults;
   } | null>(null);
   const [filterActive, setFilterActive] = React.useState(false);
-  const [manualClose, setManualClose] = React.useState(false);
+  const [manualClose, setManualClose] = React.useState(true);
 
   // Phone/tablet search behind a toggle button.
   const [searchOpen, setSearchOpen] = React.useState(false);
@@ -174,6 +200,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
 
   const updateFilter = React.useCallback(
     <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+      setManualClose(false);
       setFilters((prev) => ({ ...prev, [key]: value }));
     },
     [],
@@ -199,17 +226,23 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     setFilterActive(active);
   }, []);
 
+  const closeSearch = React.useCallback(() => {
+    dismiss();
+    collapsePanel();
+  }, [dismiss, collapsePanel]);
+
   // Outside clicks are resolved once here rather than per `BookSearch`.
   React.useEffect(() => {
     function listener(event: MouseEvent) {
       const target = event.target as Element | null;
       if (target?.closest?.(SEARCH_ROOT_SELECTOR)) return;
-      dismiss();
-      collapsePanel();
+      // The backdrop dismisses itself on click, not on press.
+      if (target?.closest?.(SEARCH_BACKDROP_SELECTOR)) return;
+      closeSearch();
     }
     document.addEventListener("mousedown", listener);
     return () => document.removeEventListener("mousedown", listener);
-  }, [dismiss, collapsePanel]);
+  }, [closeSearch]);
 
   // Result clicks land inside the search root, so outside-click detection
   // cannot dismiss them. Close on route change instead; the render-time update
@@ -247,6 +280,40 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   }, [searchOpen, autoExpanded]);
 
   const searchVisible = searchOpen || autoExpanded;
+
+  const focusVisibleInput = React.useCallback(() => {
+    for (const input of document.querySelectorAll<HTMLInputElement>(
+      SEARCH_INPUT_SELECTOR,
+    )) {
+      if (input.getClientRects().length === 0) continue;
+      input.focus();
+      return true;
+    }
+    return false;
+  }, []);
+
+  React.useEffect(() => {
+    function onFocusRequest(event: Event) {
+      const category = (event as CustomEvent<SearchFocusDetail>).detail
+        ?.category;
+      focusPendingRef.current = true;
+      setFocusRequest((count) => count + 1);
+      setManualClose(false);
+      setFilterActive(true);
+      if (category) {
+        setFilters((prev) => ({ ...prev, category }));
+      }
+    }
+
+    window.addEventListener(SEARCH_FOCUS_EVENT, onFocusRequest);
+    return () => window.removeEventListener(SEARCH_FOCUS_EVENT, onFocusRequest);
+  }, []);
+
+  React.useEffect(() => {
+    if (!focusPendingRef.current) return;
+    if (!focusVisibleInput()) return;
+    focusPendingRef.current = false;
+  }, [focusRequest, focusVisibleInput, searchVisible]);
 
   React.useEffect(() => {
     if (!isSearchableQuery(debouncedQuery) && !activeFilters) return;
@@ -310,6 +377,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
       totalResults,
       searchVisible,
       toggleSearch,
+      closeSearch,
     }),
     [
       query,
@@ -327,6 +395,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
       totalResults,
       searchVisible,
       toggleSearch,
+      closeSearch,
     ],
   );
 
