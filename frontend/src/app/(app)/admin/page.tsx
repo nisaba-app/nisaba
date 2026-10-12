@@ -48,7 +48,7 @@ export default async function AdminPage({
   const totalPages = Math.ceil(totalUsers / pageSize);
 
   return (
-    <>
+    <div className="mt-20">
       <div>
         <Card>
           <CardHeader>
@@ -60,6 +60,6 @@ export default async function AdminPage({
       </div>
       <UsersTable users={users} />
       <Pagination totalPages={totalPages} page={currentPage} />
-    </>
+    </div>
   );
 }

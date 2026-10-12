@@ -48,8 +48,10 @@ export default function UserProfile() {
 
   if (errorCode === "USER_NOT_FOUND") return <p>User not found</p>;
   return (
-    <Button variant="secondary" onClick={() => createConversation(rawId)}>
-      create conversation
-    </Button>
+    <div className="mt-20">
+      <Button variant="secondary" onClick={() => createConversation(rawId)}>
+        create conversation
+      </Button>
+    </div>
   );
 }

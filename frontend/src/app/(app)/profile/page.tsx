@@ -13,7 +13,7 @@ export default async function ProfilePage() {
   const { user } = data;
 
   return (
-    <div className="mx-8">
+    <div className="mx-8 mt-20">
       <div className="flex flex-col sm:flex-row justify-between mb-8">
         <h1 className="text-2xl w-full">Profile</h1>
         <AvatarDropzone user={user} />
