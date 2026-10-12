@@ -219,7 +219,7 @@ export default function ChatConversation() {
     return <p>Conversation not found</p>;
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-4rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border bg-background">
+    <div className="mx-auto flex h-[calc(100vh-4rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border bg-background mt-20">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b px-3">
         <Button
           type="button"
