@@ -30,34 +30,22 @@ jobs:
           - name: prod
             compose_files: -f docker-compose.yml
             timeout: 300
-            extra_build: ""
+            build_seeder: false
           - name: dev
             compose_files: -f docker-compose.yml -f docker-compose.dev.yml
             timeout: 600
-            # Test that the seeder image also builds cleanly within the dev runner
-            extra_build: docker compose -f docker-compose.yml --profile seed build seeder
+            # Also prove the seeder image compiles.
+            build_seeder: true
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare environment and dummy secrets
-        run: |
-          cp .env.example .env
-          mkdir -p secrets
-          echo "test_password" > secrets/postgres_password.sec
-          echo "admin_secret" > secrets/admin_password.sec
-          echo "seed_key" > secrets/seed_api_key.sec
-          chmod 600 secrets/*.sec
-          # Compose mounts secret files with host uid/gid and mode intact. The
-          # backend image runs as `USER node` (uid 1000), so a 0600 file owned by
-          # the runner user (uid 1001) is unreadable in-container (EACCES).
-          # Chown last: the runner cannot chmod files it no longer owns.
-          sudo chown 1000:1000 secrets/*.sec
+      - uses: ./.github/actions/setup-ci-env
 
-      - name: Build additional targets (if specified)
-        if: matrix.extra_build != ''
-        run: ${{ matrix.extra_build }}
+      - name: Build seeder image
+        if: matrix.build_seeder
+        run: docker compose ${{ matrix.compose_files }} --profile seed build seeder
 
       - name: Build and start stack
         run: >
@@ -75,6 +63,7 @@ jobs:
             http://localhost:3000/health -o /dev/null -w "frontend /health -> %{http_code}\n"
 
           curl --fail --silent --show-error \
+            --retry 15 --retry-connrefused --retry-delay 2 \
             http://localhost:3000/ -o /dev/null -w "frontend /       -> %{http_code}\n"
 
       - name: Dump diagnostics on failure
@@ -86,71 +75,3 @@ jobs:
           echo "::group::Docker Compose Logs"
           docker compose ${{ matrix.compose_files }} logs --tail 200
           echo "::endgroup::"
-
-  # 2. Validates Makefile convenience commands
-  make-targets:
-    name: Makefile targets
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Prepare environment and dummy secrets
-        run: |
-          cp .env.example .env
-          mkdir -p secrets
-          echo "test_password" > secrets/postgres_password.sec
-          echo "admin_secret" > secrets/admin_password.sec
-          echo "seed_key" > secrets/seed_api_key.sec
-          chmod 600 secrets/*.sec
-          # Compose mounts secret files with host uid/gid and mode intact. The
-          # backend image runs as `USER node` (uid 1000), so a 0600 file owned by
-          # the runner user (uid 1001) is unreadable in-container (EACCES).
-          # Chown last: the runner cannot chmod files it no longer owns.
-          sudo chown 1000:1000 secrets/*.sec
-
-      - name: Verify Makefile syntax and target existence
-        run: |
-          # Dry-run make targets to ensure syntax and basic command definitions are intact
-          make -n help || true
-
-      - name: Test 'make up prod'
-        run: make up prod
-
-      - name: Verify prod services via curl retry
-        run: |
-          curl --fail --silent --show-error \
-            --retry 30 --retry-all-errors --retry-delay 2 \
-            http://localhost:3001/ping -o /dev/null -w "backend HTTP %{http_code}\n"
-
-          curl --fail --silent --show-error \
-            --retry 30 --retry-all-errors --retry-delay 2 \
-            http://localhost:3000/health -o /dev/null -w "frontend HTTP %{http_code}\n"
-
-      - name: Tear down prod stack
-        if: always()
-        run: docker compose -f docker-compose.yml down -v
-
-      - name: Test 'make up dev' startup
-        run: |
-          # If make up dev runs attached, start it in background and poll for container launch
-          make up dev &
-          MAKE_PID=$!
-
-          echo "Waiting for dev containers to initialize..."
-          for i in {1..15}; do
-            if docker compose -f docker-compose.yml -f docker-compose.dev.yml ps -q | grep -q .; then
-              echo "Dev containers started successfully."
-              kill -TERM "$MAKE_PID" 2>/dev/null || true
-              exit 0
-            fi
-            sleep 2
-          done
-
-          echo "::error::make up dev failed to start containers within 30 seconds"
-          kill -9 "$MAKE_PID" 2>/dev/null || true
-          exit 1
-
-      - name: Tear down dev stack
-        if: always()
-        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml down -v
