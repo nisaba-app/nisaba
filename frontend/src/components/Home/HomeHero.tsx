@@ -1,20 +1,23 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { requestSearchFocus } from "@/components/search/search-store";
+import { SEARCH_CATEGORIES } from "@/lib/search/request-params";
 
-const WORDS = [
-  "Poem",
-  "Adventure",
-  "Mystery",
-  "Romance",
-  "Epic",
-  "Biography",
-  "Fantasy",
-  "Thriller",
-  "Classic",
-];
+const HERO_WORDS = {
+  Poem: "Poetry",
+  Adventure: "Action & Adventure",
+  Mystery: "Mystery & Crime",
+  Romance: "Romance Literatures",
+  Epic: "Fiction & Novels",
+  Biography: "Biography & Memoir",
+  Fantasy: "Science Fiction & Fantasy",
+  Classic: "Classics",
+} as const;
+
+const WORDS = Object.keys(HERO_WORDS) as (keyof typeof HERO_WORDS)[];
 const BG_IMAGE =
   'url("https://images.unsplash.com/photo-1694730750153-8b66cf3dd014?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")';
 
@@ -66,6 +69,10 @@ export default function HomeHero() {
     return () => clearTimeout(timer);
   }, [display, deleting, index]);
 
+  const genreHref = `${SEARCH_CATEGORIES.Books.routePrefix}?${new URLSearchParams(
+    { [SEARCH_CATEGORIES.Books.facetKeys!.genres]: HERO_WORDS[WORDS[index]] },
+  )}`;
+
   return (
     <section
       className="dark relative min-h-[85vh] w-full overflow-hidden bg-cover bg-center bg-no-repeat"
@@ -99,9 +106,12 @@ export default function HomeHero() {
             <br />
             favourite{" "}
             <span className="relative inline-block text-primary italic">
-              <span className="underline decoration-primary/60 decoration-[2.5px] underline-offset-[0.2em]">
+              <Link
+                href={genreHref}
+                className="underline decoration-primary/60 decoration-[2.5px] underline-offset-[0.2em]"
+              >
                 {display}
-              </span>
+              </Link>
               <span
                 className={`ml-1 inline-block h-[0.6em] w-[0.05em] align-baseline bg-primary transition-opacity duration-75 ${
                   showCursor ? "opacity-100" : "opacity-0"
