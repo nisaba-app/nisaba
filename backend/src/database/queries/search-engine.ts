@@ -2,6 +2,7 @@ import { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db";
 import { type EntityDefinition, hydrateWithRelations } from "./hydrance";
 import { PAGELIMITSEC, PAGESIZEMAX, PAGESIZEMIN, BY, DIR } from "@/config";
+import { discussions, books } from "../schema";
 import {
   ilike,
   gte,
@@ -321,6 +322,25 @@ export async function searchEntities<TRaw extends { id: number | string }>(
       entity.hydrations,
     );
   }
+
+  // Compute discussion counts for book results when needed.
+  if (data.length > 0 && entity.table === books) {
+    const ids = data.map((item) => item.id);
+    const countRows = await db
+      .select({ bookId: discussions.bookId, count: count() })
+      .from(discussions)
+      .where(inArray(discussions.bookId, ids as number[]))
+      .groupBy(discussions.bookId);
+    const countMap = new Map<number, number>();
+    for (const row of countRows) {
+      countMap.set(row.bookId as number, row.count as number);
+    }
+    data = data.map((item) => ({
+      ...item,
+      discussionCount: countMap.get(item.id as number) ?? 0,
+    })) as typeof data;
+  }
+
   const totalPages = skipCount ? -1 : Math.ceil(totalCount / pageSize) || 1;
 
   return {
