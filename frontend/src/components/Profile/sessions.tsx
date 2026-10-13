@@ -15,7 +15,12 @@ export default async function Sessions() {
   );
   if (!currentSession || sessionError) return null;
   const { data: sessions, error } = await listServerSessions(await headers());
-  if (error) return null;
+  if (error)
+    return (
+      <p className="text-destructive">
+        Error retrieving sessions: {error.message}
+      </p>
+    );
 
   return (
     <Table>

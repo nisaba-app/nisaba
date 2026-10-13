@@ -23,6 +23,7 @@ export default async function BookPage({
   } = await fetchDiscussions(bookId, query);
 
   if (error) return <p>{error.message}</p>;
+  if (data.length == 0) return <p>Book not found</p>;
   const [book] = data;
   return (
     <>
