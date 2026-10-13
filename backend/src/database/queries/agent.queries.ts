@@ -44,7 +44,7 @@ const agentSearchFields: Record<string, SearchableField> = {
 
   deathDate: { type: "direct", column: agents.deathDate, operator: "eq" },
 
-  externaUrls: { type: "direct", column: agents.externalUrls, operator: "eq" },
+  externalUrls: { type: "direct", column: agents.externalUrls, operator: "eq" },
 
   createdAt: { type: "direct", column: agents.createdAt, operator: "eq" },
 
