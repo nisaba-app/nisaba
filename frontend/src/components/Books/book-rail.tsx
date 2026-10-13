@@ -102,14 +102,14 @@ export function BooksRail({
             variant="ghost"
             nativeButton={false}
             render={<Link href={viewMoreHref} />}
-            className="h-9 rounded-lg bg-muted px-4 text-foreground hover:bg-muted/80"
+            className="h-9 rounded-sm bg-muted px-4 text-foreground hover:bg-muted/80"
           >
             View more
           </Button>
         ) : (
           <Button
             variant="ghost"
-            className="h-9 rounded-lg bg-muted px-4 text-foreground hover:bg-muted/80"
+            className="h-9 rounded-sm bg-muted px-4 text-foreground hover:bg-muted/80"
           >
             View more
           </Button>
