@@ -180,6 +180,7 @@ export const BookEntity: EntityDefinition<Book> = {
       fields: [
         { columns: ["role"] }, // -> "role": "author"
         { path: ["agent"], columns: ["name"], as: "author" }, // -> "author": "Beaumont, Francis"
+        { path: ["agent"], columns: ["id"], as: "agentId" }, // -> "agentId": 42
       ],
     },
     {
@@ -191,6 +192,14 @@ export const BookEntity: EntityDefinition<Book> = {
       path: ["domain"],
       columns: ["name"],
       as: "domain",
+    },
+    {
+      path: ["formats"],
+      as: "formats",
+      fields: [
+        { columns: ["mimeType"] },
+        { columns: ["fileUrl"] },
+      ],
     },
   ],
 };
