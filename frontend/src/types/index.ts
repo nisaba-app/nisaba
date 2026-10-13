@@ -14,6 +14,7 @@ export type User = Session["user"];
 export type BookContributor = {
   author: string;
   role: string;
+  agentId?: number;
 };
 
 export type AgentBooksCover = {
@@ -26,6 +27,9 @@ export type Book = BasicBook & {
   contributors: BookContributor[];
   genre: string[];
   domain: string;
+  discussionCount?: number;
+  topics?: string[];
+  formats?: Array<{ mimeType: string; fileUrl: string }>;
 };
 
 export type Comment = Omit<CommentRow, "createdAt" | "updatedAt"> & {
