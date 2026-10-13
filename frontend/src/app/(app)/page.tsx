@@ -1,4 +1,4 @@
-import { BooksRail } from "@/components/Books/BooksRail";
+import { BooksRail } from "@/components/Books/book-rail";
 import HomeHero from "@/components/Home/HomeHero";
 import { fetchBooks } from "@/lib/fetch";
 import { mapApiBookToBook } from "@/lib/search/book-adapter";
