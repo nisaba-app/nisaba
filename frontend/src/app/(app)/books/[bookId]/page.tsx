@@ -10,7 +10,6 @@ export default async function BookPage({
   params: Promise<{ bookId: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-
   const sp = await searchParams;
   const query = new URLSearchParams();
   if (sp.page) query.set("page", sp.page);
@@ -24,6 +23,7 @@ export default async function BookPage({
   } = await fetchDiscussions(bookId, query);
 
   if (error) return <p>{error.message}</p>;
+  if (data.length == 0) return <p>Book not found</p>;
   const [book] = data;
   return (
     <>
@@ -68,15 +68,18 @@ export default async function BookPage({
             <p>{discerror?.message}</p>
           ) : (
             <>
-            <DiscussionTable discussions={discussions} meta={metadisc} />
-            <Pagination page={metadisc.page} totalPages={metadisc.totalPages} />
+              <DiscussionTable discussions={discussions} meta={metadisc} />
+              <Pagination
+                page={metadisc.page}
+                totalPages={metadisc.totalPages}
+              />
             </>
           )}
           <p>Vamos a probar cosas</p>
         </div>
         <div className="flex flex-col items-center">
           <CreateDiscussionForm bookId={bookId} />
-          </div>
+        </div>
       </div>
     </>
   );
