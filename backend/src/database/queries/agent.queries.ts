@@ -168,6 +168,21 @@ export const AgentsEntity: EntityDefinition<Agent> = {
   queryKey: "agents",
   idColumn: agents.id,
   fields: agentSearchFields,
+  hydrations: [
+    {
+      path: ["books", "book"],
+      as: "booksCover",
+      fields: [
+        {
+          columns: ["title", "id"],
+        },
+        {
+          columns: ["mdCoverImageUrl"],
+          as: "cover",
+        },
+      ],
+    },
+  ],
 };
 
 export async function searchAgents(params: SearchParams) {
