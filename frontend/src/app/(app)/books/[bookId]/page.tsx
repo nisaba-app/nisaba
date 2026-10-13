@@ -75,7 +75,6 @@ export default async function BookPage({
               />
             </>
           )}
-          <p>Vamos a probar cosas</p>
         </div>
         <div className="flex flex-col items-center">
           <CreateDiscussionForm bookId={bookId} />

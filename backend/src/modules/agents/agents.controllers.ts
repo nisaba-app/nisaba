@@ -30,14 +30,15 @@ async function getAllAgents(req: Request, res: Response) {
   return res.sendSuccess({ data, meta });
 }
 
-async function getAgent(req: Request, res: Response) {
+async function getAgentById(req: Request, res: Response) {
   const id = Number(req.params.id);
-  const agent = await agentsRepository.getById(id);
-  if (agent) {
-    return res.sendSuccess({ data: agent });
-  } else {
-    return res.sendError({ code: "AGENT_NOT_FOUND" });
-  }
+  const { data } = await searchAgents({
+    filters: { id },
+    pagination: { skipCount: true, pageSize: 1 },
+  });
+  const [agent] = data;
+  if (!agent) return res.sendError({ code: "AGENT_NOT_FOUND" });
+  res.sendSuccess({ data: agent });
 }
 
 async function insertAgent(req: Request, res: Response) {
@@ -73,7 +74,7 @@ async function updateAgent(req: Request, res: Response) {
 
 export default {
   getAllAgents,
-  getAgent,
+  getAgentById,
   insertAgent,
   deleteAgent,
   updateAgent,
