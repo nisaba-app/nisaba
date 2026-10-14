@@ -9,10 +9,8 @@ import {
 import { Agent } from "@/types";
 import Link from "next/link";
 
-
-
 export default function AgentsBooksTable({ agent }: { agent: Agent }) {
-    return (
+  return (
     <div className="w-full overflow-x-auto">
       <Table className="w-max min-w-full">
         <TableHeader>
@@ -35,10 +33,7 @@ export default function AgentsBooksTable({ agent }: { agent: Agent }) {
                 key={book.id}
                 className="min-w-[160px] text-center align-top"
               >
-                <Link
-                  href={`/books/${book.id}`}
-                  className="inline-block"
-                >
+                <Link href={`/books/${book.id}`} className="inline-block">
                   {book.cover && (
                     <img
                       src={book.cover}

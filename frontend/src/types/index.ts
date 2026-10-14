@@ -2,7 +2,7 @@ import { authClient } from "@/lib/auth-client";
 import { type Book as BasicBook } from "$/database/schema/books";
 import { type Comment as CommentRow } from "$/database/schema/comments";
 import { type Discussion } from "$/database/schema/discussions";
-import { type Agent as BasicAgent} from "$/database/schema/agents";
+import { type Agent as BasicAgent } from "$/database/schema/agents";
 
 // Auth types
 export type Session = typeof authClient.$Infer.Session;
@@ -18,7 +18,7 @@ export type AgentBooksCover = {
   title: string;
   cover: string;
   id: number;
-}
+};
 
 export type Book = BasicBook & {
   contributors: BookContributor[];
@@ -32,9 +32,8 @@ export type Comment = Omit<CommentRow, "createdAt" | "updatedAt"> & {
   username: string | null;
 };
 
-
 // Agent  types
-export  type Agent = BasicAgent & {
+export type Agent = BasicAgent & {
   titles: string[];
   booksCover: AgentBooksCover[];
 };
