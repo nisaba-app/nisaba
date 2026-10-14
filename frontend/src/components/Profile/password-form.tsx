@@ -46,6 +46,7 @@ export default function PasswordForm() {
         description: "Your password has been changed",
       });
       setIsEditing(false);
+      form.reset();
     }
     if (error) {
       form.setError("root.serverError", {
