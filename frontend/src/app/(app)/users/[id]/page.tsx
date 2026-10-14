@@ -2,15 +2,22 @@
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/fetch";
 import type { Conversations } from "@ft/shared/schema";
 import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-
+import { useState, useEffect, Fragment } from "react";
+import Link from "next/link";
 type User = {
   name: string;
   image: string;
+};
+
+type Dicussion = {
+  id: number;
+  title: string;
 };
 
 export default function UserProfile() {
@@ -21,7 +28,9 @@ export default function UserProfile() {
   const [errorCode, setErrorCode] = useState<string | null>("UNKNOWN");
   const [user, setUser] = useState<User[]>([]);
   const router = useRouter();
+  const [discussions, setDiscussions] = useState<Dicussion[]>([]);
   const { data: session } = authClient.useSession();
+
   async function getUser(id: string) {
     setError("");
     setErrorCode("UNKNOWN");
@@ -31,10 +40,15 @@ export default function UserProfile() {
       setErrorCode(res?.error?.code ?? "UNKNOWN");
     } else {
       setUser(res.data);
-      console.log(res.data);
       setError("");
       setErrorCode(null);
     }
+  }
+
+  async function getDiscussions(id: string) {
+    const res = await apiFetch(`users/${id}/discussions`);
+    if (!res.success) console.log(res.error.message);
+    else setDiscussions(res.data);
   }
 
   async function createConversation(rawId: string) {
@@ -56,6 +70,7 @@ export default function UserProfile() {
   useEffect(() => {
     if (!rawId || rawId === "undefined") return;
     getUser(rawId);
+    getDiscussions(rawId);
   }, [rawId]);
 
   if (errorCode === "USER_NOT_FOUND") return <p>User not found</p>;
