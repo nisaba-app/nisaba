@@ -91,12 +91,6 @@ export const auth = betterAuth({
         type: "string",
         required: true,
       },
-      /*       role: {
-        type: [...ROLES],
-        required: true,
-        defaultValue: ROLES[0],
-        input: false,
-      }, */
     },
   },
   plugins: [adminPlugin({ ac, roles: { admin, user } })],
