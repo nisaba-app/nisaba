@@ -65,8 +65,8 @@ export const agentsRepository = {
     return row;
   },
 
-  async getById(params: SearchParams) {
-    return searchEntities<Agent>(AgentsEntity, params)
+  async getById(id: number) {
+    return searchEntities<Agent>(AgentsEntity, {filters: {id}})
   },
 
   async getByPgId(pgId: number): Promise<agentSelect | undefined> {
