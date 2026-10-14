@@ -2,24 +2,27 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import SignOutButton from "../Auth/button-sign-out";
 import { initialsFrom } from "./avatar-initials";
 import { User } from "@/types";
 import Link from "next/link";
-import { SettingsIcon, UserIcon } from "lucide-react";
+import { LoaderCircle, LogOut, SettingsIcon, UserIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
+import { useSignOut } from "@/lib/hooks/use-signout";
 
 const SQUARE_CORNERS = "rounded-xs";
 const SQUARE_CORNERS_ROOT = "rounded-xs after:rounded-xs";
 
 export default function UserAvatar({ user }: { user: User }) {
   const displayName = user.fullName?.trim() || user.name;
+  const { handleSignOut, isSigningOut } = useSignOut();
 
   return (
     <DropdownMenu>
@@ -48,28 +51,41 @@ export default function UserAvatar({ user }: { user: User }) {
         }
       />
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuItem>
-          <p className="truncate">{displayName}</p>
-          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-        </DropdownMenuItem>
-        <Link href="/profile">
-          <DropdownMenuItem>
-            <UserIcon />
-            Profile
-          </DropdownMenuItem>
-        </Link>
-        {user.role == "admin" && (
-          <Link href="/admin">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <p className="truncate">{displayName}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {user.email}
+            </p>
+          </DropdownMenuLabel>
+          <Link href="/profile">
             <DropdownMenuItem>
-              <SettingsIcon />
-              Admin
+              <UserIcon />
+              Profile
             </DropdownMenuItem>
           </Link>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <SignOutButton variant="ghost" />
-        </DropdownMenuItem>
+          {user.role == "admin" && (
+            <Link href="/admin">
+              <DropdownMenuItem>
+                <SettingsIcon />
+                Admin
+              </DropdownMenuItem>
+            </Link>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={handleSignOut}
+            closeOnClick={false}
+            disabled={isSigningOut}
+          >
+            {isSigningOut ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              <LogOut className="size-4" />
+            )}
+            {isSigningOut ? "Signing out…" : "Sign out"}
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

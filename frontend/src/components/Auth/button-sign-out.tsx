@@ -1,10 +1,8 @@
 "use client";
 
-import * as React from "react";
-import { useRouter } from "next/navigation";
 import { LoaderCircle, LogOut } from "lucide-react";
 import { Button } from "../ui/button";
-import { authClient } from "@/lib/auth-client";
+import { useSignOut } from "@/lib/hooks/use-signout";
 
 export default function SignOutButton({
   className,
@@ -12,17 +10,7 @@ export default function SignOutButton({
   size = "default",
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const [isSigningOut, setIsSigningOut] = React.useState(false);
-  const router = useRouter();
-  async function handleSignOut() {
-    setIsSigningOut(true);
-    const { error } = await authClient.signOut();
-    if (error) {
-      console.error("Sign out failed:", error.message);
-      setIsSigningOut(false);
-    }
-    router.push("/");
-  }
+  const { handleSignOut, isSigningOut } = useSignOut();
 
   return (
     <Button
