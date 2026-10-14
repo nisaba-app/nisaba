@@ -1,13 +1,13 @@
 import { response, type Response } from "express";
-import { ERROR_CODES } from "@ft/shared/config";
+import { ERROR_CODES } from "@ft/shared";
 import type {
   ApiErrorResponse,
   ApiMetaResponse,
   ApiSuccessResponse,
-} from "@/types";
+} from "@ft/shared";
 
-export type SendSuccessParams = {
-  data: unknown;
+export type SendSuccessParams<T> = {
+  data: T;
   meta?: ApiMetaResponse | null;
   status?: number;
 };
@@ -15,7 +15,7 @@ export type SendSuccessParams = {
 // Extend Express `response` object with `sendSuccess` method
 response.sendSuccess = function <T>(
   this: Response<ApiSuccessResponse<T>>,
-  { data, meta = null, status = 200 }: SendSuccessParams,
+  { data, meta = null, status = 200 }: SendSuccessParams<T>,
 ) {
   return this.status(status).json({ success: true, data, meta, error: null });
 };

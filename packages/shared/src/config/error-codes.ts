@@ -104,4 +104,8 @@ export const ERROR_CODES = {
     status: 503,
     message: "The service is temporarily unavailable",
   },
+  UNEXPECTED_ERROR: {
+    status: 0,
+    message: "Unexpected error",
+  },
 };
