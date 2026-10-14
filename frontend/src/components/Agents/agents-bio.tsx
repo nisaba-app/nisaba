@@ -1,4 +1,5 @@
 import { AgentBioProps, WikipediaSummary } from "@/types";
+import { ExternalLink } from "lucide-react";
 
 export default async function AgentBio({ externalUrls }: AgentBioProps) {
   const urls = externalUrls ?? [];
@@ -56,26 +57,17 @@ export default async function AgentBio({ externalUrls }: AgentBioProps) {
 
     return (
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Biografy: {bio.title}</h2>
-
-        {bio.thumbnail?.source && (
-          <img
-            src={bio.thumbnail.source}
-            alt={bio.title ?? "Agent image"}
-            className="float-left mr-4 mb-2 w-32 rounded-md"
-          />
-        )}
-
-        <p>{bio.extract ?? "No summary is available."}</p>
-
-        <a
-          href={bio.content_urls?.desktop?.page ?? wikipediaUrl.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-blue-600 underline"
-        >
-          Read the full biography on Wikipedia
-        </a>
+        <p>
+          {bio.extract ?? "No summary is available."}{" "}
+          <a
+            href={bio.content_urls?.desktop?.page ?? wikipediaUrl.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-300 underline"
+          >
+            <ExternalLink className="inline" size={16} />
+          </a>
+        </p>
       </section>
     );
   } catch {
