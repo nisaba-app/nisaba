@@ -1,6 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 import type {
-  Agent,
+  Agent as BasicAgent,
   Book as BasicBook,
   Comment as CommentRow,
   Discussion,
