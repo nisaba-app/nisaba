@@ -10,5 +10,6 @@
 // -----------------------------------------------------------------------------
 
 export * from "./access-control.ts";
+export * from "./types.ts";
 export * from "./config/index.ts";
 export type * from "./database/schema/index.ts";

@@ -1,34 +1,8 @@
+import { ApiErrorResponse, ApiSuccessResponse } from "@ft/shared";
+
 let BASE_URL = "http://localhost:3001";
 if (typeof window == "undefined")
   BASE_URL = process.env.BACKEND_URL || "http://backend:3001";
-
-export type ApiSuccessResponse<T> = {
-  success: true;
-  data: T;
-  error: null;
-  meta: ApiMetaResponse | null;
-};
-
-export type ApiMetaResponse = {
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-};
-
-export type ApiErrorResponse = {
-  success: false;
-  data: null;
-  error: {
-    //code: keyof typeof ERROR_CODES;
-    code: string;
-    message: string;
-    details?: unknown;
-  };
-  meta: null;
-};
 
 export async function apiFetch<T = unknown>(
   endpoint: string,
@@ -51,7 +25,7 @@ export async function apiFetch<T = unknown>(
   } catch (error) {
     return {
       success: false,
-      error: { code: "UNEXPECTED_ERROR", message: "Unexpected error" },
+      error: {code: "UNEXPECTED_ERROR", message: "Unexpected error"},
       data: null,
       meta: null,
     };

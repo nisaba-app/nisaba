@@ -1,13 +1,13 @@
-import type { ERROR_CODES } from "@/config";
+import type { ERROR_CODES } from "./config";
 
-type ApiSuccessResponse<T> = {
+export type ApiSuccessResponse<T> = {
   success: true;
-  data: unknown | T;
+  data: T;
   error: null;
   meta: ApiMetaResponse | null;
 };
 
-type ApiMetaResponse = {
+export type ApiMetaResponse = {
   total: number;
   page: number;
   pageSize: number;
@@ -16,15 +16,13 @@ type ApiMetaResponse = {
   hasPrevPage: boolean;
 };
 
-type ApiErrorResponse = {
+export type ApiErrorResponse = {
   success: false;
   data: null;
   error: {
     code: keyof typeof ERROR_CODES;
     message: string;
     details?: unknown;
-  };
+  }
   meta: null;
 };
-
-export { type ApiSuccessResponse, type ApiMetaResponse, type ApiErrorResponse };
