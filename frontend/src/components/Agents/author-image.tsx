@@ -8,10 +8,8 @@ export function ImagePlaceholder({ text }: { text: string }) {
   );
 }
 
-export default async function AuthorImage({ image }: { image: string }) {
-  /*const url = await getAuthorImage(image);
-    if (!url)
-        return <ImagePlaceholder text="Image is not available" />;*/
+export default async function AuthorImage({ image }: { image: string | null }) {
+  if (!image) return <ImagePlaceholder text="Image is not available" />;
 
   return (
     <img
