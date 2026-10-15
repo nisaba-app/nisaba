@@ -2,7 +2,7 @@ import { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db";
 import { type EntityDefinition, hydrateWithRelations } from "./hydrance";
 import { PAGELIMITSEC, PAGESIZEMAX, PAGESIZEMIN, BY, DIR } from "@/config";
-import { discussions, books } from "../schema";
+import { discussions, books } from "@ft/shared/schema";
 import {
   ilike,
   gte,
