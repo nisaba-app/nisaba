@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { requestSearchFocus } from "@/components/search/search-store";
-import { SEARCH_CATEGORIES } from "@/lib/search/request-params";
+import { buildSearchHref } from "@/lib/search/url-params";
 
 const HERO_WORDS = {
   Poem: "Poetry",
@@ -69,9 +69,14 @@ export default function HomeHero() {
     return () => clearTimeout(timer);
   }, [display, deleting, index]);
 
-  const genreHref = `${SEARCH_CATEGORIES.Books.routePrefix}?${new URLSearchParams(
-    { [SEARCH_CATEGORIES.Books.facetKeys!.genres]: HERO_WORDS[WORDS[index]] },
-  )}`;
+  const genreHref = buildSearchHref({
+    query: "",
+    category: "Books",
+    order: "Relevance",
+    domainValues: [],
+    genreValues: [HERO_WORDS[WORDS[index]]],
+    topicValues: [],
+  });
 
   return (
     <section
