@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { FavouritesRepository } from "./favourites.repository";
 import { validateParams } from "@/middleware/validate";
 import { IdParamSchema } from "../common/zod-schemas";
 import favouritesControllers from "./favourites.controllers";

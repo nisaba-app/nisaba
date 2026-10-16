@@ -3,12 +3,29 @@ import type {
   Agent as BasicAgent,
   Book as BasicBook,
   Comment as CommentRow,
+  Conversations,
   Discussion,
 } from "@ft/shared/schema";
+
+export type ConversationWithPartner = Conversations & {
+  userName: string | null;
+  partnerName: string | null;
+};
+
+export type FavouriteEntry = {
+  bookId: number;
+  id: number;
+  title: string;
+};
 
 // Auth types
 export type Session = typeof authClient.$Infer.Session;
 export type User = Session["user"];
+export type UserProfile = {
+  id: string;
+  name: string;
+  image: string | null;
+};
 
 // Book types
 export type BookContributor = {
@@ -30,6 +47,7 @@ export type Book = BasicBook & {
   discussionCount?: number;
   topics?: string[];
   formats?: Array<{ mimeType: string; fileUrl: string }>;
+  favouritesCount: number;
 };
 
 export type Comment = Omit<CommentRow, "createdAt" | "updatedAt"> & {
@@ -64,6 +82,11 @@ export type WikipediaSummary = {
 // Discussion & Comment types
 export type DiscussionWithComments = Discussion & {
   comments: Comment[];
+};
+
+export type Dicussion = {
+  id: number;
+  title: string;
 };
 
 export { type Discussion };

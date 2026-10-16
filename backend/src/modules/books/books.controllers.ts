@@ -17,6 +17,7 @@ import {
 import { booksRepository } from "./books.repository";
 import { booksService } from "./books.service";
 import { searchBooks } from "@/database/queries/book.queries";
+import { FavouritesRepository } from "../favourites/favourites.repository";
 
 async function getAllBooks(req: Request, res: Response) {
   const { page, pageSize, by, dir, ...filters } = req.query;
@@ -36,9 +37,15 @@ async function getAllBooks(req: Request, res: Response) {
 
 async function getBook(req: Request, res: Response) {
   const id = Number(req.params.id);
-  const book = await booksRepository.getById(id);
+  const { data } = await searchBooks({
+    filters: { id },
+    pagination: { page: 1, pageSize: 1 },
+  });
+  const [book] = data;
+
   if (book) {
-    res.sendSuccess({ data: book });
+    const favouritesCount = await FavouritesRepository.countByBook(id);
+    res.sendSuccess({ data: { ...book, favouritesCount } });
   } else {
     res.sendError({ code: "BOOK_NOT_FOUND" });
   }
