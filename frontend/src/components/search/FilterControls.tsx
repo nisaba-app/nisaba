@@ -1,11 +1,12 @@
 import { CategoryToggle } from "./CategoryToggle";
 import { OrderSelect } from "./OrderSelect";
 import { FilterFields } from "./FilterFields";
-import { supportsFacets, type FilterState } from "@/lib/search/request-params";
+import { supportsFacets } from "@/lib/search/request-params";
 import type { FilterHandlers } from "@/lib/search/filter-types";
+import type { SearchFilters } from "@/lib/search/search-args";
 
 export interface FilterControlsProps {
-  filters: FilterState;
+  filters: SearchFilters;
   handlers: FilterHandlers;
 }
 

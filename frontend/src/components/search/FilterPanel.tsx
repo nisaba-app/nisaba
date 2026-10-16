@@ -1,6 +1,6 @@
 import { FilterControls } from "./FilterControls";
 import { ResultRenderer } from "@/lib/search/result-renderer";
-import type { FilterState } from "@/lib/search/request-params";
+import type { SearchFilters } from "@/lib/search/search-args";
 import type {
   FilterHandlers,
   FilterPanelState,
@@ -8,7 +8,7 @@ import type {
 } from "@/lib/search/filter-types";
 
 export interface FilterPanelProps {
-  filters: FilterState;
+  filters: SearchFilters;
   handlers: FilterHandlers;
   results: FilterResults;
   state: FilterPanelState;
@@ -22,13 +22,13 @@ export function FilterPanel({
 }: FilterPanelProps) {
   const { category } = filters;
   const { loading } = state;
-  const { results: items, currentArgs, onSelect } = results;
+  const { results: items, currentArgs, onSelect, onDismiss } = results;
   return (
     <div>
       <FilterControls filters={filters} handlers={handlers} />
       <ResultRenderer
         status={{ loading, results: items, category }}
-        selection={{ currentArgs, onSelect }}
+        selection={{ currentArgs, onSelect, onDismiss }}
       />
     </div>
   );

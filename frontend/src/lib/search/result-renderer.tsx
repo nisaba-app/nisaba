@@ -11,12 +11,14 @@ import { GroupToggle } from "./group-toggle";
 import { getBookCoverUrl } from "./book-adapter";
 import {
   AGGREGATE_CATEGORY,
+  CATEGORY_CONFIG,
   ENTITY_CATEGORIES,
-  SEARCH_CATEGORIES,
   getCategoryLabel,
+  getRoutePrefix,
   type EntityCategory,
 } from "./request-params";
 import { hasActiveFilters } from "./search-args";
+import { buildSearchHref } from "./url-params";
 import type { Agent, Book, User } from "@/types";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
@@ -158,13 +160,44 @@ export interface ResultRendererProps {
   selection: ResultSelection;
 }
 
+/**
+ * The overlay only ever shows a capped first slice, so it needs a way out to
+ * the full, paginated, shareable results page.
+ */
+function ViewAllResults({
+  args,
+  onDismiss,
+}: {
+  args: SearchArgs;
+  onDismiss?: () => void;
+}) {
+  const href = buildSearchHref({
+    query: args.query,
+    category: args.category,
+    order: args.order,
+    domainValues: args.domainValues,
+    genreValues: args.genreValues,
+    topicValues: args.topicValues,
+  });
+
+  return (
+    <Link
+      href={href}
+      onClick={onDismiss}
+      className="flex items-center justify-center gap-1 border-t border-border/50 px-2 py-2 text-xs text-muted-foreground hover:text-foreground"
+    >
+      View all results
+    </Link>
+  );
+}
+
 export function getItemLink(category: EntityCategory, id: string | number) {
-  return `${SEARCH_CATEGORIES[category].routePrefix}/${id}`;
+  return `${getRoutePrefix(category)}/${id}`;
 }
 
 export function ResultRenderer({ status, selection }: ResultRendererProps) {
   const { loading, results, category } = status;
-  const { currentArgs, onSelect } = selection;
+  const { currentArgs, onSelect, onDismiss } = selection;
   const listRef = useRef<HTMLDivElement>(null);
   const [overflowed, setOverflowed] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
@@ -196,8 +229,9 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     );
   }
 
+  const rows = results.data;
   const totalResults =
-    results.books.length + results.agents.length + results.users.length;
+    rows.books.length + rows.agents.length + rows.users.length;
 
   if (totalResults === 0) {
     if (
@@ -219,7 +253,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     const groups = ENTITY_CATEGORIES.map((key) => ({
       key,
       label: getCategoryLabel(key),
-      items: results[SEARCH_CATEGORIES[key].resultsKey],
+      items: rows[CATEGORY_CONFIG[key].resultsKey],
     })).filter(({ items }) => items.length > 0);
 
     return (
@@ -244,12 +278,13 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
             More results below — scroll to see all
           </div>
         )}
+        <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
       </CommandList>
     );
   }
 
   const groupLabel = getCategoryLabel(category);
-  const groupItems = results[SEARCH_CATEGORIES[category].resultsKey];
+  const groupItems = rows[CATEGORY_CONFIG[category].resultsKey];
 
   return (
     <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
@@ -271,6 +306,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
           More results below — scroll to see all
         </div>
       )}
+      <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
     </CommandList>
   );
 }
