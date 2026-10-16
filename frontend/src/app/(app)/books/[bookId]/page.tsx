@@ -3,6 +3,9 @@ import DiscussionTable from "@/components/Discussions/discussion-table";
 import CreateDiscussionForm from "./create-discussion-form";
 import Pagination from "@/components/Pagination/Pagination";
 import ErrorMessage from "@/components/Error/error-message";
+import FavouriteButton from "./FavouriteButton";
+import { fetchFavourites } from "@/lib/fetch/favourite";
+import { cookies } from "next/headers";
 
 export default async function BookPage({
   params,
@@ -11,10 +14,15 @@ export default async function BookPage({
   params: Promise<{ bookId: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  const cookie = (await cookies()).toString() ?? "";
   const sp = await searchParams;
   const query = new URLSearchParams();
   if (sp.page) query.set("page", sp.page);
   const { bookId } = await params;
+  const [{ data: book, error }, { data: mine }] = await Promise.all([
+    fetchBook(bookId),
+    fetchFavourites(cookie),
+  ]);
   //const query = await searchParams;
   const { data, error } = await fetchBook(bookId);
   if (error) return <ErrorMessage message={error.message} />;

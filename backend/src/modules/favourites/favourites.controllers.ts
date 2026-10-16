@@ -13,7 +13,11 @@ async function addFavourite(req: Request, res: Response) {
   const bookId = Number(req.params.id);
   const userId = req.session.user.id;
   const newFavourite = await FavouritesRepository.addFavourite(userId, bookId);
-  res.sendSuccess({ data: newFavourite ?? { userId, bookId }, status: 201 });
+  const countFavourite = await FavouritesRepository.countByBook(bookId);
+  res.sendSuccess({
+    data: newFavourite ?? { userId, bookId, countFavourite },
+    status: 201,
+  });
 }
 
 async function deleteFavourite(req: Request, res: Response) {
@@ -21,7 +25,11 @@ async function deleteFavourite(req: Request, res: Response) {
   const bookId = Number(req.params.id);
   const userId = req.session.user.id;
   const row = await FavouritesRepository.deleteFavourite(userId, bookId);
-  res.sendSuccess({ data: row ?? { userId, bookId }, status: 200 });
+  const countFavourite = await FavouritesRepository.countByBook(bookId);
+  res.sendSuccess({
+    data: row ?? { userId, bookId, countFavourite },
+    status: 200,
+  });
 }
 
 export default {

@@ -1,4 +1,4 @@
-import { User, UsersStats } from "@/types";
+import type { Discussion, UserProfile, User, UsersStats } from "@/types";
 import { apiFetch } from "./fetch";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 
@@ -11,6 +11,14 @@ export async function fetchUsers(
     query,
     options: init?.signal ? { signal: init.signal } : undefined,
   });
+}
+
+export async function fetchUserById(id: string) {
+  return await apiFetch<UserProfile>(`users/${id}`);
+}
+
+export async function fetchDiscussionByUserId(userId: string) {
+  return await apiFetch<Discussion[]>(`users/${userId}/discussions`);
 }
 
 export async function fetchUsersStats(headers: ReadonlyHeaders) {
