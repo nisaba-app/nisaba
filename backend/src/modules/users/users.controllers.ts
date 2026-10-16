@@ -1,26 +1,7 @@
 import type { Request, Response } from "express";
 import { userRepository } from "./users.repository";
 import { searchUsers } from "@/database/queries/user.queries";
-
-const SENSITIVE_FIELDS = [
-  "email",
-  "emailVerified",
-  "banned",
-  "banReason",
-  "banExpires",
-];
-
-function stripSensitiveFields(
-  item: Record<string, unknown>,
-): Record<string, unknown> {
-  const stripped: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(item)) {
-    if (!SENSITIVE_FIELDS.includes(key)) {
-      stripped[key] = value;
-    }
-  }
-  return stripped;
-}
+import { stripSensitiveFields } from "./user-redaction";
 
 async function getUsers(req: Request, res: Response) {
   const { page, pageSize, by, dir, ...filters } = req.query;
@@ -39,12 +20,12 @@ async function getUsers(req: Request, res: Response) {
     },
   });
 
-  const isAdmin = req.session?.user?.role === "admin";
-  const dataToSend = isAdmin
-    ? result.data
-    : result.data.map((item) =>
-        stripSensitiveFields(item as Record<string, unknown>),
-      );
+  // Redaction is unconditional. This branch used to exempt admins, but no
+  // route mounted session middleware, so `req.session` was always undefined
+  // and the exemption was unreachable.
+  const dataToSend = result.data.map((item) =>
+    stripSensitiveFields(item as Record<string, unknown>),
+  );
 
   res.sendSuccess({
     data: dataToSend,
