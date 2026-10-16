@@ -1,25 +1,28 @@
 "use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
-  isSearchableQuery,
+  filtersFromUrlState,
   hasActiveFilters,
+  isSearchableQuery,
   normalizeQuery,
+  sameFilters,
 } from "@/lib/search/search-args";
 import {
   AGGREGATE_CATEGORY,
   ORDER_RELEVANCE,
-  buildRequestParams,
-  type EntityCategory,
   type SearchCategory,
-  type FilterState,
 } from "@/lib/search/request-params";
+import {
+  buildSearchParams,
+  parseSearchParams,
+  SEARCH_ROUTE,
+} from "@/lib/search/url-params";
 import { useDebounce } from "@/lib/hooks/use-debounce";
-import { fetchBooks, fetchAgents, fetchUsers } from "@/lib/fetch";
-import type { Book, Agent, User } from "@/types";
+import { fetchSearch } from "@/lib/fetch";
 import type { SearchResults } from "@/lib/search/filter-types";
-import type { SearchArgs } from "@/lib/search/search-args";
+import type { SearchArgs, SearchFilters } from "@/lib/search/search-args";
 
 export const SEARCH_DEBOUNCE_MS = 350;
 
@@ -54,72 +57,20 @@ export function requestSearchFocus(category?: SearchCategory): void {
   );
 }
 
+const EMPTY_META = { books: null, agents: null, users: null } as const;
+
 const EMPTY_RESULTS: SearchResults = Object.freeze({
-  books: [],
-  agents: [],
-  users: [],
-});
-
-/**
- * Unified data fetcher strategy isolating category-specific logic.
- */
-async function fetchCategorizedSearch(
-  query: string,
-  category: SearchCategory,
-  filters: FilterState,
-  signal: AbortSignal,
-): Promise<SearchResults> {
-  const buildParams = (entityCategory: EntityCategory) =>
-    buildRequestParams(category, entityCategory, query, filters);
-
-  if (category === "Books") {
-    const res = await fetchBooks(buildParams("Books"), { signal });
-    return {
-      books: res.success ? (res.data as Book[]) : [],
-      agents: [],
-      users: [],
-    };
-  }
-
-  if (category === "Authors") {
-    const res = await fetchAgents(buildParams("Authors"), { signal });
-    return {
-      books: [],
-      agents: res.success ? (res.data as Agent[]) : [],
-      users: [],
-    };
-  }
-
-  if (category === "Users") {
-    const res = await fetchUsers(buildParams("Users"), { signal });
-    return {
-      books: [],
-      agents: [],
-      users: res.success ? (res.data as User[]) : [],
-    };
-  }
-
-  // Default: the aggregate category
-  const [booksRes, agentsRes, usersRes] = await Promise.all([
-    fetchBooks(buildParams("Books"), { signal }),
-    fetchAgents(buildParams("Authors"), { signal }),
-    fetchUsers(buildParams("Users"), { signal }),
-  ]);
-
-  return {
-    books: booksRes.success ? (booksRes.data as Book[]) : [],
-    agents: agentsRes.success ? (agentsRes.data as Agent[]) : [],
-    users: usersRes.success ? (usersRes.data as User[]) : [],
-  };
-}
+  data: Object.freeze({ books: [], agents: [], users: [] }),
+  meta: EMPTY_META,
+}) as SearchResults;
 
 export interface SearchStore {
   query: string;
   setQuery: (query: string) => void;
-  filters: FilterState;
-  updateFilter: <K extends keyof FilterState>(
+  filters: SearchFilters;
+  updateFilter: <K extends keyof SearchFilters>(
     key: K,
-    value: FilterState[K],
+    value: SearchFilters[K],
   ) => void;
   filterActive: boolean;
   openFilterPanel: (active: boolean) => void;
@@ -139,12 +90,6 @@ const SearchStoreContext = React.createContext<SearchStore | null>(null);
 
 /**
  * Owns the search state machine for the whole navbar.
- *
- * The phone, tablet and desktop navbars all stay mounted at once and only
- * toggle `display`, so each `BookSearch` used to be an independent instance
- * with its own query, filters and results.
- *
- * This provider centralizes the state so a resize does not reset the search.
  */
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -152,8 +97,15 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   const [focusRequest, setFocusRequest] = React.useState(0);
   const focusPendingRef = React.useRef(false);
 
-  const [filters, setFilters] = React.useState<FilterState>(() => ({
-    category: pathname === "/books" ? "Books" : AGGREGATE_CATEGORY,
+  // The query string this store has already taken over. `null` until the first
+  // adoption, so the initial one always happens.
+  const adoptedUrlRef = React.useRef<string | null>(null);
+
+  const [filters, setFilters] = React.useState<SearchFilters>(() => ({
+    // The default the URL parser yields for an absent `category`. A user
+    // already browsing results is corrected by the adoption below, which reads
+    // the category off the URL they actually arrived on.
+    category: AGGREGATE_CATEGORY,
     domainValues: [],
     genreValues: [],
     topicValues: [],
@@ -196,10 +148,12 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   const results = settledIsCurrent ? settled.data : EMPTY_RESULTS;
 
   const totalResults =
-    results.books.length + results.agents.length + results.users.length;
+    results.data.books.length +
+    results.data.agents.length +
+    results.data.users.length;
 
   const updateFilter = React.useCallback(
-    <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+    <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => {
       setManualClose(false);
       setFilters((prev) => ({ ...prev, [key]: value }));
     },
@@ -210,6 +164,31 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     setManualClose(false);
     setQueryState(q);
   }, []);
+
+  /**
+   * Takes the search state off the URL, so a refresh — or the back button —
+   * lands in the navbar search that produced the page instead of an empty one.
+   */
+  const adoptUrlState = React.useCallback(
+    (urlKey: string) => {
+      if (!pathname.startsWith(SEARCH_ROUTE)) {
+        adoptedUrlRef.current = null;
+        return;
+      }
+      if (adoptedUrlRef.current === urlKey) return;
+      adoptedUrlRef.current = urlKey;
+
+      const urlState = parseSearchParams(new URLSearchParams(urlKey));
+      setQueryState(urlState.query);
+      setFilters((prev) => {
+        const next = filtersFromUrlState(urlState);
+        // `filters` is a dependency of the fetch effect below, so an equal
+        // state must keep its identity or the results are fetched again.
+        return sameFilters(prev, next) ? prev : next;
+      });
+    },
+    [pathname],
+  );
 
   const dismiss = React.useCallback(() => {
     setFilterActive(false);
@@ -255,10 +234,6 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     setFilterActive(false);
   }
 
-  // A session can become active without the user touching this navbar — the
-  // query was typed on desktop and the window resized to phone. Reveal the
-  // panel so that query stays visible. Reset on session end so the next one
-  // can auto-expand too.
   if (dropdownOpen && !searchOpen && !autoExpanded) {
     setAutoExpanded(true);
   } else if (!dropdownOpen && autoExpanded) {
@@ -316,23 +291,28 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   }, [focusRequest, focusVisibleInput, searchVisible]);
 
   React.useEffect(() => {
+    if (debouncedQuery !== trimmedQuery) return;
     if (!isSearchableQuery(debouncedQuery) && !activeFilters) return;
 
     const controller = new AbortController();
     const currentRequestId = ++requestIdRef.current;
 
-    fetchCategorizedSearch(
-      debouncedQuery,
-      filters.category,
-      filters,
-      controller.signal,
-    )
-      .then((data) => {
+    const params = buildSearchParams({
+      query: debouncedQuery,
+      category: filters.category,
+      order: filters.order,
+      domainValues: filters.domainValues,
+      genreValues: filters.genreValues,
+      topicValues: filters.topicValues,
+    });
+
+    fetchSearch(params, { signal: controller.signal })
+      .then((response) => {
         if (
           currentRequestId === requestIdRef.current &&
           !controller.signal.aborted
         ) {
-          setSettled({ key: requestKey, data });
+          setSettled({ key: requestKey, data: response ?? EMPTY_RESULTS });
         }
       })
       .catch((error: unknown) => {
@@ -358,7 +338,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     return () => {
       controller.abort();
     };
-  }, [debouncedQuery, filters, requestKey, activeFilters]);
+  }, [debouncedQuery, trimmedQuery, filters, requestKey, activeFilters]);
 
   const store = React.useMemo<SearchStore>(
     () => ({
@@ -401,9 +381,31 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <SearchStoreContext.Provider value={store}>
+      {/* `useSearchParams` opts its subtree out of prerendering, so it is
+          confined to a component that renders nothing. The boundary keeps that
+          opt-out from reaching the navbar's own markup. */}
+      <React.Suspense fallback={null}>
+        <SearchUrlBridge onUrlChange={adoptUrlState} />
+      </React.Suspense>
       {children}
     </SearchStoreContext.Provider>
   );
+}
+
+/**
+ * Reports the current query string to the store, on mount and on every change.
+ */
+function SearchUrlBridge({
+  onUrlChange,
+}: {
+  onUrlChange: (urlKey: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const urlKey = searchParams.toString();
+  React.useEffect(() => {
+    onUrlChange(urlKey);
+  }, [urlKey, onUrlChange]);
+  return null;
 }
 
 export function useSearchStore(): SearchStore {

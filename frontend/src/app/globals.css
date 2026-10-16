@@ -166,7 +166,7 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -232,4 +232,18 @@
   * {
     outline: dashed 1px rgba(255, 0, 0, 0);
   }
+}
+
+/*
+ * The search overlay selects cmdk's first row as results arrive and again on
+ * every keystroke, which reads as "this is what Enter will open" — but Enter
+ * only opens a row the user actually chose. The highlight is therefore
+ * withheld until the arrow keys are used, which is when the selection is really
+ * theirs. `[data-selection-visible]` is set by `BookSearch` at that point.
+ * Deliberately outside any layer so it outranks the utilities cmdk's items
+ * select themselves with.
+ */
+[data-search-root]:not([data-selection-visible]) [cmdk-item][data-selected] {
+  background-color: transparent;
+  color: inherit;
 }

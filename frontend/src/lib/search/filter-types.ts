@@ -1,6 +1,16 @@
+import type { SearchEnvelope } from "@ft/shared";
 import type { Agent, Book, User } from "@/types";
 import type { SearchArgs } from "./search-args";
 import type { SearchCategory } from "./request-params";
+
+/**
+ * Result buckets plus the per-bucket meta returned by `GET /api/search`.
+ * A `null` meta means the bucket was not searched.
+ */
+export type SearchResults = SearchEnvelope<Book, Agent, User>;
+
+/** The buckets alone, for consumers that only need the rows. */
+export type SearchRows = SearchResults["data"];
 
 export interface FilterFieldGroup {
   values: string[];
@@ -20,12 +30,6 @@ export interface FilterPanelState {
   loading: boolean;
 }
 
-export interface SearchResults {
-  books: Book[];
-  agents: Agent[];
-  users: User[];
-}
-
 export interface ResultStatus {
   loading: boolean;
   results: SearchResults;
@@ -35,6 +39,11 @@ export interface ResultStatus {
 export interface ResultSelection {
   currentArgs: SearchArgs;
   onSelect: (args: SearchArgs) => void;
+  /**
+   * Collapses the overlay without touching the query or filters, so the input
+   * keeps what was typed. Same action the backdrop and outside clicks use.
+   */
+  onDismiss?: () => void;
 }
 
 export interface FilterResults extends ResultSelection {
