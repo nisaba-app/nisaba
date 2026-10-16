@@ -15,6 +15,10 @@ node_modules/
 # secrets
 secrets/*
 !secrets/.gitkeep
+# CI replicates the `secrets/` layout at the repo root so its working
+# directory matches a local one; same rule, or a developer's untracked copy
+# is one `git add .` away from being committed.
+.ci-secrets/
 
 # build output
 dist/
