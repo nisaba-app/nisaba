@@ -1,5 +1,5 @@
 import { db } from "@/database/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, count } from "drizzle-orm";
 import { favourites, books } from "@ft/shared/schema";
 
 export const FavouritesRepository = {
@@ -28,5 +28,12 @@ export const FavouritesRepository = {
       .from(favourites)
       .innerJoin(books, eq(favourites.bookId, books.id))
       .where(eq(favourites.userId, userId));
+  },
+  async countByBook(bookId: number) {
+    const [row] = await db
+      .select({ value: count() })
+      .from(favourites)
+      .where(eq(favourites.bookId, bookId));
+    return Number(row?.value ?? 0);
   },
 };
