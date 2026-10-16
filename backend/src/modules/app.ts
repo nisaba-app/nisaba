@@ -52,7 +52,7 @@ import { resourceRouter as discussionResourceRouter } from "./discussions/discus
 import { transporter } from "../mail/nodemailer";
 import "@/utils/responses";
 import { logger } from "@/middleware/logger";
-
+import favouritesRoutes from "./favourites/favourites.routes";
 const app: Express = express();
 app.disable("x-powered-by");
 
@@ -77,6 +77,7 @@ app.use("/api/books", bookRoutes);
 app.use("/api/agents", agentRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/favourites", favouritesRoutes);
 
 // Comments nested under discussions; individual comments flat
 app.use("/api/discussions/:discussionId/comments", discussionCommentRouter);
