@@ -82,6 +82,7 @@ app.use("/api/books", bookRoutes);
 app.use("/api/agents", agentRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/favourites", favouritesRoutes);
 
 // Comments nested under discussions; individual comments flat
 app.use("/api/discussions/:discussionId/comments", discussionCommentRouter);
