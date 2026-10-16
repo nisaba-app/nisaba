@@ -2,12 +2,20 @@ import { BooksRail } from "@/components/Books/book-rail";
 import HomeHero from "@/components/Home/HomeHero";
 import { fetchBooks } from "@/lib/fetch";
 import { mapApiBookToBook } from "@/lib/search/book-adapter";
-import { SEARCH_CATEGORIES } from "@/lib/search/request-params";
+import { buildSearchHref } from "@/lib/search/url-params";
 
-const POPULAR_SORT = { by: "pgDownloadCount", dir: "desc" } as const;
-const RAIL_QUERY = { ...POPULAR_SORT, pageSize: "20" };
+// The rail is a browse affordance, so it still asks the books endpoint
+// directly. "View more" hands off to the search route instead.
+const RAIL_QUERY = { by: "pgDownloadCount", dir: "desc", pageSize: "20" };
 
-const VIEW_MORE_HREF = `${SEARCH_CATEGORIES.Books.routePrefix}?${new URLSearchParams(POPULAR_SORT)}`;
+const VIEW_MORE_HREF = buildSearchHref({
+  query: "",
+  category: "Books",
+  order: "Popular",
+  domainValues: [],
+  genreValues: [],
+  topicValues: [],
+});
 
 export default async function Home() {
   const { data, error } = await fetchBooks(new URLSearchParams(RAIL_QUERY));

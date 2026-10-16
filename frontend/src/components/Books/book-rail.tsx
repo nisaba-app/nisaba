@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Book } from "@/lib/books";
-import { SEARCH_CATEGORIES } from "@/lib/search/request-params";
+import { getRoutePrefix } from "@/lib/search/request-params";
 import { cn } from "@/lib/utils";
 import {
   Carousel,
@@ -44,10 +44,7 @@ function RailBook({ book }: { book: Book }) {
   if (book.id === undefined) return card;
 
   return (
-    <Link
-      href={`${SEARCH_CATEGORIES.Books.routePrefix}/${book.id}`}
-      className="shrink-0"
-    >
+    <Link href={`${getRoutePrefix("Books")}/${book.id}`} className="shrink-0">
       {card}
     </Link>
   );
