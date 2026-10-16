@@ -7,6 +7,9 @@ import FavouriteButton from "./FavouriteButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { getServerSession } from "@/lib/auth-client";
 import { headers } from "next/headers";
+import FavouriteButton from "./FavouriteButton";
+import { fetchFavourites } from "@/lib/fetch/favourite";
+import { cookies } from "next/headers";
 
 export default async function BookPage({
   params,
@@ -15,10 +18,15 @@ export default async function BookPage({
   params: Promise<{ bookId: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  const cookie = (await cookies()).toString() ?? "";
   const sp = await searchParams;
   const query = new URLSearchParams();
   if (sp.page) query.set("page", sp.page);
   const { bookId } = await params;
+  const [{ data: book, error }, { data: mine }] = await Promise.all([
+    fetchBook(bookId),
+    fetchFavourites(cookie),
+  ]);
   const [{ data: book, error }, { data: session }] = await Promise.all([
     fetchBook(bookId),
     getServerSession(await headers()),
