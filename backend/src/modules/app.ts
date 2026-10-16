@@ -21,6 +21,7 @@
 //   /api/auth/*                 → better-auth (sign-up, sign-in, sign-out,
 //                                  get-session, update-user, etc.)
 //   /api/books                  → book CRUD and import (books.routes.ts)
+//   /api/search                 → search aggregator (search.routes.ts)
 //   /                           → hello-world greeting
 //   /ping /ready /health ...    → health checks (returns 200)
 //
@@ -49,6 +50,7 @@ import {
   resourceRouter as commentResourceRouter,
 } from "./comments/comments.routes";
 import { resourceRouter as discussionResourceRouter } from "./discussions/discussions.routes";
+import searchRoutes from "./search/search.routes";
 import { transporter } from "../mail/nodemailer";
 import "@/utils/responses";
 import { logger } from "@/middleware/logger";
@@ -73,6 +75,7 @@ app.use(express.static("public"));
 app.use(express.json({ limit: "200mb" }));
 
 // Feature-First API Routes
+app.use("/api/search", searchRoutes);
 app.use("/api/books", bookRoutes);
 app.use("/api/agents", agentRoutes);
 app.use("/api/users", usersRoutes);
