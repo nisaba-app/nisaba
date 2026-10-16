@@ -1,14 +1,14 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+// Per-entity result pages, retired when results moved to `/search`.
+export const RETIRED_RESULT_ROUTES = ["/books", "/agents", "/users"] as const;
+
+const SEARCH_ROUTE = "/search";
+
 const nextConfig: NextConfig = {
   output: "standalone",
-  // @ft/shared ships TypeScript source (no build step). Next has to compile it
-  // as part of the app instead of treating it as an external node_modules
-  // package, otherwise the shared code is left untranspiled at runtime.
   transpilePackages: ["@ft/shared"],
-  // This repo is an npm workspace, so the app lives in a subdirectory of the
-  // project root.
   outputFileTracingRoot: path.join(__dirname, ".."),
   images: {
     remotePatterns: [
@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
         pathname: "/wikipedia/commons/**",
       },
     ],
+  },
+  async redirects() {
+    return RETIRED_RESULT_ROUTES.map((source) => ({
+      source,
+      destination: SEARCH_ROUTE,
+      permanent: true,
+    }));
   },
 };
 
