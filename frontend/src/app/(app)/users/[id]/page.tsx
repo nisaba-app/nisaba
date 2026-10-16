@@ -6,13 +6,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import { fetchUserById, fetchDiscussionByUserId } from "@/lib/fetch";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import CreateCOnversationButton from "./CreateConversationButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
-import { cookies } from "next/headers";
-import { fetchFollowStatus } from "@/lib/fetch/followers";
-import FollowButton from "./FollowButton";
-import FollowSection from "./FollowSection";
 
 export default async function UserProfile({
   params,
@@ -20,21 +16,14 @@ export default async function UserProfile({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const cookie = (await cookies()).toString() ?? "";
   const [{ data: user, error }, { data: discussions }, { data: favourites }] =
     await Promise.all([
       fetchUserById(id),
       fetchDiscussionByUserId(id),
-      fetchFavourites(id),
+      fetchFavourites(cookie),
     ]);
-  const h = await headers();
-  const { data: session } = await getServerSession(h);
-  const isSelf = session?.user.id === id;
-  const { data: follow } = await fetchFollowStatus(id, h.get("cookie") ?? "");
-  console.log("PROFILE RENDER", {
-    isSelf,
-    sessionUser: session?.user.id,
-    follow,
-  });
+  const { data: session } = await getServerSession(await headers());
   if (error || !user) return <p>User not found</p>;
   return (
     <div className="max-w-5xl m-auto flex flex-col">
