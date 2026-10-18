@@ -143,6 +143,21 @@ export function buildSearchHref(
   return query ? `${SEARCH_ROUTE}?${query}` : SEARCH_ROUTE;
 }
 
+export function buildFacetHref(
+  facet: UrlFacetParam,
+  value: string,
+  category: SearchCategory = "Books",
+): string {
+  return buildSearchHref({
+    query: "",
+    category,
+    order: DEFAULT_ORDER,
+    domainValues: [],
+    genreValues: facet === "genre" ? [value] : [],
+    topicValues: facet === "topic" ? [value] : [],
+  });
+}
+
 /**
  * Whether a `/search` href carries any search intent at all.
  *
