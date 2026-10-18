@@ -33,7 +33,6 @@ export interface BookCardProps {
 export function BookCard({ book, className }: BookCardProps) {
   const router = useRouter();
   const coverUrl = book.mdCoverImageUrl || book.smCoverImageUrl || "";
-  const bookId = book.id ?? book.pgId;
   const authorName = book.contributors?.[0]?.author || book.title;
   const agentId = book.contributors?.[0]?.agentId;
   const tags = [
@@ -42,7 +41,9 @@ export function BookCard({ book, className }: BookCardProps) {
   ].filter(Boolean);
   const formats = book.formats ?? [];
 
-  const bookUrl = `/books/${bookId}`;
+  // `?id=` on the books endpoint is the primary key and `pgId` is a separate
+  // filter, so the two are not interchangeable in this URL.
+  const bookUrl = `/books/${book.id}`;
   const absoluteUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}${bookUrl}`
