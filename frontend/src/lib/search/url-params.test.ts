@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildFacetHref,
   buildSearchHref,
   buildSearchParams,
   hasSearchIntent,
@@ -159,6 +160,59 @@ describe("buildSearchHref", () => {
 
   it("appends the query string when there is state", () => {
     expect(buildSearchHref(state({ query: "dune" }))).toBe("/search?q=dune");
+  });
+});
+
+describe("buildFacetHref", () => {
+  it("browses books by one genre", () => {
+    expect(buildFacetHref("genre", "Fantasy")).toBe(
+      "/search?category=Books&genre=Fantasy",
+    );
+  });
+
+  it("browses books by one topic", () => {
+    expect(buildFacetHref("topic", "Chess")).toBe(
+      "/search?category=Books&topic=Chess",
+    );
+  });
+
+  it("encodes spaces and ampersands", () => {
+    expect(buildFacetHref("genre", "Science Fiction & Fantasy")).toBe(
+      "/search?category=Books&genre=Science+Fiction+%26+Fantasy",
+    );
+  });
+
+  it("writes no facet param for an empty value", () => {
+    expect(buildFacetHref("genre", "")).toBe("/search?category=Books");
+    expect(buildFacetHref("topic", "")).toBe("/search?category=Books");
+  });
+
+  it("drops the query, the order and the page", () => {
+    const written = params(
+      buildFacetHref("genre", "Fantasy").slice(SEARCH_ROUTE.length + 1),
+    );
+    expect(written.has("q")).toBe(false);
+    expect(written.has("order")).toBe(false);
+    expect(written.has("page")).toBe(false);
+    expect(written.has("domain")).toBe(false);
+  });
+
+  it("takes the category a tag belongs to", () => {
+    expect(buildFacetHref("genre", "Fantasy", "Authors")).toBe(
+      "/search?category=Authors&genre=Fantasy",
+    );
+  });
+
+  it("describes a search the results page will accept", () => {
+    const href = buildFacetHref("genre", "Fantasy");
+    const written = params(href.slice(href.indexOf("?") + 1));
+    expect(hasSearchIntent(written)).toBe(true);
+    expect(parseSearchParams(written)).toEqual(
+      state({
+        category: "Books",
+        genreValues: ["Fantasy"],
+      }),
+    );
   });
 });
 
