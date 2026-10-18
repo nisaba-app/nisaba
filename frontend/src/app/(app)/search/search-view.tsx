@@ -2,6 +2,7 @@
 
 import type { SearchData, SearchMeta } from "@ft/shared";
 import { BookCard } from "@/components/Books/book-card";
+import { BookCardCompact } from "@/components/Books/book-card-compact";
 import { mapApiAgentToBook } from "@/lib/search/book-adapter";
 import Pagination from "@/components/Pagination/Pagination";
 import {
@@ -21,16 +22,41 @@ export interface SearchResultsViewProps {
 
 type Item = Book | Agent | User;
 
+function CardAtBothWidths({
+  compact,
+  full,
+}: {
+  compact: React.ReactNode;
+  full: React.ReactNode;
+}) {
+  return (
+    <>
+      <div className="sm:hidden">{compact}</div>
+      <div className="hidden sm:block">{full}</div>
+    </>
+  );
+}
+
 function ItemRow({ item, category }: { item: Item; category: EntityCategory }) {
   // Books and authors share the existing card, which renders the API shape.
   if (category === "Books") {
-    return <BookCard book={item as Book} />;
+    const book = item as Book;
+    return (
+      <CardAtBothWidths
+        compact={<BookCardCompact item={book} />}
+        full={<BookCard book={book} />}
+      />
+    );
   }
   if (category === "Authors") {
-    // Agents are not books; the shared card renders an agent as a title with
-    // no cover, which is what `mapApiAgentToBook` produces.
+    const agent = item as Agent;
     return (
-      <BookCard book={mapApiAgentToBook(item as Agent) as unknown as Book} />
+      <CardAtBothWidths
+        compact={<BookCardCompact item={agent} />}
+        // Agents are not books; the shared card renders an agent as a title
+        // with no cover, which is what `mapApiAgentToBook` produces.
+        full={<BookCard book={mapApiAgentToBook(agent) as unknown as Book} />}
+      />
     );
   }
   return <UserRow user={item as User} />;
@@ -75,7 +101,7 @@ function BucketSection({
       <h2 className="mb-3 text-[13px] font-medium uppercase tracking-wide text-[#737373]">
         {getCategoryLabel(category)}
       </h2>
-      <div className="flex flex-col rounded-sm overflow-hidden gap-0.5">
+      <div className="grid grid-cols-2 sm:grid-cols-1 rounded-sm overflow-hidden gap-2">
         {items.map((item, idx) => (
           <ItemRow
             key={`${category}:${"id" in item ? String(item.id) : idx}`}
