@@ -88,7 +88,7 @@ export function BookCard({ book, className }: BookCardProps) {
             )}
           </div>
 
-          <div className="flex flex-1 min-w-0 flex-col gap-3">
+          <div className="flex flex-1 min-w-0 flex-col gap-3 self-stretch">
             <div className="flex items-start justify-between gap-4">
               <CardContent className="flex flex-col gap-3 px-0 pt-0 pb-0 m-0">
                 {/* Badges */}
