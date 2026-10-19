@@ -1,9 +1,8 @@
 "use client";
 
 import type { SearchData, SearchMeta } from "@ft/shared";
-import { BookCard } from "@/components/Books/book-card";
-import { BookCardCompact } from "@/components/Books/book-card-compact";
-import { mapApiAgentToBook } from "@/lib/search/book-adapter";
+import { ResultCard } from "@/components/Results/result-card";
+import { ResultCardCompact } from "@/components/Results/result-card-compact";
 import Pagination from "@/components/Pagination/Pagination";
 import {
   CATEGORY_CONFIG,
@@ -38,24 +37,14 @@ function CardAtBothWidths({
 }
 
 function ItemRow({ item, category }: { item: Item; category: EntityCategory }) {
-  // Books and authors share the existing card, which renders the API shape.
-  if (category === "Books") {
-    const book = item as Book;
+  // Books and authors share one card; each row picks its layout from the API
+  // shape it was handed.
+  if (category === "Books" || category === "Authors") {
+    const result = item as Book | Agent;
     return (
       <CardAtBothWidths
-        compact={<BookCardCompact item={book} />}
-        full={<BookCard book={book} />}
-      />
-    );
-  }
-  if (category === "Authors") {
-    const agent = item as Agent;
-    return (
-      <CardAtBothWidths
-        compact={<BookCardCompact item={agent} />}
-        // Agents are not books; the shared card renders an agent as a title
-        // with no cover, which is what `mapApiAgentToBook` produces.
-        full={<BookCard book={mapApiAgentToBook(agent) as unknown as Book} />}
+        compact={<ResultCardCompact item={result} />}
+        full={<ResultCard item={result} />}
       />
     );
   }

@@ -1,5 +1,5 @@
 import type { Book as DisplayBook } from "@/lib/books";
-import type { Agent, Book } from "@/types";
+import type { Book } from "@/types";
 
 export interface ApiBookCoverSource {
   smCoverImageUrl?: string | null;
@@ -36,21 +36,5 @@ export function mapApiBookToBook(apiBook: Book): DisplayBook {
     title: apiBook.title,
     author: apiBook.contributors?.[0]?.author ?? "",
     cover: getBookCoverUrl(apiBook) ?? "",
-  };
-}
-
-/**
- * Map a transport-level API agent onto the display-level Book.
- * Title = agent name; author falls back to the first alias so
- * `BookItem`/`CommandItem` gets a real filterable `value`.
- * Agents carry no cover, so cover is "" (placeholder, never undefined).
- */
-export function mapApiAgentToBook(agent: Agent): DisplayBook {
-  return {
-    id: agent.id,
-    kind: "agent",
-    title: agent.name,
-    author: agent.aliases?.[0] ?? "",
-    cover: "",
   };
 }
