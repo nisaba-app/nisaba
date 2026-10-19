@@ -25,7 +25,7 @@ import { authClient } from "@/lib/auth-client";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { deleteAvatarByUserId } from "@/lib/fetch";
+import { deleteAvatar } from "@/lib/fetch";
 import { useState } from "react";
 
 type FormValues = z.infer<typeof formSchema>;
@@ -94,7 +94,7 @@ export default function EditUserForm({
   }
 
   async function handleDeleteAvatar() {
-    const { data, error } = await deleteAvatarByUserId(user.id);
+    const { data, error } = await deleteAvatar(user.id);
     if (error) {
       form.setError("root.serverError", {
         message: error.message || "Unexpected error",

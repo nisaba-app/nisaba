@@ -17,16 +17,10 @@ router.put(
 );
 
 router.delete(
-  "/avatar",
-  isAuthorized("avatar", "delete"),
-  uploadControllers.deleteAvatar,
-);
-
-router.delete(
   "/avatar/:userId",
   validateParams(UserIdParamSchema),
   isAuthorized("avatar", "delete"),
-  uploadControllers.deleteAvatarByUserId,
+  uploadControllers.deleteAvatar,
 );
 
 export default router;

@@ -17,19 +17,7 @@ export async function uploadAvatar(body: FormData) {
   });
 }
 
-export async function deleteAvatar() {
-  return await apiFetch<ImageURL>("upload/avatar", {
-    options: {
-      method: "DELETE",
-      headers: {
-        Accept: "application/json",
-      },
-      credentials: "include",
-    },
-  });
-}
-
-export async function deleteAvatarByUserId(userId: string) {
+export async function deleteAvatar(userId: string) {
   return await apiFetch<ImageURL>("upload/avatar/" + userId, {
     options: {
       method: "DELETE",
