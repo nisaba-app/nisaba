@@ -2,6 +2,8 @@
 import { Button } from "@/components/ui/button";
 import { createFavourite, deleteFavourite } from "@/lib/fetch/favourite";
 import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "@/components/ui/toast";
 
 export default function FavouriteButton({
   bookId,
@@ -12,12 +14,21 @@ export default function FavouriteButton({
   count: number;
   initialLiked?: boolean;
 }) {
+  const { data: session, isPending } = authClient.useSession();
   const [like, setLike] = useState(initialLiked);
   const [total, setTotal] = useState(count);
   const [pending, setPending] = useState(false);
 
   async function toggle() {
     if (pending) return;
+    if (!session?.user) {
+      toast.add({
+        type: "warning",
+        title: "Log in required",
+        description: "You need to be logged in to save your favourite books",
+      });
+      return;
+    }
     const next = !like;
 
     setLike(next);
