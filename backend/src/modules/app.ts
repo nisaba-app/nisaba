@@ -45,6 +45,7 @@ import userRoutes from "./users/user.routes";
 import agentRoutes from "./agents/agents.routes";
 import usersRoutes from "./users/users.routes";
 import uploadRoutes from "./upload/upload.routes";
+import privacyRoutes from "./privacy/privacy.routes";
 import {
   nestedRouter as discussionCommentRouter,
   resourceRouter as commentResourceRouter,
@@ -54,6 +55,7 @@ import searchRoutes from "./search/search.routes";
 import { transporter } from "../mail/nodemailer";
 import "@/utils/responses";
 import { logger } from "@/middleware/logger";
+import { privacyRepository } from "./privacy/privacy.repository";
 
 const app: Express = express();
 app.disable("x-powered-by");
@@ -95,6 +97,9 @@ app.get("/", (req: Request, res: Response) => {
 
 // Error handler
 app.use(errorHandler);
+
+// Download users information.
+app.use("/api/me", privacyRoutes);
 
 try {
   await transporter.verify();
