@@ -9,7 +9,6 @@ import {
 } from "@/config";
 import { commentsRepository } from "@/modules/comments/comments.repository";
 import { discussionsRepository } from "@/modules/discussions/discussions.repository";
-import { userRepository } from "@/modules/users/users.repository";
 
 // Get user session from Better Auth api and attach it to `req.session`
 // Send 401 Authentication Required error response if invalid or no session
@@ -45,7 +44,7 @@ async function hasPermission(
 const repositories: Record<Resource, any> = {
   comment: commentsRepository,
   discussion: discussionsRepository,
-  avatar: userRepository,
+  avatar: null,
 };
 
 // Return `true` if passed `userId` is the owner of the resource
@@ -57,7 +56,7 @@ async function checkOwnership(
   if (!resourceId) return false;
   try {
     const row = await repositories[resource].getById(Number(resourceId));
-    if (row.userId == userId) return true;
+    if (row.userId == userId || row.id == userId) return true;
   } catch (error) {
     return false;
   }
@@ -85,6 +84,11 @@ export function isAuthorized(resource: Resource, action: BaseAction) {
       resource,
       `${action}:own` as Action,
     );
+    // Check if user is trying to perform an action over the user itself
+    if (hasOwnPermission && req.params.userId == user.id) {
+      return next();
+    }
+    // Check if user owns the resource
     if (hasOwnPermission) {
       const id = req.params[`${resource}Id`] ?? req.params.id;
       if (await checkOwnership(user.id, id, resource)) return next();

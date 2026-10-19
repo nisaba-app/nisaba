@@ -25,6 +25,7 @@ function getFileNameFromURL(url: string) {
   return path.basename(avatarURL.pathname);
 }
 
+// Remove avatar file by its URL
 async function removeAvatarFile(userId: string, avatarURL: User["image"]) {
   if (!avatarURL) return;
   const fileName = getFileNameFromURL(avatarURL);
@@ -86,34 +87,7 @@ async function uploadAvatar(req: Request, res: Response) {
 }
 
 async function deleteAvatar(req: Request, res: Response) {
-  if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
-  if (!req.session.user.image) return res.sendError({ code: "BAD_REQUEST" });
-
-  const user = req.session.user;
-
-  // Get original avatar URL
-  const originalImageURL = user.image;
-
-  // Delete avatar file
-  await removeAvatarFile(user.id, user.image);
-
-  // Delete directory if it's empty
-  await removeEmptyDirectory(user.id);
-
-  // Update user profile
-  const { status } = await auth.api.updateUser({
-    body: { image: "" },
-    headers: fromNodeHeaders(req.headers),
-  });
-  if (!status) return res.sendError();
-
-  // Send success response
-  return res.sendSuccess({ data: { image: originalImageURL } });
-}
-
-async function deleteAvatarByUserId(req: Request, res: Response) {
   const userId = req.params.userId as string;
-
   const user = await userRepository.getById(userId);
 
   // Get original avatar URL
@@ -126,11 +100,11 @@ async function deleteAvatarByUserId(req: Request, res: Response) {
   await removeEmptyDirectory(userId);
 
   // Update user profile
-  const data = await auth.api.adminUpdateUser({
-    body: { userId, data: { image: "" } },
+  const { status } = await auth.api.updateUser({
+    body: { image: "" },
     headers: fromNodeHeaders(req.headers),
   });
-  if (!data) return res.sendError();
+  if (!status) return res.sendError();
 
   // Send success response
   return res.sendSuccess({ data: { image: originalImageURL } });
@@ -139,5 +113,4 @@ async function deleteAvatarByUserId(req: Request, res: Response) {
 export default {
   uploadAvatar,
   deleteAvatar,
-  deleteAvatarByUserId,
 };

@@ -70,7 +70,7 @@ export default function AvatarDropzone({ user }: { user: User }) {
 
   async function handleDelete() {
     setError(null);
-    const { data, error } = await deleteAvatar();
+    const { data, error } = await deleteAvatar(user.id);
     if (data) {
       setImage(null);
       refetchSession();
