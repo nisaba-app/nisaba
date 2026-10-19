@@ -203,7 +203,6 @@ describe("BookCardCompact links", () => {
   });
 });
 
-
 describe("BookCardCompact click targets above the stretched link", () => {
   it("stacks the author and the download menu above it", () => {
     compact();
@@ -265,7 +264,11 @@ describe("BookCardCompact download menu", () => {
     ]);
     for (const link of links) {
       expect(link.hasAttribute("download")).toBe(true);
-      expect(link.closest('[data-slot="dropdown-menu-item"]')).not.toBeNull();
+      // The anchor *is* the menu item: it carries the menu role plus keyboard
+      // activation, and no Radix-only props leak onto the DOM element.
+      expect(link.getAttribute("role")).toBe("menuitem");
+      expect(link.hasAttribute("asChild")).toBe(false);
+      expect(link.closest('[data-slot="dropdown-menu-item"]')).toBe(link);
     }
   });
 

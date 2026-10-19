@@ -16,6 +16,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -296,16 +297,16 @@ export function BookDownloadMenu({
           <DropdownMenuItem disabled>No formats available</DropdownMenuItem>
         ) : (
           formats.map((fmt) => (
-            <DropdownMenuItem key={`${fmt.mimeType}-${fmt.fileUrl}`} asChild>
-              <a
-                href={fmt.fileUrl}
-                download
-                onClick={(e) => e.stopPropagation()}
-                className="w-full cursor-pointer"
-              >
-                {fmt.mimeType}
-              </a>
-            </DropdownMenuItem>
+            <DropdownMenuLinkItem
+              key={`${fmt.mimeType}-${fmt.fileUrl}`}
+              href={fmt.fileUrl}
+              download
+              closeOnClick
+              onClick={(e) => e.stopPropagation()}
+              className="w-full cursor-pointer"
+            >
+              {fmt.mimeType}
+            </DropdownMenuLinkItem>
           ))
         )}
       </DropdownMenuContent>
