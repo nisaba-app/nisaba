@@ -16,6 +16,7 @@ import { booksTopics } from "./books-topic.ts";
 import { domainsGenres } from "./domains-genres";
 import { conversations } from "./conversations.ts";
 import { messages } from "./messages.ts";
+import { followers } from "./followers.ts";
 
 // Relación usuarios.
 
@@ -40,8 +41,24 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   }),
 
   sentMessages: many(messages),
+
+  following: many(followers, { relationName: "user_following" }),
+
+  followers: many(followers, { relationName: "user_followers" }),
 }));
 
+export const followersRelations = relations(followers, ({ one }) => ({
+  follower: one(users, {
+    fields: [followers.followerId],
+    references: [users.id],
+    relationName: "user_following",
+  }),
+  following: one(users, {
+    fields: [followers.followingId],
+    references: [users.id],
+    relationName: "user_followers",
+  }),
+}));
 // Relación autores.
 
 export const agentsRelations = relations(agents, ({ one, many }) => ({

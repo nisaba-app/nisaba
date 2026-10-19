@@ -22,3 +22,4 @@ export * from "./conversations.ts";
 export * from "./messages.ts";
 export * from "./sessions.ts";
 export * from "./verifications.ts";
+export * from "./followers.ts";
