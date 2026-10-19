@@ -87,6 +87,7 @@ async function uploadAvatar(req: Request, res: Response) {
 }
 
 async function deleteAvatar(req: Request, res: Response) {
+  if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   const userId = req.params.userId as string;
   const user = await userRepository.getById(userId);
 
@@ -99,12 +100,21 @@ async function deleteAvatar(req: Request, res: Response) {
   // Delete directory if it's empty
   await removeEmptyDirectory(userId);
 
-  // Update user profile
-  const { status } = await auth.api.updateUser({
-    body: { image: "" },
-    headers: fromNodeHeaders(req.headers),
-  });
-  if (!status) return res.sendError();
+  if (req.session.user.id == userId) {
+    // Update user profile (user's own avatar)
+    const { status } = await auth.api.updateUser({
+      body: { image: "" },
+      headers: fromNodeHeaders(req.headers),
+    });
+    if (!status) return res.sendError();
+  } else {
+    // Update user profile (admin)
+    const data = await auth.api.adminUpdateUser({
+      body: { userId, data: { image: "" } },
+      headers: fromNodeHeaders(req.headers),
+    });
+    if (!data) return res.sendError();
+  }
 
   // Send success response
   return res.sendSuccess({ data: { image: originalImageURL } });
