@@ -4,7 +4,8 @@ import CreateDiscussionForm from "./create-discussion-form";
 import Pagination from "@/components/Pagination/Pagination";
 import FavouriteButton from "./FavouriteButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
-import { cookies } from "next/headers";
+import { getServerSession } from "@/lib/auth-client";
+import { headers } from "next/headers";
 
 export default async function BookPage({
   params,
@@ -13,14 +14,17 @@ export default async function BookPage({
   params: Promise<{ bookId: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const cookie = (await cookies()).toString() ?? "";
   const sp = await searchParams;
   const query = new URLSearchParams();
   if (sp.page) query.set("page", sp.page);
   const { bookId } = await params;
-  const [{ data: book, error }, { data: mine }] = await Promise.all([
+  const [{ data: book, error }, mine] = await Promise.all([
     fetchBook(bookId),
-    fetchFavourites(cookie),
+    getServerSession(await headers())
+      .then(async ({ data: session }) =>
+        session?.user ? (await fetchFavourites(session.user.id)).data : null,
+      )
+      .catch(() => null),
   ]);
   //const query = await searchParams;
   const {
