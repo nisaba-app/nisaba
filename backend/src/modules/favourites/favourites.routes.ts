@@ -7,7 +7,6 @@ import { validateSession } from "@/middleware/authorization";
 const router = Router();
 
 router.use(validateSession);
-router.get("/", favouritesControllers.getFavouritesByUserId);
 router.post(
   "/:id",
   validateParams(IdParamSchema),
