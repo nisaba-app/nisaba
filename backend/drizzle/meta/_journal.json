@@ -29,6 +29,13 @@
       "when": 1791718874594,
       "tag": "0003_user_ban_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792423578666,
+      "tag": "0004_lowly_annihilus",
+      "breakpoints": true
     }
   ]
 }
