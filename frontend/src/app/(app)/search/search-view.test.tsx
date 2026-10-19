@@ -154,9 +154,32 @@ describe("SearchResultsView row widths", () => {
     mount();
     for (const wrapper of [...wrappers("compact"), ...wrappers("full")]) {
       // Every card, book or author, stretches exactly one link over itself.
-      expect(wrapper.querySelectorAll('a[aria-label^="View "]')).toHaveLength(
-        1,
+      // A book also links its contributor, so count the stretched target by
+      // its stacking contract rather than by its `View …` name.
+      expect(
+        wrapper.querySelectorAll('a[class~="absolute"][class~="inset-0"]'),
+      ).toHaveLength(1);
+    }
+  });
+
+  it("points each row at its own entity", () => {
+    mount();
+    const hrefs = (row: HTMLElement) =>
+      Array.from(row.querySelectorAll("a")).map((link) =>
+        link.getAttribute("href"),
       );
+    const [bookCompact, authorCompact] = wrappers("compact");
+    const [bookFull, authorFull] = wrappers("full");
+
+    for (const bookRow of [bookCompact, bookFull]) {
+      expect(hrefs(bookRow)).toContain("/books/42");
+      expect(hrefs(bookRow)).not.toContain("/agents/9");
+    }
+    for (const authorRow of [authorCompact, authorFull]) {
+      expect(hrefs(authorRow)).toContain("/agents/9");
+      // An agent id is not a book id, so the author row must never reach the
+      // book route the shared card used to build for both kinds.
+      expect(hrefs(authorRow)).not.toContain("/books/9");
     }
   });
 });
