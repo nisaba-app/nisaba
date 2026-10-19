@@ -8,10 +8,8 @@ export async function createFavourite(bookId: number) {
   );
 }
 
-export async function fetchFavourites(cookie: string) {
-  return await apiFetch<FavouriteEntry[]>("favourites", {
-    options: { credentials: "include", headers: { cookie }, cache: "no-store" },
-  });
+export async function fetchFavourites(userId: string) {
+  return await apiFetch<FavouriteEntry[]>(`users/${userId}/favourites`);
 }
 
 export async function deleteFavourite(bookId: number) {
