@@ -6,10 +6,13 @@ import {
   ChevronDown,
   Download,
   Heart,
+  HeartMinus,
+  HeartPlus,
   Link2,
   MessageSquare,
   SquareArrowOutUpRight,
-  UserCheck,
+  User,
+  UserMinus,
   UserPlus,
 } from "lucide-react";
 import { getBookCoverUrl } from "@/lib/search/book-adapter";
@@ -207,7 +210,6 @@ export function CardMedia({
   }
 
   const initial = alt.trim().charAt(0).toUpperCase() || "?";
-
   return (
     <div
       className={cn(
@@ -327,7 +329,17 @@ export function FollowButton({
   fullWidth?: boolean;
 }) {
   const [following, setFollowing] = useState(false);
-  const Icon = following ? UserCheck : UserPlus;
+  const [hovered, setHovered] = useState(false);
+
+  const Icon = following
+    ? hovered
+      ? UserMinus
+      : User
+    : hovered
+      ? UserPlus
+      : User;
+
+  const filled = following && !hovered;
   const label = following ? "Following" : "Follow";
 
   return (
@@ -337,6 +349,8 @@ export function FollowButton({
         e.stopPropagation();
         setFollowing((value) => !value);
       }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={cn(
         "relative z-10 items-center gap-1.5 rounded-md transition-colors h-8",
         fullWidth
@@ -353,25 +367,55 @@ export function FollowButton({
       title={label}
       type="button"
     >
-      <Icon className={fullWidth ? "size-3.5" : "size-5"} strokeWidth={2} />
+      <Icon
+        className={fullWidth ? "size-3.5" : "size-5"}
+        strokeWidth={filled ? 0 : 2}
+        fill={filled ? "currentColor" : "none"}
+      />
       {fullWidth && <span>{label}</span>}
     </button>
   );
 }
 
-function FavouriteButton() {
+function FavouriteButton({ name }: { name: string }) {
+  const [favourited, setFavourited] = useState(false);
+  const [hovered, setHovered] = useState(false);
+
+  const Icon = favourited
+    ? hovered
+      ? HeartMinus
+      : Heart
+    : hovered
+      ? HeartPlus
+      : Heart;
+
+  const filled = favourited && !hovered;
+
   return (
     <button
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        setFavourited((v) => !v);
       }}
-      className="inline-flex size-9 items-center justify-center rounded-sm bg-muted text-foreground hover:bg-muted/80 transition-colors"
-      aria-label="Favourite"
-      title="Favourite"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className={cn(
+        "relative z-10 inline-flex size-9 items-center justify-center rounded-sm transition-colors",
+        favourited
+          ? "bg-primary text-primary-foreground"
+          : "bg-muted text-foreground hover:bg-muted/80",
+      )}
+      aria-label={favourited ? `Unfavourite ${name}` : `Favourite ${name}`}
+      aria-pressed={favourited}
+      title={favourited ? "Unfavourite" : "Favourite"}
       type="button"
     >
-      <Heart className="size-5 text-foreground" strokeWidth={2} />
+      <Icon
+        className="size-5"
+        strokeWidth={filled ? 0 : 2}
+        fill={filled ? "currentColor" : "none"}
+      />
     </button>
   );
 }
@@ -408,7 +452,7 @@ export function ResultCardActions({ model }: { model: ResultCardModel }) {
       {model.kind === "author" ? (
         <FollowButton name={model.title} />
       ) : (
-        <FavouriteButton />
+        <FavouriteButton name={model.title} />
       )}
       <CopyLinkButton href={model.href} />
     </div>
