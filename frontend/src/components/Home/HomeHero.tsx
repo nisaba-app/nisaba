@@ -18,8 +18,8 @@ const HERO_WORDS = {
 } as const;
 
 const WORDS = Object.keys(HERO_WORDS) as (keyof typeof HERO_WORDS)[];
-const BG_IMAGE =
-  'url("https://images.unsplash.com/photo-1694730750153-8b66cf3dd014?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")';
+const HERO_BG_URL =
+  "https://images.unsplash.com/photo-1694730750153-8b66cf3dd014?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 
 export default function HomeHero() {
   const [index, setIndex] = useState(0);
@@ -79,10 +79,14 @@ export default function HomeHero() {
   });
 
   return (
-    <section
-      className="dark relative min-h-[85vh] w-full overflow-hidden bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: BG_IMAGE }}
-    >
+    <section className="dark relative min-h-[85vh] w-full overflow-hidden">
+      <img
+        src={HERO_BG_URL}
+        alt="Hero background"
+        fetchPriority="high"
+        loading="eager"
+        className="absolute inset-0 h-full w-full object-cover object-center -z-10"
+      />
       {/* Background overlays */}
       <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/80 to-background/95" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_oklch,var(--foreground)_6%,transparent),transparent_70%)]" />
