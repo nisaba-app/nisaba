@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import {
   Pagination as RootPagination,
   PaginationContent,
@@ -8,18 +7,22 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
+  PaginationEllipsis,
 } from "@/components/ui/pagination";
+import { useCreateQuery } from "@/lib/hooks/use-create-query";
 
 export default function Pagination({
-  size = 5,
   totalPages,
   page,
+  ellipsis = false,
+  size = ellipsis ? 3 : 5,
 }: {
-  size?: number;
   totalPages: number;
   page: number;
+  ellipsis?: boolean;
+  size?: number;
 }) {
-  const pathName = usePathname();
+  const { createQueryURL } = useCreateQuery();
   if (totalPages <= 1) return null;
 
   const half = Math.floor(size / 2);
@@ -34,20 +37,49 @@ export default function Pagination({
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious
-            href={`${pathName}?page=${page - 1}`}
+            href={createQueryURL("page", page - 1)}
             disabled={page <= 1}
           />
         </PaginationItem>
+        {ellipsis && !pages.includes(1) && (
+          <PaginationItem>
+            <PaginationLink
+              href={createQueryURL("page", 1)}
+              isActive={page == 1}
+            >
+              1
+            </PaginationLink>
+          </PaginationItem>
+        )}
+        {ellipsis && !pages.includes(1) && pages[0] != 2 && (
+          <PaginationEllipsis />
+        )}
         {pages.map((p) => (
           <PaginationItem key={p}>
-            <PaginationLink href={`${pathName}?page=${p}`} isActive={page == p}>
+            <PaginationLink
+              href={createQueryURL("page", p)}
+              isActive={page == p}
+            >
               {p}
             </PaginationLink>
           </PaginationItem>
         ))}
+        {ellipsis &&
+          !pages.includes(totalPages) &&
+          pages.at(-1) != totalPages - 1 && <PaginationEllipsis />}
+        {ellipsis && !pages.includes(totalPages) && (
+          <PaginationItem>
+            <PaginationLink
+              href={createQueryURL("page", totalPages)}
+              isActive={page == totalPages}
+            >
+              {totalPages}
+            </PaginationLink>
+          </PaginationItem>
+        )}
         <PaginationItem>
           <PaginationNext
-            href={`${pathName}?page=${page + 1}`}
+            href={createQueryURL("page", page + 1)}
             disabled={page == totalPages}
           />
         </PaginationItem>

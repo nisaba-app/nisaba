@@ -25,7 +25,7 @@ export default async function AdminPage({
 
   // Query params
   const params = await searchParams;
-  const pageSize = 25;
+  const pageSize = 10;
   const currentPage = Number(params.page) || 1;
 
   // Request list of users
@@ -59,7 +59,7 @@ export default async function AdminPage({
         <CreateUsers totalUsers={totalUsers} />
       </div>
       <UsersTable users={users} />
-      <Pagination totalPages={totalPages} page={currentPage} />
+      <Pagination totalPages={totalPages} page={currentPage} ellipsis />
     </div>
   );
 }
