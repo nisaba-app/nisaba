@@ -66,8 +66,8 @@ jobs:
           POSTGRES_DB: ft_test
           POSTGRES_USER: ft_test
           DATABASE_HOST: localhost
-          POSTGRES_PASSWORD_FILE: .ci-secrets/postgres_password
-          MIGRATIONS_FOLDER: backend/drizzle
+          POSTGRES_PASSWORD_FILE: ${{ github.workspace }}/.ci-secrets/postgres_password
+          MIGRATIONS_FOLDER: drizzle
         run: npm run migrate --workspace @ft/backend
 
       - name: Test all workspaces
@@ -75,7 +75,7 @@ jobs:
           POSTGRES_DB: ft_test
           POSTGRES_USER: ft_test
           DATABASE_HOST: localhost
-          POSTGRES_PASSWORD_FILE: .ci-secrets/postgres_password
+          POSTGRES_PASSWORD_FILE: ${{ github.workspace }}/.ci-secrets/postgres_password
         run: npm test
 
       - name: Dump logs on failure
