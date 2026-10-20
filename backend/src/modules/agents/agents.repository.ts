@@ -20,11 +20,10 @@
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
-import { agents, type Agent} from "@ft/shared/schema";
+import { agents } from "@ft/shared/schema";
 import type { agentInsert, agentSelect } from "@ft/shared/schema";
 import { eq, sql } from "drizzle-orm";
-import { AgentsEntity } from "@/database/queries/agent.queries";
-import { searchEntities, type SearchParams } from "@/database/queries/search-engine";
+import type { SearchParams } from "@/database/queries/search-engine";
 
 type Tx = PgTransaction<any, any, any>;
 
@@ -65,8 +64,13 @@ export const agentsRepository = {
     return row;
   },
 
-  async getById(id: number) {
-    return searchEntities<Agent>(AgentsEntity, {filters: {id}})
+  async getById(id: number): Promise<agentSelect | undefined> {
+    const [row] = await db
+      .select()
+      .from(agents)
+      .where(eq(agents.id, id))
+      .limit(1);
+    return row;
   },
 
   async getByPgId(pgId: number): Promise<agentSelect | undefined> {

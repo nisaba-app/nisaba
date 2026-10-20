@@ -35,9 +35,6 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
           "relative flex ring-0.5 flex-col items-center gap-2.5 overflow-hidden rounded-xs border border-border/40 bg-card p-3 min-h-[290px] pb-14 text-center shadow-xs transition-shadow hover:shadow-md h-full group",
         )}
       >
-        {/* Underlying clickable card target — first in tab order */}
-        <CardOverlayLink href={model.href} title={model.title} />
-
         {/* Media: 1:1.6 for a book cover, 1:1 for an author portrait */}
         <CardMedia
           alt={model.title}
@@ -81,6 +78,9 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
         </div>
 
         <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-ring opacity-0 peer-focus:opacity-100 transition-opacity z-10" />
+
+        {/* Underlying clickable card target — painted last so the z-10 controls stack above it */}
+        <CardOverlayLink href={model.href} title={model.title} />
       </Card>
     </article>
   );
