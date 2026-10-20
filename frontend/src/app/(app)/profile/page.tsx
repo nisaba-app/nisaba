@@ -6,6 +6,7 @@ import PasswordForm from "@/components/Profile/password-form";
 import ProfileForm from "@/components/Profile/profile-form";
 import EmailForm from "@/components/Profile/email-form";
 import AvatarDropzone from "@/components/Profile/avatar-dropzone";
+import ExportDataButton from "@/components/Profile/export-data-button";
 
 export default async function ProfilePage() {
   const { data, error } = await getServerSession(await headers());
@@ -22,6 +23,9 @@ export default async function ProfilePage() {
         <ProfileForm user={user} />
         <EmailForm email={user.email} />
         <PasswordForm />
+      </div>
+      <div>
+        <ExportDataButton />
       </div>
       <h2 className="text-xl">Active sessions</h2>
       <div className="space-y-8">
