@@ -191,7 +191,7 @@ export function CardMedia({
   className?: string;
 }) {
   const shape = cn(
-    "shrink-0 overflow-hidden rounded-sm relative",
+    "shrink-0 overflow-hidden rounded-sm relative pointer-events-none",
     MEDIA_RATIO_CLASS[ratio],
     className,
   );
@@ -258,7 +258,7 @@ export function ContributorLink({
         href={href}
         aria-label={`View agent: ${label}`}
         className={cn(
-          "relative z-10 inline-flex items-center gap-1 font-medium text-primary hover:underline group/link truncate",
+          "relative z-10 inline-flex items-center gap-1 font-medium text-primary hover:underline group/link truncate focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
           className,
         )}
       >
@@ -299,12 +299,12 @@ export function CardBadges({
   return (
     <div className="flex gap-2 flex-wrap">
       {langCode && (
-        <span className="inline-flex items-center bg-primary text-primary-foreground text-xs font-medium px-2 py-0.5 rounded-md h-6 leading-none">
+        <span className="inline-flex items-center bg-primary text-primary-foreground text-xs font-medium px-2 py-0.5 rounded-sm h-6 leading-none">
           {langCode.toUpperCase()}
         </span>
       )}
       {discussionCount !== undefined && (
-        <span className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground text-xs font-medium px-2 py-0.5 rounded-md h-6 leading-none">
+        <span className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground text-xs font-medium px-2 py-0.5 rounded-sm h-6 leading-none">
           <MessageSquare className="size-3" strokeWidth={2.5} />
           <span>{discussionCount}</span>
         </span>
@@ -352,7 +352,7 @@ export function FollowButton({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={cn(
-        "relative z-10 items-center gap-1.5 rounded-md transition-colors h-8",
+        "relative z-10 items-center gap-1.5 rounded-sm transition-colors h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
         fullWidth
           ? "flex w-full justify-center px-2 bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90"
           : cn(
@@ -401,7 +401,7 @@ function FavouriteButton({ name }: { name: string }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={cn(
-        "relative z-10 inline-flex size-9 items-center justify-center rounded-sm transition-colors",
+        "relative z-10 inline-flex size-9 items-center justify-center rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
         favourited
           ? "bg-primary text-primary-foreground"
           : "bg-muted text-foreground hover:bg-muted/80",
@@ -428,7 +428,7 @@ function CopyLinkButton({ href }: { href: string }) {
         e.stopPropagation();
         void copyPathToClipboard(href);
       }}
-      className="inline-flex size-9 items-center justify-center rounded-sm bg-muted text-foreground hover:bg-muted/80 transition-colors"
+      className="inline-flex size-9 items-center justify-center rounded-sm bg-muted text-foreground hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
       aria-label="Copy link"
       title="Copy link"
       type="button"
@@ -470,7 +470,7 @@ export function CardOverlayLink({
     <Link
       href={href}
       aria-label={`View ${title}`}
-      className="absolute inset-0 z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="absolute inset-0 z-0 focus-visible:outline-none peer"
     />
   );
 }
@@ -497,7 +497,7 @@ export function DownloadMenu({
         }}
         aria-label={compact ? `Download ${title}` : undefined}
         className={cn(
-          "relative z-10 items-center gap-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-md hover:bg-primary/90 transition-colors h-8",
+          "relative z-10 items-center gap-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-sm hover:bg-primary/90 transition-colors h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
           // Mutually exclusive layout logic:
           fullWidth
             ? "flex w-full justify-center px-2"
