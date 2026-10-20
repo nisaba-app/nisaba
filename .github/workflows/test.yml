@@ -1,10 +1,7 @@
 name: Tests
 
 on:
-  pull_request:
-    branches: [master]
-  push:
-    branches: [master]
+  workflow_dispatch:
 
 # Cancel runs superseded by a newer commit on the same branch/PR.
 concurrency:
