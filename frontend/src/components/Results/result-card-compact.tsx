@@ -32,9 +32,22 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
     <article className={cn("w-full h-full", className)}>
       <Card
         className={cn(
-          "relative flex flex-col items-center gap-2.5 overflow-hidden rounded-lg border border-border/40 bg-card p-3 min-h-[290px] pb-14 text-center shadow-xs transition-shadow hover:shadow-md h-full",
+          "relative flex ring-0.5 flex-col items-center gap-2.5 overflow-hidden rounded-xs border border-border/40 bg-card p-3 min-h-[290px] pb-14 text-center shadow-xs transition-shadow hover:shadow-md h-full group",
         )}
       >
+        {/* Underlying clickable card target — first in tab order */}
+        <CardOverlayLink href={model.href} title={model.title} />
+
+        {/* Media: 1:1.6 for a book cover, 1:1 for an author portrait */}
+        <CardMedia
+          alt={model.title}
+          imageUrl={model.imageUrl}
+          ratio={model.mediaRatio}
+          fallback="initial"
+          fallbackLabel="No cover"
+          className="w-[70%] mt-2 border border-border/40"
+        />
+
         {/* Header: Name & Subtitle */}
         <div className="flex min-w-0 flex-col gap-1 items-center w-full">
           <h3 className="font-eb-garamond text-xl font-semibold leading-snug tracking-tight text-foreground line-clamp-2">
@@ -53,16 +66,6 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
           )}
         </div>
 
-        {/* Media: 1:1.6 for a book cover, 1:1 for an author portrait */}
-        <CardMedia
-          alt={model.title}
-          imageUrl={model.imageUrl}
-          ratio={model.mediaRatio}
-          fallback="initial"
-          fallbackLabel="No cover"
-          className="w-full mt-auto border border-border/40"
-        />
-
         {/* Footer: Bottom anchored action */}
         <div className="absolute bottom-3 inset-x-3">
           {isAuthor ? (
@@ -77,8 +80,7 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
           )}
         </div>
 
-        {/* Underlying clickable card target */}
-        <CardOverlayLink href={model.href} title={model.title} />
+        <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-ring opacity-0 peer-focus:opacity-100 transition-opacity z-10" />
       </Card>
     </article>
   );

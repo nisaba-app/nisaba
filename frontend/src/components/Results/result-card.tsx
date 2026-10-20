@@ -40,10 +40,12 @@ export function ResultCard({ item, className }: ResultCardProps) {
     <article className={cn("w-full", className)}>
       <Card
         className={cn(
-          "relative flex flex-row items-start gap-4 overflow-hidden rounded-sm border border-border/50 bg-card p-5 shadow-xs transition-shadow hover:shadow-md",
-          "focus-within:ring-1 focus-within:ring-ring",
+          "relative flex ring-0.5 flex-row items-start gap-4 overflow-hidden rounded-sm bg-card p-5 shadow-xs transition-shadow hover:shadow-md group",
         )}
       >
+        {/* Underlying clickable card target — first in tab order */}
+        <CardOverlayLink href={model.href} title={model.title} />
+
         {/* Visual Media: a 1:1.6 cover, or a 1:1 author portrait */}
         <CardMedia
           alt={model.title}
@@ -103,7 +105,7 @@ export function ResultCard({ item, className }: ResultCardProps) {
                     key={`${tag.facet}:${tag.label}`}
                     href={tag.href}
                     aria-label={`Search ${tag.facet} ${tag.label}`}
-                    className="relative z-10 inline-flex items-center text-xs font-medium text-foreground px-2 py-0.5 rounded-full h-6 border border-border leading-none bg-background hover:bg-muted"
+                    className="relative z-10 inline-flex items-center text-xs font-medium text-foreground px-2 py-0.5 rounded-full h-6 border border-border leading-none bg-background hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {tag.label}
                   </Link>
@@ -127,9 +129,7 @@ export function ResultCard({ item, className }: ResultCardProps) {
             </CardFooter>
           )}
         </div>
-
-        {/* Underlying clickable card target */}
-        <CardOverlayLink href={model.href} title={model.title} />
+        <div className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-inset ring-ring opacity-0 peer-focus:opacity-100 transition-opacity z-10" />
       </Card>
     </article>
   );

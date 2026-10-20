@@ -90,7 +90,7 @@ function BucketSection({
       <h2 className="mb-3 text-[13px] font-medium uppercase tracking-wide text-[#737373]">
         {getCategoryLabel(category)}
       </h2>
-      <div className="grid grid-cols-2 sm:grid-cols-1 rounded-sm overflow-hidden gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-1 rounded-sm gap-2">
         {items.map((item, idx) => (
           <ItemRow
             key={`${category}:${"id" in item ? String(item.id) : idx}`}
