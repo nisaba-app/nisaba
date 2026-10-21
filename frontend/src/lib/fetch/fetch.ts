@@ -25,7 +25,11 @@ export async function apiFetch<T = unknown>(
   } catch (error) {
     return {
       success: false,
-      error: {code: "UNEXPECTED_ERROR", message: "Unexpected error"},
+      error: {
+        status: 0,
+        code: "UNEXPECTED_ERROR",
+        message: "Unexpected error",
+      },
       data: null,
       meta: null,
     };
