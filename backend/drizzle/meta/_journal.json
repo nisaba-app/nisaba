@@ -50,6 +50,13 @@
       "when": 1792594881212,
       "tag": "0006_tiresome_doomsday",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792595394784,
+      "tag": "0007_aspiring_callisto",
+      "breakpoints": true
     }
   ]
 }
