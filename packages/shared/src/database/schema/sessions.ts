@@ -1,5 +1,6 @@
 import { pgTable } from "drizzle-orm/pg-core";
 import * as t from "drizzle-orm/pg-core";
+import { type InferSelectModel } from "drizzle-orm";
 import { users } from "./users";
 
 export const sessions = pgTable("sessions", {
@@ -22,3 +23,7 @@ export const sessions = pgTable("sessions", {
     .timestamp("updated_at", { precision: 6, withTimezone: true })
     .notNull(),
 });
+
+export type sessionInsert = typeof sessions.$inferInsert;
+export type sessionSelect = typeof sessions.$inferSelect;
+export type session = InferSelectModel<typeof sessions>;

@@ -29,6 +29,27 @@
       "when": 1791718874594,
       "tag": "0003_user_ban_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792594379736,
+      "tag": "0004_friendly_colossus",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792594707443,
+      "tag": "0005_worried_maria_hill",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792594881212,
+      "tag": "0006_tiresome_doomsday",
+      "breakpoints": true
     }
   ]
 }

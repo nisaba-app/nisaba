@@ -24,8 +24,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { createDiscussion } from "@/lib/fetch";
 import { createDiscussionSchema as formSchema } from "@/schemas";
 import { useId } from "react";
+import { useRouter } from "next/navigation";
 
 export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
+  const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -37,7 +39,10 @@ export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     console.log("Submitting new discussion ", formData);
     const { data, error } = await createDiscussion(bookId, formData);
-    if (data) console.log(data);
+    if (data) {
+      console.log(data);
+      router.refresh();
+    }
     if (error) console.log(error.message);
   }
 
@@ -47,7 +52,6 @@ export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
     <Card className="w-full sm:max-w-md">
       <CardHeader>
         <CardTitle>Create discussion</CardTitle>
-        <CardDescription>blah blah blah</CardDescription>
       </CardHeader>
       <CardContent>
         <form id={formId} onSubmit={form.handleSubmit(onSubmit)}>

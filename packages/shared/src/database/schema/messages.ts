@@ -8,10 +8,10 @@ export const messages = pgTable(
     id: serial("id").primaryKey(),
     conversationId: integer("conversation_id")
       .notNull()
-      .references(() => conversations.id, { onDelete: "cascade" }),
-    senderId: text("sender_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+      .references(() => conversations.id),
+    senderId: text("sender_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     text: text("text").notNull(),
   },
   (table) => ({
