@@ -89,7 +89,7 @@ export default async function SearchPage({
           : getCategoryLabel(state.category);
 
   return (
-    <div className="mt-20 max-w-5xl mx-auto px-6">
+    <section>
       <header className="mb-8">
         <h1 className="font-['EB_Garamond:600'] text-[36px] leading-[1.15] text-black tracking-tight">
           {title}
@@ -108,7 +108,7 @@ export default async function SearchPage({
           state={state}
         />
       )}
-    </div>
+    </section>
   );
 }
 
