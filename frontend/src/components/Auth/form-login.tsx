@@ -15,6 +15,7 @@ import { authClient } from "@/lib/auth-client";
 import { loginSchema as formSchema } from "@/schemas";
 import { delay } from "@/lib/utils";
 import InputPassword from "./input-password";
+import { Marker, MarkerContent } from "@/components/ui/marker";
 
 export default function LoginForm() {
   const {
@@ -85,7 +86,9 @@ export default function LoginForm() {
             {isSubmitting ? "Login in..." : "Login"}
           </Button>
         </Field>
-        <FieldSeparator>or</FieldSeparator>
+        <Marker variant="separator">
+          <MarkerContent>or</MarkerContent>
+        </Marker>
         <Field>
           <Button type="button" variant="outline" disabled={isSubmitting}>
             Continue with Google
