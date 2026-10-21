@@ -6,12 +6,12 @@ export const conversations = pgTable(
   "conversations",
   {
     id: serial("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    partnerId: text("partner_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    partnerId: text("partner_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
   },
   (table) => ({
     uniquePair: uniqueIndex("conversation_pair_unique").on(

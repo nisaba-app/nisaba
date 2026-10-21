@@ -6,7 +6,10 @@ import {
   discussions,
   books,
   favourites,
-} from "../../../../packages/shared/src/database/schema";
+  sessions,
+  messages,
+  accounts,
+} from "@ft/shared/schema";
 
 export const privacyRepository = {
   async getProfile(userId: string) {
@@ -61,5 +64,38 @@ export const privacyRepository = {
       .innerJoin(books, eq(favourites.bookId, books.id))
       .where(eq(favourites.userId, userId));
     return favourite;
+  },
+
+  async getSession(userId: string) {
+    const ownSession = await db
+      .select({
+        ipAddress: sessions.ipAddress,
+        userAgent: sessions.userAgent,
+        createdAt: sessions.createdAt,
+        updatedAt: sessions.updatedAt,
+      })
+      .from(sessions)
+      .where(eq(sessions.userId, userId));
+    return ownSession;
+  },
+
+  async getMessages(userId: string) {
+    const message = await db
+      .select({
+        converationId: messages.conversationId,
+        text: messages.text,
+      })
+      .from(messages)
+      .where(eq(messages.senderId, userId));
+  },
+
+  async getAccounts(userId: string) {
+    const account = await db
+      .select({
+        providerId: accounts.providerId,
+        createdAt: accounts.createdAt,
+      })
+      .from(accounts)
+      .where(eq(accounts.id, userId));
   },
 };

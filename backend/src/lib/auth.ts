@@ -55,6 +55,8 @@ import {
   resetPasswordTemplate,
 } from "../mail/templates";
 import { ac, admin, user } from "@ft/shared/access-control";
+import { conversations } from "@ft/shared/schema";
+import { and, isNull } from "drizzle-orm";
 // import { ROLES } from "@/config";
 
 export const auth = betterAuth({
@@ -90,6 +92,16 @@ export const auth = betterAuth({
       fullName: {
         type: "string",
         required: true,
+      },
+    },
+    deleteUser: {
+      enabled: true,
+      afterDelete: async () => {
+        await db
+          .delete(conversations)
+          .where(
+            and(isNull(conversations.userId), isNull(conversations.partnerId)),
+          );
       },
     },
   },

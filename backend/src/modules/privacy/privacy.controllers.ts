@@ -8,11 +8,22 @@ async function exportMyData(req: Request, res: Response) {
   if (!req.session?.user)
     return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
 
-  const [profile, myComments, myDiscussions, myFavourites] = await Promise.all([
+  const [
+    profile,
+    myComments,
+    myDiscussions,
+    myFavourites,
+    myAccounts,
+    myMessages,
+    mySessions,
+  ] = await Promise.all([
     privacyRepository.getProfile(userId),
     privacyRepository.getComments(userId),
     privacyRepository.getDiscussions(userId),
     privacyRepository.getFavourites(userId),
+    privacyRepository.getAccounts(userId),
+    privacyRepository.getMessages(userId),
+    privacyRepository.getSession(userId),
   ]);
   if (!profile) return res.sendError({ code: "USER_NOT_FOUND" });
 
@@ -22,6 +33,9 @@ async function exportMyData(req: Request, res: Response) {
     comments: myComments,
     discussions: myDiscussions,
     favourites: myFavourites,
+    accounts: myAccounts,
+    messages: myMessages,
+    sessions: mySessions,
   };
 
   res.setHeader("Content-Type", "application/json; charset=utf-8");

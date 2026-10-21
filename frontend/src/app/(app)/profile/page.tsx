@@ -7,6 +7,8 @@ import ProfileForm from "@/components/Profile/profile-form";
 import EmailForm from "@/components/Profile/email-form";
 import AvatarDropzone from "@/components/Profile/avatar-dropzone";
 import ExportDataButton from "@/components/Profile/export-data-button";
+import { Button } from "@/components/ui/button";
+import DeleteUserButton from "@/components/Profile/delete-account-dialog";
 
 export default async function ProfilePage() {
   const { data, error } = await getServerSession(await headers());
@@ -26,6 +28,9 @@ export default async function ProfilePage() {
       </div>
       <div>
         <ExportDataButton />
+      </div>
+      <div>
+        <DeleteUserButton />
       </div>
       <h2 className="text-xl">Active sessions</h2>
       <div className="space-y-8">
