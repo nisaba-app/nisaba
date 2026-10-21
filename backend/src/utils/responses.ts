@@ -32,7 +32,12 @@ response.sendError = function (
 ) {
   return this.status(ERROR_CODES[code].status).json({
     success: false,
-    error: { message: ERROR_CODES[code].message, code, details },
+    error: {
+      status: ERROR_CODES[code].status,
+      message: ERROR_CODES[code].message,
+      code,
+      details,
+    },
     data: null,
     meta: null,
   });
