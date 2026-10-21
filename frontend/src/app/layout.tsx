@@ -4,7 +4,6 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
-import { NavBar } from "@/components/navBar/navBar";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -48,12 +47,9 @@ export default function RootLayout({
         inter.variable,
       )}
     >
-      <body className="flex min-h-screen flex-col">
+      <body className="min-h-screen">
         <TooltipProvider>
-          <NavBar />
-
-          <main className="flex min-w-0 flex-1 flex-col">{children}</main>
-
+          {children}
           <Toaster />
         </TooltipProvider>
       </body>
