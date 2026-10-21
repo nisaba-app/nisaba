@@ -32,15 +32,13 @@ async function handleCreateUsers(totalUsers: number) {
 
 export default function CreateUsers({ totalUsers }: { totalUsers: number }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardDescription>Create 50 users</CardDescription>
-        <CardTitle
-          className="text-2xl cursor-pointer"
-          onClick={() => handleCreateUsers(totalUsers)}
-        >
-          +50 users
-        </CardTitle>
+    <Card
+      className="p-2 m-0 cursor-pointer"
+      onClick={() => handleCreateUsers(totalUsers)}
+    >
+      <CardHeader className="p-0 m-0 gap-0">
+        <CardDescription className="text-xs">Create 50 users</CardDescription>
+        <CardTitle className="text-xl font-extrabold">+50 users</CardTitle>
       </CardHeader>
     </Card>
   );

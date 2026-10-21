@@ -2,6 +2,7 @@ import { fetchBook, fetchDiscussions } from "@/lib/fetch";
 import DiscussionTable from "@/components/Discussions/discussion-table";
 import CreateDiscussionForm from "./create-discussion-form";
 import Pagination from "@/components/Pagination/Pagination";
+import ErrorMessage from "@/components/Error/error-message";
 
 export default async function BookPage({
   params,
@@ -16,19 +17,19 @@ export default async function BookPage({
   const { bookId } = await params;
   //const query = await searchParams;
   const { data, error } = await fetchBook(bookId);
+  if (error) return <ErrorMessage message={error.message} />;
   const {
     data: discussions,
     meta: metadisc,
     error: discerror,
   } = await fetchDiscussions(bookId, query);
+  if (discerror) return <ErrorMessage message={discerror.message} />;
 
-  if (error) return <p>{error.message}</p>;
   if (!data || !data.length) return <p>Book not found</p>;
   const [book] = data;
   return (
-    <div className="mt-20">
-      <>
-        <div className="flex flex-col gap-4">
+    <section>
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center">
           <h1> {book.title} </h1>
         </div>
@@ -65,9 +66,7 @@ export default async function BookPage({
         </div>
         <h2>Discusiones</h2>
         <div className="flex flex-col items-center">
-          {discerror || !metadisc ? (
-            <p>{discerror?.message}</p>
-          ) : (
+          {metadisc && (
             <>
               <DiscussionTable discussions={discussions} meta={metadisc} />
               <Pagination
@@ -81,7 +80,6 @@ export default async function BookPage({
           <CreateDiscussionForm bookId={bookId} />
         </div>
       </div>
-      </>
-    </div>
+    </section>
   );
 }

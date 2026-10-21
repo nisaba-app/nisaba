@@ -7,6 +7,7 @@ import AuthorImage, {
 } from "@/components/Agents/author-image";
 import AgentsBooksTable from "@/components/Agents/agents-books";
 import AgentBio from "@/components/Agents/agents-bio";
+import ErrorMessage from "@/components/Error/error-message";
 
 export default async function AgentPage({
   params,
@@ -17,10 +18,10 @@ export default async function AgentPage({
 
   const { data, error } = await fetchAgent(agentId);
 
-  if (error) return <p>{error.message}</p>;
+  if (error) return <ErrorMessage message={error.message} />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4">
       <div className="flex flex-col items-center">
         <h1> {data.name} </h1>
       </div>
@@ -51,6 +52,6 @@ export default async function AgentPage({
       <div className="flex flex-col gap 12">
         <AgentsBooksTable agent={data} />
       </div>
-    </div>
+    </section>
   );
 }

@@ -20,6 +20,7 @@ export type ApiErrorResponse = {
   success: false;
   data: null;
   error: {
+    status: number;
     code: keyof typeof ERROR_CODES;
     message: string;
     details?: unknown;
