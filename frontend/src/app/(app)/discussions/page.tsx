@@ -1,7 +1,7 @@
 export default function DiscussionPage() {
   return (
-    <div className="mt-20">
+    <section>
       <p>Top 10 discussions</p>
-    </div>
+    </section>
   );
 }

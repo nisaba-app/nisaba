@@ -1,5 +1,6 @@
 import { BooksRail } from "@/components/Books/book-rail";
 import HomeHero from "@/components/Home/HomeHero";
+import { NavBar } from "@/components/navBar/navBar";
 import { fetchBooks } from "@/lib/fetch";
 import { mapApiBookToBook } from "@/lib/search/book-adapter";
 import { buildSearchHref } from "@/lib/search/url-params";
@@ -22,6 +23,7 @@ export default async function Home() {
 
   return (
     <>
+      <NavBar />
       <HomeHero />
       {!error && (
         <div className="relative -mt-20 md:px-16 lg:px-24 xl:px-32 z-10">
