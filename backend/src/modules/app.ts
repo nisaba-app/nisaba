@@ -46,6 +46,8 @@ import agentRoutes from "./agents/agents.routes";
 import usersRoutes from "./users/users.routes";
 import uploadRoutes from "./upload/upload.routes";
 import privacyRoutes from "./privacy/privacy.routes";
+import followersRoutes from "./followers/followers.routes";
+
 import {
   nestedRouter as discussionCommentRouter,
   resourceRouter as commentResourceRouter,
@@ -91,6 +93,7 @@ app.use("/api/comments", commentResourceRouter);
 
 app.use("/api/conversations", chatRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/followers", followersRoutes);
 // Base Diagnostics
 app.get("/", (req: Request, res: Response) => {
   res.sendSuccess({ data: { message: "Hello world!" } });
