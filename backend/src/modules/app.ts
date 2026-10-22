@@ -47,6 +47,7 @@ import usersRoutes from "./users/users.routes";
 import uploadRoutes from "./upload/upload.routes";
 import privacyRoutes from "./privacy/privacy.routes";
 import followersRoutes from "./followers/followers.routes";
+import favouritesRoutes from "./favourites/favourites.routes";
 
 import {
   nestedRouter as discussionCommentRouter,
