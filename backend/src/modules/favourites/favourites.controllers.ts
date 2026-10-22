@@ -3,7 +3,7 @@ import { type Response, type Request } from "express";
 
 async function getFavouritesByUserId(req: Request, res: Response) {
   if (!req.params) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
-  const userId = req.params.userId;
+  const userId = String(req.params.userId);
   const user = await FavouritesRepository.getFavouritesByUserId(userId);
   res.sendSuccess({ data: user });
 }
