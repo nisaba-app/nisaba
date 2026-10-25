@@ -46,7 +46,7 @@ export function CategoryToggle({
             key={key}
             value={key}
             aria-label={label}
-            className="shrink-0 flex-1 sm:flex-none min-h-[48px] sm:min-h-[60px] py-2 sm:py-4 px-3 sm:px-4 text-sm sm:text-base rounded-md transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 flex-1 sm:flex-none"
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
             <span className={cn("ml-1", !active && "hidden sm:inline")}>
