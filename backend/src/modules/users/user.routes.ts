@@ -5,8 +5,8 @@ import usersControllers from "./users.controllers";
 import discussionsControllers from "../discussions/discussions.controllers";
 import favouritesControllers from "../favourites/favourites.controllers";
 import { UserIdParamSchema } from "../common/zod-schemas";
-import { validateSession } from "@/middleware/authorization";
 import followersControllers from "../followers/followers.controllers";
+import { optionalSession } from "@/middleware/authorization";
 
 const router = Router();
 router.get("/:id", validateParams(userSelectSchema), usersControllers.getUser);
@@ -29,7 +29,7 @@ router.get(
 router.get(
   "/:userId/follow-status",
   validateParams(UserIdParamSchema),
-  validateSession,
+  optionalSession,
   followersControllers.getFollowStatus,
 );
 

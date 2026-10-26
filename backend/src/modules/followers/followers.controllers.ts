@@ -41,11 +41,13 @@ async function deleteFollower(req: Request, res: Response) {
   });
 }
 async function getFollowStatus(req: Request, res: Response) {
-  if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
-  const me = req.session.user.id;
+  const me = req.session?.user?.id;
   const userId = String(req.params.userId);
+
+  if (!(await FollowersRepository.userExits(userId)))
+    return res.sendError({ code: "USER_NOT_FOUND" });
   const [isFollowing, followersCount, followingCount] = await Promise.all([
-    FollowersRepository.isFollowing(me, userId),
+    me ? FollowersRepository.isFollowing(me, userId) : false,
     FollowersRepository.countFollowers(userId),
     FollowersRepository.countFollowing(userId),
   ]);

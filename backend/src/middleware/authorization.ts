@@ -25,6 +25,18 @@ export async function validateSession(
   return next();
 }
 
+export async function optionalSession(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const session = await auth.api.getSession({
+    headers: fromNodeHeaders(req.headers),
+  });
+  if (session) req.session = session;
+  return next();
+}
+
 // Ask whether or not a certain role is able to perform an action over a resource
 async function hasPermission(
   role: Roles,
