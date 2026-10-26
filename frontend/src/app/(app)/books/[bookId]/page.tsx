@@ -19,17 +19,12 @@ export default async function BookPage({
   const query = new URLSearchParams();
   if (sp.page) query.set("page", sp.page);
   const { bookId } = await params;
-  const [{ data: book, error }, mine] = await Promise.all([
+  const [{ data: book, error }, { data: session }] = await Promise.all([
     fetchBook(bookId),
-    getServerSession(await headers())
-      .then(async ({ data: session }) =>
-        session?.user ? (await fetchFavourites(session.user.id)).data : null,
-      )
-      .catch(() => null),
+    getServerSession(await headers()),
   ]);
-  //const query = await searchParams;
-  const { data, error } = await fetchBook(bookId);
   if (error) return <ErrorMessage message={error.message} />;
+  if (!book) return <p>Book not found</p>;
   const {
     data: discussions,
     meta: metadisc,
@@ -37,8 +32,10 @@ export default async function BookPage({
   } = await fetchDiscussions(bookId, query);
   if (discerror) return <ErrorMessage message={discerror.message} />;
 
-  if (!data || !data.length) return <p>Book not found</p>;
-  const [book] = data;
+  const { data: favourites } = session?.user
+    ? await fetchFavourites(session.user.id)
+    : { data: undefined };
+  const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   return (
     <section>
       <div className="flex flex-col gap-4">
@@ -73,6 +70,11 @@ export default async function BookPage({
             </div>
             <div>
               {"Domain"}: {book.domain}
+              <FavouriteButton
+                bookId={book.id}
+                count={book.favouritesCount ?? 0}
+                initialLiked={initialLiked}
+              />
             </div>
           </div>
         </div>

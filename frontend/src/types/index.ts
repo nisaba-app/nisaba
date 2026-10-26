@@ -47,7 +47,7 @@ export type Book = BasicBook & {
   discussionCount?: number;
   topics?: string[];
   formats?: Array<{ mimeType: string; fileUrl: string }>;
-  favouritesCount: number;
+  favouritesCount?: number;
 };
 
 export type Comment = Omit<CommentRow, "createdAt" | "updatedAt"> & {
@@ -89,6 +89,19 @@ export type Dicussion = {
   title: string;
 };
 
+export type FollowStatus = {
+  userId: string;
+  isFollowing: boolean;
+  followersCount: number;
+  followingCount: number;
+};
+
+export type FollowUser = {
+  id: string;
+  name: string;
+  fullname: string;
+  image: string | null;
+};
 export { type Discussion };
 export { type CreateDiscussion } from "../schemas";
 
