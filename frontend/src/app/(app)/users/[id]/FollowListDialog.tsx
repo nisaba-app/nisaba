@@ -41,7 +41,7 @@ export default function FollowListDialog({
                   <li key={u.id} className="flex gap-5">
                     {
                       <Avatar>
-                        <AvatarImage src={u.image}></AvatarImage>
+                        <AvatarImage src={u.image ?? undefined}></AvatarImage>
                         <AvatarFallback>...</AvatarFallback>
                       </Avatar>
                     }
