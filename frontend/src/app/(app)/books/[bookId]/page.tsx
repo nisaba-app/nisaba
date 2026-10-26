@@ -23,15 +23,13 @@ export default async function BookPage({
   const query = new URLSearchParams();
   if (sp.page) query.set("page", sp.page);
   const { bookId } = await params;
-  const [{ data: book, error }, { data: mine }] = await Promise.all([
-    fetchBook(bookId),
-    fetchFavourites(cookie),
-  ]);
   const [{ data: book, error }, { data: session }] = await Promise.all([
     fetchBook(bookId),
     getServerSession(await headers()),
+    getServerSession(await headers()),
   ]);
   if (error) return <ErrorMessage message={error.message} />;
+  if (!book) return <p>Book not found</p>;
   if (!book) return <p>Book not found</p>;
   const {
     data: discussions,
@@ -40,6 +38,10 @@ export default async function BookPage({
   } = await fetchDiscussions(bookId, query);
   if (discerror) return <ErrorMessage message={discerror.message} />;
 
+  const { data: favourites } = session?.user
+    ? await fetchFavourites(session.user.id)
+    : { data: undefined };
+  const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   const { data: favourites } = session?.user
     ? await fetchFavourites(session.user.id)
     : { data: undefined };
@@ -78,6 +80,11 @@ export default async function BookPage({
             </div>
             <div>
               {"Domain"}: {book.domain}
+              <FavouriteButton
+                bookId={book.id}
+                count={book.favouritesCount ?? 0}
+                initialLiked={initialLiked}
+              />
               <FavouriteButton
                 bookId={book.id}
                 count={book.favouritesCount ?? 0}

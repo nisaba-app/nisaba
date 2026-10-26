@@ -43,8 +43,10 @@ function ProviderLoginButton({
     </Button>
   );
 }
+import { useRouter } from "next/navigation";
 
 export default function LoginForm() {
+  const router = useRouter();
   const router = useRouter();
   const {
     formState: { isSubmitting, errors },
@@ -64,11 +66,14 @@ export default function LoginForm() {
   }
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
+    form.clearErrors();
+    await delay();
     const { error } = await authClient.signIn.email(formData);
     if (error) {
       setRootError(error.message);
       return;
     }
+    router.refresh();
     router.refresh();
   }
 
