@@ -10,8 +10,9 @@ export default async function ConversationsList() {
   const { data: session } = await getServerSession(await headers());
 
   if (!session?.user) return <p>You need to be logged</p>;
-  const { data, error } = await fetchConversation(cookie);
+  const { data: conversation, error } = await fetchConversation(cookie);
   if (error) return <p>{error.message}</p>;
+  const myId = session.user.id;
   return (
     <ul className="mt-20">
       {conversation.map((c) => {

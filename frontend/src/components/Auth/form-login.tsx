@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client";
 import { loginSchema as formSchema } from "@/schemas";
 import InputPassword from "./input-password";
 import { Marker, MarkerContent } from "@/components/ui/marker";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -44,6 +45,7 @@ function ProviderLoginButton({
 }
 
 export default function LoginForm() {
+  const router = useRouter();
   const {
     formState: { isSubmitting, errors },
     ...form
@@ -62,12 +64,14 @@ export default function LoginForm() {
   }
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
-    const { data, error } = await authClient.signIn.email({
-      ...formData,
-    });
+    form.clearErrors();
+    await delay();
+    const { error } = await authClient.signIn.email(formData);
     if (error) {
       setRootError(error.message);
+      return;
     }
+    router.refresh();
   }
 
   return (
