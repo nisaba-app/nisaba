@@ -46,7 +46,7 @@
 // -----------------------------------------------------------------------------
 
 import { betterAuth } from "better-auth";
-import { admin as adminPlugin } from "better-auth/plugins";
+import { admin as adminPlugin, genericOAuth } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../database/db";
 import { sendEmail } from "../mail/nodemailer";
@@ -60,6 +60,7 @@ import { and, isNull } from "drizzle-orm";
 // import { ROLES } from "@/config";
 
 export const auth = betterAuth({
+  baseURL: process.env.BACKEND_URL,
   database: drizzleAdapter(db, { provider: "pg", usePlural: true }),
   trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:3000"],
   emailAndPassword: {
@@ -82,9 +83,22 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: false,
     sendVerificationEmail: async ({ user, url, token }, request) => {
       void sendEmail(emailVerificationTemplate(user.email, url));
+    },
+  },
+  socialProviders: {
+    google: {
+      prompt: "select_account",
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+      mapProfileToUser: (profile) => {
+        return {
+          name: profile.email.slice(0, profile.email.indexOf("@")),
+          fullName: profile.given_name + " " + profile.family_name,
+        };
+      },
     },
   },
   user: {
@@ -105,5 +119,36 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [adminPlugin({ ac, roles: { admin, user } })],
+  plugins: [
+    adminPlugin({ ac, roles: { admin, user } }),
+    genericOAuth({
+      config: [
+        {
+          providerId: "42",
+          clientId: process.env.FORTYTWO_CLIENT_ID!,
+          clientSecret: process.env.FORTYTWO_CLIENT_SECRET,
+          authorizationUrl: "https://api.intra.42.fr/oauth/authorize",
+          tokenUrl: "https://api.intra.42.fr/oauth/token",
+          userInfoUrl: "https://api.intra.42.fr/v2/me",
+          scopes: ["public", "profile"],
+          getUserInfo: async (token) => {
+            const response = await fetch("https://api.intra.42.fr/v2/me", {
+              headers: { Authorization: `Bearer ${token.accessToken}` },
+            });
+            if (!response.ok) return null;
+            const profile = await response.json();
+            return {
+              id: String(profile.id),
+              email: profile.email,
+              emailVerified: true,
+              name: profile.login,
+              image: "/42avatar.png",
+              fullName: profile.displayname,
+            };
+          },
+          mapProfileToUser: (profile) => ({ fullName: profile.fullName }),
+        },
+      ],
+    }),
+  ],
 });

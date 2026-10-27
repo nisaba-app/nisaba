@@ -1,4 +1,4 @@
-import { getServerSession } from "@/lib/auth-client";
+import { getServerSession, listServerAccounts } from "@/lib/auth-client";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Sessions from "@/components/Profile/sessions";
@@ -7,13 +7,16 @@ import ProfileForm from "@/components/Profile/profile-form";
 import EmailForm from "@/components/Profile/email-form";
 import AvatarDropzone from "@/components/Profile/avatar-dropzone";
 import ExportDataButton from "@/components/Profile/export-data-button";
-import { Button } from "@/components/ui/button";
 import DeleteUserButton from "@/components/Profile/delete-account-dialog";
 
 export default async function ProfilePage() {
   const { data, error } = await getServerSession(await headers());
-  if (!data || error) redirect("/");
+  const { data: accounts, error: accountsError } = await listServerAccounts(
+    await headers(),
+  );
+  if (!data || error || accountsError) redirect("/");
   const { user } = data;
+  const isOAuth = accounts.some((a) => a.providerId != "credential");
 
   return (
     <section>
@@ -24,7 +27,11 @@ export default async function ProfilePage() {
       <div className="space-y-8 mb-12">
         <ProfileForm user={user} />
         <EmailForm email={user.email} />
-        <PasswordForm />
+        {isOAuth ? (
+          <span>Your password is managed by your auth provider</span>
+        ) : (
+          <PasswordForm />
+        )}
       </div>
       <div>
         <ExportDataButton />
