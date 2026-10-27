@@ -25,7 +25,7 @@ export default function ErrorMessage({
         <ItemContent>
           <ItemTitle>Error</ItemTitle>
           <ItemDescription>{message || "Unexpected error"}</ItemDescription>
-          {!!details && <ItemDescription>String(details)</ItemDescription>}
+          {!!details && <ItemDescription>{String(details)}</ItemDescription>}
         </ItemContent>
       </Item>
     </div>
