@@ -20,14 +20,12 @@ export default function ErrorMessage({
     <div className="flex w-full max-w-lg flex-col gap-6">
       <Item variant="outline">
         <ItemMedia variant="icon">
-          {status == 403 ? <ShieldX /> : <TriangleAlert />}
+          {status == 403 || status == 401 ? <ShieldX /> : <TriangleAlert />}
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Error</ItemTitle>
-          <ItemDescription>
-            <p>{message || "Unexpected error"}</p>
-            {!!details && <p>{String(details)}</p>}
-          </ItemDescription>
+          <ItemDescription>{message || "Unexpected error"}</ItemDescription>
+          {!!details && <ItemDescription>String(details)</ItemDescription>}
         </ItemContent>
       </Item>
     </div>
