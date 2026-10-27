@@ -68,3 +68,12 @@ export type DiscussionWithComments = Discussion & {
 
 export { type Discussion };
 export { type CreateDiscussion } from "../schemas";
+
+export type UsersStats = {
+  total: number;
+  totalUsers: number;
+  totalAdmins: number;
+  verified: number;
+  notVerified: number;
+  banned: number;
+};

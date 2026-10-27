@@ -41,7 +41,20 @@ async function getUser(req: Request, res: Response) {
   else return res.sendError({ code: "USER_NOT_FOUND" });
 }
 
+async function getStats(req: Request, res: Response) {
+  const totalUsers = await userRepository.countUsers();
+  const totalAdmins = await userRepository.countAdmins();
+  const total = totalUsers + totalAdmins;
+  const verified = await userRepository.countVerified();
+  const notVerified = total - verified;
+  const banned = await userRepository.countBanned();
+  return res.sendSuccess({
+    data: { total, totalUsers, totalAdmins, verified, notVerified, banned },
+  });
+}
+
 export default {
   getUsers,
   getUser,
+  getStats,
 };
