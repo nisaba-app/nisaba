@@ -64,8 +64,6 @@ export default function LoginForm() {
   }
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
-    form.clearErrors();
-    await delay();
     const { error } = await authClient.signIn.email(formData);
     if (error) {
       setRootError(error.message);
