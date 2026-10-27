@@ -60,6 +60,7 @@ export function FilterFields({
     options: string[];
     group: FilterFieldGroup;
     onInputChange: ((v: string) => void) | undefined;
+    id: string;
   }[] = [
     {
       name: "domains",
@@ -68,6 +69,7 @@ export function FilterFields({
       options: domainOptions,
       group: domainsGroup,
       onInputChange: undefined,
+      id: "filter-domains",
     },
     {
       name: "genres",
@@ -76,6 +78,7 @@ export function FilterFields({
       options: genreOptions,
       group: { values: genresGroup.values, onChange: handleGenreChange },
       onInputChange: (v: string) => setGenreQuery(v),
+      id: "filter-genres",
     },
     {
       name: "topics",
@@ -84,6 +87,7 @@ export function FilterFields({
       options: topicOptions,
       group: { values: topicsGroup.values, onChange: handleTopicChange },
       onInputChange: (v: string) => setTopicQuery(v),
+      id: "filter-topics",
     },
   ];
 
@@ -96,11 +100,15 @@ export function FilterFields({
         <CollapsibleContent className="md:max-h-none md:opacity-100 md:overflow-visible md:transition-none">
           <div className="flex flex-col md:flex-row gap-2 p-2">
             {filterConfigs.map((field) => (
-              <div key={field.name} className="flex-1 min-w-0">
-                <label className="text-sm font-medium mb-1 block">
+              <div key={field.name} className="flex-1 min-w-0 overflow-hidden">
+                <label
+                  htmlFor={field.id}
+                  className="text-sm font-medium mb-1 block"
+                >
                   {field.label}
                 </label>
                 <Combobox
+                  id={field.id}
                   options={field.options}
                   value={field.group.values}
                   onValueChange={field.group.onChange}

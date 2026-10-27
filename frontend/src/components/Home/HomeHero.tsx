@@ -28,6 +28,11 @@ export default function HomeHero() {
   const [showCursor, setShowCursor] = useState(true);
 
   const [loaded, setLoaded] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Trigger staggered entry animations
   useEffect(() => {
@@ -116,10 +121,12 @@ export default function HomeHero() {
             favourite{" "}
             <span className="relative inline-block text-primary italic">
               <Link
-                href={genreHref}
+                href={mounted ? genreHref : buildSearchHref({ query: "", category: "Books", order: "Relevance", domainValues: [], genreValues: ["Poetry"], topicValues: [] })}
+                aria-label={mounted ? `Search ${HERO_WORDS[WORDS[index]]}` : "Search Poetry"}
+                suppressHydrationWarning
                 className="underline decoration-primary/60 decoration-[2.5px] underline-offset-[0.2em]"
               >
-                {display}
+                {mounted ? display : ""}
               </Link>
               <span
                 className={`ml-1 inline-block h-[0.6em] w-[0.05em] align-baseline bg-primary transition-opacity duration-75 ${
