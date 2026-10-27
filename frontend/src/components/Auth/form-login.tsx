@@ -4,18 +4,44 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldSeparator,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema as formSchema } from "@/schemas";
-import { delay } from "@/lib/utils";
 import InputPassword from "./input-password";
 import { Marker, MarkerContent } from "@/components/ui/marker";
+import { useState } from "react";
+import { Spinner } from "@/components/ui/spinner";
+
+function ProviderLoginButton({
+  provider,
+  setRootError,
+  children,
+  ...props
+}: {
+  provider: "google" | "42";
+  setRootError: (message?: string | undefined) => void;
+} & React.ComponentProps<typeof Button>) {
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleLogin() {
+    setIsLoading(true);
+    const { data, error } = await authClient.signIn.social({
+      provider,
+      callbackURL: `${window.location}`,
+    });
+    if (error) {
+      setRootError(error.message);
+    }
+    setIsLoading(false);
+  }
+
+  return (
+    <Button type="button" {...props} onClick={handleLogin}>
+      {isLoading ? <Spinner /> : children}
+    </Button>
+  );
+}
 
 export default function LoginForm() {
   const {
@@ -29,16 +55,18 @@ export default function LoginForm() {
     },
   });
 
+  function setRootError(message?: string) {
+    form.setError("root.serverError", {
+      message: message || "Unexpected error",
+    });
+  }
+
   async function onSubmit(formData: z.infer<typeof formSchema>) {
-    form.clearErrors();
-    await delay();
     const { data, error } = await authClient.signIn.email({
       ...formData,
     });
     if (error) {
-      form.setError("root.serverError", {
-        message: error.message || "Unexpected error",
-      });
+      setRootError(error.message);
     }
   }
 
@@ -83,19 +111,29 @@ export default function LoginForm() {
         )}
         <Field>
           <Button type="submit" form="login" disabled={isSubmitting}>
-            {isSubmitting ? "Login in..." : "Login"}
+            {isSubmitting ? <Spinner /> : "Login"}
           </Button>
         </Field>
         <Marker variant="separator">
           <MarkerContent>or</MarkerContent>
         </Marker>
         <Field>
-          <Button type="button" variant="outline" disabled={isSubmitting}>
+          <ProviderLoginButton
+            provider="google"
+            variant="outline"
+            disabled={isSubmitting}
+            setRootError={setRootError}
+          >
             Continue with Google
-          </Button>
-          <Button type="button" variant="outline" disabled={isSubmitting}>
+          </ProviderLoginButton>
+          <ProviderLoginButton
+            provider="42"
+            variant="outline"
+            disabled={isSubmitting}
+            setRootError={setRootError}
+          >
             Continue with 42
-          </Button>
+          </ProviderLoginButton>
         </Field>
       </FieldGroup>
     </form>

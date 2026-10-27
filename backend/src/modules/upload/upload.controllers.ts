@@ -28,9 +28,13 @@ function getFileNameFromURL(url: string) {
 // Remove avatar file by its URL
 async function removeAvatarFile(userId: string, avatarURL: User["image"]) {
   if (!avatarURL) return;
-  const fileName = getFileNameFromURL(avatarURL);
-  const avatarPath = path.join(VOLUME_PATH, UPLOADS_PATH, userId, fileName);
-  await rm(avatarPath, { force: true });
+  try {
+    const fileName = getFileNameFromURL(avatarURL);
+    const avatarPath = path.join(VOLUME_PATH, UPLOADS_PATH, userId, fileName);
+    await rm(avatarPath, { force: true });
+  } catch (err) {
+    return;
+  }
 }
 
 async function processAvatar(
