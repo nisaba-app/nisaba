@@ -154,6 +154,7 @@ export function BookSearch({
         )}
       >
         <Command
+          label="Search books"
           className={cn(
             "relative p-0 w-full h-fit gap-1 overflow-visible rounded-sm",
             !fullWidth && "max-w-[800px]",

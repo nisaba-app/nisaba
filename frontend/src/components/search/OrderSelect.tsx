@@ -31,7 +31,8 @@ export function OrderSelect({
         value={order}
         onValueChange={(v) => onOrderChange(v || ORDER_RELEVANCE)}
       >
-        <SelectTrigger className="rounded-sm border bg-background px-2.5 py-1.5 text-sm w-full phone:w-full tablet:w-40 desktop:w-40">
+        <label htmlFor="order-by-select" className="sr-only">Order by</label>
+        <SelectTrigger id="order-by-select" className="rounded-sm border bg-background px-2.5 py-1.5 text-sm w-full phone:w-full tablet:w-40 desktop:w-40">
           <SelectValue placeholder={ORDER_RELEVANCE} />
         </SelectTrigger>
         <SelectContent>

@@ -7,7 +7,7 @@ import {
   CommandGroup,
   CommandItem,
 } from "../../components/ui/command";
-import { GroupToggle } from "./group-toggle";
+
 import { getBookCoverUrl } from "./book-adapter";
 import {
   AGGREGATE_CATEGORY,
@@ -124,23 +124,24 @@ function SearchItem({
   const href = getItemLink(category, info.id);
 
   return (
-    <Link
-      href={href}
-      onClick={(e) => {
+    <CommandItem
+      value={`${info.title} — ${info.subtitle}`}
+      onPointerDown={(e) => {
+        modifiedClick.current =
+          e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+      }}
+      onSelect={() => {
         if (modifiedClick.current) return;
-        e.preventDefault();
+        onSelect({ ...args, query: info.title });
+        router.push(href);
       }}
     >
-      <CommandItem
-        value={`${info.title} — ${info.subtitle}`}
-        onPointerDown={(e) => {
-          modifiedClick.current =
-            e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-        }}
-        onSelect={() => {
+      <Link
+        href={href}
+        className="flex items-center gap-2 min-w-0"
+        onClick={(e) => {
           if (modifiedClick.current) return;
-          onSelect({ ...args, query: info.title });
-          router.push(href);
+          e.preventDefault();
         }}
       >
         <ItemThumbnail info={info} />
@@ -150,8 +151,8 @@ function SearchItem({
             {info.subtitle}
           </span>
         </div>
-      </CommandItem>
-    </Link>
+      </Link>
+    </CommandItem>
   );
 }
 
@@ -181,13 +182,20 @@ function ViewAllResults({
   });
 
   return (
-    <Link
-      href={href}
-      onClick={onDismiss}
-      className="flex items-center justify-center gap-1 border-t border-border/50 px-2 py-2 text-xs text-muted-foreground hover:text-foreground"
+    <CommandItem
+      value="view-all-results"
+      onSelect={() => {
+        onDismiss?.();
+      }}
     >
-      View all results
-    </Link>
+      <Link
+        href={href}
+        onClick={onDismiss}
+        className="flex w-full items-center justify-center gap-1 border-t border-border/50 px-2 py-3 text-xs text-muted-foreground hover:text-foreground"
+      >
+        View all results
+      </Link>
+    </CommandItem>
   );
 }
 
@@ -201,6 +209,7 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [overflowed, setOverflowed] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const el = listRef.current;
@@ -257,29 +266,51 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     })).filter(({ items }) => items.length > 0);
 
     return (
-      <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
-        {groups.map(({ key, label, items }) => (
-          <CommandGroup key={key}>
-            <GroupToggle groupKey={key} label={label}>
-              {items.map((item, idx) => (
-                <SearchItem
-                  key={`${key}:${"id" in item ? String(item.id) : idx}`}
-                  item={item}
-                  category={key}
-                  args={currentArgs}
-                  onSelect={onSelect}
-                />
-              ))}
-            </GroupToggle>
-          </CommandGroup>
-        ))}
-        {overflowed && !atBottom && (
-          <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
-            More results below — scroll to see all
-          </div>
-        )}
-        <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
-      </CommandList>
+      <div>
+        <div>
+          {groups.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() =>
+                setExpanded((prev) => ({
+                  ...prev,
+                  [key]: prev[key] === false ? true : false,
+                }))
+              }
+              className="sticky top-0 z-10 w-full px-3 py-1.5 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-popover"
+            >
+              <span>{label}</span>
+              <span>
+                {expanded[key] !== false ? <span>▲</span> : <span>▼</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+        <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
+          {groups.map(({ key, label, items }) =>
+            expanded[key] !== false ? (
+              <CommandGroup key={key}>
+                {items.map((item, idx) => (
+                  <SearchItem
+                    key={`${key}:${"id" in item ? String(item.id) : idx}`}
+                    item={item}
+                    category={key}
+                    args={currentArgs}
+                    onSelect={onSelect}
+                  />
+                ))}
+              </CommandGroup>
+            ) : null,
+          )}
+          {overflowed && !atBottom && (
+            <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
+              More results below — scroll to see all
+            </div>
+          )}
+          <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
+        </CommandList>
+      </div>
     );
   }
 
@@ -287,26 +318,43 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
   const groupItems = rows[CATEGORY_CONFIG[category].resultsKey];
 
   return (
-    <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
-      <CommandGroup>
-        <GroupToggle groupKey={category} label={groupLabel}>
-          {groupItems.map((item, idx) => (
-            <SearchItem
-              key={`${category}:${"id" in item ? String(item.id) : idx}`}
-              item={item}
-              category={category}
-              args={currentArgs}
-              onSelect={onSelect}
-            />
-          ))}
-        </GroupToggle>
-      </CommandGroup>
-      {overflowed && !atBottom && (
-        <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
-          More results below — scroll to see all
-        </div>
-      )}
-      <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
-    </CommandList>
+    <div>
+      <button
+        type="button"
+        onClick={() =>
+          setExpanded((prev) => ({
+            ...prev,
+            [category]: prev[category] === false ? true : false,
+          }))
+        }
+        className="sticky top-0 z-10 w-full px-3 py-1.5 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-popover"
+      >
+        <span>{groupLabel}</span>
+        <span>
+          {expanded[category] !== false ? <span>▲</span> : <span>▼</span>}
+        </span>
+      </button>
+      <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
+        {expanded[category] !== false && (
+          <CommandGroup>
+            {groupItems.map((item, idx) => (
+              <SearchItem
+                key={`${category}:${"id" in item ? String(item.id) : idx}`}
+                item={item}
+                category={category}
+                args={currentArgs}
+                onSelect={onSelect}
+              />
+            ))}
+          </CommandGroup>
+        )}
+        {overflowed && !atBottom && (
+          <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
+            More results below — scroll to see all
+          </div>
+        )}
+        <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
+      </CommandList>
+    </div>
   );
 }
