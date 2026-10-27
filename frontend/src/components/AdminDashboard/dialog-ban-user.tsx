@@ -37,7 +37,6 @@ const expirations = [
 ];
 
 function formatBanTime(seconds: number) {
-  console.log("seconds", seconds);
   if (!seconds || seconds < 1) return "permanently";
   if (seconds == 60 * 60 * 24) return "for 1 day";
   return `for ${Number(Math.floor(seconds / 86400))} days`;

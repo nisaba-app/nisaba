@@ -97,3 +97,15 @@ export function isAuthorized(resource: Resource, action: BaseAction) {
     return res.sendError({ code: "FORBIDDEN" });
   };
 }
+
+// Ask whether or not the logged user is admin
+// Send 403 Forbidden error response if not
+export async function adminOnly(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
+  if (req.session.user.role != "admin") res.sendError({ code: "FORBIDDEN" });
+  return next();
+}

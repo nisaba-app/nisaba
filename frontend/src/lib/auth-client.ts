@@ -36,3 +36,11 @@ export async function listServerSessions(headers: ReadonlyHeaders) {
     },
   });
 }
+
+export async function listServerAccounts(headers: ReadonlyHeaders) {
+  return await authClientServer.listAccounts({
+    fetchOptions: {
+      headers,
+    },
+  });
+}

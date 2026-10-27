@@ -38,7 +38,7 @@ export default function CreateUsers({ totalUsers }: { totalUsers: number }) {
     >
       <CardHeader className="p-0 m-0 gap-0">
         <CardDescription className="text-xs">Create 50 users</CardDescription>
-        <CardTitle className="text-xl font-extrabold">+50 users</CardTitle>
+        <CardTitle className="text-xl font-extrabold">+50</CardTitle>
       </CardHeader>
     </Card>
   );
