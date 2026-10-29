@@ -96,12 +96,7 @@ export type FollowStatus = {
   followingCount: number;
 };
 
-export type FollowUser = {
-  id: string;
-  name: string;
-  fullname: string;
-  image: string | null;
-};
+export type FollowUser = Pick<User, "id" | "name" | "fullName" | "image">;
 export { type Discussion };
 export { type CreateDiscussion } from "../schemas";
 
