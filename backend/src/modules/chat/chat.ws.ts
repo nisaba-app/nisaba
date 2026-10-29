@@ -1,44 +1,165 @@
 import WebSocket, { WebSocketServer } from "ws";
+import { z } from "zod";
+import type { ClientSocketEvent, ServerSocketEvent } from "@ft/shared";
+import { conversationRepository } from "./conversation.repository";
 import { MessageInsertSchema } from "./messages.validation-schema";
 import { messagesRepository } from "./messages.repository";
 
-function sendError(ws: WebSocket, code: string) {
-  if (ws.readyState !== WebSocket.OPEN) return;
-  ws.send(JSON.stringify({ type: "error", code }));
+const ClientSocketEventSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("chat:subscribe"),
+    conversationId: z.number().int().positive(),
+  }),
+  z.strictObject({
+    type: z.literal("chat:unsubscribe"),
+    conversationId: z.number().int().positive(),
+  }),
+  z.strictObject({
+    type: z.literal("chat:send"),
+    conversationId: z.number().int().positive(),
+    text: z.string(),
+  }),
+]);
+
+type Rooms = Map<number, Set<WebSocket>>;
+type Subscriptions = Map<WebSocket, Set<number>>;
+type UserSockets = Map<string, Set<WebSocket>>;
+
+function sendEvent(ws: WebSocket, event: ServerSocketEvent) {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(event));
 }
 
-// Run the async handler without returning its promise from the event listener.
-// The WebSocket emitter does not await or handle listener promises, so errors
-// from async work must be caught inside handleMessage to avoid unhandled rejections.
+function sendError(ws: WebSocket, code: string) {
+  sendEvent(ws, { type: "error", code });
+}
+
+function broadcastPresence(userSockets: UserSockets, event: ServerSocketEvent) {
+  const serialized = JSON.stringify(event);
+  for (const sockets of userSockets.values()) {
+    for (const socket of sockets) {
+      if (socket.readyState === WebSocket.OPEN) socket.send(serialized);
+    }
+  }
+}
+
+function removeFromRoom(ws: WebSocket, conversationId: number, rooms: Rooms) {
+  const room = rooms.get(conversationId);
+  if (!room) return;
+  room.delete(ws);
+  if (room.size === 0) rooms.delete(conversationId);
+}
+
 async function handleMessage(
   ws: WebSocket,
   raw: WebSocket.RawData,
   userId: string,
-  conversationId: number,
-  rooms: Map<number, Set<WebSocket>>,
+  rooms: Rooms,
+  subscriptions: Subscriptions,
 ) {
-  let data: unknown;
+  let body: unknown;
   try {
-    data = JSON.parse(raw.toString());
+    body = JSON.parse(raw.toString());
   } catch {
     sendError(ws, "INVALID_BODY");
     return;
   }
-  const parsed = MessageInsertSchema.safeParse(data);
-  if (!parsed.success) {
+
+  const parsedEvent = ClientSocketEventSchema.safeParse(body);
+  if (!parsedEvent.success) {
     sendError(ws, "INVALID_BODY");
     return;
   }
-  const { text } = parsed.data;
+  const event: ClientSocketEvent = parsedEvent.data;
+
+  if (event.type === "chat:subscribe") {
+    let isParticipant = false;
+    try {
+      isParticipant = await conversationRepository.isParticipant(
+        event.conversationId,
+        userId,
+      );
+    } catch (error) {
+      console.error("Failed to authorize chat subscription:", error);
+      sendError(ws, "SUBSCRIPTION_ERROR");
+      return;
+    }
+    if (!isParticipant) {
+      sendError(ws, "FORBIDDEN");
+      return;
+    }
+    if (ws.readyState !== WebSocket.OPEN) return;
+
+    let userSubscriptions = subscriptions.get(ws);
+    if (!userSubscriptions) {
+      userSubscriptions = new Set();
+      subscriptions.set(ws, userSubscriptions);
+    }
+    if (userSubscriptions.has(event.conversationId)) {
+      sendEvent(ws, {
+        type: "chat:subscribed",
+        conversationId: event.conversationId,
+      });
+      return;
+    }
+
+    userSubscriptions.add(event.conversationId);
+    let room = rooms.get(event.conversationId);
+    if (!room) {
+      room = new Set();
+      rooms.set(event.conversationId, room);
+    }
+    room.add(ws);
+    sendEvent(ws, {
+      type: "chat:subscribed",
+      conversationId: event.conversationId,
+    });
+    return;
+  }
+
+  if (event.type === "chat:unsubscribe") {
+    subscriptions.get(ws)?.delete(event.conversationId);
+    removeFromRoom(ws, event.conversationId, rooms);
+    return;
+  }
+
+  if (!subscriptions.get(ws)?.has(event.conversationId)) {
+    sendError(ws, "NOT_SUBSCRIBED");
+    return;
+  }
+
+  const parsedMessage = MessageInsertSchema.safeParse({ text: event.text });
+  if (!parsedMessage.success) {
+    sendError(ws, "INVALID_BODY");
+    return;
+  }
+
+  let isParticipant = false;
+  try {
+    isParticipant = await conversationRepository.isParticipant(
+      event.conversationId,
+      userId,
+    );
+  } catch (error) {
+    console.error("Failed to authorize chat message:", error);
+    sendError(ws, "MESSAGE_CREATION_ERROR");
+    return;
+  }
+  if (!isParticipant) {
+    subscriptions.get(ws)?.delete(event.conversationId);
+    removeFromRoom(ws, event.conversationId, rooms);
+    sendError(ws, "FORBIDDEN");
+    return;
+  }
+
   let saved;
   try {
     saved = await messagesRepository.insert({
-      conversationId,
+      conversationId: event.conversationId,
       senderId: userId,
-      text,
+      text: parsedMessage.data.text,
     });
-  } catch (err) {
-    console.error("Failed to persist chat message:", err);
+  } catch (error) {
+    console.error("Failed to persist chat message:", error);
     sendError(ws, "MESSAGE_CREATION_ERROR");
     return;
   }
@@ -46,32 +167,78 @@ async function handleMessage(
     sendError(ws, "MESSAGE_CREATION_ERROR");
     return;
   }
-  const payload = JSON.stringify({ type: "message", data: saved });
-  for (const client of rooms.get(conversationId) ?? []) {
-    if (client.readyState === WebSocket.OPEN) client.send(payload);
+
+  const messageEvent: ServerSocketEvent = {
+    type: "chat:message",
+    data: saved,
+  };
+  const serialized = JSON.stringify(messageEvent);
+  for (const client of rooms.get(event.conversationId) ?? []) {
+    if (client.readyState === WebSocket.OPEN) client.send(serialized);
   }
 }
 
 export function attachChatHandlers(wssChat: WebSocketServer) {
-  const rooms = new Map<number, Set<WebSocket>>();
-  wssChat.on("connection", (ws) => {
-    const { userId, conversationId } = (ws as any).data;
+  const rooms: Rooms = new Map();
+  const subscriptions: Subscriptions = new Map();
+  const userSockets: UserSockets = new Map();
+  const messageQueues = new Map<WebSocket, Promise<void>>();
 
-    if (!rooms.has(conversationId)) rooms.set(conversationId, new Set());
-    rooms.get(conversationId)!.add(ws);
+  wssChat.on("connection", (ws) => {
+    const { userId } = (ws as any).data as { userId: string };
+    let sockets = userSockets.get(userId);
+    const wasOffline = !sockets || sockets.size === 0;
+    if (!sockets) {
+      sockets = new Set();
+      userSockets.set(userId, sockets);
+    }
+    sockets.add(ws);
+    subscriptions.set(ws, new Set());
+
+    sendEvent(ws, {
+      type: "presence:snapshot",
+      userIds: [...userSockets.keys()],
+    });
+    if (wasOffline) {
+      broadcastPresence(userSockets, {
+        type: "presence:update",
+        userId,
+        online: true,
+      });
+    }
+
     ws.on("message", (raw) => {
-      void handleMessage(ws, raw, userId, conversationId, rooms);
+      const previous = messageQueues.get(ws) ?? Promise.resolve();
+      const current = previous
+        .then(() => handleMessage(ws, raw, userId, rooms, subscriptions))
+        .catch((error) => {
+          console.error("Failed to process WebSocket message:", error);
+          sendError(ws, "INVALID_BODY");
+        });
+      messageQueues.set(ws, current);
     });
 
     ws.on("close", () => {
-      const room = rooms.get(conversationId);
-      if (!room) return;
-      room.delete(ws);
-      if (room.size === 0) rooms.delete(conversationId);
+      for (const conversationId of subscriptions.get(ws) ?? []) {
+        removeFromRoom(ws, conversationId, rooms);
+      }
+      subscriptions.delete(ws);
+      messageQueues.delete(ws);
+
+      const userConnections = userSockets.get(userId);
+      userConnections?.delete(ws);
+      if (userConnections?.size === 0) {
+        userSockets.delete(userId);
+        broadcastPresence(userSockets, {
+          type: "presence:update",
+          userId,
+          online: false,
+        });
+      }
     });
 
     ws.on("error", (error: Error) => {
-      console.error("Websocket error: ", error);
+      console.error("Websocket error:", error);
     });
   });
 }

@@ -10,14 +10,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CornerDownLeft, Send } from "lucide-react";
 import { InputGroupTextarea } from "@/components/ui/input-group";
-
-type ChatMessage = {
-  id: number;
-  senderId: string;
-  text: string;
-  senderName?: string | null;
-};
-
+import type { ChatMessage, ServerSocketEvent } from "@ft/shared";
+import { useOnlinePresence } from "@/components/Presence/OnlinePresence";
 type Conversation = {
   id: number;
   userId: string;
@@ -34,6 +28,7 @@ export default function ChatConversation() {
 
   const { data: session } = authClient.useSession();
   const myId = session?.user?.id;
+  const { socket, onlineUserIds } = useOnlinePresence();
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -41,8 +36,7 @@ export default function ChatConversation() {
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [conversation, setConversation] = useState<Conversation | null>(null);
-  const [connected, setConnected] = useState(false);
-  const ws = useRef<WebSocket | null>(null);
+  const [subscribed, setSubscribed] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -104,24 +98,40 @@ export default function ChatConversation() {
   }, [conversationId]);
 
   useEffect(() => {
-    if (!conversationId) return;
+    if (!socket || !conversationId || loading || errorCode) {
+      setSubscribed(false);
+      return;
+    }
+    const parsedConversationId = Number(conversationId);
+    if (!Number.isInteger(parsedConversationId) || parsedConversationId < 1) {
+      return;
+    }
 
-    if (!conversationId || loading || errorCode) return;
-    const socket = new WebSocket(
-      `ws://localhost:3001/ws/chat?conversationId=${conversationId}`,
-    );
-    ws.current = socket;
-    setConnected(false);
-
-    socket.onopen = () => setConnected(true);
-    socket.onclose = () => setConnected(false);
-    socket.onerror = () => setConnected(false);
-
-    socket.onmessage = (event) => {
+    setSubscribed(false);
+    const subscribe = () => {
+      if (socket.readyState !== WebSocket.OPEN) return;
+      socket.send(
+        JSON.stringify({
+          type: "chat:subscribe",
+          conversationId: parsedConversationId,
+        }),
+      );
+    };
+    const onOpen = () => subscribe();
+    const onClose = () => setSubscribed(false);
+    const onMessage = (event: MessageEvent<string>) => {
       try {
-        const payload = JSON.parse(event.data);
-        if (payload?.type === "message" && payload?.data) {
-          const incoming = payload.data as ChatMessage;
+        const payload = JSON.parse(event.data) as ServerSocketEvent;
+        if (
+          payload.type === "chat:subscribed" &&
+          payload.conversationId === parsedConversationId
+        ) {
+          setSubscribed(true);
+        } else if (
+          payload.type === "chat:message" &&
+          payload.data.conversationId === parsedConversationId
+        ) {
+          const incoming = payload.data;
           setMessages((prev) =>
             prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming],
           );
@@ -131,12 +141,25 @@ export default function ChatConversation() {
       }
     };
 
+    socket.addEventListener("open", onOpen);
+    socket.addEventListener("close", onClose);
+    socket.addEventListener("message", onMessage);
+    subscribe();
+
     return () => {
-      setConnected(false);
-      socket.close();
-      ws.current = null;
+      socket.removeEventListener("open", onOpen);
+      socket.removeEventListener("close", onClose);
+      socket.removeEventListener("message", onMessage);
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(
+          JSON.stringify({
+            type: "chat:unsubscribe",
+            conversationId: parsedConversationId,
+          }),
+        );
+      }
     };
-  }, [conversationId, loading, errorCode]);
+  }, [socket, conversationId, loading, errorCode]);
 
   const otherName = (() => {
     if (conversation && myId) {
@@ -159,6 +182,12 @@ export default function ChatConversation() {
           .slice(0, 2)
           .join("")
           .toUpperCase();
+  const partnerId = conversation
+    ? conversation.userId === myId
+      ? conversation.partnerId
+      : conversation.userId
+    : null;
+  const partnerOnline = partnerId ? onlineUserIds.has(partnerId) : false;
 
   const groups = useMemo(() => {
     const out: ChatMessage[][] = [];
@@ -176,8 +205,19 @@ export default function ChatConversation() {
     const text = draft.trim();
     if (!text) return;
 
-    if (ws.current && ws.current.readyState === WebSocket.OPEN) {
-      ws.current.send(JSON.stringify({ text }));
+    const parsedConversationId = Number(conversationId);
+    if (socket?.readyState === WebSocket.OPEN) {
+      if (!subscribed || !Number.isInteger(parsedConversationId)) {
+        setError("Conectando al chat. Inténtalo de nuevo en un momento.");
+        return;
+      }
+      socket.send(
+        JSON.stringify({
+          type: "chat:send",
+          conversationId: parsedConversationId,
+          text,
+        }),
+      );
       setDraft("");
       return;
     }
@@ -236,7 +276,7 @@ export default function ChatConversation() {
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-semibold">{otherName}</p>
           <p className="text-xs text-muted-foreground">
-            {connected ? "en línea" : "desconectado"}
+            {partnerOnline ? "en línea" : "desconectado"}
           </p>
         </div>
       </header>

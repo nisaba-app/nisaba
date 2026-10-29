@@ -6,13 +6,13 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import { fetchUserById, fetchDiscussionByUserId } from "@/lib/fetch";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import CreateCOnversationButton from "./CreateConversationButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
-import { cookies } from "next/headers";
 import { fetchFollowStatus } from "@/lib/fetch/followers";
 import FollowButton from "./FollowButton";
 import FollowSection from "./FollowSection";
+import OnlineStatus from "@/components/Presence/OnlineStatus";
 
 export default async function UserProfile({
   params,
@@ -20,12 +20,11 @@ export default async function UserProfile({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const cookie = (await cookies()).toString() ?? "";
   const [{ data: user, error }, { data: discussions }, { data: favourites }] =
     await Promise.all([
       fetchUserById(id),
       fetchDiscussionByUserId(id),
-      fetchFavourites(cookie),
+      fetchFavourites(id),
     ]);
   const h = await headers();
   const { data: session } = await getServerSession(h);
@@ -40,7 +39,10 @@ export default async function UserProfile({
   return (
     <div className="max-w-5xl m-auto flex flex-col">
       <Card>
-        <h1 className="flex justify-center w-full">{user.name}</h1>
+        <div className="flex flex-col items-center">
+          <h1>{user.name}</h1>
+          {!isSelf && <OnlineStatus userId={id} />}
+        </div>
         <div className="flex flex-col md:flex-row justify-evenly m-8">
           <div className="flex">
             <Avatar className="w-40 h-40">
