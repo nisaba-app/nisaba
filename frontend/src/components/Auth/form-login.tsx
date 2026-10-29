@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { delay } from "@/lib/utils";
 import { loginSchema as formSchema } from "@/schemas";
 import InputPassword from "./input-password";
 import { Marker, MarkerContent } from "@/components/ui/marker";
@@ -43,10 +44,8 @@ function ProviderLoginButton({
     </Button>
   );
 }
-import { useRouter } from "next/navigation";
 
 export default function LoginForm() {
-  const router = useRouter();
   const router = useRouter();
   const {
     formState: { isSubmitting, errors },
@@ -73,7 +72,6 @@ export default function LoginForm() {
       setRootError(error.message);
       return;
     }
-    router.refresh();
     router.refresh();
   }
 

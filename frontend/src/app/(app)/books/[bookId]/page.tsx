@@ -7,9 +7,6 @@ import FavouriteButton from "./FavouriteButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { getServerSession } from "@/lib/auth-client";
 import { headers } from "next/headers";
-import FavouriteButton from "./FavouriteButton";
-import { fetchFavourites } from "@/lib/fetch/favourite";
-import { cookies } from "next/headers";
 
 export default async function BookPage({
   params,
@@ -18,7 +15,6 @@ export default async function BookPage({
   params: Promise<{ bookId: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const cookie = (await cookies()).toString() ?? "";
   const sp = await searchParams;
   const query = new URLSearchParams();
   if (sp.page) query.set("page", sp.page);
@@ -26,10 +22,8 @@ export default async function BookPage({
   const [{ data: book, error }, { data: session }] = await Promise.all([
     fetchBook(bookId),
     getServerSession(await headers()),
-    getServerSession(await headers()),
   ]);
   if (error) return <ErrorMessage message={error.message} />;
-  if (!book) return <p>Book not found</p>;
   if (!book) return <p>Book not found</p>;
   const {
     data: discussions,
@@ -38,10 +32,6 @@ export default async function BookPage({
   } = await fetchDiscussions(bookId, query);
   if (discerror) return <ErrorMessage message={discerror.message} />;
 
-  const { data: favourites } = session?.user
-    ? await fetchFavourites(session.user.id)
-    : { data: undefined };
-  const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   const { data: favourites } = session?.user
     ? await fetchFavourites(session.user.id)
     : { data: undefined };
@@ -80,11 +70,6 @@ export default async function BookPage({
             </div>
             <div>
               {"Domain"}: {book.domain}
-              <FavouriteButton
-                bookId={book.id}
-                count={book.favouritesCount ?? 0}
-                initialLiked={initialLiked}
-              />
               <FavouriteButton
                 bookId={book.id}
                 count={book.favouritesCount ?? 0}

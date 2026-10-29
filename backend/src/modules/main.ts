@@ -20,7 +20,6 @@ import { createServer } from "http";
 import type { IncomingMessage } from "http";
 import type { Duplex } from "stream";
 import type { Request, Response } from "express";
-import { conversationRepository } from "./chat/conversation.repository";
 import { auth } from "@/lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import { attachChatHandlers } from "./chat/chat.ws";
@@ -47,7 +46,7 @@ async function runStartupSeeds() {
 
 attachChatHandlers(wssChat);
 
-app.get("/chat", (req: Request, res: Response) => {
+app.get("/", (req: Request, res: Response) => {
   res.send("WebSocket running...");
 });
 
@@ -76,7 +75,7 @@ async function handleUpgrade(
 ) {
   const url = new URL(request.url ?? "/", "wss://base.url");
 
-  if (url.pathname !== "/ws/chat") {
+  if (url.pathname !== "/ws") {
     socket.destroy();
     return;
   }
@@ -92,21 +91,8 @@ async function handleUpgrade(
       return;
     }
 
-    const conversationId = Number(url.searchParams.get("conversationId"));
-    if (!Number.isInteger(conversationId)) {
-      socket.destroy();
-      return;
-    }
-    const ok = await conversationRepository.isParticipant(
-      conversationId,
-      session.user.id,
-    );
-    if (!ok) {
-      socket.destroy();
-      return;
-    }
     wssChat.handleUpgrade(request, socket, head, (ws) => {
-      (ws as any).data = { userId: session.user.id, conversationId };
+      (ws as any).data = { userId: session.user.id };
       wssChat.emit("connection", ws, request);
     });
   } catch (err) {

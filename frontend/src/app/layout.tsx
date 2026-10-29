@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
+import { OnlinePresence } from "@/components/Presence/OnlinePresence";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -49,7 +50,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen">
         <TooltipProvider>
-          {children}
+          <OnlinePresence>{children}</OnlinePresence>
           <Toaster />
         </TooltipProvider>
       </body>
