@@ -1,4 +1,5 @@
 import { fetchBook, fetchDiscussions } from "@/lib/fetch";
+import { CollaboratorsDropdown } from "@/components/Books/collaborators-dropdown";
 import DiscussionTable from "@/components/Discussions/discussion-table";
 import CreateDiscussionForm from "./create-discussion-form";
 import Pagination from "@/components/Pagination/Pagination";
@@ -54,13 +55,7 @@ export default async function BookPage({
             />
           )}
           <div className="flex flex-col gap-20">
-            <ul>
-              {book.contributors.map((a, i) => (
-                <li key={i}>
-                  {a.author}: {a.role}
-                </li>
-              ))}
-            </ul>
+            <CollaboratorsDropdown contributors={book.contributors} />
             <div>
               {"Genres"}:{" "}
               {book.genre.map((c, i) => (
