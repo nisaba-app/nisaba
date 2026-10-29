@@ -53,7 +53,7 @@ export type SearchEnvelope<TBooks, TAgents, TUsers> = {
 export type ChatMessage = {
   id: number;
   conversationId: number;
-  senderId: string;
+  senderId: string | null;
   text: string;
   senderName?: string | null;
 };
