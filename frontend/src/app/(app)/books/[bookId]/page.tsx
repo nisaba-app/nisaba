@@ -3,6 +3,7 @@ import DiscussionTable from "@/components/Discussions/discussion-table";
 import CreateDiscussionForm from "./create-discussion-form";
 import Pagination from "@/components/Pagination/Pagination";
 import ErrorMessage from "@/components/Error/error-message";
+import { BookDetail } from "@/components/Books/book-detail";
 import FavouriteButton from "./FavouriteButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { getServerSession } from "@/lib/auth-client";
@@ -38,6 +39,7 @@ export default async function BookPage({
   const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   return (
     <section>
+      <BookDetail {...book}></BookDetail>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center">
           <h1> {book.title} </h1>

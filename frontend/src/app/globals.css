@@ -51,7 +51,7 @@
   --sidebar-border: oklch(0.88 0.025 262);
   --sidebar-ring: oklch(0.4288 0.0643 263.55);
   --font-sans: Inter, system-ui, sans-serif;
-  --font-serif: Georgia, serif;
+  --font-serif: "EB Garamond", Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --radius: 0.5rem;
   --shadow-x: 0px;
@@ -113,7 +113,7 @@
   --sidebar-border: oklch(0.32 0.03 262);
   --sidebar-ring: oklch(0.7011 0.0505 264.17);
   --font-sans: Inter, system-ui, sans-serif;
-  --font-serif: Georgia, serif;
+  --font-serif: "EB Garamond", Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --radius: 0.5rem;
   --shadow-x: 0px;
