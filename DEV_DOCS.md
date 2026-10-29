@@ -23,7 +23,7 @@ The project is orchestrated through a central [`Makefile`](./Makefile) that driv
 | :------------------ | :--------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
 | Compose base        | [`docker-compose.yml`](./docker-compose.yml)         | `frontend`, `backend`, `db`, `seeder` services, networks, volumes, secrets. Both node services build from the **repo root**.              |
 | Compose dev overlay | [`docker-compose.dev.yml`](./docker-compose.dev.yml) | Bind mounts for hot-reload and node_modules volume masking.                                                                              |
-| Make targets        | [`Makefile`](./Makefile)                             | Direct targets (`up`/`down`/`shell`/`logs`/`clean`/`fclean`/`help`). Env: `dev` (default) or `prod`. Services passed as positional args. |
+| Make targets        | [`Makefile`](./Makefile)                             | Direct targets (`up`/`down`/`shell`/`logs`/`secrets`/`clean`/`fclean`/`help`). Env: `dev` (default) or `prod`. Services passed as positional args. |
 | Env template        | [`.env.example`](./.env.example)                     | Copy to `.env`; see [Environment Variables & Secrets](#environment-variables--secrets).                                                  |
 | npm config          | [`.npmrc`](./.npmrc)                                 | Pins peer-dependency resolution. See [npm workspaces](#npm-workspaces--shared-package).                                                  |
 
@@ -45,7 +45,8 @@ from the repo root so `npm ci` can see every workspace manifest.
 ├── .env.example          # Env template (copy to .env)
 ├── secrets/              # Docker secrets (gitignored, .gitkeep kept)
 │   ├── postgres_password.sec
-│   └── admin_password.sec   # Admin seed secret (consumed by `make seed-admin`)
+│   ├── admin_password.sec   # Admin seed secret (consumed by `make seed-admin`)
+│   └── seed_api_key.sec     # Seeder/import API key (consumed by `make seed`)
 ├── packages/shared/      # @ft/shared — code/types used by BOTH applications
 │   ├── src/config/       # PERMISSIONS, ROLES, ERROR_CODES, schema defaults
 │   ├── src/access-control.ts  # Better Auth ac / user / admin roles
@@ -269,24 +270,34 @@ Admin seed variables (used by `seed-admin` script at startup):
 
 ### Secrets
 
-- **File**: `secrets/postgres_password.sec` (bootstrapped with placeholder `password`; must be updated for production). The `.gitkeep` placeholder is committed to preserve the directory structure.
+- **Files**: `secrets/postgres_password.sec`, `secrets/admin_password.sec` and `secrets/seed_api_key.sec`. The `.gitkeep` placeholder is committed to preserve the directory structure; the secret files themselves are gitignored and written with mode `0600`.
+- **Bootstrap**: the Makefile's idempotent `secrets` target (a prerequisite of `make up`, `make seed` and `make seed-admin`) prompts once for each missing value with hidden input and writes it without a trailing newline. Existing files are never overwritten, so local secrets survive repeated runs. In a non-interactive context (e.g. CI), a missing file is a hard error — create it beforehand instead of relying on a placeholder.
 - **Usage**: mounted by the `db` container at `/run/secrets/postgres_password` via `POSTGRES_PASSWORD_FILE`. The backend reads the same file to build its DB connection; no `DATABASE_URL` env var is used.
 - **Admin secret**: `secrets/admin_password.sec` mounted at `/run/secrets/admin_password` via `ADMIN_PASSWORD_FILE`. Consumed by `make seed-admin` (`backend/scripts/seed-admin.ts`), which is idempotent — see [Admin bootstrapping](#admin-bootstrapping).
 - **Seeder secret**: `secrets/seed_api_key.sec` mounted at `/run/secrets/seed_api_key` via `SEED_API_KEY_FILE`. The backend import middleware and seeder read this file.
 
 ### First-time setup
 
+`make up` is enough: it copies `.env.example` to `.env` and prompts for each
+missing secret before the stack starts. The prompt can also be run on its own:
+
 ```bash
-cp .env.example .env
-
-# 1. Pick a strong password and write it to the secret file (no trailing newline issues):
-printf 'changeme' > secrets/postgres_password.sec
-printf 'changeme' > secrets/admin_password.sec
-printf 'changeme' > secrets/seed_api_key.sec
-
+make secrets
 ```
 
-Change the placeholder `password` in both places. If a `secrets/` dir is missing, `mkdir -p secrets`.
+Each value is entered once with echo disabled. To create the files
+non-interactively instead (CI, scripts), write them yourself:
+
+```bash
+printf '%s' 'your-postgres-password' > secrets/postgres_password.sec
+printf '%s' 'your-admin-password'    > secrets/admin_password.sec
+printf '%s' 'your-seed-api-key'      > secrets/seed_api_key.sec
+chmod 600 secrets/*.sec
+```
+
+Use real values before deploying. Existing files are never overwritten — delete
+one and re-run `make secrets` to rotate it. If a `secrets/` dir is missing,
+`mkdir -p secrets`.
 
 ---
 
@@ -327,6 +338,7 @@ All commands go through `make`. The environment defaults to `dev`; add `prod` to
 | `make up`             | Build and start the dev stack (foreground). Auto-creates `.env`.                |
 | `make up prod`        | Build and start the prod stack (detached).                                      |
 | `make up <service>`   | Start only the specified service(s) (e.g. `make up backend`, `make up seeder`). `seeder` delegates to `make seed`. |
+| `make secrets`        | Prompt once for any missing secret files under `secrets/` (hidden input). |
 | `make seed [prod]`    | Build, run, and delete the one-shot `seeder` (container + image).                            |
 | `make seed-admin [prod]` | Bootstrap the admin account in a running backend (idempotent).                          |
 | `make down`           | Stop the stack (dev by default). Keep volumes.                                  |
@@ -395,7 +407,7 @@ Keep this file in sync with the code it describes. Each section has a single sou
 | [Services table](#architecture--container-targets)    | [`docker-compose.yml`](./docker-compose.yml)                                                             | Adding a service, changing ports, container names, or base images. |
 | [Build targets](#multi-stage-build-targets)           | [`frontend/Dockerfile`](./frontend/Dockerfile), [`backend/Dockerfile`](./backend/Dockerfile)             | Changing stages, base images, `NODE_ENV`, or entrypoints.          |
 | [Env vars & secrets](#environment-variables--secrets) | [`.env.example`](./.env.example), [`docker-compose.yml`](./docker-compose.yml) `environment:`/`secrets:` | Adding/renaming env vars, secret files, or their wiring.           |
-| [Make targets](#makefile-command-reference)           | [`Makefile`](./Makefile) `up`/`down`/`shell`/`logs`/`clean`/`fclean`/`restart`/`rebuild`/`help` text                         | Adding/renaming a target or verb.                                  |
+| [Make targets](#makefile-command-reference)           | [`Makefile`](./Makefile) `up`/`down`/`shell`/`logs`/`secrets`/`clean`/`fclean`/`restart`/`rebuild`/`help` text                         | Adding/renaming a target or verb.                                  |
 | [Networking & security](#networking--security)        | [`docker-compose.yml`](./docker-compose.yml) networks/secrets/healthchecks                               | Changing topology, secrets handling, or healthchecks.              |
 
 ### Edit checklist

@@ -47,13 +47,13 @@ DETACH    := $(if $(ENV_ARG),-d,)
 COMPOSE   := $(if $(ENV_ARG),$(PROD_COMPOSE),$(DEV_COMPOSE))
 
 # Remove target and environment words, leaving only service name for docker cmds
-ARGS      := $(filter-out up down shell logs clean fclean help .env dev prod restart rebuild seed seed-admin,$(ALL_ARGS))
+ARGS      := $(filter-out up down shell logs clean fclean help .env secrets dev prod restart rebuild seed seed-admin,$(ALL_ARGS))
 HAS_SEEDER := $(filter seeder,$(ARGS))
 PROFILE    := $(if $(HAS_SEEDER),--profile seed,)
 NO_DEPS    := $(if $(HAS_SEEDER),--no-deps,)
 
 .PHONY: up
-up: require-docker .env
+up: require-docker .env secrets
 ifeq ($(HAS_SEEDER),)
 	$(COMPOSE) $(PROFILE) up $(NO_DEPS) --build $(DETACH) $(ARGS)
 else
@@ -84,7 +84,7 @@ endif
 # then delete the container and its image so no seed artifact survives the run.
 # --exit-code-from is required; plain `compose up` swallows a non-zero exit.
 .PHONY: seed
-seed: require-docker .env
+seed: require-docker .env secrets
 	@status=0; \
 	$(COMPOSE) --profile seed up --no-deps --build \
 		--abort-on-container-exit --exit-code-from seeder seeder || status=$$?; \
@@ -101,7 +101,7 @@ logs: require-docker
 # Idempotent: if the admin already exists it exits without touching the
 # account, so it is safe to re-run and never resets a rotated password.
 .PHONY: seed-admin
-seed-admin: require-docker .env
+seed-admin: require-docker .env secrets
 	@status=0; \
 	$(COMPOSE) exec -T backend npm run seed:admin || status=$$?; \
 	exit $$status
@@ -117,6 +117,7 @@ help:
 	@echo "  down [dev|prod] [service...]  Stop/remove stack or services"
 	@echo "  seed [dev|prod]               Run seeder, then delete its container + image"
 	@echo "  seed-admin [dev|prod]         Bootstrap the admin account (idempotent)"
+	@echo "  secrets                       Prompt for missing secret files under ./secrets"
 	@echo "  shell [dev|prod] [service...] Shell in service (default: backend)"
 	@echo "  restart [dev|prod] [service...] Restart stack / services"
 	@echo "  rebuild [dev|prod] [service...] Rebuild and recreate stack / services"
@@ -131,6 +132,7 @@ help:
 	@echo "  make seed                    Run seeder (cleans up after itself)"
 	@echo "  make up seeder               Same as make seed"
 	@echo "  make seed-admin              Bootstrap the admin account (stack must be up)"
+	@echo "  make secrets                 Prompt for any missing secret values"
 	@echo "  make shell frontend          Shell into frontend"
 	@echo "  make restart          		  Restart stack"
 	@echo "  make restart backend         Restart dev backend"
@@ -166,3 +168,22 @@ require-docker:
 		echo "[WARN] .env missing. Copying .env.example ..."; \
 		cp .env.example .env 2>/dev/null || touch .env; \
 	fi
+
+.PHONY: secrets
+secrets:
+	@mkdir -p secrets; \
+	for secret in postgres_password admin_password seed_api_key; do \
+		file="secrets/$$secret.sec"; \
+		if [ -f "$$file" ]; then continue; fi; \
+		if [ ! -t 0 ]; then \
+			echo "[ERROR] $$file is missing and stdin is not a terminal."; \
+			exit 1; \
+		fi; \
+		value=""; \
+		while [ -z "$$value" ]; do \
+			IFS= read -rs -p "$$secret ($$file): " value || { echo; exit 1; }; \
+			echo; \
+		done; \
+		printf '%s' "$$value" > "$$file"; \
+		chmod 600 "$$file"; \
+	done
