@@ -1,5 +1,4 @@
 import { fetchBook, fetchDiscussions } from "@/lib/fetch";
-import { CollaboratorsDropdown } from "@/components/Books/collaborators-dropdown";
 import DiscussionTable from "@/components/Discussions/discussion-table";
 import CreateDiscussionForm from "./create-discussion-form";
 import Pagination from "@/components/Pagination/Pagination";
@@ -40,7 +39,7 @@ export default async function BookPage({
   const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   return (
     <section>
-      <BookDetail {...book}></BookDetail>
+      <BookDetail book={book} initialFavourited={initialLiked} />
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center">
           <h1> {book.title} </h1>
@@ -55,7 +54,6 @@ export default async function BookPage({
             />
           )}
           <div className="flex flex-col gap-20">
-            <CollaboratorsDropdown contributors={book.contributors} />
             <div>
               {"Genres"}:{" "}
               {book.genre.map((c, i) => (
