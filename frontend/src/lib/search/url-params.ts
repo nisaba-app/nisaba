@@ -152,7 +152,7 @@ export function buildFacetHref(
     query: "",
     category,
     order: DEFAULT_ORDER,
-    domainValues: [],
+    domainValues: facet === "domain" ? [value] : [],
     genreValues: facet === "genre" ? [value] : [],
     topicValues: facet === "topic" ? [value] : [],
   });
