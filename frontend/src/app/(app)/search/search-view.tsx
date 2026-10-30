@@ -17,6 +17,7 @@ export interface SearchResultsViewProps {
   data: SearchData<Book, Agent, User>;
   meta: SearchMeta;
   state: SearchUrlState;
+  favouritedBookIds?: number[];
 }
 
 type Item = Book | Agent | User;
@@ -36,7 +37,15 @@ function CardAtBothWidths({
   );
 }
 
-function ItemRow({ item, category }: { item: Item; category: EntityCategory }) {
+function ItemRow({
+  item,
+  category,
+  favouritedBookIds = [],
+}: {
+  item: Item;
+  category: EntityCategory;
+  favouritedBookIds?: number[];
+}) {
   // Books and authors share one card; each row picks its layout from the API
   // shape it was handed.
   if (category === "Books" || category === "Authors") {
@@ -44,7 +53,12 @@ function ItemRow({ item, category }: { item: Item; category: EntityCategory }) {
     return (
       <CardAtBothWidths
         compact={<ResultCardCompact item={result} />}
-        full={<ResultCard item={result} />}
+        full={
+          <ResultCard
+            item={result}
+            initialFavourited={favouritedBookIds.includes(result.id)}
+          />
+        }
       />
     );
   }
@@ -80,9 +94,11 @@ function UserRow({ user }: { user: User }) {
 function BucketSection({
   category,
   items,
+  favouritedBookIds,
 }: {
   category: EntityCategory;
   items: Item[];
+  favouritedBookIds?: number[];
 }) {
   if (items.length === 0) return null;
   return (
@@ -96,6 +112,7 @@ function BucketSection({
             key={`${category}:${"id" in item ? String(item.id) : idx}`}
             item={item}
             category={category}
+            favouritedBookIds={favouritedBookIds}
           />
         ))}
       </div>
@@ -111,6 +128,7 @@ export function SearchResultsView({
   data,
   meta,
   state,
+  favouritedBookIds = [],
 }: SearchResultsViewProps) {
   const { category } = state;
   const isAggregate = category === "All";
@@ -143,7 +161,12 @@ export function SearchResultsView({
   return (
     <div>
       {categories.map((target) => (
-        <BucketSection key={target} category={target} items={rowsFor(target)} />
+        <BucketSection
+          key={target}
+          category={target}
+          items={rowsFor(target)}
+          favouritedBookIds={favouritedBookIds}
+        />
       ))}
 
       {activeMeta && activeMeta.totalPages > 1 && (

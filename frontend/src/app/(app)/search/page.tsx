@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { fetchSearch } from "@/lib/fetch";
+import { getServerSession } from "@/lib/auth-client";
+import { fetchFavourites } from "@/lib/fetch/favourite";
 import { MIN_QUERY_LENGTH, normalizeQuery } from "@/lib/search/search-args";
 import { getCategoryLabel } from "@/lib/search/request-params";
 import {
@@ -64,11 +67,20 @@ export default async function SearchPage({
   const query = normalizeQuery(state.query);
   const belowMinLength = query.length > 0 && query.length < MIN_QUERY_LENGTH;
 
-  const response = belowMinLength
-    ? null
-    : await fetchSearch(
-        buildSearchParams({ ...state, query, pageSize: RESULTS_PAGE_SIZE }),
-      );
+  const [{ data: session }, response] = await Promise.all([
+    getServerSession(await headers()),
+    belowMinLength
+      ? Promise.resolve(null)
+      : fetchSearch(
+          buildSearchParams({ ...state, query, pageSize: RESULTS_PAGE_SIZE }),
+        ),
+  ]);
+
+  const { data: favourites } =
+    !belowMinLength && session?.user
+      ? await fetchFavourites(session.user.id)
+      : { data: undefined };
+  const favouritedBookIds = favourites?.map((entry) => entry.bookId) ?? [];
 
   const envelope: SearchResponse = response ?? {
     data: { books: [], agents: [], users: [] },
@@ -106,6 +118,7 @@ export default async function SearchPage({
           data={envelope.data}
           meta={envelope.meta}
           state={state}
+          favouritedBookIds={favouritedBookIds}
         />
       )}
     </section>
