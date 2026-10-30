@@ -167,26 +167,38 @@ describe("ResultCard tags", () => {
     );
   });
 
-  it("caps the tags at two genres and one topic", () => {
+  it("links the domain tag to a facet-only book search", () => {
+    card();
+    expect(hrefOf("Search domain Fiction & Novels")).toBe(
+      "/search?category=Books&domain=Fiction+%26+Novels",
+    );
+  });
+
+  it("caps the tags at one domain, two genres and one topic", () => {
     card({
       genre: ["Fantasy", "Horror", "Classics"],
       topics: ["Chess", "War"],
     });
-    expect(tags()).toEqual(["genre Fantasy", "genre Horror", "topic Chess"]);
+    expect(tags()).toEqual([
+      "domain Fiction & Novels",
+      "genre Fantasy",
+      "genre Horror",
+      "topic Chess",
+    ]);
   });
 
   it("counts only real labels against the genre cap", () => {
     card({ genre: ["", "", "Horror"] });
-    expect(tags()).toEqual(["genre Horror"]);
+    expect(tags()).toEqual(["domain Fiction & Novels", "genre Horror"]);
   });
 
   it("drops tags with an empty label", () => {
     card({ genre: ["", "Fantasy"], topics: [""] });
-    expect(tags()).toEqual(["genre Fantasy"]);
+    expect(tags()).toEqual(["domain Fiction & Novels", "genre Fantasy"]);
   });
 
   it("renders no tags for a book that carries none", () => {
-    card({ genre: [] });
+    card({ genre: [], domain: "" });
     expect(tags()).toEqual([]);
     // Only the stretched card link and the contributor's agent link remain.
     expect(document.querySelectorAll("a")).toHaveLength(2);

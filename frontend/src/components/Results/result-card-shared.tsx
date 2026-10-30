@@ -141,6 +141,7 @@ export function buildBookTags(book: Book): ResultCardTag[] {
   });
 
   return [
+    ...(book.domain ? [book.domain] : []).map((label) => tag(label, "domain")),
     ...(book.genre?.filter(Boolean).slice(0, 2) ?? []).map((label) =>
       tag(label, "genre"),
     ),
