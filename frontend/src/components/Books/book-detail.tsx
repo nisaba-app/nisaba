@@ -1,24 +1,48 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
 import { Book } from "@/types";
-import { H1, H6 } from "../Headings/headings";
 import { Button } from "../ui/button";
-import { ArrowDownToLine } from "lucide-react";
-import { Toggle } from "../ui/toggle";
+import { ArrowDownToLine, Eye, EyeOff } from "lucide-react";
+import { CollaboratorsDropdown } from "./collaborators-dropdown";
+import { FavouriteButton } from "../Favourites/favourite-button";
 
-export function BookDetail(book: Book) {
-  //TODO: remove the any type and use the Book type instead
+function Description({ description }: { description: string | null }) {
+  const [expanded, setExpanded] = useState(false);
   return (
-    <Card className="flex flex-col gap-5 overflow-hidden p-4 sm:flex-row rounded-sm">
+    <div className="flex flex-col px-4 py-5 gap-5">
+      <p
+        className={`w-full min-w-0 text-balance ${expanded ? "line-clamp-none" : "line-clamp-4"} first-letter:float-left first-letter:font-serif first-letter:mr-1 first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.75]`}
+      >
+        {description}
+      </p>
+
+      <Button
+        variant="outline"
+        size="xs"
+        className="w-fit self-start rounded-full"
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? <EyeOff></EyeOff> : <Eye></Eye>}
+
+        {expanded ? "Show less" : "Show more"}
+      </Button>
+    </div>
+  );
+}
+
+export function BookDetail({
+  book,
+  initialFavourited = false,
+}: {
+  book: Book;
+  initialFavourited?: boolean;
+}) {
+  return (
+    <Card className="flex flex-col p-0 gap-0 overflow-hidden sm:flex-row rounded-sm">
       {/*Cover*/}
-      <div className="w-full min-w-40 max-w-56">
+      <div className="flex flex-col w-full p-4 gap-2 min-w-40 max-w-56">
         {book.mdCoverImageUrl && (
           <img
             src={book.mdCoverImageUrl}
@@ -26,27 +50,30 @@ export function BookDetail(book: Book) {
             className="block h-auto w-full rounded-sm overflow-hidden"
           />
         )}
-      </div>
-      {/*Details*/}
-      <div className="flex-1 min-w-0">
-        <H6 variant="sans" className="text-foreground/80 text-sm">
-          Last edited: {new Date(book.createdAt).toDateString()}
-        </H6>
-        <H1
-          variant="serif"
-          size="4xl"
-          className="w-full min-w-0 line-clamp-2  wrap-break-words"
-        >
-          {book.title}
-        </H1>
-        <Button>
+        <Button size="xl" variant="default" className="w-full gap-2">
           <ArrowDownToLine data-icon="inline-start" />
           Download <span className="text-background/50">.epub</span>
         </Button>
-        {/* Add favourite toggle used in books results /search page */}
-        <p className="w-full min-w-0  line-clamp-3 first-letter:float first-letter:font-serif first-letter:mr-0 first-letter:text-6xl first-letter:font-bold">
-          {book.description}
-        </p>
+        <FavouriteButton
+          bookId={book.id}
+          name={book.title}
+          initialFavourited={initialFavourited}
+          labeled
+        />
+      </div>
+      {/*Details*/}
+      <div className="flex-1 min-w-0 border-l">
+        <div className="flex p-4 gap-2 flex-col border-b">
+          <h6 className=" font-sans text-foreground/80 text-sm pt-1 pb-3">
+            Last edited: {new Date(book.createdAt).toDateString()}
+          </h6>
+          <h1 className="w-full min-w-0 line-clamp-2 ps-[0.1em] font-eb-garamond font-medium leading-14 text-5xl tracking-normal wrap-break-words">
+            {book.title}
+          </h1>
+          <div className="h-0"></div>
+          <CollaboratorsDropdown contributors={book.contributors} />
+        </div>
+        <Description description={book.description} />
       </div>
     </Card>
   );
