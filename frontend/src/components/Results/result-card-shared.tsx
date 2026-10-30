@@ -5,9 +5,6 @@ import Link from "next/link";
 import {
   ChevronDown,
   Download,
-  Heart,
-  HeartMinus,
-  HeartPlus,
   Link2,
   MessageSquare,
   SquareArrowOutUpRight,
@@ -18,6 +15,7 @@ import {
 import { getBookCoverUrl } from "@/lib/search/book-adapter";
 import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
 import type { Agent, Book } from "@/types";
+import { FavouriteButton } from "@/components/Favourites/favourite-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -378,49 +376,6 @@ export function FollowButton({
   );
 }
 
-function FavouriteButton({ name }: { name: string }) {
-  const [favourited, setFavourited] = useState(false);
-  const [hovered, setHovered] = useState(false);
-
-  const Icon = favourited
-    ? hovered
-      ? HeartMinus
-      : Heart
-    : hovered
-      ? HeartPlus
-      : Heart;
-
-  const filled = favourited && !hovered;
-
-  return (
-    <button
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setFavourited((v) => !v);
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={cn(
-        "relative z-10 inline-flex size-9 items-center justify-center rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-        favourited
-          ? "bg-primary text-primary-foreground"
-          : "bg-muted text-foreground hover:bg-muted/80",
-      )}
-      aria-label={favourited ? `Unfavourite ${name}` : `Favourite ${name}`}
-      aria-pressed={favourited}
-      title={favourited ? "Unfavourite" : "Favourite"}
-      type="button"
-    >
-      <Icon
-        className="size-5"
-        strokeWidth={filled ? 0 : 2}
-        fill={filled ? "currentColor" : "none"}
-      />
-    </button>
-  );
-}
-
 function CopyLinkButton({ href }: { href: string }) {
   return (
     <button
@@ -444,7 +399,13 @@ function CopyLinkButton({ href }: { href: string }) {
  * between kinds: a book can be favourited, an author followed. Sharing the
  * entity is the same gesture either way, and copies the card's own link.
  */
-export function ResultCardActions({ model }: { model: ResultCardModel }) {
+export function ResultCardActions({
+  model,
+  initialFavourited = false,
+}: {
+  model: ResultCardModel;
+  initialFavourited?: boolean;
+}) {
   return (
     <div
       className="relative z-10 flex items-center gap-2 shrink-0 self-start"
@@ -453,7 +414,11 @@ export function ResultCardActions({ model }: { model: ResultCardModel }) {
       {model.kind === "author" ? (
         <FollowButton name={model.title} />
       ) : (
-        <FavouriteButton name={model.title} />
+        <FavouriteButton
+          bookId={model.id}
+          name={model.title}
+          initialFavourited={initialFavourited}
+        />
       )}
       <CopyLinkButton href={model.href} />
     </div>

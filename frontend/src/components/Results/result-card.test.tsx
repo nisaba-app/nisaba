@@ -5,6 +5,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ResultCard } from "./result-card";
 import type { Agent, Book } from "@/types";
 
+const mocks = vi.hoisted(() => ({
+  session: null as null | { user: { id: string } },
+  sessionPending: false,
+  createFavourite: vi.fn(),
+  deleteFavourite: vi.fn(),
+  toastAdd: vi.fn(),
+}));
+
+vi.mock("@/lib/auth-client", () => ({
+  authClient: {
+    useSession: () => ({
+      data: mocks.session,
+      isPending: mocks.sessionPending,
+    }),
+  },
+}));
+
+vi.mock("@/lib/fetch/favourite", () => ({
+  createFavourite: mocks.createFavourite,
+  deleteFavourite: mocks.deleteFavourite,
+}));
+
+vi.mock("@/components/ui/toast", () => ({
+  toast: { add: mocks.toastAdd },
+}));
+
 let root: Root | null = null;
 let container: HTMLElement | null = null;
 
@@ -143,6 +169,11 @@ beforeEach(() => {
   (
     globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
+  mocks.session = null;
+  mocks.sessionPending = false;
+  mocks.createFavourite.mockReset();
+  mocks.deleteFavourite.mockReset();
+  mocks.toastAdd.mockReset();
 });
 
 afterEach(async () => {
@@ -367,6 +398,113 @@ describe("ResultCard over an author row", () => {
     expect(writeText).toHaveBeenCalledWith(
       `${window.location.origin}/books/42`,
     );
+  });
+});
+
+describe("ResultCard favourite", () => {
+  it("starts filled when the server says the book is favourited", () => {
+    mount(<ResultCard item={makeBook()} initialFavourited />);
+    const button = query('button[aria-label="Unfavourite The King in Yellow"]');
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(classTokens(button)).toContain("bg-primary");
+  });
+
+  it("warns instead of saving when there is no session", async () => {
+    card();
+    click(query('button[aria-label="Favourite The King in Yellow"]'));
+    await act(async () => {});
+
+    expect(mocks.createFavourite).not.toHaveBeenCalled();
+    expect(mocks.deleteFavourite).not.toHaveBeenCalled();
+    expect(mocks.toastAdd).toHaveBeenCalledWith({
+      type: "warning",
+      title: "Log in required",
+      description: "You need to be logged in to save your favourite books",
+    });
+    expect(
+      query('button[aria-label="Favourite The King in Yellow"]').getAttribute(
+        "aria-pressed",
+      ),
+    ).toBe("false");
+  });
+
+  it("saves a book and fills the heart", async () => {
+    mocks.session = { user: { id: "user-1" } };
+    mocks.createFavourite.mockResolvedValue({ error: null });
+    card();
+
+    click(query('button[aria-label="Favourite The King in Yellow"]'));
+    await act(async () => {});
+
+    expect(mocks.createFavourite).toHaveBeenCalledWith(42);
+    const button = query('button[aria-label="Unfavourite The King in Yellow"]');
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(classTokens(button)).toContain("bg-primary");
+  });
+
+  it("removes a book that was already favourited", async () => {
+    mocks.session = { user: { id: "user-1" } };
+    mocks.deleteFavourite.mockResolvedValue({ error: null });
+    mount(<ResultCard item={makeBook()} initialFavourited />);
+
+    click(query('button[aria-label="Unfavourite The King in Yellow"]'));
+    await act(async () => {});
+
+    expect(mocks.deleteFavourite).toHaveBeenCalledWith(42);
+    expect(
+      query('button[aria-label="Favourite The King in Yellow"]').getAttribute(
+        "aria-pressed",
+      ),
+    ).toBe("false");
+  });
+
+  it("reverts the heart and reports an API error", async () => {
+    mocks.session = { user: { id: "user-1" } };
+    mocks.createFavourite.mockResolvedValue({
+      error: { message: "Book is no longer available" },
+    });
+    card();
+
+    click(query('button[aria-label="Favourite The King in Yellow"]'));
+    await act(async () => {});
+
+    expect(
+      query('button[aria-label="Favourite The King in Yellow"]').getAttribute(
+        "aria-pressed",
+      ),
+    ).toBe("false");
+    expect(mocks.toastAdd).toHaveBeenCalledWith({
+      type: "error",
+      title: "Could not update favourite",
+      description: "Book is no longer available",
+    });
+  });
+
+  it("disables the button while the request is in flight", async () => {
+    mocks.session = { user: { id: "user-1" } };
+    let finish!: (value: { error: null }) => void;
+    mocks.createFavourite.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    card();
+
+    click(query('button[aria-label="Favourite The King in Yellow"]'));
+    const pending = query(
+      'button[aria-label="Unfavourite The King in Yellow"]',
+    ) as HTMLButtonElement;
+    expect(pending.disabled).toBe(true);
+    expect(pending.getAttribute("aria-busy")).toBe("true");
+
+    await act(async () => finish({ error: null }));
+    expect(
+      (
+        query(
+          'button[aria-label="Unfavourite The King in Yellow"]',
+        ) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false);
   });
 });
 
