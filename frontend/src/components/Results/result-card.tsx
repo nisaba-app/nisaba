@@ -22,6 +22,7 @@ import {
 export interface ResultCardProps {
   item: Book | Agent;
   className?: string;
+  initialFavourited?: boolean;
 }
 
 /**
@@ -32,7 +33,11 @@ export interface ResultCardProps {
  * download. Those two slots are the only places this card asks what it is
  * holding; the rest is driven by the model.
  */
-export function ResultCard({ item, className }: ResultCardProps) {
+export function ResultCard({
+  item,
+  className,
+  initialFavourited,
+}: ResultCardProps) {
   const model = getResultCardModel(item);
   const isAuthor = model.kind === "author";
 
@@ -64,7 +69,10 @@ export function ResultCard({ item, className }: ResultCardProps) {
               langCode={model.langCode}
               discussionCount={model.discussionCount}
             />
-            <ResultCardActions model={model} />
+            <ResultCardActions
+              model={model}
+              initialFavourited={initialFavourited}
+            />
           </CardHeader>
 
           {/* Body: Headings, Subtitle, Description & Tag Filters */}
