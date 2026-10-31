@@ -13,10 +13,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import BanUserDialog from "./dialog-ban-user";
 import DeleteUserDialog from "./dialog-delete-user";
-import { User } from "@/types";
 import EditUserDialog from "./dialog-edit-user";
 import UnbanMenuItem from "./menu-item-unban";
 import DialogMenuItem from "./menu-item-dialog";
+import { User } from "@/lib/auth-client";
 
 export default function AdminActions({ user }: { user: User }) {
   const router = useRouter();

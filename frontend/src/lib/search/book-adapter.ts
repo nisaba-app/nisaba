@@ -1,7 +1,18 @@
-import type { Book as DisplayBook } from "@/lib/books";
-import type { Book } from "@/types";
+//import type { Book as DisplayBook } from "@/lib/books";
 
-export interface ApiBookCoverSource {
+import { Book } from "@ft/shared";
+
+interface DisplayBook {
+  title: string;
+  author: string;
+  cover: string;
+  /** Stable transport id when mapped from ApiBook/Agent; absent for hand-built fixtures. */
+  id?: string | number;
+  /** Origin of the display row; used only for key/value disambiguation. */
+  kind?: "book" | "agent";
+}
+
+interface ApiBookCoverSource {
   smCoverImageUrl?: string | null;
   mdCoverImageUrl?: string | null;
   lgCoverImageUrl?: string | null;

@@ -4,18 +4,18 @@
 // Orchestrates nested creation that spans multiple repositories.
 // The repository stays uncarved; this service lets the data flow naturally.
 // -----------------------------------------------------------------------------
-import { db } from "../../database/db";
+import { db } from "@/database/db";
 import {
   books,
   formats,
   booksContributions,
   booksGenres,
   booksTopics,
-} from "@ft/shared/schema";
+} from "@ft/shared";
 import { agentsRepository } from "../agents/agents.repository";
 import { genresRepository } from "../genres/genres.repository";
 import { topicsRepository } from "../topics/topics.repository";
-import type { booksSelect, booksInsert } from "@ft/shared/schema";
+import type { BookRow, CreateBookRow } from "@ft/shared";
 
 export interface BookNestedInput {
   title: string;
@@ -40,9 +40,9 @@ export interface BookNestedInput {
 export const booksService = {
   async createBookWithNested(
     data: BookNestedInput,
-  ): Promise<booksSelect | undefined> {
+  ): Promise<BookRow | undefined> {
     return await db.transaction(async (tx) => {
-      const bookValues: booksInsert = {
+      const bookValues: CreateBookRow = {
         title: data.title,
         description: data.description ?? null,
         langCode: data.langCode,

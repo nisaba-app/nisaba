@@ -17,12 +17,12 @@
 //   - upsertByPgId(values)     → insert or update by pg_id, return row
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
-import { books } from "@ft/shared/schema";
-import type { booksInsert, booksSelect } from "@ft/shared/schema";
+import { books } from "@ft/shared";
+import type { BookRow, CreateBookRow, UpdateBookRow } from "@ft/shared";
 import { eq, sql } from "drizzle-orm";
 
 export const booksRepository = {
-  async getById(id: number): Promise<booksSelect | undefined> {
+  async getById(id: number): Promise<BookRow | undefined> {
     const [row] = await db
       .select()
       .from(books)
@@ -31,15 +31,15 @@ export const booksRepository = {
     return row;
   },
 
-  async insert(values: booksInsert): Promise<booksSelect | undefined> {
+  async insert(values: CreateBookRow): Promise<BookRow | undefined> {
     const [row] = await db.insert(books).values(values).returning();
     return row;
   },
 
   async update(
     id: number,
-    values: Partial<Omit<booksInsert, "id">>,
-  ): Promise<booksSelect | undefined> {
+    values: UpdateBookRow,
+  ): Promise<BookRow | undefined> {
     const [row] = await db
       .update(books)
       .set(values)
@@ -48,14 +48,14 @@ export const booksRepository = {
     return row;
   },
 
-  async delete(id: number): Promise<booksSelect | undefined> {
+  async delete(id: number): Promise<BookRow | undefined> {
     const [row] = await db.delete(books).where(eq(books.id, id)).returning();
     return row;
   },
 
   async upsertById(
-    values: booksInsert & { id: number },
-  ): Promise<booksSelect | undefined> {
+    values: CreateBookRow & { id: number },
+  ): Promise<BookRow | undefined> {
     const [row] = await db
       .insert(books)
       .values(values)
@@ -67,7 +67,7 @@ export const booksRepository = {
     return row;
   },
 
-  async getByPgId(pgId: number): Promise<booksSelect | undefined> {
+  async getByPgId(pgId: number): Promise<BookRow | undefined> {
     const [row] = await db
       .select()
       .from(books)
@@ -76,11 +76,11 @@ export const booksRepository = {
     return row;
   },
 
-  async list(): Promise<booksSelect[]> {
+  async list(): Promise<BookRow[]> {
     return db.select().from(books);
   },
 
-  async upsertByPgId(values: booksInsert): Promise<booksSelect | undefined> {
+  async upsertByPgId(values: CreateBookRow): Promise<BookRow | undefined> {
     const [row] = await db
       .insert(books)
       .values(values)

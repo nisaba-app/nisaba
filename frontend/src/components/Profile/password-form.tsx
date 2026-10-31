@@ -11,7 +11,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
-import { changePasswordSchema as formSchema } from "@/schemas";
+import { changePasswordSchema as formSchema } from "@ft/shared";
 import { toast } from "@/components/ui/toast";
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";

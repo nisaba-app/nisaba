@@ -1,4 +1,4 @@
-import { AgentBioProps, WikipediaSummary } from "@/types";
+import { AgentBioProps, WikipediaSummary } from "@ft/shared";
 import { ExternalLink } from "lucide-react";
 
 export default async function AgentBio({ externalUrls }: AgentBioProps) {

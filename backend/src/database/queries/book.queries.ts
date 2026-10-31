@@ -10,8 +10,8 @@ import {
   discussions,
   comments,
   booksGenres,
-  type Book,
-} from "@ft/shared/schema";
+  type BookRow,
+} from "@ft/shared";
 import { type EntityDefinition } from "./hydrance";
 import {
   searchEntities,
@@ -168,7 +168,7 @@ const bookSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export const BookEntity: EntityDefinition<Book> = {
+export const BookEntity: EntityDefinition<BookRow> = {
   table: books,
   queryKey: "books",
   idColumn: books.id,
@@ -196,14 +196,11 @@ export const BookEntity: EntityDefinition<Book> = {
     {
       path: ["formats"],
       as: "formats",
-      fields: [
-        { columns: ["mimeType"] },
-        { columns: ["fileUrl"] },
-      ],
+      fields: [{ columns: ["mimeType"] }, { columns: ["fileUrl"] }],
     },
   ],
 };
 
 export async function searchBooks(params: SearchParams) {
-  return searchEntities<Book>(BookEntity, params);
+  return searchEntities<BookRow>(BookEntity, params);
 }

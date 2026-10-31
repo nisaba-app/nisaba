@@ -1,6 +1,8 @@
-import { Conversations } from "@ft/shared";
+import {
+  ConversationRow as Conversations,
+  ConversationWithPartner,
+} from "@ft/shared";
 import { apiFetch, apiPostFetch } from "./fetch";
-import { ConversationWithPartner } from "@/types";
 
 export async function createConversation(partnerId: string) {
   return await apiPostFetch<Conversations, { partnerId: string }>(

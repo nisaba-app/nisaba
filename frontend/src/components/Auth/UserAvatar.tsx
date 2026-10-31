@@ -3,7 +3,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { initialsFrom } from "./avatar-initials";
-import { User } from "@/types";
+import { User } from "@/lib/auth-client";
 import Link from "next/link";
 import { LoaderCircle, LogOut, SettingsIcon, UserIcon } from "lucide-react";
 import {

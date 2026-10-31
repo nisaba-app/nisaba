@@ -10,8 +10,8 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { editUserSchema as formSchema, roleSchema } from "@/schemas";
-import { User } from "@/types";
+import { editUserSchema as formSchema, roleSchema } from "@ft/shared";
+import { User } from "@/lib/auth-client";
 import {
   Select,
   SelectContent,
@@ -175,7 +175,7 @@ export default function EditUserForm({
             <Field
               data-invalid={fieldState.invalid}
               orientation="horizontal"
-              className="min-h-[1lh]"
+              className="min-h-lh"
             >
               <FieldLabel htmlFor="edit-user-email-verified" className="w-full">
                 Verified:

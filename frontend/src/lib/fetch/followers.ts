@@ -1,5 +1,6 @@
-import { FollowStatus, FollowUser } from "@/types";
-import { apiFetch, apiPostFetch } from "./fetch";
+import { FollowStatus } from "@ft/shared";
+import { apiFetch } from "./fetch";
+import { User } from "../auth-client";
 
 export async function addFollower(userId: string) {
   return await apiFetch<FollowStatus>(`followers/${userId}`, {
@@ -26,7 +27,7 @@ export async function fetchFollowStatus(userId: string, cookie?: string) {
 }
 
 export async function listFollowers(userId: string, cookie?: string) {
-  return apiFetch<FollowUser[]>(`users/${userId}/followers`, {
+  return apiFetch<User[]>(`users/${userId}/followers`, {
     options: {
       credentials: "include",
       cache: "no-store",
@@ -36,7 +37,7 @@ export async function listFollowers(userId: string, cookie?: string) {
 }
 
 export async function listFollowing(userId: string, cookie?: string) {
-  return apiFetch<FollowUser[]>(`users/${userId}/following`, {
+  return apiFetch<User[]>(`users/${userId}/following`, {
     options: {
       credentials: "include",
       cache: "no-store",

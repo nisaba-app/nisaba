@@ -6,7 +6,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import UserRow from "./user-row";
-import { User } from "@/types";
+import { User } from "@/lib/auth-client";
 
 export default async function UsersTable({ users }: { users: User[] }) {
   return (

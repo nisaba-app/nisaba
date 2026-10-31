@@ -10,7 +10,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { User } from "@/types";
+import { User } from "@/lib/auth-client";
 
 type DeleteUserDialogProps = Pick<User, "id" | "email"> & {
   closeDialog: (opts?: { refresh?: boolean }) => void;

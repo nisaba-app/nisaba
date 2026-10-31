@@ -1,6 +1,6 @@
 import { db } from "@/database/db";
 import { eq, and, count } from "drizzle-orm";
-import { favourites, books } from "@ft/shared/schema";
+import { favourites, books } from "@ft/shared";
 
 export const FavouritesRepository = {
   async addFavourite(userId: string, bookId: number) {

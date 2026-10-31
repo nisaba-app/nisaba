@@ -6,7 +6,7 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { Agent } from "@/types";
+import { Agent } from "@ft/shared";
 import Link from "next/link";
 
 export default function AgentsBooksTable({ agent }: { agent: Agent }) {

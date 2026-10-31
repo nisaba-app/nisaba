@@ -15,7 +15,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { User } from "@/types";
+import { User } from "@/lib/auth-client";
 
 export default function UserRow({ user }: { user: User }) {
   return (

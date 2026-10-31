@@ -10,7 +10,7 @@ import {
   FollowButton,
   getResultCardModel,
 } from "./result-card-shared";
-import type { Agent, Book } from "@/types";
+import type { Agent, Book } from "@ft/shared";
 
 export interface ResultCardCompactProps {
   item: Book | Agent;

@@ -1,8 +1,8 @@
-import type { Roles } from "./index.ts";
+import type { Role } from "./index.ts";
 
-const RESOURCES = ["comment", "discussion", "avatar"] as const;
+export const RESOURCES = ["comment", "discussion", "avatar"] as const;
 
-const ACTIONS = [
+export const ACTIONS = [
   "create",
   "update",
   "update:own",
@@ -10,11 +10,11 @@ const ACTIONS = [
   "delete:own",
 ] as const;
 
-type Resource = (typeof RESOURCES)[number];
-type Action = (typeof ACTIONS)[number];
-type BaseAction = Action extends `${infer B}:own` ? B : Action;
+export type Resource = (typeof RESOURCES)[number];
+export type Action = (typeof ACTIONS)[number];
+export type BaseAction = Action extends `${infer B}:own` ? B : Action;
 
-const PERMISSIONS: Record<Roles, Record<Resource, Action[]>> = {
+export const PERMISSIONS: Record<Role, Record<Resource, Action[]>> = {
   user: {
     comment: ["create", "update:own", "delete:own"],
     discussion: ["create", "update:own"],
@@ -25,13 +25,4 @@ const PERMISSIONS: Record<Roles, Record<Resource, Action[]>> = {
     discussion: [...ACTIONS],
     avatar: [...ACTIONS],
   },
-};
-
-export {
-  RESOURCES,
-  ACTIONS,
-  PERMISSIONS,
-  type Resource,
-  type Action,
-  type BaseAction,
 };

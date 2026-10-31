@@ -1,7 +1,8 @@
+import { User } from "../auth-client";
 import { apiFetch } from "./fetch";
 
 type ImageURL = {
-  image: string;
+  image: NonNullable<User["image"]>;
 };
 
 export async function uploadAvatar(body: FormData) {

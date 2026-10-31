@@ -23,7 +23,7 @@ import { discussionsRepository } from "../discussions/discussions.repository";
 import { booksRepository } from "../books/books.repository";
 import { db } from "../../database/db";
 import { sql } from "drizzle-orm";
-import { users } from "@ft/shared/schema";
+import { users } from "@ft/shared";
 
 beforeEach(async () => {
   await db.execute(sql`

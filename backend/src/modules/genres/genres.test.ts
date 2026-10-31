@@ -23,7 +23,7 @@
 // -----------------------------------------------------------------------------
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { genresRepository } from "./genres.repository";
-import { db } from "../../database/db";
+import { db } from "@/database/db";
 import { sql } from "drizzle-orm";
 
 beforeEach(async () => {

@@ -11,7 +11,8 @@ import {
   type EntityCategory,
 } from "@/lib/search/request-params";
 import type { SearchUrlState } from "@/lib/search/url-params";
-import type { Agent, Book, User } from "@/types";
+import type { Agent, Book } from "@ft/shared";
+import { User } from "@/lib/auth-client";
 
 export interface SearchResultsViewProps {
   data: SearchData<Book, Agent, User>;

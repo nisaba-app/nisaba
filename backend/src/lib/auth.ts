@@ -54,8 +54,8 @@ import {
   emailVerificationTemplate,
   resetPasswordTemplate,
 } from "../mail/templates";
-import { ac, admin, user } from "@ft/shared/access-control";
-import { conversations } from "@ft/shared/schema";
+import { ac, admin, user } from "@ft/shared";
+import { conversations } from "@ft/shared";
 import { and, isNull } from "drizzle-orm";
 // import { ROLES } from "@/config";
 

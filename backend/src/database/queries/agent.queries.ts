@@ -9,8 +9,8 @@ import {
   comments,
   booksTopics,
   topics,
-  type Agent,
-} from "@ft/shared/schema";
+  type AgentRow,
+} from "@ft/shared";
 import { type EntityDefinition } from "./hydrance";
 import {
   type SearchableField,
@@ -163,7 +163,7 @@ const agentSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export const AgentsEntity: EntityDefinition<Agent> = {
+export const AgentsEntity: EntityDefinition<AgentRow> = {
   table: agents,
   queryKey: "agents",
   idColumn: agents.id,
@@ -186,5 +186,5 @@ export const AgentsEntity: EntityDefinition<Agent> = {
 };
 
 export async function searchAgents(params: SearchParams) {
-  return searchEntities<Agent>(AgentsEntity, params);
+  return searchEntities<AgentRow>(AgentsEntity, params);
 }

@@ -18,25 +18,25 @@
 //   - findByName(name)         → fetch all agents with the given name
 //   - findOrCreateByName(name, tx?)  → lookup/create agent (optional transaction)
 // -----------------------------------------------------------------------------
-import { db } from "../../database/db";
+import { db } from "@/database/db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
-import { agents } from "@ft/shared/schema";
-import type { agentInsert, agentSelect } from "@ft/shared/schema";
+import { agents } from "@ft/shared";
+import type { AgentRow, CreateAgentRow, UpdateAgentRow } from "@ft/shared";
 import { eq, sql } from "drizzle-orm";
 import type { SearchParams } from "@/database/queries/search-engine";
 
 type Tx = PgTransaction<any, any, any>;
 
 export const agentsRepository = {
-  async insert(values: agentInsert): Promise<agentSelect | undefined> {
+  async insert(values: CreateAgentRow): Promise<AgentRow | undefined> {
     const [row] = await db.insert(agents).values(values).returning();
     return row;
   },
 
   async update(
     id: number,
-    values: Partial<Omit<agentInsert, "id">>,
-  ): Promise<agentSelect | undefined> {
+    values: UpdateAgentRow,
+  ): Promise<AgentRow | undefined> {
     const [row] = await db
       .update(agents)
       .set(values)
@@ -45,14 +45,14 @@ export const agentsRepository = {
     return row;
   },
 
-  async delete(id: number): Promise<agentSelect | undefined> {
+  async delete(id: number): Promise<AgentRow | undefined> {
     const [row] = await db.delete(agents).where(eq(agents.id, id)).returning();
     return row;
   },
 
   async upsertById(
-    values: agentInsert & { id: number },
-  ): Promise<agentSelect | undefined> {
+    values: CreateAgentRow & { id: number },
+  ): Promise<AgentRow | undefined> {
     const [row] = await db
       .insert(agents)
       .values(values)
@@ -64,7 +64,7 @@ export const agentsRepository = {
     return row;
   },
 
-  async getById(id: number): Promise<agentSelect | undefined> {
+  async getById(id: number): Promise<AgentRow | undefined> {
     const [row] = await db
       .select()
       .from(agents)
@@ -73,7 +73,7 @@ export const agentsRepository = {
     return row;
   },
 
-  async getByPgId(pgId: number): Promise<agentSelect | undefined> {
+  async getByPgId(pgId: number): Promise<AgentRow | undefined> {
     const [row] = await db
       .select()
       .from(agents)
@@ -82,7 +82,7 @@ export const agentsRepository = {
     return row;
   },
 
-  async upsertByPgId(values: agentInsert): Promise<agentSelect | undefined> {
+  async upsertByPgId(values: CreateAgentRow): Promise<AgentRow | undefined> {
     const [row] = await db
       .insert(agents)
       .values(values)
@@ -99,7 +99,7 @@ export const agentsRepository = {
   //   return client.select().from(agents).where(eq(agents.name, name));
   // },
 
-  async findOrCreateByName(name: string, tx?: Tx): Promise<agentSelect> {
+  async findOrCreateByName(name: string, tx?: Tx): Promise<AgentRow> {
     const client = tx ?? db;
     const existing = await client
       .select()

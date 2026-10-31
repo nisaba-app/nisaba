@@ -6,7 +6,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { FollowUser } from "@/types";
+import { User } from "@/lib/auth-client";
+
 import Link from "next/link";
 
 export default function FollowListDialog({
@@ -20,7 +21,7 @@ export default function FollowListDialog({
   title: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  users: FollowUser[];
+  users: User[];
   loading: boolean;
   error: string | null;
 }) {

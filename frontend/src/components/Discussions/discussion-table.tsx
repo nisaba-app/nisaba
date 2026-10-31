@@ -6,8 +6,7 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { Discussion } from "@/types";
-import { ApiMetaResponse } from "@ft/shared";
+import { ApiMetaResponse, Discussion } from "@ft/shared";
 import Link from "next/link";
 
 export default function DiscussionTable({

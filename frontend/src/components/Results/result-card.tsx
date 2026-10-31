@@ -8,7 +8,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import type { Agent, Book } from "@/types";
+import type { Agent, Book } from "@ft/shared";
 import {
   ContributorLink,
   CardBadges,

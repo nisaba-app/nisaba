@@ -1,9 +1,5 @@
 import { db } from "../../database/db";
-import {
-  conversations,
-  users,
-  type conversationsSelect,
-} from "@ft/shared/schema";
+import { conversations, users, type ConversationRow } from "@ft/shared";
 import { eq, and, or } from "drizzle-orm";
 import type { ConversationInsertSchema } from "./conversation.validation-schema";
 import { aliasedTable } from "drizzle-orm";
@@ -11,7 +7,7 @@ import { aliasedTable } from "drizzle-orm";
 const owner = aliasedTable(users, "owner");
 const partner = aliasedTable(users, "partner");
 
-export type ConversationWithPartner = conversationsSelect & {
+export type ConversationWithPartner = ConversationRow & {
   userName: string | null;
   partnerName: string | null;
 };
@@ -20,7 +16,7 @@ export const conversationRepository = {
   async findOrCreate(
     me: string,
     values: ConversationInsertSchema,
-  ): Promise<conversationsSelect> {
+  ): Promise<ConversationRow> {
     const a = me < values.partnerId ? me : values.partnerId;
     const b = me < values.partnerId ? values.partnerId : me;
     const [row] = await db

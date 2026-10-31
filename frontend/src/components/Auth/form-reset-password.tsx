@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
-import { resetPasswordSchema as formSchema } from "@/schemas";
+import { resetPasswordSchema as formSchema } from "@ft/shared";
 import Link from "next/link";
 import { delay } from "@/lib/utils";
 import InputPassword from "./input-password";

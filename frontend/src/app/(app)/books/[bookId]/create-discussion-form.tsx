@@ -22,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createDiscussion } from "@/lib/fetch";
-import { createDiscussionSchema as formSchema } from "@/schemas";
+import { createDiscussionSchema as formSchema } from "@ft/shared";
 import { useId } from "react";
 import { useRouter } from "next/navigation";
 

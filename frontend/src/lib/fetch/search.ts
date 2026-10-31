@@ -1,6 +1,7 @@
 import type { SearchData, SearchEnvelope, SearchMeta } from "@ft/shared";
 import { apiFetch } from "./fetch";
-import type { Agent, Book, User } from "@/types";
+import type { Agent, Book } from "@ft/shared";
+import { User } from "../auth-client";
 
 /**
  * Result buckets plus the per-bucket meta the API returns. A `null` meta

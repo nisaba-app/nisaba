@@ -3,15 +3,12 @@ import {
   CreateDiscussion,
   Comment,
   DiscussionWithComments,
-} from "@/types";
+} from "@ft/shared";
 import { apiFetch, apiPostFetch } from "./fetch";
 
 // Get one discussion by its id
 export async function fetchDiscussionById(discussionId: string) {
-  return await apiFetch<DiscussionWithComments>(
-    `discussions/${discussionId}`,
-    {},
-  );
+  return await apiFetch<DiscussionWithComments>(`discussions/${discussionId}`);
 }
 
 // Get all discussions from a single book
@@ -19,10 +16,6 @@ export async function fetchDiscussions(
   bookId: string,
   query?: URLSearchParams,
 ) {
-  const { data, error } = await apiFetch<Discussion[]>(
-    `books/${bookId}/discussions`,
-    { query },
-  );
   return await apiFetch<Discussion[]>(`books/${bookId}/discussions`, { query });
 }
 

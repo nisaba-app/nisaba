@@ -11,7 +11,7 @@ import { drizzle as drizzleNodePg } from "drizzle-orm/node-postgres";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
-import * as schema from "@ft/shared/schema";
+import * as schema from "@ft/shared";
 import { getDatabaseUrl } from "./db";
 
 const MIGRATIONS_FOLDER = process.env.MIGRATIONS_FOLDER ?? "drizzle";

@@ -4,8 +4,8 @@ import {
   agents,
   discussions,
   books,
-  type Comment,
-} from "@ft/shared/schema";
+  type CommentRow,
+} from "@ft/shared";
 import {
   type SearchableField,
   searchEntities,
@@ -85,7 +85,7 @@ const commentsSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export const CommentEntity: EntityDefinition<Comment> = {
+export const CommentEntity: EntityDefinition<CommentRow> = {
   table: comments,
   queryKey: "comments",
   idColumn: comments.id,
@@ -100,5 +100,5 @@ export const CommentEntity: EntityDefinition<Comment> = {
 };
 
 export async function searchComments(params: SearchParams) {
-  return searchEntities<Comment>(CommentEntity, params);
+  return searchEntities<CommentRow>(CommentEntity, params);
 }

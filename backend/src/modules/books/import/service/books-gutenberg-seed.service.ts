@@ -29,7 +29,7 @@ import {
   booksContributions,
   booksGenres,
   booksTopics,
-} from "@ft/shared/schema";
+} from "@ft/shared";
 import type { Book, BookAgent, UpsertResult } from "../dto/books.types";
 import { mapAgentToRow } from "./agent-mapper";
 

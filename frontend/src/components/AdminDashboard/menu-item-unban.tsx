@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { UserCheck } from "lucide-react";
-import { User } from "@/types";
+import { User } from "@/lib/auth-client";
 
 export default function UnbanMenuItem({
   id,

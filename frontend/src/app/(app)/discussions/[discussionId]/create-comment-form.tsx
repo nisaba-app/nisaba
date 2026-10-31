@@ -4,10 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  createComment,
-  createCommentSchema as formSchema,
-} from "@/schemas/comments";
+import { createCommentSchema as formSchema } from "@ft/shared";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
   FieldGroup,

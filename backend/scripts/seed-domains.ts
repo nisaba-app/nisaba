@@ -1,5 +1,5 @@
-import { db } from "../src/database/db";
-import { domains } from "@ft/shared/schema";
+import { db } from "@/database/db";
+import { domains } from "@ft/shared";
 
 const DOMAIN_NAMES = [
   "General Works",

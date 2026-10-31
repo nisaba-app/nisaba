@@ -1,9 +1,9 @@
-import { Agent } from "@/types";
+import { Agent } from "@ft/shared";
 import { apiFetch } from "./fetch";
 
 // Get all agents filtered by query param
 export async function fetchAgent(id: string) {
-  return await apiFetch<Agent>(`agents/${id}`, {});
+  return await apiFetch<Agent>(`agents/${id}`);
 }
 
 export async function fetchAgents(

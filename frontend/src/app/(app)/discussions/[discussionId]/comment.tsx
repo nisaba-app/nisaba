@@ -1,4 +1,4 @@
-import { Comment } from "@/types/";
+import { Comment } from "@ft/shared/";
 import CreateCommentForm from "./create-comment-form";
 
 export default function DiscussionComment({ comment }: { comment: Comment }) {

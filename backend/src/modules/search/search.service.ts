@@ -10,12 +10,14 @@
 // sorts on — is resolved here. Callers never see those names.
 // -----------------------------------------------------------------------------
 import type {
-  Agent,
   ApiMetaResponse,
-  Book,
   SearchBucketKey,
   SearchEnvelope,
-  User,
+} from "@ft/shared";
+import type {
+  AgentRow as Agent,
+  BookRow as Book,
+  UserRow as User,
 } from "@ft/shared";
 import { searchAgents } from "@/database/queries/agent.queries";
 import { searchBooks } from "@/database/queries/book.queries";

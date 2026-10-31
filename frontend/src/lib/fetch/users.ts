@@ -1,6 +1,7 @@
-import type { Discussion, UserProfile, User, UsersStats } from "@/types";
+import type { Discussion, UsersStats } from "@ft/shared";
 import { apiFetch } from "./fetch";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
+import { User } from "../auth-client";
 
 // Get all users filtered by search params
 export async function fetchUsers(
@@ -14,7 +15,7 @@ export async function fetchUsers(
 }
 
 export async function fetchUserById(id: string) {
-  return await apiFetch<UserProfile>(`users/${id}`);
+  return await apiFetch<User>(`users/${id}`);
 }
 
 export async function fetchDiscussionByUserId(userId: string) {

@@ -18,15 +18,15 @@
 //   - getRootTopics()          → fetch topics with no parent (roots)
 //   - findOrCreateByName(name, tx?)  → lookup/create topic (optional transaction)
 // -----------------------------------------------------------------------------
-import { db } from "../../database/db";
+import { db } from "@/database/db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
-import { topics } from "@ft/shared/schema";
-import type { topicsInsert, topicsSelect } from "@ft/shared/schema";
+import { topics } from "@ft/shared";
+import type { TopicRow, CreateTopicRow, UpdateTopicRow } from "@ft/shared";
 import { eq, isNull } from "drizzle-orm";
 type Tx = PgTransaction<any, any, any>;
 
 export const topicsRepository = {
-  async getById(id: number): Promise<topicsSelect | undefined> {
+  async getById(id: number): Promise<TopicRow | undefined> {
     const [row] = await db
       .select()
       .from(topics)
@@ -35,15 +35,15 @@ export const topicsRepository = {
     return row;
   },
 
-  async insert(values: topicsInsert): Promise<topicsSelect | undefined> {
+  async insert(values: CreateTopicRow): Promise<TopicRow | undefined> {
     const [row] = await db.insert(topics).values(values).returning();
     return row;
   },
 
   async update(
     id: number,
-    values: Partial<Omit<topicsInsert, "id">>,
-  ): Promise<topicsSelect | undefined> {
+    values: UpdateTopicRow,
+  ): Promise<TopicRow | undefined> {
     const [row] = await db
       .update(topics)
       .set(values)
@@ -52,14 +52,14 @@ export const topicsRepository = {
     return row;
   },
 
-  async delete(id: number): Promise<topicsSelect | undefined> {
+  async delete(id: number): Promise<TopicRow | undefined> {
     const [row] = await db.delete(topics).where(eq(topics.id, id)).returning();
     return row;
   },
 
   async upsertById(
-    values: topicsInsert & { id: number },
-  ): Promise<topicsSelect | undefined> {
+    values: CreateTopicRow & { id: number },
+  ): Promise<TopicRow | undefined> {
     const [row] = await db
       .insert(topics)
       .values(values)
@@ -76,7 +76,7 @@ export const topicsRepository = {
   //   return client.select().from(topics).where(eq(topics.name, name));
   // },
 
-  async findOrCreateByName(name: string, tx?: Tx): Promise<topicsSelect> {
+  async findOrCreateByName(name: string, tx?: Tx): Promise<TopicRow> {
     const client = tx ?? db;
     const [existing] = await client
       .select()
@@ -91,11 +91,11 @@ export const topicsRepository = {
     return newTopic!;
   },
 
-  async getByParentId(parentId: number): Promise<topicsSelect[]> {
+  async getByParentId(parentId: number): Promise<TopicRow[]> {
     return db.select().from(topics).where(eq(topics.parentId, parentId));
   },
 
-  async getRootTopics(): Promise<topicsSelect[]> {
+  async getRootTopics(): Promise<TopicRow[]> {
     return db.select().from(topics).where(isNull(topics.parentId));
   },
 };

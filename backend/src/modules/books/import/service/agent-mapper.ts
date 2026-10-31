@@ -15,7 +15,7 @@
 //     lookup misses), so an update keeps the stored portrait instead of
 //     erasing it.
 // -----------------------------------------------------------------------------
-import { agents } from "@ft/shared/schema";
+import { agents } from "@ft/shared";
 import type { BookAgent } from "../dto/books.types";
 
 type AgentRow = typeof agents.$inferInsert;

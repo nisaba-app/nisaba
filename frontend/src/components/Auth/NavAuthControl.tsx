@@ -1,9 +1,9 @@
 "use client";
 
-import type { Session } from "@/types";
 import { Button } from "@/components/ui/button";
 import AuthPopover from "../Auth/auth-popover";
 import UserAvatar from "./UserAvatar";
+import { Session } from "@/lib/auth-client";
 
 export type NavAuthControlProps = {
   session: Session | null;

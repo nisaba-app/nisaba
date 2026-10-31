@@ -1,6 +1,6 @@
 import { inferAdditionalFields, adminClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import { ac, admin, user } from "@ft/shared/access-control";
+import { ac, admin, user } from "@ft/shared";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 
 export const authClient = createAuthClient({
@@ -44,3 +44,7 @@ export async function listServerAccounts(headers: ReadonlyHeaders) {
     },
   });
 }
+
+export type Session = typeof authClient.$Infer.Session;
+
+export type User = Session["user"];

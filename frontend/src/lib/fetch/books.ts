@@ -1,4 +1,4 @@
-import { Book } from "@/types";
+import { Book } from "@ft/shared";
 import { apiFetch } from "./fetch";
 
 // Get one book by its id

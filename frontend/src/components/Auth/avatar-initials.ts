@@ -1,4 +1,4 @@
-import { User } from "@/types";
+import { User } from "@/lib/auth-client";
 
 export function initialsFrom(user: User): string {
   const source = user.fullName?.trim() || user.name?.trim() || user.email || "";

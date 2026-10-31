@@ -5,8 +5,8 @@ import {
   discussions,
   comments,
   agents,
-  type User,
-} from "@ft/shared/schema";
+  type UserRow,
+} from "@ft/shared";
 import {
   type SearchableField,
   type SearchParams,
@@ -63,7 +63,7 @@ const userSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export const UsersEntity: EntityDefinition<User> = {
+export const UsersEntity: EntityDefinition<UserRow> = {
   table: users,
   queryKey: "users",
   idColumn: users.id,
@@ -71,5 +71,5 @@ export const UsersEntity: EntityDefinition<User> = {
 };
 
 export async function searchUsers(params: SearchParams) {
-  return searchEntities<User>(UsersEntity, params);
+  return searchEntities<UserRow>(UsersEntity, params);
 }

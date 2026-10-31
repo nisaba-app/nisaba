@@ -9,7 +9,9 @@
 // pull `drizzle-orm` into the frontend's browser bundle.
 // -----------------------------------------------------------------------------
 
-export * from "./access-control.ts";
-export * from "./types.ts";
+export * from "./config/access-control.ts";
 export * from "./config/index.ts";
-export type * from "./database/schema/index.ts";
+export * from "./database-schemas/index.ts";
+export * from "./types/index.ts";
+export * from "./validation-schemas/index.ts";
+//export type * from "./database/schema/index.ts"; ?????????????????

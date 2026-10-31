@@ -19,11 +19,13 @@ import {
 } from "./request-params";
 import { hasActiveFilters } from "./search-args";
 import { buildSearchHref } from "./url-params";
-import type { Agent, Book, User } from "@/types";
+
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { Agent, Book } from "@ft/shared";
+import { User } from "../auth-client";
 
 const RESULT_LIST_CLASS =
   "min-h-12 max-h-100 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm scroll-pt-8 scroll-pb-1";

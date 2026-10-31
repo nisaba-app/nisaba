@@ -16,12 +16,12 @@
 //   - getByName(name)          → fetch domain by name, return row
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
-import { domains } from "@ft/shared/schema";
-import type { domainsInsert, domainsSelect } from "@ft/shared/schema";
+import { domains } from "@ft/shared";
+import type { DomainRow, CreateDomainRow, UpdateDomainRow } from "@ft/shared";
 import { eq } from "drizzle-orm";
 
 export const domainsRepository = {
-  async getById(id: number): Promise<domainsSelect | undefined> {
+  async getById(id: number): Promise<DomainRow | undefined> {
     const [row] = await db
       .select()
       .from(domains)
@@ -30,15 +30,15 @@ export const domainsRepository = {
     return row;
   },
 
-  async insert(values: domainsInsert): Promise<domainsSelect | undefined> {
+  async insert(values: CreateDomainRow): Promise<DomainRow | undefined> {
     const [row] = await db.insert(domains).values(values).returning();
     return row;
   },
 
   async update(
     id: number,
-    values: Partial<Omit<domainsInsert, "id">>,
-  ): Promise<domainsSelect | undefined> {
+    values: UpdateDomainRow,
+  ): Promise<DomainRow | undefined> {
     const [row] = await db
       .update(domains)
       .set(values)
@@ -47,7 +47,7 @@ export const domainsRepository = {
     return row;
   },
 
-  async delete(id: number): Promise<domainsSelect | undefined> {
+  async delete(id: number): Promise<DomainRow | undefined> {
     const [row] = await db
       .delete(domains)
       .where(eq(domains.id, id))
@@ -56,8 +56,8 @@ export const domainsRepository = {
   },
 
   async upsertById(
-    values: domainsInsert & { id: number },
-  ): Promise<domainsSelect | undefined> {
+    values: CreateDomainRow & { id: number },
+  ): Promise<DomainRow | undefined> {
     const [row] = await db
       .insert(domains)
       .values(values)

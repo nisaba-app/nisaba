@@ -2,12 +2,12 @@ import { db } from "../../database/db";
 import {
   messages,
   users,
-  type messageInsert,
-  type messageSelect,
-} from "@ft/shared/schema";
+  type CreateMessageRow,
+  type MessageRow,
+} from "@ft/shared";
 import { eq, asc } from "drizzle-orm";
 
-export type MessageWithSender = messageSelect & { senderName: string | null };
+export type MessageWithSender = MessageRow & { senderName: string | null };
 
 export const messagesRepository = {
   async listByConversation(
@@ -27,7 +27,7 @@ export const messagesRepository = {
       .orderBy(asc(messages.id));
     return rows;
   },
-  async insert(values: messageInsert): Promise<messageSelect | undefined> {
+  async insert(values: CreateMessageRow): Promise<MessageRow | undefined> {
     const [newRow] = await db.insert(messages).values(values).returning();
     return newRow;
   },

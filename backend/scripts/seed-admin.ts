@@ -13,8 +13,8 @@
 // -----------------------------------------------------------------------------
 import { eq } from "drizzle-orm";
 import { readFileSync } from "node:fs";
-import { db } from "../src/database/db";
-import { users } from "@ft/shared/schema";
+import { db } from "@/database/db";
+import { users } from "@ft/shared";
 
 function getEnv(key: string): string {
   const value = process.env[key];

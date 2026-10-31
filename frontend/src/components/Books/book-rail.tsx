@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import type { Book } from "@/lib/books";
+import type { Book2 as Book } from "@ft/shared";
 import { getRoutePrefix } from "@/lib/search/request-params";
 import { cn } from "@/lib/utils";
 import {

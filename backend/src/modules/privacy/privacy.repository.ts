@@ -9,7 +9,7 @@ import {
   sessions,
   messages,
   accounts,
-} from "@ft/shared/schema";
+} from "@ft/shared";
 
 export const privacyRepository = {
   async getProfile(userId: string) {

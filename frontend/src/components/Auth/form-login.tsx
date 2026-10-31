@@ -8,7 +8,7 @@ import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { delay } from "@/lib/utils";
-import { loginSchema as formSchema } from "@/schemas";
+import { loginSchema as formSchema } from "@ft/shared";
 import InputPassword from "./input-password";
 import { Marker, MarkerContent } from "@/components/ui/marker";
 import { useRouter } from "next/navigation";

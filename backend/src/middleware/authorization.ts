@@ -5,7 +5,7 @@ import {
   type Action,
   type BaseAction,
   type Resource,
-  type Roles,
+  type Role,
 } from "@/config";
 import { commentsRepository } from "@/modules/comments/comments.repository";
 import { discussionsRepository } from "@/modules/discussions/discussions.repository";
@@ -39,7 +39,7 @@ export async function optionalSession(
 
 // Ask whether or not a certain role is able to perform an action over a resource
 async function hasPermission(
-  role: Roles,
+  role: Role,
   resource: Resource,
   action: BaseAction,
 ) {
@@ -83,7 +83,7 @@ export function isAuthorized(resource: Resource, action: BaseAction) {
     const { user } = req.session;
 
     const hasAnyPermission = await hasPermission(
-      user.role as Roles,
+      user.role as Role,
       resource,
       action,
     );
@@ -92,7 +92,7 @@ export function isAuthorized(resource: Resource, action: BaseAction) {
     }
 
     const hasOwnPermission = await hasPermission(
-      user.role as Roles,
+      user.role as Role,
       resource,
       `${action}:own` as Action,
     );

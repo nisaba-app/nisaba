@@ -25,13 +25,13 @@
 //   - getByDiscussionId(discussionId) → fetch comments for a discussion
 //   - getByParentId(parentId)         → fetch replies to a comment
 // -----------------------------------------------------------------------------
-import { db } from "../../database/db";
-import { comments } from "@ft/shared/schema";
-import type { commentInsert, commentSelect } from "@ft/shared/schema";
+import { db } from "@/database/db";
+import { comments } from "@ft/shared";
+import type { CreateCommentRow, CommentRow } from "@ft/shared";
 import { eq } from "drizzle-orm";
 
 export const commentsRepository = {
-  async getById(id: number): Promise<commentSelect | undefined> {
+  async getById(id: number): Promise<CommentRow | undefined> {
     const [row] = await db
       .select()
       .from(comments)
@@ -40,15 +40,15 @@ export const commentsRepository = {
     return row;
   },
 
-  async insert(values: commentInsert): Promise<commentSelect | undefined> {
+  async insert(values: CreateCommentRow): Promise<CommentRow | undefined> {
     const [row] = await db.insert(comments).values(values).returning();
     return row;
   },
 
   async update(
     id: number,
-    values: Partial<Omit<commentInsert, "id">>,
-  ): Promise<commentSelect | undefined> {
+    values: Partial<Omit<CreateCommentRow, "id">>,
+  ): Promise<CommentRow | undefined> {
     const [row] = await db
       .update(comments)
       .set(values)
@@ -57,7 +57,7 @@ export const commentsRepository = {
     return row;
   },
 
-  async hide(id: number): Promise<commentSelect | undefined> {
+  async hide(id: number): Promise<CommentRow | undefined> {
     const [row] = await db
       .update(comments)
       .set({ status: "hidden" })
@@ -66,7 +66,7 @@ export const commentsRepository = {
     return row;
   },
 
-  async show(id: number): Promise<commentSelect | undefined> {
+  async show(id: number): Promise<CommentRow | undefined> {
     const [row] = await db
       .update(comments)
       .set({ status: "visible" })
@@ -75,7 +75,7 @@ export const commentsRepository = {
     return row;
   },
 
-  async deleteComment(id: number): Promise<commentSelect | undefined> {
+  async deleteComment(id: number): Promise<CommentRow | undefined> {
     const [row] = await db
       .update(comments)
       .set({ status: "deleted", content: "[deleted]", userId: null })
@@ -84,7 +84,7 @@ export const commentsRepository = {
     return row;
   },
 
-  async hideByUserId(userId: string): Promise<commentSelect[]> {
+  async hideByUserId(userId: string): Promise<CommentRow[]> {
     const rows = await db
       .update(comments)
       .set({ status: "hidden" })
@@ -93,7 +93,7 @@ export const commentsRepository = {
     return rows;
   },
 
-  async showByUserId(userId: string): Promise<commentSelect[]> {
+  async showByUserId(userId: string): Promise<CommentRow[]> {
     const rows = await db
       .update(comments)
       .set({ status: "visible" })
@@ -103,7 +103,7 @@ export const commentsRepository = {
   },
 
   // Recursive delete for deleted users (permanent content removal).
-  async deleteByUserId(userId: string): Promise<commentSelect[]> {
+  async deleteByUserId(userId: string): Promise<CommentRow[]> {
     const rows = await db
       .update(comments)
       .set({ status: "deleted", content: "[deleted]", userId: null })
@@ -113,8 +113,8 @@ export const commentsRepository = {
   },
 
   async upsertById(
-    values: commentInsert & { id: number },
-  ): Promise<commentSelect | undefined> {
+    values: CreateCommentRow & { id: number },
+  ): Promise<CommentRow | undefined> {
     const [row] = await db
       .insert(comments)
       .values(values)
@@ -126,18 +126,18 @@ export const commentsRepository = {
     return row;
   },
 
-  async getByUserId(userId: string): Promise<commentSelect[]> {
+  async getByUserId(userId: string): Promise<CommentRow[]> {
     return db.select().from(comments).where(eq(comments.userId, userId));
   },
 
-  async getByDiscussionId(discussionId: number): Promise<commentSelect[]> {
+  async getByDiscussionId(discussionId: number): Promise<CommentRow[]> {
     return db
       .select()
       .from(comments)
       .where(eq(comments.discussionId, discussionId));
   },
 
-  async getByParentId(parentId: number): Promise<commentSelect[]> {
+  async getByParentId(parentId: number): Promise<CommentRow[]> {
     return db.select().from(comments).where(eq(comments.parentId, parentId));
   },
 };

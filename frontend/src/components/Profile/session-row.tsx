@@ -4,8 +4,7 @@ import SignOutButton from "@/components/Auth/button-sign-out";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TableRow, TableCell } from "@/components/ui/table";
-import { authClient } from "@/lib/auth-client";
-import { Session } from "@/types";
+import { authClient, type Session } from "@/lib/auth-client";
 import { userAgentFromString } from "next/server";
 
 function parseUserAgent(userAgent: string | null | undefined): string {

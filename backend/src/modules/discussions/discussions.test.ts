@@ -23,7 +23,7 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { discussionsRepository } from "./discussions.repository";
 import { booksRepository } from "../books/books.repository";
-import { db } from "../../database/db";
+import { db } from "@/database/db";
 import { sql } from "drizzle-orm";
 
 beforeEach(async () => {
@@ -38,7 +38,11 @@ beforeEach(async () => {
 });
 
 async function seedDiscussion(
-  overrides: Partial<{ title: string; bookId: number; userId: string | null }> = {},
+  overrides: Partial<{
+    title: string;
+    bookId: number;
+    userId: string | null;
+  }> = {},
 ) {
   // Ensure a book exists for the required bookId FK.
   const book = await booksRepository.insert({

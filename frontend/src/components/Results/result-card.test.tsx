@@ -3,7 +3,7 @@ import * as React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ResultCard } from "./result-card";
-import type { Agent, Book } from "@/types";
+import type { Agent, Book } from "@ft/shared";
 
 let root: Root | null = null;
 let container: HTMLElement | null = null;
@@ -27,7 +27,7 @@ function makeBook(overrides: Partial<Book> = {}): Book {
     mdCoverImageUrl: null,
     lgCoverImageUrl: null,
     licenseStatement: "Public domain",
-    createdAt: new Date(0),
+    createdAt: new Date(0).toISOString(),
     updatedAt: null,
     contributors: [
       { author: "Robert W. Chambers", role: "author", agentId: 7 },
@@ -51,7 +51,7 @@ function makeAgent(overrides: Partial<Agent> = {}): Agent {
     pgId: null,
     birthDate: null,
     deathDate: null,
-    createdAt: new Date(0),
+    createdAt: new Date(0).toISOString(),
     updatedAt: null,
     titles: [],
     booksCover: [],

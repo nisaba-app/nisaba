@@ -1,7 +1,8 @@
 import type { SearchEnvelope } from "@ft/shared";
-import type { Agent, Book, User } from "@/types";
+import type { Agent, Book } from "@ft/shared";
 import type { SearchArgs } from "./search-args";
 import type { SearchCategory } from "./request-params";
+import { User } from "../auth-client";
 
 /**
  * Result buckets plus the per-bucket meta returned by `GET /api/search`.

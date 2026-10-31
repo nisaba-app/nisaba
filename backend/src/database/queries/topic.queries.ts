@@ -1,4 +1,4 @@
-import { topics, books, booksTopics, type Topic } from "@ft/shared/schema";
+import { topics, books, booksTopics, type TopicRow } from "@ft/shared";
 import {
   type SearchableField,
   type SearchParams,
@@ -24,7 +24,7 @@ const topicSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export const TopicEntity: EntityDefinition<Topic> = {
+export const TopicEntity: EntityDefinition<TopicRow> = {
   table: topics,
   queryKey: "topics",
   idColumn: topics.id,
@@ -32,5 +32,5 @@ export const TopicEntity: EntityDefinition<Topic> = {
 };
 
 export async function searchTopics(params: SearchParams) {
-  return searchEntities<Topic>(TopicEntity, params);
+  return searchEntities<TopicRow>(TopicEntity, params);
 }

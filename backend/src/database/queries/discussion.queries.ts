@@ -3,8 +3,8 @@ import {
   users,
   agents,
   comments,
-  type Discussion,
-} from "@ft/shared/schema";
+  type DiscussionRow,
+} from "@ft/shared";
 import {
   type SearchableField,
   type SearchParams,
@@ -68,7 +68,7 @@ const discussionSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export const DiscussionEntity: EntityDefinition<Discussion> = {
+export const DiscussionEntity: EntityDefinition<DiscussionRow> = {
   table: discussions,
   queryKey: "discussions",
   idColumn: discussions.id,
@@ -76,5 +76,5 @@ export const DiscussionEntity: EntityDefinition<Discussion> = {
 };
 
 export async function searchDiscussions(params: SearchParams) {
-  return searchEntities<Discussion>(DiscussionEntity, params);
+  return searchEntities<DiscussionRow>(DiscussionEntity, params);
 }

@@ -1,6 +1,6 @@
 "use client";
 import { toast } from "@/components/ui/toast";
-import { authClient } from "@/lib/auth-client";
+import { authClient, User } from "@/lib/auth-client";
 import {
   addFollower,
   deletFollower,
@@ -10,7 +10,6 @@ import {
 import { useState } from "react";
 import FollowStats from "./FollowStats";
 import FollowButton from "./FollowButton";
-import { FollowUser } from "@/types";
 import FollowListDialog from "./FollowListDialog";
 export default function FollowSection({
   userId,
@@ -32,7 +31,7 @@ export default function FollowSection({
   const [openList, setOpenList] = useState<"followers" | "following" | null>(
     null,
   );
-  const [users, setUsers] = useState<FollowUser[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

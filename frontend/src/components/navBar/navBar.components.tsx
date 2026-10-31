@@ -6,8 +6,8 @@ import { Button } from "../ui/button";
 import { BookSearch } from "../search/search";
 import { useSearchStore } from "../search/search-store";
 import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
-import type { Session } from "@/types";
 import NavAuthControl from "../Auth/NavAuthControl";
+import { Session } from "@/lib/auth-client";
 
 type NavBarAuthProps = {
   session: Session | null;

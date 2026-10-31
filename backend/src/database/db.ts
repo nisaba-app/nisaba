@@ -24,7 +24,7 @@ import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 import fs from "node:fs";
-import * as schema from "@ft/shared/schema";
+import * as schema from "@ft/shared";
 
 function getEnv(key: string): string {
   const value = process.env[key];

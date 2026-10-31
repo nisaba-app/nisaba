@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { getBookCoverUrl } from "@/lib/search/book-adapter";
 import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
-import type { Agent, Book } from "@/types";
+import type { Agent, Book } from "@ft/shared";
 import {
   DropdownMenu,
   DropdownMenuContent,

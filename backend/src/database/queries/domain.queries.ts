@@ -3,8 +3,8 @@ import {
   genres,
   books,
   domainsGenres,
-  type Domain,
-} from "@ft/shared/schema";
+  type DomainRow,
+} from "@ft/shared";
 import {
   type SearchableField,
   type SearchParams,
@@ -35,7 +35,7 @@ const domainSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export const DomainsEntity: EntityDefinition<Domain> = {
+export const DomainsEntity: EntityDefinition<DomainRow> = {
   table: domains,
   queryKey: "domains",
   idColumn: domains.id,
@@ -43,5 +43,5 @@ export const DomainsEntity: EntityDefinition<Domain> = {
 };
 
 export async function searchDomains(params: SearchParams) {
-  return searchEntities<Domain>(DomainsEntity, params);
+  return searchEntities<DomainRow>(DomainsEntity, params);
 }

@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { User } from "@/types";
+import { User } from "@/lib/auth-client";
 import EditUserForm from "./form-edit-user";
 
 type EditUserDialogProps = {

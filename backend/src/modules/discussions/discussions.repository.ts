@@ -20,31 +20,19 @@ import {
   searchEntities,
   type SearchParams,
 } from "@/database/queries/search-engine";
-import { db } from "../../database/db";
-import { comments, discussions } from "@ft/shared/schema";
+import { db } from "@/database/db";
+import { comments, discussions } from "@ft/shared";
 import type {
-  Discussion,
-  discussionInsert,
-  discussionSelect,
-} from "@ft/shared/schema";
+  DiscussionRow,
+  CreateDiscussionRow,
+  UpdateDiscussionRow,
+  CreateDiscussionWithComment,
+} from "@ft/shared";
 import { eq } from "drizzle-orm";
-import { BookEntity } from "@/database/queries/book.queries";
 import { DiscussionEntity } from "@/database/queries/discussion.queries";
 
-export interface DiscussionInsertNested {
-  title: string;
-  bookId: number;
-  userId: string;
-  comment: {
-    userId: string;
-    //discussionId: number;
-    parentId?: number;
-    content: string;
-  };
-}
-
 export const discussionsRepository = {
-  async getById(id: number): Promise<discussionSelect | undefined> {
+  async getById(id: number): Promise<DiscussionRow | undefined> {
     const [row] = await db
       .select()
       .from(discussions)
@@ -54,15 +42,15 @@ export const discussionsRepository = {
   },
 
   async insert(
-    values: discussionInsert,
-  ): Promise<discussionSelect | undefined> {
+    values: CreateDiscussionRow,
+  ): Promise<DiscussionRow | undefined> {
     const [row] = await db.insert(discussions).values(values).returning();
     return row;
   },
 
   async insertNested(
-    data: DiscussionInsertNested,
-  ): Promise<discussionInsert | undefined> {
+    data: CreateDiscussionWithComment,
+  ): Promise<CreateDiscussionRow | undefined> {
     return await db.transaction(async (tx) => {
       const [discussion] = await tx
         .insert(discussions)
@@ -86,8 +74,8 @@ export const discussionsRepository = {
 
   async update(
     id: number,
-    values: Partial<Omit<discussionInsert, "id">>,
-  ): Promise<discussionSelect | undefined> {
+    values: UpdateDiscussionRow,
+  ): Promise<DiscussionRow | undefined> {
     const [row] = await db
       .update(discussions)
       .set(values)
@@ -96,7 +84,7 @@ export const discussionsRepository = {
     return row;
   },
 
-  async delete(id: number): Promise<discussionSelect | undefined> {
+  async delete(id: number): Promise<DiscussionRow | undefined> {
     const [row] = await db
       .delete(discussions)
       .where(eq(discussions.id, id))
@@ -105,8 +93,8 @@ export const discussionsRepository = {
   },
 
   async upsertById(
-    values: discussionInsert & { id: number },
-  ): Promise<discussionSelect | undefined> {
+    values: CreateDiscussionRow & { id: number },
+  ): Promise<DiscussionRow | undefined> {
     const [row] = await db
       .insert(discussions)
       .values(values)
@@ -119,10 +107,10 @@ export const discussionsRepository = {
   },
 
   async getByBookId(params: SearchParams) {
-    return searchEntities<Discussion>(DiscussionEntity, params);
+    return searchEntities<DiscussionRow>(DiscussionEntity, params);
   },
 
-  async getByUserId(userId: string): Promise<discussionSelect[]> {
+  async getByUserId(userId: string): Promise<DiscussionRow[]> {
     return db.select().from(discussions).where(eq(discussions.userId, userId));
   },
 };

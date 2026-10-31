@@ -1,4 +1,4 @@
-import { FavouriteEntry } from "@/types";
+import { FavouriteEntry } from "@ft/shared";
 import { apiFetch, apiPostFetch } from "./fetch";
 
 export async function createFavourite(bookId: number) {

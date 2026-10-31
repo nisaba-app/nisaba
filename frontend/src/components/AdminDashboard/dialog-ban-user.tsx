@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { User } from "@/types";
+import { User } from "@/lib/auth-client";
 
 type BanUserDialogProps = Pick<User, "id" | "email"> & {
   closeDialog: (opts?: { refresh?: boolean }) => void;

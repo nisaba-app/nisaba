@@ -9,9 +9,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { authClient } from "@/lib/auth-client";
-import { editProfileSchema as formSchema } from "@/schemas";
-import { User } from "@/types";
+import { authClient, type User } from "@/lib/auth-client";
+import { editProfileSchema as formSchema } from "@ft/shared";
 import { toast } from "@/components/ui/toast";
 import { delay } from "@/lib/utils";
 import InputEditable from "../Auth/input-editable";

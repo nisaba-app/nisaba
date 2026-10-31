@@ -7,13 +7,7 @@
 import type { Request, Response } from "express";
 import { db } from "@/database/db";
 import { ilike, asc, eq } from "drizzle-orm";
-import {
-  genres,
-  topics,
-  domains,
-  booksGenres,
-  booksTopics,
-} from "@ft/shared/schema";
+import { genres, topics, domains, booksGenres, booksTopics } from "@ft/shared";
 import { booksRepository } from "./books.repository";
 import { booksService } from "./books.service";
 import { searchBooks } from "@/database/queries/book.queries";

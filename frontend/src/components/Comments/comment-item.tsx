@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import CreateCommentForm from "@/app/(app)/discussions/[discussionId]/create-comment-form";
-import type { Comment } from "@/types";
+import type { Comment } from "@ft/shared";
 
 export function formatDate(iso: string) {
   return new Intl.DateTimeFormat("es-ES", {

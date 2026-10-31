@@ -2,12 +2,11 @@
 
 import { Button } from "@/components/ui/button";
 import { deleteAvatar, uploadAvatar } from "@/lib/fetch";
-import { User } from "@/types";
 import { Ban, ImagePlus, Upload, X } from "lucide-react";
 import { useState } from "react";
 import { FileRejection, useDropzone } from "react-dropzone";
 import { Spinner } from "../ui/spinner";
-import { authClient } from "@/lib/auth-client";
+import { authClient, type User } from "@/lib/auth-client";
 import { toast } from "../ui/toast";
 
 const ONE_MB = 1024 * 1024;

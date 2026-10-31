@@ -4,8 +4,8 @@ import {
   genres,
   books,
   domainsGenres,
-  type Genre,
-} from "@ft/shared/schema";
+  type GenreRow,
+} from "@ft/shared";
 import {
   type SearchableField,
   type SearchParams,
@@ -39,7 +39,7 @@ const genresSearchFields: Record<string, SearchableField> = {
   },
 };
 
-export const GenresEntity: EntityDefinition<Genre> = {
+export const GenresEntity: EntityDefinition<GenreRow> = {
   table: genres,
   queryKey: "genres",
   idColumn: genres.id,
@@ -47,5 +47,5 @@ export const GenresEntity: EntityDefinition<Genre> = {
 };
 
 export async function searchGenres(params: SearchParams) {
-  return searchEntities<Genre>(GenresEntity, params);
+  return searchEntities<GenreRow>(GenresEntity, params);
 }

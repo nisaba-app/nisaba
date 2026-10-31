@@ -1,6 +1,6 @@
 import { db } from "@/database/db";
 import { eq, count, and } from "drizzle-orm";
-import { followers, users } from "@ft/shared/schema";
+import { followers, users } from "@ft/shared";
 
 export const FollowersRepository = {
   async userExits(userId: string): Promise<boolean> {

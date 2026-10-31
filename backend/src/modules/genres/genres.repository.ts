@@ -18,13 +18,13 @@
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import type { PgTransaction } from "drizzle-orm/pg-core";
-import { genres } from "@ft/shared/schema";
-import type { genreInsert, genreSelect } from "@ft/shared/schema";
+import { genres } from "@ft/shared";
+import type { GenreRow, CreateGenreRow, UpdateGenreRow } from "@ft/shared";
 import { eq } from "drizzle-orm";
 type Tx = PgTransaction<any, any, any>;
 
 export const genresRepository = {
-  async getById(id: number): Promise<genreSelect | undefined> {
+  async getById(id: number): Promise<GenreRow | undefined> {
     const [row] = await db
       .select()
       .from(genres)
@@ -33,15 +33,15 @@ export const genresRepository = {
     return row;
   },
 
-  async insert(values: genreInsert): Promise<genreSelect | undefined> {
+  async insert(values: CreateGenreRow): Promise<GenreRow | undefined> {
     const [row] = await db.insert(genres).values(values).returning();
     return row;
   },
 
   async update(
     id: number,
-    values: Partial<Omit<genreInsert, "id">>,
-  ): Promise<genreSelect | undefined> {
+    values: UpdateGenreRow,
+  ): Promise<GenreRow | undefined> {
     const [row] = await db
       .update(genres)
       .set(values)
@@ -50,14 +50,14 @@ export const genresRepository = {
     return row;
   },
 
-  async delete(id: number): Promise<genreSelect | undefined> {
+  async delete(id: number): Promise<GenreRow | undefined> {
     const [row] = await db.delete(genres).where(eq(genres.id, id)).returning();
     return row;
   },
 
   async upsertById(
-    values: genreInsert & { id: number },
-  ): Promise<genreSelect | undefined> {
+    values: CreateGenreRow & { id: number },
+  ): Promise<GenreRow | undefined> {
     const [row] = await db
       .insert(genres)
       .values(values)
@@ -79,7 +79,7 @@ export const genresRepository = {
   //   return row;
   // },
 
-  async findOrCreateByName(name: string, tx?: Tx): Promise<genreSelect> {
+  async findOrCreateByName(name: string, tx?: Tx): Promise<GenreRow> {
     const client = tx ?? db;
     const [existing] = await client
       .select()
