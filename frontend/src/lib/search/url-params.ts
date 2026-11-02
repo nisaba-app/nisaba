@@ -23,7 +23,7 @@ import {
 } from "./request-params";
 
 /** Facet params, in the order they are written to the URL. */
-export const URL_FACET_PARAMS = ["domain", "genre", "topic"] as const;
+export const URL_FACET_PARAMS = ["domain", "genre", "topic", "langCode"] as const;
 export type UrlFacetParam = (typeof URL_FACET_PARAMS)[number];
 
 export const PARAM_QUERY = "q";
@@ -41,6 +41,7 @@ export interface SearchUrlState {
   domainValues: string[];
   genreValues: string[];
   topicValues: string[];
+  langCodeValues: string[];
   favouritedBookId?: string;
   page?: number;
   pageSize?: number;
@@ -78,6 +79,7 @@ export function parseSearchParams(params: URLSearchParams): SearchUrlState {
     domainValues: toStringArray(params, "domain"),
     genreValues: toStringArray(params, "genre"),
     topicValues: toStringArray(params, "topic"),
+    langCodeValues: toStringArray(params, "langCode"),
     favouritedBookId: params.get("favouritedBookId") || undefined,
     page: toPositiveInt(params.get(PARAM_PAGE)),
     pageSize: toPositiveInt(params.get(PARAM_PAGE_SIZE)),
@@ -116,6 +118,7 @@ export function buildSearchParams(
     domain: state.domainValues,
     genre: state.genreValues,
     topic: state.topicValues,
+    langCode: state.langCodeValues ?? [],
   };
   for (const facet of URL_FACET_PARAMS) {
     for (const value of facetValues[facet]) {

@@ -7,7 +7,7 @@ export const FACET_GROUPS = ["domains", "genres", "topics"] as const;
 export type FacetGroup = (typeof FACET_GROUPS)[number];
 
 /** Facet param names used in the `/search` URL and by the API. */
-export const FACET_PARAMS = ["domain", "genre", "topic"] as const;
+export const FACET_PARAMS = ["domain", "genre", "topic", "langCode"] as const;
 export type FacetParam = (typeof FACET_PARAMS)[number];
 
 /** Bucket in the search envelope holding a category's rows. */
