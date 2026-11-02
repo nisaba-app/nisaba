@@ -24,6 +24,7 @@ import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 const RESULT_LIST_CLASS =
   "min-h-12 max-h-100 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm scroll-pt-8 scroll-pb-1";
@@ -266,11 +267,10 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     })).filter(({ items }) => items.length > 0);
 
     return (
-      <div>
-        <div>
-          {groups.map(({ key, label }) => (
+      <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
+        {groups.map(({ key, label, items }) => (
+          <div key={key}>
             <button
-              key={key}
               type="button"
               onClick={() =>
                 setExpanded((prev) => ({
@@ -278,19 +278,15 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
                   [key]: prev[key] === false ? true : false,
                 }))
               }
-              className="sticky top-0 z-10 w-full px-3 py-1.5 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-popover"
+              className="sticky top-0 z-10 w-full px-3 py-2 sm:py-3 md:py-3 sm:min-h-[48px] md:min-h-[48px] text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-muted/40"
             >
               <span>{label}</span>
               <span>
-                {expanded[key] !== false ? <span>▲</span> : <span>▼</span>}
+                {expanded[key] !== false ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </span>
             </button>
-          ))}
-        </div>
-        <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
-          {groups.map(({ key, label, items }) =>
-            expanded[key] !== false ? (
-              <CommandGroup key={key}>
+            {expanded[key] !== false ? (
+              <CommandGroup key={`${key}-group`}>
                 {items.map((item, idx) => (
                   <SearchItem
                     key={`${key}:${"id" in item ? String(item.id) : idx}`}
@@ -301,16 +297,16 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
                   />
                 ))}
               </CommandGroup>
-            ) : null,
-          )}
-          {overflowed && !atBottom && (
-            <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
-              More results below — scroll to see all
-            </div>
-          )}
-          <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
-        </CommandList>
-      </div>
+            ) : null}
+          </div>
+        ))}
+        {overflowed && !atBottom && (
+          <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
+            More results below — scroll to see all
+          </div>
+        )}
+        <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
+      </CommandList>
     );
   }
 
@@ -327,11 +323,11 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
             [category]: prev[category] === false ? true : false,
           }))
         }
-        className="sticky top-0 z-10 w-full px-3 py-1.5 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-popover"
+        className="sticky top-0 z-10 w-full px-3 py-2 sm:py-3 md:py-3 sm:min-h-[48px] md:min-h-[48px] text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-muted/40"
       >
         <span>{groupLabel}</span>
         <span>
-          {expanded[category] !== false ? <span>▲</span> : <span>▼</span>}
+          {expanded[category] !== false ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </span>
       </button>
       <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
