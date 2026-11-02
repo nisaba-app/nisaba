@@ -26,6 +26,7 @@ export const SearchQueryParamsSchema = z.object({
   topic: facetValueSchema.optional(),
   page: z.coerce.number().min(MINPAGE).optional(),
   pageSize: z.coerce.number().min(PAGESIZEMIN).max(PAGESIZEMAX).optional(),
+  favouritedBookId: z.coerce.number().optional(),
 
   // Deprecated aliases, accepted for one window. See `search.service.ts`.
   title: z.string().optional(),

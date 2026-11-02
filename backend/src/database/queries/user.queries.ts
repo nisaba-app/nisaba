@@ -38,6 +38,13 @@ const userSearchFields: Record<string, SearchableField> = {
     operator: "ilike",
   },
 
+  favouritedBookId: {
+    type: "relation",
+    path: [{ table: favourites, on: [users.id, favourites.userId] }],
+    column: favourites.bookId,
+    operator: "eq",
+  },
+
   favouritesBooks: {
     type: "relation",
     path: [

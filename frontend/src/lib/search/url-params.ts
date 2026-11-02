@@ -41,6 +41,7 @@ export interface SearchUrlState {
   domainValues: string[];
   genreValues: string[];
   topicValues: string[];
+  favouritedBookId?: string;
   page?: number;
   pageSize?: number;
 }
@@ -77,6 +78,7 @@ export function parseSearchParams(params: URLSearchParams): SearchUrlState {
     domainValues: toStringArray(params, "domain"),
     genreValues: toStringArray(params, "genre"),
     topicValues: toStringArray(params, "topic"),
+    favouritedBookId: params.get("favouritedBookId") || undefined,
     page: toPositiveInt(params.get(PARAM_PAGE)),
     pageSize: toPositiveInt(params.get(PARAM_PAGE_SIZE)),
   };
@@ -125,6 +127,10 @@ export function buildSearchParams(
   // advance, so it is never written there.
   if (state.page !== undefined && state.category !== AGGREGATE_CATEGORY) {
     params.set(PARAM_PAGE, String(state.page));
+  }
+
+  if (state.favouritedBookId) {
+    params.set("favouritedBookId", state.favouritedBookId);
   }
 
   if (state.pageSize !== undefined) {

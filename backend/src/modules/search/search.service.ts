@@ -55,6 +55,7 @@ export interface NormalizedSearchRequest {
   domain: string[];
   genre: string[];
   topic: string[];
+  favouritedBookId?: number;
   page?: number;
   pageSize?: number;
 }
@@ -146,6 +147,7 @@ export function normalizeSearchParams(
       domain: facets.domain,
       genre: facets.genre,
       topic: facets.topic,
+      favouritedBookId: raw.favouritedBookId ? toPositiveInt(raw.favouritedBookId) ?? undefined : undefined,
       page: toPositiveInt(raw.page),
       pageSize: toPositiveInt(raw.pageSize),
     },
@@ -165,6 +167,10 @@ export function buildEntityQuery(
   const filters: Record<string, unknown> = {};
 
   if (request.q) filters[map.term] = request.q;
+
+  if (category === "Users" && request.favouritedBookId) {
+    filters.favouritedBookId = request.favouritedBookId;
+  }
 
   for (const facet of FACET_KEYS) {
     const target = map[facet];
