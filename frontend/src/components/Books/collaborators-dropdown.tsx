@@ -2,16 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { BookContributor } from "@/types";
 
-const TOGGLE_CLASS =
-  "h-5.5 gap-1 px-2 text-xs focus-visible:ring-2 focus-visible:ring-ring/50";
-
-/** "Carroll, Lewis" -> "CL"; a single word keeps its first letter. */
+/** "Carroll, Lewis" -> "CL"; single word keeps its first letter. */
 function initialsOf(author: string): string {
   const parts = author.split(/[\s,]+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -21,7 +19,6 @@ function initialsOf(author: string): string {
     .join("");
 }
 
-/** "author" -> "Author"; an empty role is dropped rather than badged. */
 function roleLabel(role: string): string {
   const trimmed = role.trim();
   if (!trimmed) return "";
@@ -31,39 +28,74 @@ function roleLabel(role: string): string {
 export function CollaboratorRow({
   contributor,
   trailing,
+  className,
 }: {
   contributor: BookContributor;
   trailing?: React.ReactNode;
+  className?: string;
 }) {
   const name = contributor.author.trim();
-  const role = roleLabel(contributor.role);
+  const role = contributor.role ? roleLabel(contributor.role) : "";
 
   return (
-    <div className="flex h-14 items-center justify-between gap-2 bg-card p-4">
-      <div className="flex min-w-0 items-center gap-2">
-        <Avatar size="sm" aria-hidden="true">
-          <AvatarFallback>{initialsOf(name)}</AvatarFallback>
-        </Avatar>
-        {name &&
-          (contributor.agentId === undefined ? (
-            <span className="min-w-0 truncate text-[15px] font-medium">
-              {name}
-            </span>
-          ) : (
-            <Link
-              href={`/agents/${contributor.agentId}`}
-              className="min-w-0 truncate text-[15px] font-medium hover:underline"
-            >
-              {name}
-            </Link>
-          ))}
-        {role && (
-          <Badge variant="secondary" className="h-5.5 px-2 text-xs">
-            {role}
-          </Badge>
-        )}
-      </div>
-      {trailing}
+    <div
+      className={cn(
+        "flex h-9 items-center justify-between gap-2 px-2.5 bg-card transition-colors hover:bg-muted/40",
+        className
+      )}
+    >
+      {contributor.agentId ? (
+        <Link
+          href={`/agents/${contributor.agentId}`}
+          className="flex min-w-0 flex-1 items-center gap-2 no-underline"
+        >
+          <Avatar className="h-5.5 w-5.5 shrink-0 rounded-full border border-border/60 text-[10px]">
+            <AvatarFallback className="bg-muted text-[10px] font-medium text-muted-foreground">
+              {initialsOf(name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex min-w-0 items-center gap-1.5">
+            {name && (
+              <span className="truncate text-xs font-medium text-foreground transition-colors hover:text-primary hover:underline">
+                {name}
+              </span>
+            )}
+            {role && (
+              <Badge
+                variant="outline"
+                className="h-4.5 shrink-0 border-border/60 px-1.5 text-[10px] font-normal text-muted-foreground"
+              >
+                {role}
+              </Badge>
+            )}
+          </div>
+        </Link>
+      ) : (
+        <div className="flex min-w-0 items-center gap-2">
+          <Avatar className="h-5.5 w-5.5 shrink-0 rounded-full border border-border/60 text-[10px]">
+            <AvatarFallback className="bg-muted text-[10px] font-medium text-muted-foreground">
+              {initialsOf(name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex min-w-0 items-center gap-1.5">
+            {name && (
+              <span className="truncate text-xs font-medium text-foreground">
+                {name}
+              </span>
+            )}
+            {role && (
+              <Badge
+                variant="outline"
+                className="h-4.5 shrink-0 border-border/60 px-1.5 text-[10px] font-normal text-muted-foreground"
+              >
+                {role}
+              </Badge>
+            )}
+          </div>
+        </div>
+      )}
+
+      {trailing && <div className="shrink-0">{trailing}</div>}
     </div>
   );
 }
@@ -76,61 +108,67 @@ export function CollaboratorsDropdown({
   defaultOpen?: boolean;
 }) {
   const [expanded, setExpanded] = React.useState(defaultOpen);
-  const extraId = React.useId();
+  const panelId = React.useId();
 
-  if (contributors.length === 0) return null;
+  if (!contributors || contributors.length === 0) return null;
 
   const [first, ...rest] = contributors;
   const hasMore = rest.length > 0;
 
-  const toggle = (
-    <Badge
-      variant={expanded ? "secondary" : "default"}
-      className={TOGGLE_CLASS}
-      render={
-        <button
-          type="button"
-          aria-expanded={expanded}
-          aria-controls={extraId}
-          aria-label={
-            expanded
-              ? "Hide collaborators"
-              : `Show ${rest.length} more collaborators`
-          }
-          onClick={() => setExpanded((open) => !open)}
-        />
-      }
-    >
-      {expanded ? (
-        <ChevronUp aria-hidden="true" />
-      ) : (
-        <>
-          <span>+{rest.length}</span>
-          <ChevronDown aria-hidden="true" />
-        </>
-      )}
-    </Badge>
-  );
-
   return (
-    <div className="flex w-full max-w-[330px] flex-col gap-px overflow-hidden rounded-sm border border-border bg-border">
+    <div className="w-full max-w-[320px] overflow-hidden rounded-sm border border-border bg-card">
+      {/* Primary Contributor Row */}
       <CollaboratorRow
         contributor={first}
-        trailing={hasMore ? toggle : undefined}
+        trailing={
+          hasMore ? (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              onClick={() => setExpanded((prev) => !prev)}
+              className="group h-5.5 gap-1 rounded-full px-1.5 text-[11px] font-medium tracking-tight focus-visible:ring-1"
+            >
+              <span>{expanded ? "Hide" : `+${rest.length}`}</span>
+              {/* Only ONE single chevron indicator */}
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  "h-3 w-3 text-muted-foreground transition-transform duration-200 ease-out group-hover:text-foreground",
+                  expanded && "rotate-180"
+                )}
+              />
+            </Button>
+          ) : undefined
+        }
       />
+
+      {/* Fluid expansion using CSS Grid (Never gets stuck at height: 0) */}
       {hasMore && (
-        <ul
-          id={extraId}
-          role="list"
-          className={cn("flex flex-col gap-px", !expanded && "hidden")}
+        <div
+          id={panelId}
+          aria-hidden={!expanded}
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            expanded
+              ? "grid-rows-[1fr] opacity-100 border-t border-border/60"
+              : "grid-rows-[0fr] opacity-0 border-t-0"
+          )}
         >
-          {expanded &&
-            rest.map((contributor, index) => (
-              <li key={`${contributor.author}-${index}`} role="listitem">
-                <CollaboratorRow contributor={contributor} />
-              </li>
-            ))}
-        </ul>
+          <div className="overflow-hidden">
+            <ul
+              role="list"
+              className="flex flex-col divide-y divide-border/40 bg-muted/15"
+            >
+              {rest.map((contributor, index) => (
+                <li key={`${contributor.author}-${index}`} role="listitem">
+                  <CollaboratorRow contributor={contributor} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
     </div>
   );
