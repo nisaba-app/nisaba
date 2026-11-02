@@ -41,38 +41,6 @@ export default async function BookPage({
     <section>
       <BookDetail book={book} initialFavourited={initialLiked} />
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col items-center">
-          <h1> {book.title} </h1>
-        </div>
-        <div className="flex gap-8">
-          {book.mdCoverImageUrl && (
-            <img
-              src={book.mdCoverImageUrl}
-              alt={book.title}
-              width="200"
-              height="200"
-            />
-          )}
-          <div className="flex flex-col gap-20">
-            <div>
-              {"Genres"}:{" "}
-              {book.genre.map((c, i) => (
-                <span key={i}>
-                  {c}
-                  {book.genre.length - 1 != i && ", "}
-                </span>
-              ))}
-            </div>
-            <div>
-              {"Domain"}: {book.domain}
-              <FavouriteButton
-                bookId={book.id}
-                count={book.favouritesCount ?? 0}
-                initialLiked={initialLiked}
-              />
-            </div>
-          </div>
-        </div>
         <h2>Discusiones</h2>
         <div className="flex flex-col items-center">
           {metadisc && (
