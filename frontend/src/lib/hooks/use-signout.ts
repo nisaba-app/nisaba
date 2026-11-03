@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
@@ -7,13 +7,21 @@ export function useSignOut() {
 
   const router = useRouter();
 
-  async function handleSignOut() {
+  const handleSignOut = useCallback(async () => {
+    setIsSigningOut(true);
+    await authClient.signOut();
+    setIsSigningOut(false);
+    router.refresh();
+  }, []);
+
+  /*   const handleSignOut = useCallback(async () => {
     setIsSigningOut(true);
     const { error } = await authClient.signOut();
     if (error) {
       setIsSigningOut(false);
     }
     router.refresh();
-  }
+  }, []); */
+
   return { isSigningOut, handleSignOut };
 }
