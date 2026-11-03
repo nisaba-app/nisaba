@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -37,13 +36,11 @@ export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
   });
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
-    console.log("Submitting new discussion ", formData);
     const { data, error } = await createDiscussion(bookId, formData);
     if (data) {
-      console.log(data);
       router.refresh();
-    }
-    if (error) console.log(error.message);
+    } else if (error)
+      form.setError("root.serverError", { message: error.message });
   }
 
   const formId = useId();
@@ -95,6 +92,13 @@ export default function CreateDiscussionForm({ bookId }: { bookId: string }) {
                 </Field>
               )}
             />
+            {form.formState.errors?.root?.serverError.message && (
+              <FieldError
+                errors={[
+                  { message: form.formState.errors.root.serverError.message },
+                ]}
+              />
+            )}
           </FieldGroup>
         </form>
       </CardContent>
