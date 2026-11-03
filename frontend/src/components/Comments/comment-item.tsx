@@ -1,79 +1,117 @@
 "use client";
 
+import { CommentWithReplies } from "@/types";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import CreateCommentForm from "@/app/(app)/discussions/[discussionId]/create-comment-form";
-import type { Comment } from "@/types";
+import ReplyForm from "@/components/Comments/reply-form";
+import CommentHeader from "./comment-header";
+import EditCommentForm from "./edit-comment-form";
+import CommentContent from "./comment-content";
+import CommentActions from "./comment-actions";
+import CommentLoadMore from "./comment-load-more";
+import { TreeHook, TreeLine } from "./comment-tree-lines";
 
-export function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("es-ES", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Europe/Madrid",
-  }).format(new Date(iso));
-}
+export type CommentState = {
+  showReplies: boolean;
+  isReplying: boolean;
+  isEditing: boolean;
+};
+
+const MAX_MOBILE_DEPTH = 3;
 
 export default function CommentItem({
   comment,
-  discussionId,
-  replyCount,
-  collapsed,
-  onToggle,
+  currentUserId,
+  originalPosterId,
+  depth = 0,
+  disabled,
 }: {
-  comment: Comment;
-  discussionId: string;
-  replyCount: number;
-  collapsed: boolean;
-  onToggle: () => void;
+  comment: CommentWithReplies;
+  currentUserId: string | undefined;
+  originalPosterId: string | null;
+  depth?: number;
+  disabled: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const replyLabel = replyCount === 1 ? "reply" : "replies";
+  const [state, setState] = useState<CommentState>({
+    showReplies: true,
+    isReplying: false,
+    isEditing: false,
+  });
+  const isOriginalPoster = originalPosterId == comment.userId;
+  const isCommentAuthor = currentUserId == comment.userId;
+  const hasReplies = comment.replies.length > 0;
+  const isHidden = depth > MAX_MOBILE_DEPTH;
+  const hasHiddenReplies = hasReplies && depth == MAX_MOBILE_DEPTH;
 
   return (
-    <div>
-      <Card className="w-full sm:max-w-md">
-        <CardContent>
-          <p>
-            {comment.username ?? "Unknown user"} -{" "}
-            {formatDate(comment.createdAt)}
-          </p>
-        </CardContent>
-
-        <CardContent>
-          <p>
-            {comment.status === "visible" ? comment.content : "Deleted comment"}
-          </p>
-        </CardContent>
-
-        {comment.status === "visible" && (
-          <CardFooter>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setOpen((o) => !o)}
-            >
-              {open ? "Cancel" : "Reply"}
-            </Button>
-
-            {replyCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={onToggle}>
-                {collapsed
-                  ? `Show ${replyCount} ${replyLabel}`
-                  : `Hide ${replyLabel}`}
-              </Button>
-            )}
-          </CardFooter>
-        )}
-      </Card>
-
-      {open && (
-        <CreateCommentForm
-          discussionId={discussionId}
-          parentId={comment.id}
-          onSuccess={() => setOpen(false)}
-        />
+    <div className={`mt-4 relative ${isHidden ? "hidden sm:block" : ""}`}>
+      {depth > 0 && (
+        <TreeLine className="-top-1 bottom-0 -left-6 [:last-child>&]:hidden" />
       )}
+      <div className="relative">
+        {depth > 0 && <TreeHook className="-top-6 -left-6" />}
+        <CommentHeader
+          comment={comment}
+          isOriginalPoster={isOriginalPoster}
+          isCommentAuthor={isCommentAuthor}
+        />
+      </div>
+      <div className="relative">
+        {hasReplies && <TreeLine className="top-0 bottom-0 left-4" />}
+        <CommentContent comment={comment} isEditing={state.isEditing}>
+          <EditCommentForm
+            comment={comment}
+            handleCloseAction={() => setState({ ...state, isEditing: false })}
+          />
+        </CommentContent>
+      </div>
+      <div className="relative">
+        {hasReplies && (
+          <TreeLine
+            className={`top-0 left-4 ${state.showReplies ? "bottom-0" : "bottom-1/2"}`}
+          />
+        )}
+        <CommentActions
+          comment={comment}
+          hasReplies={hasReplies}
+          hasHiddenReplies={hasHiddenReplies}
+          isCommentAuthor={isCommentAuthor}
+          disabled={disabled}
+          state={state}
+          setState={setState}
+        />
+      </div>
+      {state.isReplying && (
+        <div className="pl-10 relative">
+          {hasReplies && state.showReplies && (
+            <TreeLine className="-top-4 left-4 bottom-0" />
+          )}
+          <ReplyForm
+            discussionId={comment.discussionId}
+            parentId={comment.id}
+            replyTo={comment.username}
+            handleCloseAction={() => setState({ ...state, isReplying: false })}
+          />
+        </div>
+      )}
+      {hasHiddenReplies && (
+        <div className="relative sm:hidden">
+          <TreeLine className="top-0 bottom-1/2 left-4" />
+          <CommentLoadMore comment={comment} />
+        </div>
+      )}
+      <div className="ml-10">
+        {state.showReplies &&
+          comment.replies.map((reply) => (
+            <CommentItem
+              key={reply.id}
+              comment={reply}
+              currentUserId={currentUserId}
+              originalPosterId={originalPosterId}
+              depth={depth + 1}
+              disabled={disabled}
+            />
+          ))}
+      </div>
     </div>
   );
 }
