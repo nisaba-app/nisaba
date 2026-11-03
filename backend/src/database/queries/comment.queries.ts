@@ -96,6 +96,11 @@ export const CommentEntity: EntityDefinition<Comment> = {
       columns: ["name"],
       as: "username",
     },
+    {
+      path: ["user"],
+      columns: ["image"],
+      as: "image",
+    },
   ],
 };
 
