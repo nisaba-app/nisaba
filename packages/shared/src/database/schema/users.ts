@@ -29,6 +29,7 @@ export const users = pgTable("users", {
     precision: 6,
     withTimezone: true,
   }).notNull(),
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
 });
 
 export type userInsert = typeof users.$inferInsert;

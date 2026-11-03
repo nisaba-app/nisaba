@@ -26,11 +26,7 @@ export const authClientServer = createAuthClient({
     //inferAdditionalFields<typeof auth>(),
     inferAdditionalFields({ user: { fullName: { type: "string" } } }),
     adminClient({ ac, roles: { admin, user } }),
-    twoFactorClient({
-      onTwoFactorRedirect() {
-        window.location.href = "/two-factor";
-      },
-    }),
+    twoFactorClient(),
   ],
   baseURL: "http://backend:3001",
 });

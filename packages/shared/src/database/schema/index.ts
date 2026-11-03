@@ -11,6 +11,7 @@ export * from "./comments.ts";
 export * from "./discussions.ts";
 export * from "./domains.ts";
 export * from "./favourites.ts";
+export * from "./two-factor.ts";
 export * from "./formats.ts";
 export * from "./genres.ts";
 export * from "./domains-genres.ts";

@@ -75,6 +75,9 @@ export function TwoFactorSettings() {
           <Input
             placeholder="Código de 6 dígitos"
             value={code}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
             onChange={(e) => setCode(e.target.value)}
           />
           <Button onClick={handleConfirm}>Confirmar y activar</Button>
