@@ -2,7 +2,7 @@ import { authClient } from "@/lib/auth-client";
 import type {
   Agent as BasicAgent,
   Book as BasicBook,
-  Comment as CommentRow,
+  Comment as BasicComment,
   Conversations,
   Discussion,
 } from "@ft/shared/schema";
@@ -50,12 +50,6 @@ export type Book = BasicBook & {
   favouritesCount?: number;
 };
 
-export type Comment = Omit<CommentRow, "createdAt" | "updatedAt"> & {
-  createdAt: string;
-  updatedAt: string | null;
-  username: string | null;
-};
-
 // Agent  types
 export type Agent = BasicAgent & {
   titles: string[];
@@ -82,6 +76,15 @@ export type WikipediaSummary = {
 // Discussion & Comment types
 export type DiscussionWithComments = Discussion & {
   comments: Comment[];
+};
+
+export type Comment = BasicComment & {
+  username: User["name"];
+  image: User["image"];
+};
+
+export type CommentWithReplies = Comment & {
+  replies: CommentWithReplies[];
 };
 
 export type Dicussion = {
