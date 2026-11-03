@@ -6,9 +6,7 @@ import { apiFetch } from "./fetch";
 
 // Get one book by its id
 export async function fetchBook(id: string | number) {
-  return await apiFetch<Book[]>("books", {
-    query: new URLSearchParams({ id: String(id) }),
-  });
+  return await apiFetch<Book>(`books/${id}`);
 }
 
 // Get all books filtered by query params

@@ -168,7 +168,7 @@ export default async function DiscussionPage({
 
   return (
     <section>
-      <BookHeader book={book[0]} />
+      <BookHeader book={book} />
       <CommentHeader
         comment={discussion.comments[0]}
         isOriginalPoster={false}

@@ -87,15 +87,6 @@ export type CommentWithReplies = Comment & {
   replies: CommentWithReplies[];
 };
 
-export type Comment = BasicComment & {
-  username: User["name"];
-  image: User["image"];
-};
-
-export type CommentWithReplies = Comment & {
-  replies: CommentWithReplies[];
-};
-
 export type Dicussion = {
   id: number;
   title: string;
