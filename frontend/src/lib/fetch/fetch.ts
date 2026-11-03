@@ -52,3 +52,20 @@ export async function apiPostFetch<TResponse = void, TBody = unknown>(
     },
   });
 }
+
+export async function apiPatchFetch<TResponse = void, TBody = unknown>(
+  endpoint: string,
+  body: TBody,
+) {
+  return await apiFetch<TResponse>(endpoint, {
+    options: {
+      method: "PATCH",
+      body: JSON.stringify(body),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      credentials: "include",
+    },
+  });
+}
