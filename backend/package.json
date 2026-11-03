@@ -26,6 +26,7 @@
   "dependencies": {
     "@electric-sql/pglite": "^0.5.5",
     "@ft/shared": "*",
+    "better-auth": "^1.7.15",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",

@@ -46,7 +46,11 @@
 // -----------------------------------------------------------------------------
 
 import { betterAuth } from "better-auth";
-import { admin as adminPlugin, genericOAuth, twoFactor } from "better-auth/plugins";
+import {
+  admin as adminPlugin,
+  genericOAuth,
+  twoFactor,
+} from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../database/db";
 import { sendEmail } from "../mail/nodemailer";
@@ -121,8 +125,8 @@ export const auth = betterAuth({
   },
   plugins: [
     twoFactor({
-      issuer: "Transcendence",    // Nombre que aparece en Google Authenticator
-      totpOptions: { digits: 6, period: 30 }
+      issuer: "Transcendence", // Nombre que aparece en Google Authenticator
+      totpOptions: { digits: 6, period: 30 },
     }),
     adminPlugin({ ac, roles: { admin, user } }),
     genericOAuth({
