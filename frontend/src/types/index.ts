@@ -87,6 +87,15 @@ export type CommentWithReplies = Comment & {
   replies: CommentWithReplies[];
 };
 
+export type Comment = BasicComment & {
+  username: User["name"];
+  image: User["image"];
+};
+
+export type CommentWithReplies = Comment & {
+  replies: CommentWithReplies[];
+};
+
 export type Dicussion = {
   id: number;
   title: string;
@@ -102,6 +111,7 @@ export type FollowStatus = {
 export type FollowUser = Pick<User, "id" | "name" | "fullName" | "image">;
 export { type Discussion };
 export { type CreateDiscussion } from "../schemas";
+export { type CreateComment } from "../schemas";
 
 export type UsersStats = {
   total: number;

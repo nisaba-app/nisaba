@@ -3,15 +3,14 @@ import {
   CreateDiscussion,
   Comment,
   DiscussionWithComments,
+  CreateComment,
 } from "@/types";
-import { apiFetch, apiPostFetch } from "./fetch";
+import { apiFetch, apiPostFetch, apiPatchFetch } from "./fetch";
+import { EditComment } from "@/schemas";
 
 // Get one discussion by its id
 export async function fetchDiscussionById(discussionId: string) {
-  return await apiFetch<DiscussionWithComments>(
-    `discussions/${discussionId}`,
-    {},
-  );
+  return await apiFetch<DiscussionWithComments>(`discussions/${discussionId}`);
 }
 
 // Get all discussions from a single book
@@ -40,4 +39,39 @@ export async function createDiscussion(
     `books/${bookId}/discussions`,
     body,
   );
+}
+
+export async function createComment(
+  discussionId: string | number,
+  parentId: number | null | string,
+  body: CreateComment,
+) {
+  return await apiPostFetch<Comment, CreateComment>(
+    `discussions/${discussionId}/comments`,
+    {
+      ...(parentId != null && { parentId }),
+      ...body,
+    },
+  );
+}
+
+export async function editComment(
+  commentId: string | number,
+  body: EditComment,
+) {
+  return await apiPatchFetch<Comment, EditComment>(`comments/${commentId}`, {
+    ...body,
+  });
+}
+
+export async function deleteComment(commentId: string | number) {
+  return await apiFetch<Comment>(`comments/${commentId}`, {
+    options: {
+      method: "DELETE",
+      headers: {
+        Accept: "application/json",
+      },
+      credentials: "include",
+    },
+  });
 }
