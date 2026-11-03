@@ -51,7 +51,7 @@ export const commentsRepository = {
   ): Promise<commentSelect | undefined> {
     const [row] = await db
       .update(comments)
-      .set(values)
+      .set({ ...values, updatedAt: new Date() })
       .where(eq(comments.id, id))
       .returning();
     return row;
@@ -78,7 +78,12 @@ export const commentsRepository = {
   async deleteComment(id: number): Promise<commentSelect | undefined> {
     const [row] = await db
       .update(comments)
-      .set({ status: "deleted", content: "[deleted]", userId: null })
+      .set({
+        status: "deleted",
+        content: "[deleted]",
+        userId: null,
+        updatedAt: new Date(),
+      })
       .where(eq(comments.id, id))
       .returning();
     return row;
