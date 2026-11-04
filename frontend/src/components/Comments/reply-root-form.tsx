@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import ReplyForm from "./reply-form";
+import AuthDialog from "../Auth/auth-dialog";
+import { authClient } from "@/lib/auth-client";
 
 export default function ReplyRootForm({
   discussionId,
@@ -11,6 +13,7 @@ export default function ReplyRootForm({
   disabled: boolean;
 }) {
   const [showTextarea, setShowTextarea] = useState(false);
+  const { data } = authClient.useSession();
 
   if (showTextarea)
     return (
@@ -22,14 +25,25 @@ export default function ReplyRootForm({
 
   return (
     <div
-      onClick={() => setShowTextarea(!showTextarea)}
-      className={`w-full my-4 px-3.5 py-3 rounded-xl border hover:border-ring/50 hover:bg-muted ${disabled ? "pointer-events-none" : ""}`}
+      className={`w-full my-4 rounded-xl border hover:border-ring/50 hover:bg-muted text-sm text-muted-foreground`}
     >
-      <label className="block text-sm text-muted-foreground">
-        {disabled
-          ? "Sign in to join the conversation"
-          : "Join the conversation"}
-      </label>
+      {data?.session ? (
+        <button
+          className="w-full block px-3.5 py-3 rounded-xl text-left"
+          onClick={() => setShowTextarea(!showTextarea)}
+        >
+          Join the conversation
+        </button>
+      ) : (
+        <AuthDialog
+          trigger={
+            <button className="w-full block px-3.5 py-3 rounded-xl text-left">
+              Join the conversation [AuthDialog]
+            </button>
+            // onSuccess={() => setShowTextarea(true)}
+          }
+        />
+      )}
     </div>
   );
 }
