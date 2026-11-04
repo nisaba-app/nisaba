@@ -1,9 +1,8 @@
-import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { Comment, CommentWithReplies } from "@/types";
 import { cn } from "cn";
-import { Ghost } from "lucide-react";
 import DateWithTooltip from "../Date/date";
+import Avatar from "../Avatar/avatar";
 
 export default function CommentHeader({
   comment,
@@ -15,20 +14,10 @@ export default function CommentHeader({
   isCommentAuthor: boolean;
 }) {
   const visible = comment.status === "visible";
+  const { user } = comment;
   return (
     <div className="flex items-center gap-2">
-      <Avatar>
-        {visible && <AvatarImage src={comment.image || undefined} />}
-        <AvatarFallback>
-          {visible ? (
-            comment.username[0].toUpperCase()
-          ) : (
-            <span className="text-muted-foreground/70">
-              <Ghost />
-            </span>
-          )}
-        </AvatarFallback>
-      </Avatar>
+      <Avatar user={user} link />
       <p className="text-sm">
         <span
           className={cn("font-bold py-1", {
@@ -36,7 +25,7 @@ export default function CommentHeader({
             "px-2 border border-fuchsia-500 rounded-2xl": isCommentAuthor,
           })}
         >
-          {comment?.username ?? "Unknown user"}
+          {user.name ?? "Unknown user"}
         </span>
         {isOriginalPoster && <Badge className="bg-amber-500 ml-1">OP</Badge>}
         <span> • </span>

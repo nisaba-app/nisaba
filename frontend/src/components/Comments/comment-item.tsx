@@ -127,7 +127,7 @@ export default function CommentItem({
           <ReplyForm
             discussionId={comment.discussionId}
             parentId={comment.id}
-            replyTo={comment.username}
+            replyTo={comment.user.name}
             handleCloseAction={() => setState({ ...state, isReplying: false })}
           />
         </div>
