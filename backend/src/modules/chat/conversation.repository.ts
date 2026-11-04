@@ -1,19 +1,29 @@
 import { db } from "../../database/db";
 import {
   conversations,
+  messages,
   users,
   type conversationsSelect,
 } from "@ft/shared/schema";
-import { eq, and, or } from "drizzle-orm";
+import { aliasedTable, eq, and, or, desc, gt, ne, sql } from "drizzle-orm";
 import type { ConversationInsertSchema } from "./conversation.validation-schema";
-import { aliasedTable } from "drizzle-orm";
 
 const owner = aliasedTable(users, "owner");
 const partner = aliasedTable(users, "partner");
 
-export type ConversationWithPartner = conversationsSelect & {
+export type ConversationWithPartner = {
+  id: number;
+  userId: string | null;
+  partnerId: string | null;
   userName: string | null;
   partnerName: string | null;
+};
+
+export type ConversationInboxItem = ConversationWithPartner & {
+  lastMessageText: string | null;
+  lastMessageId: number | null;
+  lastMessageSenderId: string | null;
+  unreadCount: number;
 };
 
 export const conversationRepository = {
@@ -35,8 +45,8 @@ export const conversationRepository = {
       .returning();
     return newRow!;
   },
-  async listMine(me: string): Promise<ConversationWithPartner[]> {
-    return await db
+  async listMine(me: string): Promise<ConversationInboxItem[]> {
+    const rows = await db
       .select({
         id: conversations.id,
         userId: conversations.userId,
@@ -48,6 +58,99 @@ export const conversationRepository = {
       .leftJoin(owner, eq(conversations.userId, owner.id))
       .leftJoin(partner, eq(conversations.partnerId, partner.id))
       .where(or(eq(conversations.userId, me), eq(conversations.partnerId, me)));
+
+    //last message of a conversation
+    const lastMessage = await db
+      .selectDistinctOn([messages.conversationId], {
+        conversationId: messages.conversationId,
+        id: messages.id,
+        text: messages.text,
+        senderId: messages.senderId,
+      })
+      .from(messages)
+      .innerJoin(conversations, eq(messages.conversationId, conversations.id))
+      .where(or(eq(conversations.userId, me), eq(conversations.partnerId, me)))
+      .orderBy(messages.conversationId, desc(messages.id));
+
+    //mensajes sin leer por conversacion
+    const unreadRows = await db
+      .select({
+        conversationId: messages.conversationId,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(messages)
+      .innerJoin(conversations, eq(messages.conversationId, conversations.id))
+      .where(
+        and(
+          or(eq(conversations.userId, me), eq(conversations.partnerId, me)),
+          ne(messages.senderId, me),
+          gt(
+            messages.id,
+            sql`case when ${conversations.userId} = ${me}
+              then ${conversations.userLastReadMessageId}
+            else ${conversations.partnerLastReadMessageId}
+            end`,
+          ),
+        ),
+      )
+      .groupBy(messages.conversationId);
+
+    //unir las cosultas en memoria
+    const lasByConversation = new Map(
+      lastMessage.map((m) => [m.conversationId, m]),
+    );
+    const unreadByConversation = new Map(
+      unreadRows.map((r) => [r.conversationId, r.count]),
+    );
+
+    return rows
+      .map((row) => {
+        const last = lasByConversation.get(row.id);
+        return {
+          ...row,
+          lastMessageText: last?.text ?? null,
+          lastMessageId: last?.id ?? null,
+          lastMessageSenderId: last?.senderId ?? null,
+          unreadCount: unreadByConversation.get(row.id) ?? 0,
+        };
+      })
+      .sort((a, b) => (b.lastMessageId ?? 0) - (a.lastMessageId ?? 0));
+  },
+  async setLastRead(
+    conversationId: number,
+    userId: string,
+    lastReadMessageId: number,
+  ): Promise<void> {
+    const [row] = await db
+      .select({
+        userId: conversations.userId,
+        partnerId: conversations.partnerId,
+      })
+      .from(conversations)
+      .where(eq(conversations.id), conversationId)
+      .limit(1);
+
+    if (!row) return;
+
+    //greatest devuelve el mayor asi el cursor nunca retrocede
+    if (row.userId === userId) {
+      await db
+        .update(conversations)
+        .set({
+          userLastReadMessaageId: sql`greatest(${conversations.userLastReadMessageId}, ${lastReadMessageId})`,
+        })
+        .where(eq((conversations.id, conversationId)));
+      return;
+    }
+
+    if (row.partnerId === userId) {
+      await db
+        .update(conversations)
+        .set({
+          partnerLastReadMessageId: sql`greatest(${conversations.partnerLastReadMessageId}, ${lastReadMessageId})`,
+        })
+        .where(eq(conversations.id, conversationId));
+    }
   },
   async isParticipant(id: number, me: string): Promise<boolean> {
     const [row] = await db

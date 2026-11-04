@@ -71,6 +71,13 @@
       "when": 1793722684371,
       "tag": "0009_natural_blob",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793991123469,
+      "tag": "0010_burly_the_twelve",
+      "breakpoints": true
     }
   ]
 }

@@ -2,14 +2,20 @@ import { authClient } from "@/lib/auth-client";
 import type {
   Agent as BasicAgent,
   Book as BasicBook,
-  Comment as BasicComment,
-  Conversations,
+  Comment as CommentRow,
   Discussion,
 } from "@ft/shared/schema";
 
-export type ConversationWithPartner = Conversations & {
+export type ConversationWithPartner = {
+  id: number;
+  userId: string | null;
+  partnerId: string | null;
   userName: string | null;
   partnerName: string | null;
+  lastMessageText: string | null;
+  lastMessageId: number | null;
+  lastMessageSenderId: string | null;
+  unreadCount: number;
 };
 
 export type FavouriteEntry = {
