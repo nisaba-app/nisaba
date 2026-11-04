@@ -93,13 +93,8 @@ export const CommentEntity: EntityDefinition<Comment> = {
   hydrations: [
     {
       path: ["user"],
-      columns: ["name"],
-      as: "username",
-    },
-    {
-      path: ["user"],
-      columns: ["image"],
-      as: "image",
+      columns: ["id", "name", "fullName", "image"],
+      as: "user",
     },
   ],
 };
