@@ -79,8 +79,7 @@ export type DiscussionWithComments = Discussion & {
 };
 
 export type Comment = BasicComment & {
-  username: User["name"];
-  image: User["image"];
+  user: Pick<User, "id" | "name" | "fullName" | "image">;
 };
 
 export type CommentWithReplies = Comment & {
