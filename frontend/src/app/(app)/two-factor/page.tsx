@@ -1,3 +1,5 @@
+"use client";
+
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +12,7 @@ export default function TwoFactorPage() {
   const [useBackup, setBackup] = useState(false);
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [trustDevice, setTrustDevice] = useState(false);
 
   async function handleVerify(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,36 +26,46 @@ export default function TwoFactorPage() {
     setLoading(false);
     if (error) return setError(error.message);
     router.push("/");
+    router.refresh();
   }
 
   return (
-    <form
-      onSubmit={handleVerify}
-      className="mx-auto mt-20 flex max-w-sm flex col gap-4"
-    >
-      <h1 className="text-xl font-semibold">Verificación en dos pasos</h1>
-      <p className="text-sm text-muted-foreground">
+    <form onSubmit={handleVerify} className="flex flex-col items-center gap-6">
+      <h1 className="text-xl font-semibold text-center mb-6">
+        Two step verification
+      </h1>
+      <p className="text-sm text-muted-foreground text-center">
         {useBackup
-          ? "Introduce uno de tus códigos de respaldo."
-          : "Introduce el código de tu app autenticadora"}
+          ? "Introduce one of your backup codes."
+          : "Introduce your app authentication code"}
       </p>
-      <Input
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-        inputMode={useBackup ? "text" : "numeric"}
-        placeholder={useBackup ? "Código de respaldo" : "123456"}
-        autoFocus
-      />
+      <h2 className="text-xl flex-col text-center">
+        <Input
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          inputMode={useBackup ? "text" : "numeric"}
+          placeholder={useBackup ? "Back up code" : "123456"}
+          autoFocus
+        />
+        <label className="flex items-center gap-2 text-sm mt-1">
+          <input
+            type="checkbox"
+            checked={trustDevice}
+            onChange={(e) => setTrustDevice(e.target.checked)}
+          />
+          Trust this device for 30 days
+        </label>
+      </h2>
       {error && <p className="text-sm text-red-500">{error}</p>}
       <Button type="submit" disabled={loading}>
-        Verificar
+        Verify
       </Button>
       <Button
         type="button"
         variant="link"
         onClick={() => setBackup(!useBackup)}
       >
-        {useBackup ? "Usar app autenticadora" : "Usar código de respaldo"}
+        {useBackup ? "Use an authenticator app" : "Use a backup code"}
       </Button>
     </form>
   );

@@ -8,6 +8,7 @@ import EmailForm from "@/components/Profile/email-form";
 import AvatarDropzone from "@/components/Profile/avatar-dropzone";
 import ExportDataButton from "@/components/Profile/export-data-button";
 import DeleteUserButton from "@/components/Profile/delete-account-dialog";
+import TwoFactorSettings from "@/components/TwoFactorSetting/TwoFactorSetting";
 
 export default async function ProfilePage() {
   const { data, error } = await getServerSession(await headers());
@@ -30,7 +31,13 @@ export default async function ProfilePage() {
         {isOAuth ? (
           <span>Your password is managed by your auth provider</span>
         ) : (
-          <PasswordForm />
+          <>
+            <PasswordForm />
+            <section className="space-y-4">
+              <h2 className="text-xl">Two-factor authentication</h2>
+              <TwoFactorSettings />
+            </section>
+          </>
         )}
       </div>
       <div>
