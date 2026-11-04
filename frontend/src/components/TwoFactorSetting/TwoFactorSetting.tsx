@@ -6,7 +6,7 @@ import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function TwoFactorSettings() {
+export default function TwoFactorSettings() {
   const { data: session } = authClient.useSession();
   const enabled = session?.user.twoFactorEnabled;
 
@@ -21,7 +21,7 @@ export function TwoFactorSettings() {
     const { data, error } = await authClient.twoFactor.enable({ password });
     if (error) return setError(error.message);
     if (data.method !== "totp") {
-      return setError("El método TOTP no está disponible");
+      return setError("The TOTP method is not available");
     }
     setTotpURI(data.totpURI);
     setBackupCodes(data.backupCodes);
@@ -34,6 +34,7 @@ export function TwoFactorSettings() {
     if (error) return setError(error.message);
     setTotpURI(undefined); // Aquí se activa
     setCode("");
+    await authClient.getSession({ query: { disableCookieCache: true } }); // Forzamos refrescar al final porque authClient.useSession() es una caché del cliente.
   }
 
   async function handleDisable() {
@@ -42,6 +43,7 @@ export function TwoFactorSettings() {
     if (error) return setError(error.message);
     setPassword("");
     setBackupCodes([]);
+    await authClient.getSession({ query: { disableCookieCache: true } });
   }
 
   return (
@@ -53,49 +55,64 @@ export function TwoFactorSettings() {
         <>
           <Input
             type="password"
-            placeholder="Tu contraseña"
+            placeholder="Your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <Button onClick={handleEnable}>Activar 2FA</Button>
+          <Button onClick={handleEnable}>Enable 2FA</Button>
         </>
       )}
 
       {/* Estado: configuración en curso */}
       {totpURI && (
         <>
-          <p className="text-sm">Escanea el QR con tu app autenticadora:</p>
+          <p className="text-sm">
+            Scan the QR code with your authenticator app:
+          </p>
           <QRCodeSVG value={totpURI} />
           <p className="text-sm">
-            Guarda estos códigos de respaldo (solo se muestran ahora):
+            Save these backup codes (they are only shown now):
           </p>
           <pre className="rounded bg-muted p-2 text-xs">
             {backupCodes.join("\n")}
           </pre>
           <Input
-            placeholder="Código de 6 dígitos"
+            placeholder="6-digit code"
             value={code}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
             onChange={(e) => setCode(e.target.value)}
           />
-          <Button onClick={handleConfirm}>Confirmar y activar</Button>
+          <Button onClick={handleConfirm}>Confirm and activate</Button>
         </>
       )}
 
       {/* Estado: activado */}
       {enabled && !totpURI && (
         <>
-          <p className="text-sm">El 2FA está activado.</p>
+          <p className="text-sm">2FA is enabled.</p>
+          {backupCodes.length > 0 && (
+            <>
+              <p className="text-sm">
+                Save these backup codes. They will not be shown again:
+              </p>
+              <pre className="rounded bg-muted p-2 text-xs">
+                {backupCodes.join("\n")}
+              </pre>
+              <Button variant="outline" onClick={() => setBackupCodes([])}>
+                I have already saved them.
+              </Button>
+            </>
+          )}
           <Input
             type="password"
-            placeholder="Tu contraseña"
+            placeholder="Your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           <Button variant="destructive" onClick={handleDisable}>
-            Desactivar 2FA
+            Disable 2FA
           </Button>
         </>
       )}
