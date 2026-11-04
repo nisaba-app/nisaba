@@ -7,74 +7,9 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import LoginForm from "./form-login";
 import { useState } from "react";
-import RegisterForm from "./form-register";
 import { User } from "lucide-react";
-import ForgotPasswordForm from "./form-forgot-password";
-
-type FormState = "login" | "register" | "forgot-password";
-
-function LoginPopover({ setForm }: { setForm: (value: FormState) => void }) {
-  return (
-    <PopoverContent align="center">
-      <PopoverHeader>
-        <PopoverTitle>Sign in to Transcendence</PopoverTitle>
-      </PopoverHeader>
-      <LoginForm />
-      <div className="flex flex-col items-center">
-        <p>New to PAGE_TITLE?</p>
-        <Button variant="link" onClick={() => setForm("register")}>
-          Create an account
-        </Button>
-        <Button variant="link" onClick={() => setForm("forgot-password")}>
-          Forgot password?
-        </Button>
-      </div>
-    </PopoverContent>
-  );
-}
-
-function RegisterPopover({ setForm }: { setForm: (value: FormState) => void }) {
-  return (
-    <PopoverContent align="center">
-      <PopoverHeader>
-        <PopoverTitle>Register</PopoverTitle>
-      </PopoverHeader>
-      <RegisterForm />
-      <div className="flex flex-col items-center">
-        <p>Already have an account?</p>
-        <Button variant="link" onClick={() => setForm("login")}>
-          Sign in
-        </Button>
-      </div>
-    </PopoverContent>
-  );
-}
-
-function ForgotPasswordPopover({
-  setForm,
-}: {
-  setForm: (value: FormState) => void;
-}) {
-  return (
-    <PopoverContent align="center">
-      <PopoverHeader>
-        <PopoverTitle>Forgot password?</PopoverTitle>
-        <PopoverDescription>
-          Enter your email address and we will send you a reset link
-        </PopoverDescription>
-      </PopoverHeader>
-      <ForgotPasswordForm />
-      <div className="flex justify-center items-center gap-2">
-        <p>Already have an account?</p>
-        <Button variant="link" onClick={() => setForm("login")}>
-          Sign in
-        </Button>
-      </div>
-    </PopoverContent>
-  );
-}
+import { authForms, FormState } from "./auth-forms";
 
 export default function AuthPopover() {
   const [form, setForm] = useState<FormState>("login");
@@ -92,9 +27,25 @@ export default function AuthPopover() {
           </Button>
         }
       />
-      {form == "login" && <LoginPopover setForm={setForm} />}
-      {form == "register" && <RegisterPopover setForm={setForm} />}
-      {form == "forgot-password" && <ForgotPasswordPopover setForm={setForm} />}
+      <PopoverContent align="center">
+        <PopoverHeader>
+          <PopoverTitle>{authForms[form].title}</PopoverTitle>
+          <PopoverDescription>{authForms[form].description}</PopoverDescription>
+        </PopoverHeader>
+        {authForms[form].form}
+        <footer className="flex flex-col items-center">
+          <p>{authForms[form].footerTitle}</p>
+          {authForms[form].footerButtons.map((b) => (
+            <Button
+              key={b.label}
+              variant="link"
+              onClick={() => setForm(b.show)}
+            >
+              {b.label}
+            </Button>
+          ))}
+        </footer>
+      </PopoverContent>
     </Popover>
   );
 }
