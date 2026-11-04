@@ -12,24 +12,6 @@ import { Book } from "@ft/shared";
 import Link from "next/link";
 import CommentBackToThread from "@/components/Comments/comment-back-thread";
 
-/* export function buildTree(comments: Comment[]): CommentWithReplies[] {
-  const ids = new Set(comments.map((c) => c.id));
-  const childrenOf = new Map<number | null, Comment[]>();
-
-  for (const c of comments) {
-    const key = c.parentId && ids.has(c.parentId) ? c.parentId : null;
-    childrenOf.set(key, [...(childrenOf.get(key) ?? []), c]);
-  }
-
-  function build(parentId: number | null): CommentWithReplies[] {
-    return (childrenOf.get(parentId) ?? []).map((c) => {
-      return { ...c, replies: build(c.id) };
-    });
-  }
-
-  return build(null);
-} */
-
 export function buildTree(
   comments: Comment[],
   startId?: number,
@@ -58,31 +40,6 @@ export function buildTree(
   const start = comments.find((c) => c.id === startId);
   return start ? [buildNode(start)] : [];
 }
-
-/* function countComments(comments: CommentWithReplies[]): number {
-  return comments.reduce(
-    (total, comment) => total + 1 + countComments(comment.replies),
-    0,
-  );
-} */
-
-/* function logTree(comments: CommentWithReplies[]) {
-  comments.forEach((comment) => {
-    console.log(comment);
-    if (comment.replies.length > 0) logTree(comment.replies);
-  });
-} */
-
-/* function flattenFirstReplies(
-  comments: CommentWithReplies[],
-  parentId: number | null,
-) {
-  if (comments[0].replies.length == 0) return comments.slice(1);
-  const arr: CommentWithReplies[] = comments[0].replies.map((r) => {
-    return { ...r, parentId: parentId };
-  });
-  return arr.concat(comments.slice(1));
-} */
 
 function BookHeader({ book }: { book: Book }) {
   return (
@@ -158,13 +115,6 @@ export default async function DiscussionPage({
   const { data: session } = await getServerSession(await headers());
 
   const replies = buildTree(discussion.comments, startId);
-
-  // const tree = buildTree(discussion.comments, startId);
-  //const replies = flattenFirstReplies(
-  //  tree,
-  //  startId ? tree[0].id : tree[0].parentId,
-  //);
-  //const replyCount = countComments(replies);
 
   return (
     <section>

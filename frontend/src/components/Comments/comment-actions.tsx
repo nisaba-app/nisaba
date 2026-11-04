@@ -4,6 +4,8 @@ import { CircleChevronUp } from "lucide-react";
 import { AlertDialog, AlertDialogTrigger } from "../ui/alert-dialog";
 import DeleteCommentDialog from "./delete-comment-dialog";
 import { CommentState } from "./comment-item";
+import { cn } from "cn";
+import { authClient } from "@/lib/auth-client";
 
 export default function CommentActions({
   comment,
@@ -22,11 +24,20 @@ export default function CommentActions({
   state: CommentState;
   setState: (arg: CommentState) => void;
 }) {
+  const { data } = authClient.useSession();
+  const user = data?.user;
   return (
     <div className="flex items-center gap-2">
-      <div className="min-w-8 text-muted-foreground/75">
-        {hasReplies && !hasHiddenReplies && (
+      <div
+        className="min-w-8 min-h-8 text-muted-foreground/75"
+        onMouseEnter={() => setState({ ...state, isHover: true })}
+        onMouseLeave={() => setState({ ...state, isHover: false })}
+        onFocus={() => setState({ ...state, isHover: true })}
+        onBlur={() => setState({ ...state, isHover: false })}
+      >
+        {hasReplies && (
           <Button
+            className={cn(hasHiddenReplies && "hidden sm:inline-flex")}
             variant="ghost"
             size="icon"
             onClick={() =>
@@ -34,7 +45,10 @@ export default function CommentActions({
             }
           >
             <CircleChevronUp
-              className={`bg-background rounded-full transition-transform ${state.showReplies ? "rotate-0" : "rotate-180"}`}
+              className={cn(
+                "bg-background rounded-full transition-transform",
+                state.showReplies ? "rotate-0" : "rotate-180",
+              )}
             />
           </Button>
         )}
@@ -51,7 +65,8 @@ export default function CommentActions({
           >
             Reply
           </Button>
-          {isCommentAuthor && (
+          {((comment.status === "visible" && isCommentAuthor) ||
+            user?.role === "admin") && (
             <>
               <Button
                 disabled={disabled}

@@ -30,6 +30,7 @@ function getValueAndUnit(time: number): [number, Intl.RelativeTimeFormatUnit] {
   else if (absTime < DAY) return [Math.round(time / HOUR), "hour"];
   else if (absTime < WEEK) return [Math.round(time / DAY), "day"];
   else if (absTime < MONTH) return [Math.round(time / WEEK), "week"];
+  else if (absTime < YEAR) return [Math.round(time / MONTH), "month"];
   return [Math.round(time / YEAR), "year"];
 }
 

@@ -9,14 +9,16 @@ import CommentContent from "./comment-content";
 import CommentActions from "./comment-actions";
 import CommentLoadMore from "./comment-load-more";
 import { TreeHook, TreeLine } from "./comment-tree-lines";
+import { cn } from "cn";
 
 export type CommentState = {
   showReplies: boolean;
   isReplying: boolean;
   isEditing: boolean;
+  isHover: boolean;
 };
 
-const MAX_MOBILE_DEPTH = 3;
+const MAX_MOBILE_DEPTH = 2;
 
 export default function CommentItem({
   comment,
@@ -24,17 +26,20 @@ export default function CommentItem({
   originalPosterId,
   depth = 0,
   disabled,
+  isParentHover = false,
 }: {
   comment: CommentWithReplies;
   currentUserId: string | undefined;
   originalPosterId: string | null;
   depth?: number;
   disabled: boolean;
+  isParentHover?: boolean;
 }) {
   const [state, setState] = useState<CommentState>({
     showReplies: true,
     isReplying: false,
     isEditing: false,
+    isHover: false,
   });
   const isOriginalPoster = originalPosterId == comment.userId;
   const isCommentAuthor = currentUserId == comment.userId;
@@ -43,12 +48,32 @@ export default function CommentItem({
   const hasHiddenReplies = hasReplies && depth == MAX_MOBILE_DEPTH;
 
   return (
-    <div className={`mt-4 relative ${isHidden ? "hidden sm:block" : ""}`}>
+    <div className={cn("mt-4 relative", { "hidden sm:block": isHidden })}>
       {depth > 0 && (
-        <TreeLine className="-top-1 bottom-0 -left-6 [:last-child>&]:hidden" />
+        <TreeLine
+          className={cn(
+            "-top-1 bottom-0 -left-1 sm:-left-6 [:last-child>&]:hidden",
+            {
+              "bg-ring": isParentHover,
+            },
+          )}
+        />
       )}
       <div className="relative">
-        {depth > 0 && <TreeHook className="-top-6 -left-6" />}
+        {depth > 0 && (
+          <TreeHook
+            className={cn("-top-6 -left-1 sm:-left-6", {
+              "border-ring": isParentHover,
+            })}
+          />
+        )}
+        {hasReplies && (
+          <TreeLine
+            className={cn("top-1 bottom-0 left-4", {
+              "bg-ring": state.isHover,
+            })}
+          />
+        )}
         <CommentHeader
           comment={comment}
           isOriginalPoster={isOriginalPoster}
@@ -56,7 +81,13 @@ export default function CommentItem({
         />
       </div>
       <div className="relative">
-        {hasReplies && <TreeLine className="top-0 bottom-0 left-4" />}
+        {hasReplies && (
+          <TreeLine
+            className={cn("top-0 bottom-0 left-4", {
+              "bg-ring": state.isHover,
+            })}
+          />
+        )}
         <CommentContent comment={comment} isEditing={state.isEditing}>
           <EditCommentForm
             comment={comment}
@@ -67,7 +98,11 @@ export default function CommentItem({
       <div className="relative">
         {hasReplies && (
           <TreeLine
-            className={`top-0 left-4 ${state.showReplies ? "bottom-0" : "bottom-1/2"}`}
+            className={cn(
+              "top-0 left-4",
+              state.showReplies ? "bottom-0" : "bottom-1/2",
+              { "bg-ring": state.isHover },
+            )}
           />
         )}
         <CommentActions
@@ -83,7 +118,11 @@ export default function CommentItem({
       {state.isReplying && (
         <div className="pl-10 relative">
           {hasReplies && state.showReplies && (
-            <TreeLine className="-top-4 left-4 bottom-0" />
+            <TreeLine
+              className={cn("-top-4 left-4 bottom-0", {
+                "bg-ring": state.isHover,
+              })}
+            />
           )}
           <ReplyForm
             discussionId={comment.discussionId}
@@ -99,7 +138,7 @@ export default function CommentItem({
           <CommentLoadMore comment={comment} />
         </div>
       )}
-      <div className="ml-10">
+      <div className="ml-5 sm:ml-10">
         {state.showReplies &&
           comment.replies.map((reply) => (
             <CommentItem
@@ -109,6 +148,7 @@ export default function CommentItem({
               originalPosterId={originalPosterId}
               depth={depth + 1}
               disabled={disabled}
+              isParentHover={state.isHover}
             />
           ))}
       </div>
