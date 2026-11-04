@@ -1,4 +1,11 @@
-import { serial, pgTable, text, uniqueIndex, check } from "drizzle-orm/pg-core";
+import {
+  serial,
+  pgTable,
+  text,
+  uniqueIndex,
+  check,
+  integer,
+} from "drizzle-orm/pg-core";
 import { sql, type InferSelectModel } from "drizzle-orm";
 import { users } from "./";
 
@@ -12,6 +19,12 @@ export const conversations = pgTable(
     partnerId: text("partner_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    userLastReadMessageId: integer("user_last_read_message_id")
+      .notNull()
+      .default(0),
+    partnerLastReadMessageId: integer("partner_last_read_message_id")
+      .notNull()
+      .default(0),
   },
   (table) => ({
     uniquePair: uniqueIndex("conversation_pair_unique").on(

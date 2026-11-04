@@ -5,7 +5,7 @@ import {
   type messageInsert,
   type messageSelect,
 } from "@ft/shared/schema";
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, max } from "drizzle-orm";
 
 export type MessageWithSender = messageSelect & { senderName: string | null };
 
@@ -30,5 +30,12 @@ export const messagesRepository = {
   async insert(values: messageInsert): Promise<messageSelect | undefined> {
     const [newRow] = await db.insert(messages).values(values).returning();
     return newRow;
+  },
+  async latestId(conversationId: number): Promise<number> {
+    const [row] = await db
+      .select({ id: max(messages.id) })
+      .from(messages)
+      .where(eq(messages.conversationId, conversationId));
+    return row?.id ?? 0;
   },
 };

@@ -19,9 +19,12 @@ const ClientSocketEventSchema = z.discriminatedUnion("type", [
     conversationId: z.number().int().positive(),
     text: z.string(),
   }),
+  z.strictObject({
+    type: z.literal("chat:mark-read"),
+    conversationId: z.number().int().positive(),
+  }),
 ]);
 
-type Rooms = Map<number, Set<WebSocket>>;
 type Subscriptions = Map<WebSocket, Set<number>>;
 type UserSockets = Map<string, Set<WebSocket>>;
 
@@ -42,19 +45,23 @@ function broadcastPresence(userSockets: UserSockets, event: ServerSocketEvent) {
   }
 }
 
-function removeFromRoom(ws: WebSocket, conversationId: number, rooms: Rooms) {
-  const room = rooms.get(conversationId);
-  if (!room) return;
-  room.delete(ws);
-  if (room.size === 0) rooms.delete(conversationId);
+function sendToUser(
+  userSockets: UserSockets,
+  userId: string,
+  event: ServerSocketEvent,
+) {
+  const serialized = JSON.stringify(event);
+  for (const socket of userSockets.get(userId) ?? []) {
+    if (socket.readyState === WebSocket.OPEN) socket.send(serialized);
+  }
 }
 
 async function handleMessage(
   ws: WebSocket,
   raw: WebSocket.RawData,
   userId: string,
-  rooms: Rooms,
   subscriptions: Subscriptions,
+  userSockets: UserSockets,
 ) {
   let body: unknown;
   try {
@@ -94,21 +101,7 @@ async function handleMessage(
       userSubscriptions = new Set();
       subscriptions.set(ws, userSubscriptions);
     }
-    if (userSubscriptions.has(event.conversationId)) {
-      sendEvent(ws, {
-        type: "chat:subscribed",
-        conversationId: event.conversationId,
-      });
-      return;
-    }
-
     userSubscriptions.add(event.conversationId);
-    let room = rooms.get(event.conversationId);
-    if (!room) {
-      room = new Set();
-      rooms.set(event.conversationId, room);
-    }
-    room.add(ws);
     sendEvent(ws, {
       type: "chat:subscribed",
       conversationId: event.conversationId,
@@ -118,7 +111,45 @@ async function handleMessage(
 
   if (event.type === "chat:unsubscribe") {
     subscriptions.get(ws)?.delete(event.conversationId);
-    removeFromRoom(ws, event.conversationId, rooms);
+    return;
+  }
+
+  if (event.type === "chat:mark-read") {
+    let isParticipant = false;
+    try {
+      isParticipant = await conversationRepository.isParticipant(
+        event.conversationId,
+        userId,
+      );
+    } catch (error) {
+      console.error("Failed to authorize read marker:", error);
+      sendError(ws, "MESSAGE_CREATION_ERROR");
+      return;
+    }
+    if (!isParticipant) {
+      sendError(ws, "FORBIDDEN");
+      return;
+    }
+
+    try {
+      const lastReadMessageId = await messagesRepository.latestId(
+        event.conversationId,
+      );
+      await conversationRepository.setLastRead(
+        event.conversationId,
+        userId,
+        lastReadMessageId,
+      );
+      sendToUser(userSockets, userId, {
+        type: "chat:read",
+        conversationId: event.conversationId,
+        userId,
+        lastReadMessageId,
+      });
+    } catch (error) {
+      console.error("Failed to persist read marker:", error);
+      sendError(ws, "MESSAGE_CREATION_ERROR");
+    }
     return;
   }
 
@@ -133,20 +164,20 @@ async function handleMessage(
     return;
   }
 
-  let isParticipant = false;
+  let conversation;
   try {
-    isParticipant = await conversationRepository.isParticipant(
-      event.conversationId,
-      userId,
-    );
+    conversation = await conversationRepository.getById(event.conversationId);
   } catch (error) {
-    console.error("Failed to authorize chat message:", error);
+    console.error("Failed to load conversation participants:", error);
     sendError(ws, "MESSAGE_CREATION_ERROR");
     return;
   }
-  if (!isParticipant) {
+  if (!conversation) {
+    sendError(ws, "CONVERSATION_NOT_FOUND");
+    return;
+  }
+  if (conversation.userId !== userId && conversation.partnerId !== userId) {
     subscriptions.get(ws)?.delete(event.conversationId);
-    removeFromRoom(ws, event.conversationId, rooms);
     sendError(ws, "FORBIDDEN");
     return;
   }
@@ -172,14 +203,13 @@ async function handleMessage(
     type: "chat:message",
     data: saved,
   };
-  const serialized = JSON.stringify(messageEvent);
-  for (const client of rooms.get(event.conversationId) ?? []) {
-    if (client.readyState === WebSocket.OPEN) client.send(serialized);
+  for (const participantId of [conversation.userId, conversation.partnerId]) {
+    if (!participantId) continue;
+    sendToUser(userSockets, participantId, messageEvent);
   }
 }
 
 export function attachChatHandlers(wssChat: WebSocketServer) {
-  const rooms: Rooms = new Map();
   const subscriptions: Subscriptions = new Map();
   const userSockets: UserSockets = new Map();
   const messageQueues = new Map<WebSocket, Promise<void>>();
@@ -210,7 +240,7 @@ export function attachChatHandlers(wssChat: WebSocketServer) {
     ws.on("message", (raw) => {
       const previous = messageQueues.get(ws) ?? Promise.resolve();
       const current = previous
-        .then(() => handleMessage(ws, raw, userId, rooms, subscriptions))
+        .then(() => handleMessage(ws, raw, userId, subscriptions, userSockets))
         .catch((error) => {
           console.error("Failed to process WebSocket message:", error);
           sendError(ws, "INVALID_BODY");
@@ -219,9 +249,6 @@ export function attachChatHandlers(wssChat: WebSocketServer) {
     });
 
     ws.on("close", () => {
-      for (const conversationId of subscriptions.get(ws) ?? []) {
-        removeFromRoom(ws, conversationId, rooms);
-      }
       subscriptions.delete(ws);
       messageQueues.delete(ws);
 

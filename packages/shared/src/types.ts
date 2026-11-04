@@ -63,9 +63,16 @@ export type ServerSocketEvent =
   | { type: "presence:update"; userId: string; online: boolean }
   | { type: "chat:subscribed"; conversationId: number }
   | { type: "chat:message"; data: ChatMessage }
+  | {
+      type: "chat:read";
+      conversationId: number;
+      userId: string;
+      lastReadMessageId: number;
+    }
   | { type: "error"; code: string };
 
 export type ClientSocketEvent =
   | { type: "chat:subscribe"; conversationId: number }
   | { type: "chat:unsubscribe"; conversationId: number }
-  | { type: "chat:send"; conversationId: number; text: string };
+  | { type: "chat:send"; conversationId: number; text: string }
+  | { type: "chat:mark-read"; conversationId: number };
