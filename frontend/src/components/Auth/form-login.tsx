@@ -14,6 +14,7 @@ import { Marker, MarkerContent } from "@/components/ui/marker";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
+import { FormState } from "./auth-forms";
 
 function ProviderLoginButton({
   provider,
@@ -45,7 +46,13 @@ function ProviderLoginButton({
   );
 }
 
-export default function LoginForm() {
+export default function LoginForm({
+  setForm,
+  onSubmitSuccessful,
+}: {
+  setForm?: (arg: FormState) => void;
+  onSubmitSuccessful?: () => void;
+}) {
   const router = useRouter();
   const {
     formState: { isSubmitting, errors },
@@ -66,19 +73,21 @@ export default function LoginForm() {
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     form.clearErrors();
-    await delay();
     const { error } = await authClient.signIn.email(formData, {
       async onSuccess(context) {
         if (context.data.twoFactorRedirect) {
           const methods = context.data.twoFactorMethods;
         }
+        if (setForm) setForm("two-factor-auth");
+        await delay(8000);
       },
     });
     if (error) {
       setRootError(error.message);
       return;
     }
-    router.refresh();
+    //onSubmitSuccessful && onSubmitSuccessful();
+    //router.refresh();
   }
 
   return (

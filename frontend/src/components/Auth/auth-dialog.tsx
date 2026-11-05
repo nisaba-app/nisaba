@@ -12,11 +12,13 @@ import { authForms, FormState } from "./auth-forms";
 
 export default function AuthDialog({
   trigger,
+  onSubmitSuccessful,
 }: {
   trigger: React.ReactElement;
-  //trigger: React.ComponentProps<typeof DialogTrigger>["render"];
+  onSubmitSuccessful: () => void;
 }) {
   const [form, setForm] = useState<FormState>("login");
+  const Form = authForms[form].form;
   return (
     <Dialog>
       <DialogTrigger render={trigger} />
@@ -25,7 +27,7 @@ export default function AuthDialog({
           <DialogTitle>{authForms[form].title}</DialogTitle>
           <DialogDescription>{authForms[form].description}</DialogDescription>
         </DialogHeader>
-        {authForms[form].form}
+        <Form onSubmitSuccessful={onSubmitSuccessful} setForm={setForm} />
         <footer className="flex flex-col items-center">
           <p>{authForms[form].footerTitle}</p>
           {authForms[form].footerButtons.map((b) => (

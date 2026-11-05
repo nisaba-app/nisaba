@@ -11,7 +11,11 @@ import { delay } from "@/lib/utils";
 import { registerSchema as formSchema } from "@/schemas";
 import InputPassword from "./input-password";
 
-export default function RegisterForm() {
+export default function RegisterForm({
+  onSubmitSuccessful,
+}: {
+  onSubmitSuccessful?: () => void;
+}) {
   const {
     formState: { isSubmitting, errors, isSubmitSuccessful },
     ...form
@@ -35,7 +39,9 @@ export default function RegisterForm() {
       form.setError("root.serverError", {
         message: error.message || "Unexpected error",
       });
+      return;
     }
+    onSubmitSuccessful && onSubmitSuccessful();
   }
 
   return (
