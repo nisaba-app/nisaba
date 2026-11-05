@@ -43,12 +43,14 @@ export default async function ProfilePage() {
       <div>
         <ExportDataButton />
       </div>
-      <div>
+      <div className="flex mb-16">
         <DeleteUserButton />
       </div>
+      <div className="flex flex-col gap-2">
       <h2 className="text-xl">Active sessions</h2>
       <div className="space-y-8">
         <Sessions />
+      </div>
       </div>
     </section>
   );
