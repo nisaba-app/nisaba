@@ -13,6 +13,7 @@ import { authForms, FormState } from "./auth-forms";
 
 export default function AuthPopover() {
   const [form, setForm] = useState<FormState>("login");
+  const Form = authForms[form].form;
   return (
     <Popover>
       <PopoverTrigger
@@ -32,7 +33,7 @@ export default function AuthPopover() {
           <PopoverTitle>{authForms[form].title}</PopoverTitle>
           <PopoverDescription>{authForms[form].description}</PopoverDescription>
         </PopoverHeader>
-        {authForms[form].form}
+        <Form setForm={setForm} />
         <footer className="flex flex-col items-center">
           <p>{authForms[form].footerTitle}</p>
           {authForms[form].footerButtons.map((b) => (
