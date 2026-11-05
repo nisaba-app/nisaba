@@ -114,7 +114,9 @@ export default async function DiscussionPage({
 
   const { data: session } = await getServerSession(await headers());
 
-  const replies = buildTree(discussion.comments, startId);
+  const replies = at
+    ? buildTree(discussion.comments, startId)
+    : buildTree(discussion.comments, startId).slice(1);
 
   return (
     <section>
