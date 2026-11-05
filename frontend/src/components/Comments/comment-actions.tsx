@@ -12,6 +12,7 @@ export default function CommentActions({
   isCommentAuthor,
   hasReplies,
   hasHiddenReplies,
+  hasHiddenRepliesMobile,
   disabled,
   state,
   setState,
@@ -20,6 +21,7 @@ export default function CommentActions({
   isCommentAuthor: boolean;
   hasReplies: boolean;
   hasHiddenReplies: boolean;
+  hasHiddenRepliesMobile: boolean;
   disabled: boolean;
   state: CommentState;
   setState: (arg: CommentState) => void;
@@ -37,7 +39,10 @@ export default function CommentActions({
       >
         {hasReplies && (
           <Button
-            className={cn(hasHiddenReplies && "hidden sm:inline-flex")}
+            className={cn(
+              hasHiddenRepliesMobile && "hidden sm:inline-flex",
+              hasHiddenReplies && "hidden",
+            )}
             variant="ghost"
             size="icon"
             onClick={() =>

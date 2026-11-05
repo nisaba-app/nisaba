@@ -7,7 +7,8 @@ import {
 import { Ghost } from "lucide-react";
 import Link from "next/link";
 
-function initialsFrom(user: Partial<User>): string | null {
+function initialsFrom(user: Partial<User> | null): string | null {
+  if (!user) return null;
   const source = user.fullName?.trim() || user.name?.trim() || user.email || "";
   const parts = source.split(/\s+/).filter(Boolean);
   const initials = parts
@@ -36,21 +37,21 @@ export default function Avatar({
   square = false,
   link = false,
 }: {
-  user: Partial<User>;
+  user: Partial<User> | null;
   size?: "default" | "sm" | "lg";
   square?: boolean;
   link?: boolean;
 }) {
-  const displayName = user.fullName?.trim() || user.name;
+  const displayName = user?.fullName?.trim() || user?.name;
 
   return (
-    <LinkedAvatar id={user.id} disabled={!link}>
+    <LinkedAvatar id={user?.id} disabled={!link}>
       <RootAvatar
         size={size}
         className={square ? "rounded-xs after:rounded-xs" : ""}
       >
         <AvatarImage
-          src={user.image || undefined}
+          src={user?.image || undefined}
           className={square ? "rounded-xs" : ""}
         />
         <AvatarFallback className={square ? "rounded-xs" : ""}>

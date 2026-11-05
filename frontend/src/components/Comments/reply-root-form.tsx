@@ -7,10 +7,8 @@ import { authClient } from "@/lib/auth-client";
 
 export default function ReplyRootForm({
   discussionId,
-  disabled,
 }: {
   discussionId: number | string;
-  disabled: boolean;
 }) {
   const [showTextarea, setShowTextarea] = useState(false);
   const { data } = authClient.useSession();
@@ -38,10 +36,10 @@ export default function ReplyRootForm({
         <AuthDialog
           trigger={
             <button className="w-full block px-3.5 py-3 rounded-xl text-left">
-              Join the conversation [AuthDialog]
+              Join the conversation
             </button>
-            // onSuccess={() => setShowTextarea(true)}
           }
+          onSubmitSuccessful={() => setShowTextarea(true)}
         />
       )}
     </div>

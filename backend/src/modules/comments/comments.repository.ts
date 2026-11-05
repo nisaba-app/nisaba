@@ -60,7 +60,7 @@ export const commentsRepository = {
   async hide(id: number): Promise<commentSelect | undefined> {
     const [row] = await db
       .update(comments)
-      .set({ status: "hidden" })
+      .set({ status: "hidden", updatedAt: new Date() })
       .where(eq(comments.id, id))
       .returning();
     return row;
@@ -69,7 +69,7 @@ export const commentsRepository = {
   async show(id: number): Promise<commentSelect | undefined> {
     const [row] = await db
       .update(comments)
-      .set({ status: "visible" })
+      .set({ status: "visible", updatedAt: new Date() })
       .where(eq(comments.id, id))
       .returning();
     return row;
@@ -92,7 +92,7 @@ export const commentsRepository = {
   async hideByUserId(userId: string): Promise<commentSelect[]> {
     const rows = await db
       .update(comments)
-      .set({ status: "hidden" })
+      .set({ status: "hidden", updatedAt: new Date() })
       .where(eq(comments.userId, userId))
       .returning();
     return rows;
@@ -101,7 +101,7 @@ export const commentsRepository = {
   async showByUserId(userId: string): Promise<commentSelect[]> {
     const rows = await db
       .update(comments)
-      .set({ status: "visible" })
+      .set({ status: "visible", updatedAt: new Date() })
       .where(eq(comments.userId, userId))
       .returning();
     return rows;
@@ -111,7 +111,12 @@ export const commentsRepository = {
   async deleteByUserId(userId: string): Promise<commentSelect[]> {
     const rows = await db
       .update(comments)
-      .set({ status: "deleted", content: "[deleted]", userId: null })
+      .set({
+        status: "deleted",
+        content: "[deleted]",
+        userId: null,
+        updatedAt: new Date(),
+      })
       .where(eq(comments.userId, userId))
       .returning();
     return rows;

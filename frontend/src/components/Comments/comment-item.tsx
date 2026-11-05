@@ -19,6 +19,7 @@ export type CommentState = {
 };
 
 const MAX_MOBILE_DEPTH = 2;
+const MAX_DEPTH = 6;
 
 export default function CommentItem({
   comment,
@@ -44,34 +45,39 @@ export default function CommentItem({
   const isOriginalPoster = originalPosterId == comment.userId;
   const isCommentAuthor = currentUserId == comment.userId;
   const hasReplies = comment.replies.length > 0;
-  const isHidden = depth > MAX_MOBILE_DEPTH;
-  const hasHiddenReplies = hasReplies && depth == MAX_MOBILE_DEPTH;
+  const isHidden = depth > MAX_DEPTH;
+  const isHiddenMobile = depth > MAX_MOBILE_DEPTH;
+  const hasHiddenReplies = hasReplies && depth == MAX_DEPTH;
+  const hasHiddenRepliesMobile = hasReplies && depth == MAX_MOBILE_DEPTH;
 
   return (
-    <div className={cn("mt-4 relative", { "hidden sm:block": isHidden })}>
+    <div
+      className={cn(
+        "mt-4 relative",
+        isHiddenMobile && "hidden sm:block",
+        isHidden && "hidden sm:hidden",
+      )}
+    >
       {depth > 0 && (
         <TreeLine
           className={cn(
             "-top-1 bottom-0 -left-1 sm:-left-6 [:last-child>&]:hidden",
-            {
-              "bg-ring": isParentHover,
-            },
+            isParentHover && "bg-ring",
           )}
         />
       )}
       <div className="relative">
         {depth > 0 && (
           <TreeHook
-            className={cn("-top-6 -left-1 sm:-left-6", {
-              "border-ring": isParentHover,
-            })}
+            className={cn(
+              "-top-6 -left-1 sm:-left-6",
+              isParentHover && "border-ring",
+            )}
           />
         )}
         {hasReplies && (
           <TreeLine
-            className={cn("top-1 bottom-0 left-4", {
-              "bg-ring": state.isHover,
-            })}
+            className={cn("top-1 bottom-0 left-4", state.isHover && "bg-ring")}
           />
         )}
         <CommentHeader
@@ -83,9 +89,7 @@ export default function CommentItem({
       <div className="relative">
         {hasReplies && (
           <TreeLine
-            className={cn("top-0 bottom-0 left-4", {
-              "bg-ring": state.isHover,
-            })}
+            className={cn("top-0 bottom-0 left-4", state.isHover && "bg-ring")}
           />
         )}
         <CommentContent comment={comment} isEditing={state.isEditing}>
@@ -101,7 +105,7 @@ export default function CommentItem({
             className={cn(
               "top-0 left-4",
               state.showReplies ? "bottom-0" : "bottom-1/2",
-              { "bg-ring": state.isHover },
+              state.isHover && "bg-ring",
             )}
           />
         )}
@@ -109,6 +113,7 @@ export default function CommentItem({
           comment={comment}
           hasReplies={hasReplies}
           hasHiddenReplies={hasHiddenReplies}
+          hasHiddenRepliesMobile={hasHiddenRepliesMobile}
           isCommentAuthor={isCommentAuthor}
           disabled={disabled}
           state={state}
@@ -119,9 +124,10 @@ export default function CommentItem({
         <div className="pl-10 relative">
           {hasReplies && state.showReplies && (
             <TreeLine
-              className={cn("-top-4 left-4 bottom-0", {
-                "bg-ring": state.isHover,
-              })}
+              className={cn(
+                "-top-4 left-4 bottom-0",
+                state.isHover && "bg-ring",
+              )}
             />
           )}
           <ReplyForm
@@ -132,12 +138,16 @@ export default function CommentItem({
           />
         </div>
       )}
-      {hasHiddenReplies && (
-        <div className="relative sm:hidden">
-          <TreeLine className="top-0 bottom-1/2 left-4" />
-          <CommentLoadMore comment={comment} />
-        </div>
-      )}
+      <div
+        className={cn(
+          "hidden",
+          hasHiddenRepliesMobile && "block relative sm:hidden",
+          hasHiddenReplies && "block relative",
+        )}
+      >
+        <TreeLine className="top-0 bottom-1/2 left-4" />
+        <CommentLoadMore comment={comment} />
+      </div>
       <div className="ml-5 sm:ml-10">
         {state.showReplies &&
           comment.replies.map((reply) => (

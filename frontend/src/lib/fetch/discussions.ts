@@ -75,3 +75,15 @@ export async function deleteComment(commentId: string | number) {
     },
   });
 }
+
+export async function hideComment(commentId: string | number) {
+  return await apiPatchFetch<Comment>(`comments/${commentId}/hide`, {
+    options: {
+      method: "PATCH",
+      headers: {
+        Accept: "application/json",
+      },
+      credentials: "include",
+    },
+  });
+}
