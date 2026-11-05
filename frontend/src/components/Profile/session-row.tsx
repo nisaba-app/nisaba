@@ -7,6 +7,7 @@ import { TableRow, TableCell } from "@/components/ui/table";
 import { authClient } from "@/lib/auth-client";
 import { Session } from "@/types";
 import { userAgentFromString } from "next/server";
+import { useRouter } from "next/navigation";
 
 function parseUserAgent(userAgent: string | null | undefined): string {
   if (!userAgent) return "Unknown";
@@ -16,9 +17,6 @@ function parseUserAgent(userAgent: string | null | undefined): string {
   return `${ua?.browser?.name || "Unknown browser"} (${ua?.os?.name || "Unknown OS"})`;
 }
 
-async function handleTerminateSession(token: string) {
-  await authClient.revokeSession({ token });
-}
 
 export default function SessionRow({
   session,
@@ -27,6 +25,13 @@ export default function SessionRow({
   session: Session["session"];
   current: boolean;
 }) {
+  const router = useRouter();
+
+  async function handleTerminateSession(token: string) {
+    await authClient.revokeSession({ token });
+    router.refresh();
+  }
+
   return (
     <TableRow>
       <TableCell>
