@@ -25,7 +25,7 @@ export default function CommentHeader({
             "px-2 border border-fuchsia-500 rounded-2xl": isCommentAuthor,
           })}
         >
-          {user.name ?? "Unknown user"}
+          {user?.name ?? "Unknown user"}
         </span>
         {isOriginalPoster && <Badge className="bg-amber-500 ml-1">OP</Badge>}
         <span> • </span>

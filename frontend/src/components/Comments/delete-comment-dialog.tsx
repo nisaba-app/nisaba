@@ -6,7 +6,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { deleteComment } from "@/lib/fetch";
+import { deleteComment, hideComment } from "@/lib/fetch";
 import { useRouter } from "next/navigation";
 import { toast } from "../ui/toast";
 
@@ -19,7 +19,8 @@ export default function DeleteCommentDialog({
 
   async function handleDelete(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    const { data, error } = await deleteComment(commentId);
+    //const { data, error } = await deleteComment(commentId);
+    const { data, error } = await hideComment(commentId);
     if (error) {
       toast.add({
         type: "error",
