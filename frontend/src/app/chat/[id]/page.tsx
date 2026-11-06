@@ -8,10 +8,12 @@ import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/fetch";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CornerDownLeft, Send } from "lucide-react";
+import { ArrowLeft, CornerDownLeft, Send, Menu } from "lucide-react";
 import { InputGroupTextarea } from "@/components/ui/input-group";
 import type { ChatMessage, ServerSocketEvent } from "@ft/shared";
 import { useOnlinePresence } from "@/components/Presence/OnlinePresence";
+import { useChatDrawer } from "@/components/Chat/ChatDrawer";
+
 type Conversation = {
   id: number;
   userId: string;
@@ -25,10 +27,14 @@ export default function ChatConversation() {
   const params = useParams();
   const rawId = params.id;
   const conversationId = Array.isArray(rawId) ? rawId[0] : rawId;
+  const conversationIdNumber = Number(conversationId);
+  const validConversationId =
+    Number.isInteger(conversationIdNumber) && conversationIdNumber > 0;
 
   const { data: session } = authClient.useSession();
   const myId = session?.user?.id;
   const { socket, onlineUserIds } = useOnlinePresence();
+  const { openDrawer } = useChatDrawer();
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -135,6 +141,18 @@ export default function ChatConversation() {
           setMessages((prev) =>
             prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming],
           );
+
+          if (
+            document.visibilityState === "visible" &&
+            socket.readyState === WebSocket.OPEN
+          ) {
+            socket.send(
+              JSON.stringify({
+                type: "chat:mark-read",
+                conversationId: parsedConversationId,
+              }),
+            );
+          }
         }
       } catch {
         // Ignorar mensajes con formato inesperado
@@ -160,6 +178,34 @@ export default function ChatConversation() {
       }
     };
   }, [socket, conversationId, loading, errorCode]);
+
+  useEffect(() => {
+    if (!socket || !validConversationId) return;
+
+    const markRead = () => {
+      if (socket.readyState !== WebSocket.OPEN) return;
+      socket.send(
+        JSON.stringify({
+          type: "chat:mark-read",
+          conversationId: conversationIdNumber,
+        }),
+      );
+    };
+
+    const onOpen = () => markRead();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") markRead();
+    };
+
+    socket.addEventListener("open", onOpen);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    markRead();
+
+    return () => {
+      socket.removeEventListener("open", onOpen);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [socket, validConversationId, conversationIdNumber]);
 
   const otherName = (() => {
     if (conversation && myId) {
@@ -261,6 +307,15 @@ export default function ChatConversation() {
   return (
     <div className="mx-auto flex h-[calc(100vh-4rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border bg-background mt-20">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b px-3">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={openDrawer}
+          aria-label="Abrir conversaciones"
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
         <Button
           type="button"
           variant="ghost"

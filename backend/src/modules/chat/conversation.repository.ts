@@ -127,7 +127,7 @@ export const conversationRepository = {
         partnerId: conversations.partnerId,
       })
       .from(conversations)
-      .where(eq(conversations.id), conversationId)
+      .where(eq(conversations.id, conversationId))
       .limit(1);
 
     if (!row) return;
@@ -137,9 +137,9 @@ export const conversationRepository = {
       await db
         .update(conversations)
         .set({
-          userLastReadMessaageId: sql`greatest(${conversations.userLastReadMessageId}, ${lastReadMessageId})`,
+          userLastReadMessageId: sql`greatest(${conversations.userLastReadMessageId}, ${lastReadMessageId})`,
         })
-        .where(eq((conversations.id, conversationId)));
+        .where(eq(conversations.id, conversationId));
       return;
     }
 

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
 import { OnlinePresence } from "@/components/Presence/OnlinePresence";
+import { ChatDrawerProvider } from "@/components/Chat/ChatDrawer";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -50,7 +51,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen">
         <TooltipProvider>
-          <OnlinePresence>{children}</OnlinePresence>
+          <OnlinePresence>
+            <ChatDrawerProvider>{children}</ChatDrawerProvider>
+          </OnlinePresence>
           <Toaster />
         </TooltipProvider>
       </body>

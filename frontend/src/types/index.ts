@@ -84,7 +84,7 @@ export type DiscussionWithComments = Discussion & {
   comments: Comment[];
 };
 
-export type Comment = BasicComment & {
+export type Comment = CommentRow & {
   user: Pick<User, "id" | "name" | "fullName" | "image">;
 };
 
