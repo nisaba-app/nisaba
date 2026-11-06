@@ -1,5 +1,5 @@
 "use client";
-import { Search, X } from "lucide-react";
+import { MessageCircle, Search, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Logo } from "../logo/logo";
 import { Button } from "../ui/button";
@@ -7,7 +7,30 @@ import { BookSearch } from "../search/search";
 import { useSearchStore } from "../search/search-store";
 import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
 import NavAuthControl from "../Auth/NavAuthControl";
+import { useChatDrawer } from "../Chat/ChatDrawer";
 
+function MessagesButton() {
+  const { openDrawer, totalUnread } = useChatDrawer();
+
+  return (
+    <Button
+      variant="secondary"
+      size="icon-xl"
+      aria-label={
+        totalUnread > 0 ? `${totalUnread} unread messages` : "Open messages"
+      }
+      onClick={openDrawer}
+      className="relative"
+    >
+      <MessageCircle className="size-4" />
+      {totalUnread > 0 && (
+        <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-white">
+          {totalUnread > 99 ? "99+" : totalUnread}
+        </span>
+      )}
+    </Button>
+  );
+}
 export const NavBarMobile = () => {
   const { searchVisible, toggleSearch } = useSearchStore();
   return (
