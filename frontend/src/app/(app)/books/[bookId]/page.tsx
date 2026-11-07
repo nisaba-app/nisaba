@@ -1,13 +1,14 @@
 import { fetchBook, fetchDiscussions } from "@/lib/fetch";
-import DiscussionTable from "@/components/Discussions/discussion-table";
-import CreateDiscussionForm from "./create-discussion-form";
-import Pagination from "@/components/Pagination/Pagination";
+import { BookDiscussions } from "@/components/Books/book-discussions";
 import ErrorMessage from "@/components/Error/error-message";
 import { BookDetail } from "@/components/Books/book-detail";
-import FavouriteButton from "./FavouriteButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { getServerSession } from "@/lib/auth-client";
 import { headers } from "next/headers";
+import {
+  buildDiscussionListQuery,
+  parseDiscussionOrder,
+} from "@/lib/discussions/order";
 
 export default async function BookPage({
   params,
@@ -17,8 +18,14 @@ export default async function BookPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
-  const query = new URLSearchParams();
-  if (sp.page) query.set("page", sp.page);
+  const order = parseDiscussionOrder(sp.order);
+  const discussionQuery = (sp.q ?? "").trim();
+  const page = sp.page !== undefined && Number.isFinite(Number(sp.page)) ? Number(sp.page) : undefined;
+  const query = buildDiscussionListQuery({
+    order,
+    q: discussionQuery,
+    page,
+  });
   const { bookId } = await params;
   const [{ data: book, error }, { data: session }] = await Promise.all([
     fetchBook(bookId),
@@ -36,27 +43,23 @@ export default async function BookPage({
   const { data: favourites } = session?.user
     ? await fetchFavourites(session.user.id)
     : { data: undefined };
+  const discussionItems = discussions ?? [];
   const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   return (
-    <section>
+    <section className="flex flex-col gap-6 pb-4">
       <BookDetail book={book} initialFavourited={initialLiked} />
-      <div className="flex flex-col gap-4">
-        <h2>Discusiones</h2>
-        <div className="flex flex-col items-center">
-          {metadisc && (
-            <>
-              <DiscussionTable discussions={discussions} meta={metadisc} />
-              <Pagination
-                page={metadisc.page}
-                totalPages={metadisc.totalPages}
-              />
-            </>
-          )}
+      {metadisc && (
+        <div className="flex flex-col border rounded-md bg-card">
+          <BookDiscussions
+            items={discussionItems}
+            bookId={bookId}
+            order={order}
+            searchQuery={discussionQuery}
+            page={metadisc.page}
+            totalPages={metadisc.totalPages}
+          />
         </div>
-        <div className="flex flex-col items-center">
-          <CreateDiscussionForm bookId={bookId} />
-        </div>
-      </div>
+      )}
     </section>
   );
 }

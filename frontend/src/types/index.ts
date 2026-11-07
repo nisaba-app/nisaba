@@ -84,6 +84,13 @@ export type DiscussionWithComments = Discussion & {
   comments: Comment[];
 };
 
+export type DiscussionWithUser = Omit<Discussion, "createdAt" | "updatedAt"> & {
+  createdAt: string;
+  updatedAt: string | null;
+  user: Pick<UserProfile, "name" | "image"> | null;
+  commentCount: number;
+};
+
 export type Comment = CommentRow & {
   user: Pick<User, "id" | "name" | "fullName" | "image">;
 };
