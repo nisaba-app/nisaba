@@ -1,5 +1,6 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import {
   Pagination as RootPagination,
   PaginationContent,
@@ -16,14 +17,27 @@ export default function Pagination({
   page,
   ellipsis = false,
   size = ellipsis ? 3 : 5,
+  onPageChange,
 }: {
   totalPages: number;
   page: number;
   ellipsis?: boolean;
   size?: number;
+  onPageChange?: (page: number) => void;
 }) {
   const { createQueryURL } = useCreateQuery();
   if (totalPages <= 1) return null;
+
+  function pageProps(p: number) {
+    if (!onPageChange) return { href: createQueryURL("page", p) };
+    return {
+      href: "#",
+      onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault();
+        onPageChange(p);
+      },
+    };
+  }
 
   const half = Math.floor(size / 2);
   let start = Math.max(1, page - half);
@@ -36,17 +50,11 @@ export default function Pagination({
     <RootPagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious
-            href={createQueryURL("page", page - 1)}
-            disabled={page <= 1}
-          />
+          <PaginationPrevious {...pageProps(page - 1)} disabled={page <= 1} />
         </PaginationItem>
         {ellipsis && !pages.includes(1) && (
           <PaginationItem>
-            <PaginationLink
-              href={createQueryURL("page", 1)}
-              isActive={page == 1}
-            >
+            <PaginationLink {...pageProps(1)} isActive={page == 1}>
               1
             </PaginationLink>
           </PaginationItem>
@@ -56,10 +64,7 @@ export default function Pagination({
         )}
         {pages.map((p) => (
           <PaginationItem key={p}>
-            <PaginationLink
-              href={createQueryURL("page", p)}
-              isActive={page == p}
-            >
+            <PaginationLink {...pageProps(p)} isActive={page == p}>
               {p}
             </PaginationLink>
           </PaginationItem>
@@ -70,7 +75,7 @@ export default function Pagination({
         {ellipsis && !pages.includes(totalPages) && (
           <PaginationItem>
             <PaginationLink
-              href={createQueryURL("page", totalPages)}
+              {...pageProps(totalPages)}
               isActive={page == totalPages}
             >
               {totalPages}
@@ -79,7 +84,7 @@ export default function Pagination({
         )}
         <PaginationItem>
           <PaginationNext
-            href={createQueryURL("page", page + 1)}
+            {...pageProps(page + 1)}
             disabled={page == totalPages}
           />
         </PaginationItem>

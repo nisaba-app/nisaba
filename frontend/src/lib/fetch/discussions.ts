@@ -3,6 +3,7 @@ import {
   CreateDiscussion,
   Comment,
   DiscussionWithComments,
+  DiscussionWithUser,
   CreateComment,
 } from "@/types";
 import { apiFetch, apiPostFetch, apiPatchFetch } from "./fetch";
@@ -18,11 +19,9 @@ export async function fetchDiscussions(
   bookId: string,
   query?: URLSearchParams,
 ) {
-  const { data, error } = await apiFetch<Discussion[]>(
-    `books/${bookId}/discussions`,
-    { query },
-  );
-  return await apiFetch<Discussion[]>(`books/${bookId}/discussions`, { query });
+  return await apiFetch<DiscussionWithUser[]>(`books/${bookId}/discussions`, {
+    query,
+  });
 }
 
 // Get all comments from a single discussion
