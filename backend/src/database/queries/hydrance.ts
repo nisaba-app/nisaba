@@ -1,7 +1,7 @@
 import { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db";
-import { type SearchableField } from "./search-engine";
-import { inArray } from "drizzle-orm";
+import { inArray, type SQL } from "drizzle-orm";
+import { type SearchableField, type SortParams } from "./search-engine";
 
 export interface DirectHydrationField {
   columns: string[];
@@ -129,9 +129,30 @@ function buildCompositeValue(node: unknown, fields: HydrationField[]): unknown {
  *  la estructura inArray(idColumsn, id) sin que la función tenga que adivinar cual es el id de
  *  cada tabla.
  *
+ *  sorts?: claves ordenables adicionales aparte de los campos directos, que pueden
+ *  ser columnas o expresiones SQL (por ejemplo un conteo calculado con subquery).
+ *
+ *  defaultSort?: orden aplicado cuando la petición no especifica ni relevancia ni
+ *  ordenación explícita (pareja by/dir).
+ *
+ *  aggregates?: conteos agregados (p.ej. nº de comentarios por discusión) que se
+ *  adjuntan a cada fila tras la búsqueda. Es configuración de la propia entidad,
+ *  pero el motor de búsqueda genérico es quien los adjunta.
+ *
  *  hydrations?: es un campo opcional que define las relaciones a traer. Si está vacío no se
  *  establece ninguna relación de hydrance.
  */
+
+/**
+ *  Conteo agregado por fila: cuenta las filas de `table` cuyo `column`
+ *  referencia el id de la entidad (FK → idColumn) y las adjunta a cada
+ *  resultado bajo el nombre `as` (con 0 cuando no hay ninguna).
+ */
+export interface AggregateCount {
+  table: PgTable;
+  column: PgColumn;
+  as: string;
+}
 
 export type EntityDefinition<
   TRaw extends { id: number | string },
@@ -141,6 +162,9 @@ export type EntityDefinition<
   fields: Record<string, SearchableField>;
   queryKey: keyof typeof db.query; // clave en db.query, ej: "books"
   idColumn: PgColumn;
+  sorts?: Record<string, PgColumn | SQL>;
+  defaultSort?: SortParams;
+  aggregates?: AggregateCount[];
   hydrations?: RelationHydration[];
 };
 

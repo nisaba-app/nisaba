@@ -2,7 +2,6 @@ import { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db";
 import { type EntityDefinition, hydrateWithRelations } from "./hydrance";
 import { PAGELIMITSEC, PAGESIZEMAX, PAGESIZEMIN, BY, DIR } from "@/config";
-import { discussions, books } from "@ft/shared/schema";
 import {
   ilike,
   gte,
@@ -245,23 +244,32 @@ export function applySorting<T extends { orderBy: Function }>(
   sortableFields: Record<string, PgColumn | SQL>,
   sortBy?: string,
   sortDir?: string,
+  tieBreaker?: PgColumn,
 ): T {
-  if (sortBy === undefined || sortBy === "undefined" || sortBy === "") {
-    sortBy = "id";
+  if (sortBy === undefined || sortBy === "") {
+    return query;
   }
 
   const column = sortableFields[sortBy];
   if (!column) return query;
-  if (sortDir == "desc") return query.orderBy(desc(column));
-  return query.orderBy(asc(column));
+
+  const primaryOrder = sortDir == "desc" ? desc(column) : asc(column);
+
+  if (tieBreaker && sortBy !== "id") {
+    const tieBreakerOrder =
+      sortDir == "desc" ? desc(tieBreaker) : asc(tieBreaker);
+    return query.orderBy(primaryOrder, tieBreakerOrder);
+  }
+
+  return query.orderBy(primaryOrder);
 }
 
 // Función para que la base de datos sepa correctamente que columna escoger en base a SearchFields.
 
 export function getSortableColumns(
   fieldsMap: Record<string, SearchableField>,
-): Record<string, PgColumn> {
-  const sortable: Record<string, PgColumn> = {};
+): Record<string, PgColumn | SQL> {
+  const sortable: Record<string, PgColumn | SQL> = {};
 
   for (const key in fieldsMap) {
     const field = fieldsMap[key];
@@ -271,6 +279,59 @@ export function getSortableColumns(
   }
 
   return sortable;
+}
+
+// Asocia un conteo agregado a cada fila: cuenta filas de `table` agrupadas por
+// `column` (FK al id de la entidad), restringidas a los ids de la página actual,
+// y adjunta cada total (0 si no existe) mediante `attach`. Los agregados se
+// declaran en `EntityDefinition.aggregates`.
+async function attachCounts<T extends { id: number | string }>(
+  data: T[],
+  countColumn: PgColumn,
+  countTable: PgTable,
+  attach: (row: T, total: number) => T,
+): Promise<T[]> {
+  if (data.length === 0) return data;
+
+  const ids = data.map((item) => item.id);
+  const countRows = await db
+    .select({ groupKey: countColumn, total: count() })
+    .from(countTable)
+    .where(inArray(countColumn, ids as number[]))
+    .groupBy(countColumn);
+
+  const totals = new Map<unknown, number>();
+  for (const row of countRows) {
+    totals.set(row.groupKey, Number(row.total));
+  }
+
+  return data.map((item) => attach(item, totals.get(item.id) ?? 0));
+}
+
+// Resuelve el orden efectivo de una búsqueda. Precedencia: 1) `sort` explícito
+// (`by`/`dir`; `by` sin `dir` usa ascendente); 2) relevancia si hubo búsqueda
+// difusa; 3) `defaultSort` de la entidad (o id ascendente). Un `by` desconocido
+// cae al orden por defecto para evitar paginación no determinista.
+function resolveSort(
+  sortable: Record<string, PgColumn | SQL>,
+  fallbackSort: SortParams,
+  relevance: SQL | undefined,
+  sort?: SortParams,
+): { by: string; dir: string } {
+  const fallback = relevance
+    ? { by: BY, dir: DIR }
+    : { by: fallbackSort.by ?? "id", dir: fallbackSort.dir ?? "asc" };
+
+  if (sort?.by !== undefined) {
+    return {
+      by: sortable[sort.by] ? sort.by : fallback.by,
+      dir: sort.dir ?? "asc",
+    };
+  }
+  if (sort?.dir !== undefined) {
+    return { by: fallback.by, dir: sort.dir };
+  }
+  return fallback;
 }
 
 // Función genérica para la generación de queries.
@@ -283,12 +344,20 @@ export async function searchEntities<TRaw extends { id: number | string }>(
   const sortableFields: Record<string, PgColumn | SQL> = getSortableColumns(
     entity.fields,
   );
+  if (entity.sorts) {
+    Object.assign(sortableFields, entity.sorts);
+  }
   if (relevance) sortableFields.relevance = relevance;
 
   const whereClause = conditions.length ? and(...conditions) : undefined;
 
-  const sortBy = sort?.by ?? (relevance ? BY : undefined);
-  const sortDir = sort?.dir ?? (relevance ? DIR : undefined);
+  const fallbackSort = entity.defaultSort ?? { by: "id", dir: "asc" };
+  const { by: sortBy, dir: sortDir } = resolveSort(
+    sortableFields,
+    fallbackSort,
+    relevance,
+    sort,
+  );
   const skipCount = pagination.skipCount ?? false;
 
   const totalCount = skipCount
@@ -302,7 +371,7 @@ export async function searchEntities<TRaw extends { id: number | string }>(
 
   let query = db.select().from(entity.table).where(whereClause).$dynamic();
 
-  query = applySorting(query, sortableFields, sortBy, sortDir);
+  query = applySorting(query, sortableFields, sortBy, sortDir, entity.idColumn);
 
   const {
     query: paginatedQuery,
@@ -323,22 +392,17 @@ export async function searchEntities<TRaw extends { id: number | string }>(
     );
   }
 
-  // Compute discussion counts for book results when needed.
-  if (data.length > 0 && entity.table === books) {
-    const ids = data.map((item) => item.id);
-    const countRows = await db
-      .select({ bookId: discussions.bookId, count: count() })
-      .from(discussions)
-      .where(inArray(discussions.bookId, ids as number[]))
-      .groupBy(discussions.bookId);
-    const countMap = new Map<number, number>();
-    for (const row of countRows) {
-      countMap.set(row.bookId as number, row.count as number);
-    }
-    data = data.map((item) => ({
-      ...item,
-      discussionCount: countMap.get(item.id as number) ?? 0,
-    })) as typeof data;
+  // Adjunta los agregados declarados por la entidad (conteos de comentarios,
+  // discusiones, etc.). La columna de agrupación debe ser una FK al
+  // `idColumn` de la entidad.
+  for (const aggregate of entity.aggregates ?? []) {
+    data = await attachCounts(
+      data,
+      aggregate.column,
+      aggregate.table,
+      (item, total) =>
+        ({ ...item, [aggregate.as]: total }) as TRaw & Record<string, unknown>,
+    );
   }
 
   const totalPages = skipCount ? -1 : Math.ceil(totalCount / pageSize) || 1;

@@ -173,6 +173,9 @@ export const BookEntity: EntityDefinition<Book> = {
   queryKey: "books",
   idColumn: books.id,
   fields: bookSearchFields,
+  aggregates: [
+    { table: discussions, column: discussions.bookId, as: "discussionCount" },
+  ],
   hydrations: [
     {
       path: ["agents"],
