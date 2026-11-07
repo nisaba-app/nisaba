@@ -17,6 +17,17 @@ export function formatDate(iso: Date | string) {
   }).format(new Date(iso));
 }
 
+// Rendering through the machine's local timezone makes the server and the 
+// browser disagree during hydration, so dates rendered through this
+export function formatDateUTC(iso: Date | string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
 const MINUTE = 1000 * 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
