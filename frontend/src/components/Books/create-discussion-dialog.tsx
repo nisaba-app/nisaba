@@ -7,6 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { MessageSquarePlus } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogClose,
@@ -41,6 +42,8 @@ export function CreateDiscussionDialog({
 }) {
   const [open, setOpen] = useState(false);
   const formId = useId();
+  // Full width on mobile; auto width once there is horizontal room (tablet+).
+  const triggerClassName = cn("w-full tablet:w-auto", className);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { title: "", comment: "" },
@@ -71,7 +74,7 @@ export function CreateDiscussionDialog({
     return (
       <AuthDialog
         trigger={
-          <Button size="xl" className={className}>
+          <Button size="xl" className={triggerClassName}>
             <MessageSquarePlus data-icon="inline-start" />
             New Discussion
           </Button>
@@ -84,7 +87,7 @@ export function CreateDiscussionDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button size="xl" className={className}>
+          <Button size="xl" className={triggerClassName}>
             <MessageSquarePlus data-icon="inline-start" />
             New Discussion
           </Button>
