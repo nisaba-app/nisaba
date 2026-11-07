@@ -1,8 +1,9 @@
 import express, { type Router } from "express";
 import discussionsController from "./discussions.controllers";
-import { validateBody } from "@/middleware/validate";
+import { validateBody, validateQueryParams } from "@/middleware/validate";
 import {
   DiscussionInsertSchema,
+  DiscussionQueryParamsSchema,
   DiscussionUpdateSchema,
 } from "./discussions.validation-schema";
 import { isAuthorized, validateSession } from "@/middleware/authorization";
@@ -10,7 +11,11 @@ import { nestedRouter as discussionCommentsRouter } from "../comments/comments.r
 
 // Book-scoped, needs params.id from /api/books/:id
 const nestedRouter: Router = express.Router({ mergeParams: true });
-nestedRouter.get("/", discussionsController.getDiscussionsByBookId);
+nestedRouter.get(
+  "/",
+  validateQueryParams(DiscussionQueryParamsSchema),
+  discussionsController.getDiscussionsByBookId,
+);
 nestedRouter.use(validateSession);
 nestedRouter.post(
   "/",

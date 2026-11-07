@@ -2,40 +2,53 @@ import type { Request, Response } from "express";
 import { discussionsRepository } from "./discussions.repository";
 import { searchComments } from "@/database/queries/comment.queries";
 import { searchDiscussions } from "@/database/queries/discussion.queries";
+import {
+  DEFAULT_DISCUSSION_ORDER,
+  DISCUSSION_PAGE_SIZE,
+  translateDiscussionOrder,
+} from "./discussions.constants";
+import type { DiscussionQueryParamsSchema } from "./discussions.validation-schema";
+import { getValidatedQuery } from "@/middleware/validate";
 
-async function getDiscussion(req: Request, res: Response) {
+export async function getDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const discussion = await discussionsRepository.getById(discussionId);
   if (discussion) {
-    const { data: comments } = await searchComments({
+    const { data: discussionComments } = await searchComments({
       filters: { discussionId },
       pagination: { skipCount: true, pageSize: 100 },
     });
-    res.sendSuccess({ data: { ...discussion, comments } });
+    res.sendSuccess({
+      data: {
+        ...discussion,
+        comments: discussionComments,
+      },
+    });
   } else {
     res.sendError({ code: "DISCUSSION_NOT_FOUND" });
   }
 }
 
-async function getDiscussionsByBookId(req: Request, res: Response) {
+export async function getDiscussionsByBookId(req: Request, res: Response) {
   const bookId = Number(req.params.id);
-  const { page, pageSize, by, dir, ...filters } = req.query;
-  const DISCUSSION_PAGE_SIZE = 5;
+  const { page, pageSize, order, q } =
+    getValidatedQuery<DiscussionQueryParamsSchema>(res);
+
   const { data, meta } = await searchDiscussions({
-    filters: { ...filters, bookId },
+    filters: {
+      bookId,
+      ...(q ? { title: q } : {}),
+    },
     pagination: {
-      page: page !== undefined ? Number(page) : undefined,
-      pageSize: pageSize != undefined ? Number(pageSize) : DISCUSSION_PAGE_SIZE,
+      page,
+      pageSize: pageSize ?? DISCUSSION_PAGE_SIZE,
     },
-    sort: {
-      by: by !== undefined ? String(by) : undefined,
-      dir: dir !== undefined ? String(dir) : undefined,
-    },
+    sort: translateDiscussionOrder(order ?? DEFAULT_DISCUSSION_ORDER),
   });
   res.sendSuccess({ data, meta });
 }
 
-async function createDiscussion(req: Request, res: Response) {
+export async function createDiscussion(req: Request, res: Response) {
   if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   const discussion = await discussionsRepository.insertNested({
     bookId: Number(req.params.id),
@@ -55,7 +68,7 @@ async function createDiscussion(req: Request, res: Response) {
   }
 }
 
-async function deleteDiscussion(req: Request, res: Response) {
+export async function deleteDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const deleted = await discussionsRepository.delete(discussionId);
   if (deleted) {
@@ -64,7 +77,7 @@ async function deleteDiscussion(req: Request, res: Response) {
     res.sendError({ code: "DISCUSSION_NOT_FOUND" });
   }
 }
-async function updateDiscussion(req: Request, res: Response) {
+export async function updateDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const updated = await discussionsRepository.update(discussionId, req.body);
   if (updated) {
@@ -74,7 +87,7 @@ async function updateDiscussion(req: Request, res: Response) {
   }
 }
 
-async function getByUserId(req: Request, res: Response) {
+export async function getByUserId(req: Request, res: Response) {
   const userId = String(req.params.userId);
   const discussion = await discussionsRepository.getByUserId(userId);
   if (discussion) {

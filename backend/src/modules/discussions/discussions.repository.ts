@@ -28,7 +28,6 @@ import type {
   discussionSelect,
 } from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
-import { BookEntity } from "@/database/queries/book.queries";
 import { DiscussionEntity } from "@/database/queries/discussion.queries";
 
 export interface DiscussionInsertNested {

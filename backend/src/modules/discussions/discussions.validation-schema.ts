@@ -1,5 +1,6 @@
 import z from "zod";
-import { CommentInsertSchema } from "../comments/comments.validation-schema";
+import { QueryParamsSchema } from "../common/zod-schemas";
+import { DISCUSSION_ORDERS } from "./discussions.constants";
 
 const DiscussionSchema = z.strictObject({
   discussionId: z.number(),
@@ -21,6 +22,16 @@ export const DiscussionUpdateSchema = DiscussionSchema.pick({
   title: true,
 });
 
+export const DiscussionQueryParamsSchema = QueryParamsSchema.omit({
+  by: true,
+  dir: true,
+}).extend({
+  order: z.enum(DISCUSSION_ORDERS).optional(),
+  q: z.string().max(255).optional(),
+});
+
 export type DiscussionInsertSchema = z.infer<typeof DiscussionInsertSchema>;
 export type DiscussionUpdateSchema = z.infer<typeof DiscussionUpdateSchema>;
-// export type DiscussionQueryParamsSchema = z.infer<typeof DiscussionQueryParamsSchema>;
+export type DiscussionQueryParamsSchema = z.infer<
+  typeof DiscussionQueryParamsSchema
+>;
