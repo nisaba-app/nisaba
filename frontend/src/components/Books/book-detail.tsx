@@ -7,6 +7,7 @@ import { Button } from "../ui/button";
 import Link from "next/link";
 import { ArrowDownToLine, ChevronDown } from "lucide-react";
 import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
+import { formatDateUTC } from "@/lib/utils";
 import { CollaboratorsDropdown } from "./collaborators-dropdown";
 import { FavouriteButton } from "../Favourites/favourite-button";
 
@@ -78,7 +79,7 @@ export function BookDetail({
       <div className="flex-1 min-w-0 border-l">
         <div className="flex p-4 gap-2 flex-col ">
           <h6 className=" font-sans text-foreground/80 text-xs pt-1 pb-3">
-            Last edited: {new Date(book.createdAt).toDateString()}
+            Last edited: {formatDateUTC(book.createdAt)}
           </h6>
           <h1 className="w-full min-w-0 line-clamp-2 ps-[0.1em] font-eb-garamond font-medium leading-14 text-5xl tracking-normal wrap-break-words">
             {book.title}
@@ -118,7 +119,9 @@ export function BookDetail({
           <div className="flex-1 bg-muted/30 p-4 flex flex-col gap-2 items-start">
             <p className="text-sm text-muted-foreground font-sans">Issued Date</p>
             <p className="text-base font-semibold text-foreground tracking-tight">
-              {book.issuedDate ? new Date(book.issuedDate).toLocaleDateString() : new Date(book.createdAt).toDateString()}
+              {book.issuedDate
+                ? formatDateUTC(book.issuedDate)
+                : formatDateUTC(book.createdAt)}
             </p>
           </div>
           <div className="flex-1 bg-muted/30 border-l border-solid border-border/60 p-4 flex flex-col gap-2 items-start">
