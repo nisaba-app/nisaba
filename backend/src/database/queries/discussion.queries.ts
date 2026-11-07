@@ -5,6 +5,7 @@ import {
   comments,
   type Discussion,
 } from "@ft/shared/schema";
+import { sql } from "drizzle-orm";
 import {
   type SearchableField,
   type SearchParams,
@@ -73,6 +74,24 @@ export const DiscussionEntity: EntityDefinition<Discussion> = {
   queryKey: "discussions",
   idColumn: discussions.id,
   fields: discussionSearchFields,
+  sorts: {
+    createdAt: discussions.createdAt,
+    commentCount: sql`(
+      select count(*) from ${comments}
+      where ${comments.discussionId} = ${discussions.id}
+    )`,
+  },
+  defaultSort: { by: "createdAt", dir: "desc" },
+  aggregates: [
+    { table: comments, column: comments.discussionId, as: "commentCount" },
+  ],
+  hydrations: [
+    {
+      path: ["user"],
+      columns: ["name", "image"],
+      as: "user",
+    },
+  ],
 };
 
 export async function searchDiscussions(params: SearchParams) {
