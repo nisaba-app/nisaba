@@ -1,15 +1,20 @@
 import express, { type Router } from "express";
 import commentsController from "./comments.controllers";
-import { validateBody } from "@/middleware/validate";
+import { validateBody, validateQueryParams } from "@/middleware/validate";
 import {
   CommentInsertSchema,
+  CommentQueryParamsSchema,
   CommentUpdateSchema,
 } from "./comments.validation-schema";
 import { isAuthorized, validateSession } from "@/middleware/authorization";
 
 // Nested routes for comments under discussions
 const nestedRouter: Router = express.Router({ mergeParams: true });
-nestedRouter.get("/", commentsController.getCommentsByDiscussionId);
+nestedRouter.get(
+  "/",
+  validateQueryParams(CommentQueryParamsSchema),
+  commentsController.getCommentsByDiscussionId,
+);
 nestedRouter.use(validateSession);
 nestedRouter.post(
   "/",

@@ -2,14 +2,16 @@ import type { Request, Response } from "express";
 import { userRepository } from "./users.repository";
 import { searchUsers } from "@/database/queries/user.queries";
 import { stripSensitiveFields } from "./user-redaction";
+import { getValidatedQuery } from "@/middleware/validate";
+import { UsersQueryParamsSchema } from "./users.validation-schema";
 
 async function getUsers(req: Request, res: Response) {
-  const { page, pageSize, by, dir, ...filters } = req.query;
-  // Enforce pagination: default page=1, pageSize=10, max 50
+  const { page, pageSize, by, dir, ...filters } =
+    getValidatedQuery<UsersQueryParamsSchema>(res);
+  // Defaults: page 1, pageSize 10. Allowed ranges by QueryParamsSchema
   const pagination = {
-    page: page !== undefined ? Math.max(1, Number(page)) : 1,
-    pageSize:
-      pageSize !== undefined ? Math.min(50, Math.max(1, Number(pageSize))) : 10,
+    page: page ?? 1,
+    pageSize: pageSize ?? 10,
   };
   const result = await searchUsers({
     filters,
