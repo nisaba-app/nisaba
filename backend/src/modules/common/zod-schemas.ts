@@ -8,8 +8,13 @@ import { MINPAGE, PAGESIZEMAX, PAGESIZEMIN } from "@ft/shared/config";
 import * as z from "zod";
 
 export const QueryParamsSchema = z.strictObject({
-  page: z.coerce.number().min(MINPAGE).optional(),
-  pageSize: z.coerce.number().max(PAGESIZEMAX).min(PAGESIZEMIN).optional(),
+  page: z.coerce.number().int().min(MINPAGE).optional(),
+  pageSize: z.coerce
+    .number()
+    .int()
+    .max(PAGESIZEMAX)
+    .min(PAGESIZEMIN)
+    .optional(),
   by: z.string().optional(),
   dir: z.string().optional(),
 });

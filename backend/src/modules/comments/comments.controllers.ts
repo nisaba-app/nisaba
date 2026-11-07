@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { commentsRepository } from "./comments.repository";
 import { searchComments } from "@/database/queries/comment.queries";
+import { getValidatedQuery } from "@/middleware/validate";
+import type { CommentQueryParamsSchema } from "./comments.validation-schema";
 
 // Contract version: v1 (original error codes preserved — MISSING_PARENT_ID, INVALID_PARENT_ID)
 // GET /api/comments?parentId=<id>
@@ -15,7 +17,8 @@ async function getCommentsByParentIdQuery(req: Request, res: Response) {
 
 export async function getCommentsByDiscussionId(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
-  const { pageSize, ...filters } = req.query;
+  const { page, pageSize, by, dir, ...filters } =
+    getValidatedQuery<CommentQueryParamsSchema>(res);
   const { data, meta } = await searchComments({
     filters: { ...filters, discussionId },
     pagination: { skipCount: true, pageSize: 100 },

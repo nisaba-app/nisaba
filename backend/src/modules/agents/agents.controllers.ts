@@ -7,6 +7,7 @@
 import { searchAgents } from "@/database/queries/agent.queries";
 import { type Request, type Response } from "express";
 import { agentsRepository } from "./agents.repository";
+import { getValidatedQuery } from "@/middleware/validate";
 import type {
   AgentInsertSchema,
   AgentQueryParamsSchema,
@@ -15,17 +16,11 @@ import type {
 
 async function getAllAgents(req: Request, res: Response) {
   const { page, pageSize, by, dir, ...filters } =
-    req.query as AgentQueryParamsSchema;
+    getValidatedQuery<AgentQueryParamsSchema>(res);
   const { data, meta } = await searchAgents({
     filters,
-    pagination: {
-      page: page !== undefined ? Number(page) : undefined,
-      pageSize: pageSize !== undefined ? Number(pageSize) : undefined,
-    },
-    sort: {
-      by: by !== undefined ? String(by) : undefined,
-      dir: dir !== undefined ? String(dir) : undefined,
-    },
+    pagination: { page, pageSize },
+    sort: { by, dir },
   });
   return res.sendSuccess({ data, meta });
 }

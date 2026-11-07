@@ -18,19 +18,19 @@ import { booksRepository } from "./books.repository";
 import { booksService } from "./books.service";
 import { searchBooks } from "@/database/queries/book.queries";
 import { FavouritesRepository } from "../favourites/favourites.repository";
+import { getValidatedQuery } from "@/middleware/validate";
+import {
+  BookQueryParamsSchema,
+  FilterQueryParamsSchema,
+} from "./books.validation-schema";
 
 async function getAllBooks(req: Request, res: Response) {
-  const { page, pageSize, by, dir, ...filters } = req.query;
+  const { page, pageSize, by, dir, ...filters } =
+    getValidatedQuery<BookQueryParamsSchema>(res);
   const { data, meta } = await searchBooks({
     filters,
-    pagination: {
-      page: page !== undefined ? Number(page) : undefined,
-      pageSize: pageSize != undefined ? Number(pageSize) : undefined,
-    },
-    sort: {
-      by: by !== undefined ? String(by) : undefined,
-      dir: dir !== undefined ? String(dir) : undefined,
-    },
+    pagination: { page, pageSize },
+    sort: { by, dir },
   });
   res.sendSuccess({ data, meta });
 }
@@ -157,7 +157,8 @@ async function getFilterDomains(req: Request, res: Response) {
 }
 
 async function getFilterGenres(req: Request, res: Response) {
-  const q = sanitizeString(req.query.q as string | undefined);
+  const { q } = getValidatedQuery<FilterQueryParamsSchema>(res);
+  const query = sanitizeString(q);
   const rows = await db
     .select({
       id: genres.id,
@@ -186,7 +187,8 @@ async function getFilterGenres(req: Request, res: Response) {
 }
 
 async function getFilterTopics(req: Request, res: Response) {
-  const q = sanitizeString(req.query.q as string | undefined);
+  const { q } = getValidatedQuery<FilterQueryParamsSchema>(res);
+  const query = sanitizeString(q);
   const rows = await db
     .select({
       id: topics.id,
