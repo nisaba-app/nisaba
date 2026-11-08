@@ -214,7 +214,7 @@ export function BookDiscussions({
 
   return (
     <div className="flex flex-col gap-0">
-      <header className="flex flex-col gap-3 px-4 py-4 tablet:flex-row tablet:flex-wrap tablet:items-center tablet:justify-between tablet:gap-x-2 tablet:gap-y-3">
+      <header className="flex flex-row flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-4 phone:flex-col phone:gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <MessagesSquare
             className="size-5 shrink-0 text-muted-foreground"
