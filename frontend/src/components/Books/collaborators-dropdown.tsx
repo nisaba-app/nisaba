@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,60 +40,40 @@ export function CollaboratorRow({
   return (
     <div
       className={cn(
-        "flex h-9 items-center justify-between gap-2 px-2.5 bg-card transition-colors hover:bg-muted/40",
+        "flex items-center justify-between gap-2 p-4 bg-muted/40 transition-colors hover:bg-muted/40 rounded-sm",
         className
       )}
     >
-      {contributor.agentId ? (
-        <Link
-          href={`/agents/${contributor.agentId}`}
-          className="flex min-w-0 flex-1 items-center gap-2 no-underline"
-        >
-          <Avatar className="h-5.5 w-5.5 shrink-0 rounded-full border border-border/60 text-[10px]">
-            <AvatarFallback className="bg-muted text-[10px] font-medium text-muted-foreground">
-              {initialsOf(name)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex min-w-0 items-center gap-1.5">
-            {name && (
-              <span className="truncate text-xs font-medium text-foreground transition-colors hover:text-primary hover:underline">
+      <div className="flex min-w-0 items-center gap-2">
+        <Avatar size="sm" className="shrink-0 rounded-full border border-border/60">
+          <AvatarFallback className="bg-muted text-xs font-medium text-muted-foreground">
+            {initialsOf(name)}
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex min-w-0 items-center gap-1.5">
+          {name &&
+            (contributor.agentId ? (
+              <Link
+                href={`/agents/${contributor.agentId}`}
+                className="truncate text-sm font-medium text-foreground transition-colors hover:text-primary hover:underline"
+              >
+                {name}
+              </Link>
+            ) : (
+              <span className="truncate text-sm font-medium text-foreground">
                 {name}
               </span>
-            )}
-            {role && (
-              <Badge
-                variant="outline"
-                className="h-4.5 shrink-0 border-border/60 px-1.5 text-[10px] font-normal text-muted-foreground"
-              >
-                {role}
-              </Badge>
-            )}
-          </div>
-        </Link>
-      ) : (
-        <div className="flex min-w-0 items-center gap-2">
-          <Avatar className="h-5.5 w-5.5 shrink-0 rounded-full border border-border/60 text-[10px]">
-            <AvatarFallback className="bg-muted text-[10px] font-medium text-muted-foreground">
-              {initialsOf(name)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex min-w-0 items-center gap-1.5">
-            {name && (
-              <span className="truncate text-xs font-medium text-foreground">
-                {name}
-              </span>
-            )}
-            {role && (
-              <Badge
-                variant="outline"
-                className="h-4.5 shrink-0 border-border/60 px-1.5 text-[10px] font-normal text-muted-foreground"
-              >
-                {role}
-              </Badge>
-            )}
-          </div>
+            ))}
+          {role && (
+            <Badge
+              variant="outline"
+              className="h-6 shrink-0 border-border/60 px-1.5 text-xs font-normal text-muted-foreground"
+            >
+              {role}
+            </Badge>
+          )}
         </div>
-      )}
+      </div>
 
       {trailing && <div className="shrink-0">{trailing}</div>}
     </div>
@@ -116,8 +96,7 @@ export function CollaboratorsDropdown({
   const hasMore = rest.length > 0;
 
   return (
-    <div className="w-full max-w-[320px] overflow-hidden rounded-sm border border-border bg-card">
-      {/* Primary Contributor Row */}
+    <div className="w-full max-w-84 rounded-sm flex flex-col gap-1 bg-transparent">
       <CollaboratorRow
         contributor={first}
         trailing={
@@ -125,47 +104,52 @@ export function CollaboratorsDropdown({
             <Button
               variant="outline"
               size="sm"
+              aria-label={expanded ? "Hide collaborators" : `Show ${rest.length} more collaborators`}
               aria-expanded={expanded}
               aria-controls={panelId}
               onClick={() => setExpanded((prev) => !prev)}
-              className="group h-5.5 gap-1 rounded-full px-1.5 text-[11px] font-medium tracking-tight focus-visible:ring-1"
+              className="group h-6 gap-1 rounded-full px-1.5 text-xs font-medium tracking-tight focus-visible:ring-1"
             >
               <span>{expanded ? "Hide" : `+${rest.length}`}</span>
-              {/* Only ONE single chevron indicator */}
-              <ChevronDown
-                aria-hidden="true"
-                className={cn(
-                  "h-3 w-3 text-muted-foreground transition-transform duration-200 ease-out group-hover:text-foreground",
-                  expanded && "rotate-180"
-                )}
-              />
+              {expanded ? (
+                <ChevronUp
+                  aria-hidden="true"
+                  className="h-3 w-3 text-muted-foreground transition-transform duration-200 ease-out group-hover:text-foreground"
+                />
+              ) : (
+                <ChevronDown
+                  aria-hidden="true"
+                  className="h-3 w-3 text-muted-foreground transition-transform duration-200 ease-out group-hover:text-foreground"
+                />
+              )}
             </Button>
           ) : undefined
         }
       />
 
-      {/* Fluid expansion using CSS Grid (Never gets stuck at height: 0) */}
       {hasMore && (
         <div
           id={panelId}
+          role="list"
           aria-hidden={!expanded}
           className={cn(
             "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
             expanded
-              ? "grid-rows-[1fr] opacity-100 border-t border-border/60"
-              : "grid-rows-[0fr] opacity-0 border-t-0"
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
           )}
         >
           <div className="overflow-hidden">
             <ul
               role="list"
-              className="flex flex-col divide-y divide-border/40 bg-muted/15"
+              className="flex flex-col gap-1"
             >
-              {rest.map((contributor, index) => (
-                <li key={`${contributor.author}-${index}`} role="listitem">
-                  <CollaboratorRow contributor={contributor} />
-                </li>
-              ))}
+              {expanded &&
+                rest.map((contributor, index) => (
+                  <li key={`${contributor.author}-${index}`} role="listitem">
+                    <CollaboratorRow contributor={contributor} />
+                  </li>
+                ))}
             </ul>
           </div>
         </div>

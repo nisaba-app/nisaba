@@ -43,7 +43,7 @@ export function CreateDiscussionDialog({
   const [open, setOpen] = useState(false);
   const formId = useId();
   // Full width on mobile; auto width once there is horizontal room (tablet+).
-  const triggerClassName = cn("w-full tablet:w-auto", className);
+  const triggerClassName = cn("w-auto phone:w-full", className);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { title: "", comment: "" },
