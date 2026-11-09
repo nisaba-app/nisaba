@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { delay } from "@/lib/utils";
 import { loginSchema as formSchema } from "@/schemas";
 import InputPassword from "./input-password";
 import { Marker, MarkerContent } from "@/components/ui/marker";
@@ -73,21 +72,23 @@ export default function LoginForm({
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     form.clearErrors();
-    const { error } = await authClient.signIn.email(formData, {
-      async onSuccess(context) {
-        if (context.data.twoFactorRedirect) {
-          const methods = context.data.twoFactorMethods;
-        }
-        if (setForm) setForm("two-factor-auth");
-        await delay(8000);
-      },
-    });
+
+    const { data, error } = await authClient.signIn.email(formData);
+
     if (error) {
       setRootError(error.message);
       return;
     }
-    //onSubmitSuccessful && onSubmitSuccessful();
-    //router.refresh();
+
+    // Usuario con 2FA: todavía no hay sesión, pasamos al paso 2 y salimos
+    if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+      setForm?.("two-factor-auth");
+      return;
+    }
+
+    // Login completo (usuario sin 2FA)
+    onSubmitSuccessful?.();
+    router.refresh();
   }
 
   return (
@@ -126,7 +127,7 @@ export default function LoginForm({
             </Field>
           )}
         />
-        {errors?.root?.serverError.message && (
+        {errors?.root?.serverError?.message && (
           <FieldError errors={[{ message: errors.root.serverError.message }]} />
         )}
         <Field>
