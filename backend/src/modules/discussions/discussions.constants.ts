@@ -14,7 +14,7 @@ export const DISCUSSION_ORDERS = ["Newest", "MostComments"] as const;
 export type DiscussionOrder = (typeof DISCUSSION_ORDERS)[number];
 
 export const DEFAULT_DISCUSSION_ORDER: DiscussionOrder = "Newest";
-export const DISCUSSION_PAGE_SIZE = 5;
+export const DISCUSSION_PAGE_SIZE = 10;
 
 export function translateDiscussionOrder(order: DiscussionOrder): SortParams {
   if (order === "MostComments") {
