@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Heart, HeartMinus, HeartPlus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 import { createFavourite, deleteFavourite } from "@/lib/fetch/favourite";
@@ -12,6 +12,8 @@ interface FavouriteButtonProps {
   bookId: number;
   name: string;
   initialFavourited?: boolean;
+  favourited?: boolean;
+  onFavouritedChange?: (value: boolean) => void;
   labeled?: boolean;
 }
 
@@ -19,24 +21,34 @@ export function FavouriteButton({
   bookId,
   name,
   initialFavourited = false,
+  favourited: controlledFavourited,
+  onFavouritedChange,
   labeled = false,
 }: FavouriteButtonProps) {
   const { data: session, isPending: sessionPending } = authClient.useSession();
-  const [favourited, setFavourited] = useState(initialFavourited);
+  const isControlled = controlledFavourited !== undefined;
+
+  const [internalFavourited, setInternalFavourited] =
+    useState(initialFavourited);
   const [hovered, setHovered] = useState(false);
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (!isControlled) {
+      setInternalFavourited(initialFavourited);
+    }
+  }, [isControlled, initialFavourited]);
+
+  const favourited = isControlled ? controlledFavourited : internalFavourited;
   const disabled = pending || sessionPending;
 
-  const Icon = favourited
-    ? hovered
-      ? HeartMinus
-      : Heart
-    : hovered
-      ? HeartPlus
-      : Heart;
-
-  const filled = favourited && !hovered;
-  const label = favourited ? "In favourites" : "Add to favourites";
+  function setFavourited(next: boolean) {
+    if (isControlled) {
+      onFavouritedChange?.(next);
+    } else {
+      setInternalFavourited(next);
+    }
+  }
 
   async function toggle() {
     if (disabled) return;
@@ -67,64 +79,57 @@ export function FavouriteButton({
         title: "Could not update favourite",
         description: error.message,
       });
+    } else if (isControlled) {
+      onFavouritedChange?.(next);
     }
   }
 
-  if (labeled) {
-    return (
-      <Button
-        type="button"
-        size="xl"
-        variant={favourited ? "secondary" : "outline"}
-        className="w-full gap-2"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          void toggle();
-        }}
-        disabled={disabled}
-        aria-busy={pending}
-        aria-pressed={favourited}
-        aria-label={favourited ? `Unfavourite ${name}` : `Favourite ${name}`}
-        title={favourited ? "Unfavourite" : "Favourite"}
-      >
-        <Icon
-          className="size-4"
-          strokeWidth={filled ? 0 : 2}
-          fill={filled ? "currentColor" : "none"}
-        />
-        <span>{label}</span>
-      </Button>
-    );
-  }
+  const Icon = favourited ? (hovered ? HeartMinus : Heart) : hovered ? HeartPlus : Heart;
+  const filled = favourited && !hovered;
+  const ariaLabel = favourited ? `Unfavourite ${name}` : `Favourite ${name}`;
 
   return (
-    <button
+    <Toggle
+      type="button"
+      pressed={favourited}
+      onPressedChange={(next) => {
+        if (next !== favourited) {
+          void toggle();
+        }
+      }}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        void toggle();
       }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={labeled ? undefined : () => setHovered(true)}
+      onMouseLeave={labeled ? undefined : () => setHovered(false)}
       disabled={disabled}
       aria-busy={pending}
-      className={cn(
-        "relative z-10 inline-flex size-9 items-center justify-center rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50",
-        favourited
-          ? "bg-primary text-primary-foreground"
-          : "bg-muted text-foreground hover:bg-muted/80",
-      )}
-      aria-label={favourited ? `Unfavourite ${name}` : `Favourite ${name}`}
-      aria-pressed={favourited}
+      aria-label={ariaLabel}
       title={favourited ? "Unfavourite" : "Favourite"}
-      type="button"
+      className={cn(
+        "rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        labeled
+          ? cn(
+              "flex w-full items-center gap-2 h-11 px-4 text-base",
+              favourited
+                ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                : "border border-border bg-background text-foreground hover:bg-muted",
+            )
+          : cn(
+              "relative z-10 inline-flex size-9 items-center justify-center focus-visible:ring-offset-1",
+              favourited
+                ? "bg-primary text-primary-foreground hover:bg-primary/80"
+                : "bg-muted text-foreground hover:bg-muted/80",
+            ),
+      )}
     >
       <Icon
-        className="size-5"
+        className={labeled ? "size-4" : "size-5"}
         strokeWidth={filled ? 0 : 2}
         fill={filled ? "currentColor" : "none"}
       />
-    </button>
+      {labeled ? <span>{favourited ? "In favourites" : "Add to favourites"}</span> : null}
+    </Toggle>
   );
 }
