@@ -42,7 +42,7 @@ export function FavouriteButton({
   const favourited = isControlled ? controlledFavourited : internalFavourited;
   const disabled = pending || sessionPending;
 
-  function setFavourited(next: boolean) {
+  function commit(next: boolean) {
     if (isControlled) {
       onFavouritedChange?.(next);
     } else {
@@ -63,7 +63,7 @@ export function FavouriteButton({
     }
 
     const next = !favourited;
-    setFavourited(next);
+    commit(next);
     setPending(true);
 
     const { error } = next
@@ -72,21 +72,32 @@ export function FavouriteButton({
 
     setPending(false);
 
+    // Roll back the optimistic update if the server rejected it.
     if (error) {
-      setFavourited(!next);
+      commit(!next);
       toast.add({
         type: "error",
         title: "Could not update favourite",
         description: error.message,
       });
-    } else if (isControlled) {
-      onFavouritedChange?.(next);
     }
   }
 
-  const Icon = favourited ? (hovered ? HeartMinus : Heart) : hovered ? HeartPlus : Heart;
+  const Icon = hovered ? (favourited ? HeartMinus : HeartPlus) : Heart;
   const filled = favourited && !hovered;
   const ariaLabel = favourited ? `Unfavourite ${name}` : `Favourite ${name}`;
+
+  const labelledLayoutClass =
+    "flex w-full items-center gap-2 h-11 px-4 text-base";
+  const iconLayoutClass =
+    "relative z-10 inline-flex size-9 items-center justify-center focus-visible:ring-offset-1";
+  const stateClass = favourited
+    ? labeled
+      ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+      : "bg-primary text-primary-foreground hover:bg-primary/80"
+    : labeled
+      ? "border border-border bg-background text-foreground hover:bg-muted"
+      : "bg-muted text-foreground hover:bg-muted/80";
 
   return (
     <Toggle
@@ -109,19 +120,8 @@ export function FavouriteButton({
       title={favourited ? "Unfavourite" : "Favourite"}
       className={cn(
         "rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        labeled
-          ? cn(
-              "flex w-full items-center gap-2 h-11 px-4 text-base",
-              favourited
-                ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                : "border border-border bg-background text-foreground hover:bg-muted",
-            )
-          : cn(
-              "relative z-10 inline-flex size-9 items-center justify-center focus-visible:ring-offset-1",
-              favourited
-                ? "bg-primary text-primary-foreground hover:bg-primary/80"
-                : "bg-muted text-foreground hover:bg-muted/80",
-            ),
+        labeled ? labelledLayoutClass : iconLayoutClass,
+        stateClass,
       )}
     >
       <Icon
@@ -129,7 +129,9 @@ export function FavouriteButton({
         strokeWidth={filled ? 0 : 2}
         fill={filled ? "currentColor" : "none"}
       />
-      {labeled ? <span>{favourited ? "In favourites" : "Add to favourites"}</span> : null}
+      {labeled ? (
+        <span>{favourited ? "In favourites" : "Add to favourites"}</span>
+      ) : null}
     </Toggle>
   );
 }
