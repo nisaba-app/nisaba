@@ -8,7 +8,7 @@ export default function Layout({
   return (
     <>
       <NavBar />
-      <main className="pt-(--header-height) max-w-4xl mx-auto px-6">
+      <main className="pt-(--header-height) max-w-6xl mx-auto px-6 phone:px-2">
         {children}
       </main>
     </>
