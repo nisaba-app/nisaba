@@ -19,7 +19,7 @@ export const DISCUSSION_ORDER_LIST = Object.keys(
 ) as DiscussionOrder[];
 
 export const DEFAULT_DISCUSSION_ORDER: DiscussionOrder = "Newest";
-export const DISCUSSION_PAGE_SIZE = 5;
+export const DISCUSSION_PAGE_SIZE = 10;
 
 // Reads `?order=` back; anything unrecognised falls back to the default
 export function parseDiscussionOrder(
