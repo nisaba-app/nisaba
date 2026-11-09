@@ -1,0 +1,169 @@
+"use client";
+
+import * as React from "react";
+import { Book } from "@/types";
+import { BookDetail } from "./book-detail";
+import { FavouriteButton } from "../Favourites/favourite-button";
+import { DownloadMenu } from "../Results/result-card-shared";
+import { cn } from "@/lib/utils";
+
+interface BookStickyHeaderProps {
+  book: Book;
+  favourited: boolean;
+  onFavouritedChange: (value: boolean) => void;
+  className?: string;
+}
+
+export function BookStickyHeader({
+  book,
+  favourited,
+  onFavouritedChange,
+  className,
+}: BookStickyHeaderProps) {
+  const title = book.title;
+  const author = book.contributors?.[0]?.author ?? "";
+  const cover =
+    book.mdCoverImageUrl ?? book.smCoverImageUrl ?? book.lgCoverImageUrl ?? null;
+
+  const [top, setTop] = React.useState<number | string>("var(--header-height)");
+  React.useEffect(() => {
+    function update() {
+      const navs = Array.from(document.querySelectorAll("nav"));
+      const nav = navs.find(
+        (n) =>
+          n.getAttribute("data-variant") !== null &&
+          n.getBoundingClientRect().width > 0 &&
+          n.getBoundingClientRect().height > 0,
+      );
+      if (nav) setTop(nav.getBoundingClientRect().bottom);
+    }
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  const initial = title.trim().charAt(0).toUpperCase() || "?";
+
+  return (
+    <div
+      className={cn("fixed inset-x-0 z-30 px-6", className)}
+      style={{ top }}
+    >
+      <div className="mx-auto max-w-4xl">
+        <div
+          onClick={() => {
+            if (typeof window !== "undefined") {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
+          className="flex w-full cursor-pointer items-center gap-3 border-b bg-background/95 px-3 py-2 shadow-sm backdrop-blur supports-backdrop-filter:bg-background/80"
+          data-slot="book-sticky-header"
+        >
+          {cover ? (
+            <img
+              src={cover}
+              alt={title}
+              className="h-12 w-8 shrink-0 rounded-sm object-cover"
+              loading="lazy"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="flex h-12 w-8 shrink-0 items-center justify-center rounded-sm bg-muted font-eb-garamond text-lg text-muted-foreground"
+              data-slot="card-media-placeholder"
+            >
+              {initial}
+            </span>
+          )}
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h2 className="truncate text-sm font-medium text-foreground">
+              {title}
+            </h2>
+            {author ? (
+              <p className="truncate text-xs text-muted-foreground">{author}</p>
+            ) : null}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <FavouriteButton
+              bookId={book.id}
+              name={title}
+              favourited={favourited}
+              onFavouritedChange={onFavouritedChange}
+            />
+            <DownloadMenu title={title} formats={book.formats ?? []} compact />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BookDetailWithStickyHeader({
+  book,
+  initialFavourited = false,
+}: {
+  book: Book;
+  initialFavourited?: boolean;
+}) {
+  const detailRef = React.useRef<HTMLDivElement>(null);
+  const [favourited, setFavourited] = React.useState(initialFavourited);
+  const [visible, setVisible] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
+  const [shown, setShown] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = detailRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        const scrolledPast =
+          !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        setVisible(scrolledPast);
+      },
+      { threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  React.useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      const frame = requestAnimationFrame(() => setShown(true));
+      return () => cancelAnimationFrame(frame);
+    }
+    setShown(false);
+    const timeout = window.setTimeout(() => setMounted(false), 300);
+    return () => window.clearTimeout(timeout);
+  }, [visible]);
+
+  return (
+    <>
+      <div ref={detailRef}>
+        <BookDetail
+          book={book}
+          initialFavourited={initialFavourited}
+          favourited={favourited}
+          onFavouritedChange={setFavourited}
+        />
+      </div>
+      {mounted ? (
+        <BookStickyHeader
+          book={book}
+          favourited={favourited}
+          onFavouritedChange={setFavourited}
+          className={cn(
+            "transition-all duration-300 ease-out",
+            shown
+              ? "translate-y-0 opacity-100"
+              : "-translate-y-full opacity-0 pointer-events-none",
+          )}
+        />
+      ) : null}
+    </>
+  );
+}
