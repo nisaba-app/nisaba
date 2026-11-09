@@ -23,7 +23,10 @@ export function BookStickyHeader({
   const title = book.title;
   const author = book.contributors?.[0]?.author ?? "";
   const cover =
-    book.mdCoverImageUrl ?? book.smCoverImageUrl ?? book.lgCoverImageUrl ?? null;
+    book.mdCoverImageUrl ??
+    book.smCoverImageUrl ??
+    book.lgCoverImageUrl ??
+    null;
 
   const [top, setTop] = React.useState<number | string>("var(--header-height)");
   React.useEffect(() => {
@@ -46,10 +49,10 @@ export function BookStickyHeader({
 
   return (
     <div
-      className={cn("fixed inset-x-0 z-30 px-6", className)}
+      className={cn("fixed inset-x-0 z-30 px-6 phone:px-2", className)}
       style={{ top }}
     >
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <div
           onClick={() => {
             if (typeof window !== "undefined") {
