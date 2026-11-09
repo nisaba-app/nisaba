@@ -49,9 +49,13 @@ function Description({ description }: { description: string | null }) {
 export function BookDetail({
   book,
   initialFavourited = false,
+  favourited,
+  onFavouritedChange,
 }: {
   book: Book;
   initialFavourited?: boolean;
+  favourited?: boolean;
+  onFavouritedChange?: (value: boolean) => void;
 }) {
   return (
     <Card className="flex flex-col p-0 gap-0 overflow-hidden sm:flex-row rounded-sm">
@@ -72,6 +76,8 @@ export function BookDetail({
           bookId={book.id}
           name={book.title}
           initialFavourited={initialFavourited}
+          favourited={favourited}
+          onFavouritedChange={onFavouritedChange}
           labeled
         />
       </div>

@@ -1,7 +1,7 @@
 import { fetchBook, fetchDiscussions } from "@/lib/fetch";
 import { BookDiscussions } from "@/components/Books/book-discussions";
 import ErrorMessage from "@/components/Error/error-message";
-import { BookDetail } from "@/components/Books/book-detail";
+import { BookDetailWithStickyHeader } from "@/components/Books/book-sticky-header";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { getServerSession } from "@/lib/auth-client";
 import { headers } from "next/headers";
@@ -47,7 +47,7 @@ export default async function BookPage({
   const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   return (
     <section className="flex flex-col gap-6 pb-4">
-      <BookDetail book={book} initialFavourited={initialLiked} />
+      <BookDetailWithStickyHeader book={book} initialFavourited={initialLiked} />
       {metadisc && (
         <div className="flex flex-col border rounded-md bg-card">
           <BookDiscussions
