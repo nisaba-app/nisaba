@@ -76,7 +76,6 @@ app.get(
 // Catch-alls & Parsers
 app.use("/", logger);
 app.all("/api/auth/*splat", toNodeHandler(auth));
-app.use(express.static("public"));
 app.use(express.json({ limit: "200mb" }));
 
 // Feature-First API Routes
