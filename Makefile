@@ -53,10 +53,10 @@ PROD_COMPOSE := $(COMPOSE_BIN) -f docker-compose.yml
 
 # Local artifacts created by a host-side `npm install` / `next build`.
 DEV_ARTIFACTS := node_modules frontend/node_modules backend/node_modules \
-                 packages/shared/node_modules frontend/.next frontend/next-env.d.ts
+								 packages/shared/node_modules frontend/.next frontend/next-env.d.ts
 
 # Dummy targets so extra words (dev/prod/services) don't break make.
-.PHONY: dev prod seeder backend frontend db
+.PHONY: dev prod seeder backend frontend db nginx
 
 dev prod seeder backend frontend db:
 	@:
@@ -69,13 +69,13 @@ DETACH     := $(if $(ENV_ARG),-d,)
 COMPOSE    := $(if $(ENV_ARG),$(PROD_COMPOSE),$(DEV_COMPOSE))
 
 # Remove target and environment words, leaving only service names.
-ARGS       := $(filter-out up down shell logs clean fclean help .env secrets dev prod restart rebuild seed seed-admin require-runtime,$(ALL_ARGS))
+ARGS       := $(filter-out up down shell logs clean fclean help .env secrets certs dev prod restart rebuild seed seed-admin require-runtime,$(ALL_ARGS))
 HAS_SEEDER := $(filter seeder,$(ARGS))
 PROFILE    := $(if $(HAS_SEEDER),--profile seed,)
 NO_DEPS    := $(if $(HAS_SEEDER),--no-deps,)
 
 .PHONY: up
-up: require-runtime .env secrets
+up: require-runtime .env secrets certs
 ifeq ($(HAS_SEEDER),)
 	$(COMPOSE) $(PROFILE) up $(NO_DEPS) --build $(DETACH) $(ARGS)
 else
@@ -221,3 +221,15 @@ secrets:
 		printf '%s' "$$value" > "$$file"; \
 		chmod 600 "$$file"; \
 	done
+
+.PHONY: certs
+certs:
+	@if [ ! -f secrets/ssl_certificate.crt ] || [ ! -f secrets/ssl_certificate_key.key ]; then \
+		echo "[INFO] Generating certificates ..."; \
+		openssl req -x509 -noenc \
+						-days 365 \
+						-newkey rsa:2048 \
+						-subj "/CN=transcendence" \
+						-keyout secrets/ssl_certificate_key.key \
+						-out secrets/ssl_certificate.crt; \
+	fi

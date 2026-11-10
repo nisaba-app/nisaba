@@ -19,11 +19,13 @@ services:
       dockerfile: frontend/Dockerfile
       target: prod
     container_name: frontend
-    ports:
-      - "3000:3000"
-      # - "6006:6006" For storybook if used
     networks:
       - frontend_network
+    environment:
+      - APP_URL=${APP_URL:?APP_URL must be set in .env}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:?NEXT_PUBLIC_APP_URL must be set in .env}
+      - FRONTEND_CONTAINER_URL=${FRONTEND_CONTAINER_URL:?FRONTEND_CONTAINER_URL must be set in .env}
+      - BACKEND_CONTAINER_URL=${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}
     depends_on:
       backend:
         condition: service_healthy
@@ -43,9 +45,6 @@ services:
       dockerfile: backend/Dockerfile
       target: prod
     container_name: backend
-    ports:
-      - "3001:3001"
-      - "3002:3002"
     secrets:
       - postgres_password
       - admin_password
@@ -53,6 +52,8 @@ services:
     networks:
       - backend_network
       - frontend_network
+    volumes:
+      - public:/workspace/public
     environment:
       - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB must be set in .env}
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
@@ -73,6 +74,9 @@ services:
       - ADMIN_NAME=${ADMIN_NAME:?ADMIN_NAME must be set in .env}
       - ADMIN_FULLNAME=${ADMIN_FULLNAME:?ADMIN_FULLNAME must be set in .env}
       - ADMIN_ROLE=${ADMIN_ROLE:?ADMIN_ROLE must be set in .env}
+      - APP_URL=${APP_URL:?APP_URL must be set in .env}
+      - FRONTEND_CONTAINER_URL=${FRONTEND_CONTAINER_URL:?FRONTEND_CONTAINER_URL must be set in .env}
+      - BACKEND_CONTAINER_URL=${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}
     healthcheck:
       test: ["CMD", "wget", "--spider", "http://localhost:3001/ping"]
       interval: 10s
@@ -81,6 +85,28 @@ services:
       start_period: 5s
     depends_on:
       db:
+        condition: service_healthy
+    restart: always
+
+  nginx:
+    environment:
+      - HTTP_PORT=${HTTP_PORT:?HTTP_PORT must be set in .env}
+      - HTTPS_PORT=${HTTPS_PORT:?HTTPS_PORT must be set in .env}
+    build: ./nginx
+    container_name: nginx
+    secrets:
+      - ssl_certificate_key
+      - ssl_certificate
+    ports:
+      - "${HTTP_PORT}:80"
+      - "${HTTPS_PORT}:443"
+    networks:
+      - backend_network
+      - frontend_network
+    volumes:
+      - public:/srv/public
+    depends_on:
+      frontend:
         condition: service_healthy
     restart: always
 
@@ -146,6 +172,10 @@ secrets:
   seed_api_key:
     file: ./secrets/seed_api_key.sec
     x-podman.relabel: z
+  ssl_certificate_key:
+    file: ./secrets/ssl_certificate_key.key
+  ssl_certificate:
+    file: ./secrets/ssl_certificate.crt
 
 networks:
   frontend_network:
@@ -157,3 +187,4 @@ networks:
 
 volumes:
   db_data:
+  public:

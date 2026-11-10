@@ -35,7 +35,6 @@ secrets
 # docs / scaffolding not needed to build
 openwiki
 resources
-infra
 **/*.md
 
 # logs
