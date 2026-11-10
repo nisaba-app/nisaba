@@ -127,7 +127,7 @@ export default async function DiscussionPage({
         isCommentAuthor={false}
       />
       <OriginalComment discussion={discussion} />
-      <ReplyRootForm discussionId={discussionId} disabled={!session} />
+      <ReplyRootForm discussionId={discussionId} />
       {at && <CommentBackToThread />}
       {replies.length == 0 ? (
         <NoReplies />

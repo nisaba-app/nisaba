@@ -23,7 +23,7 @@ export const authForms: Record<FormState, AuthData> = {
   login: {
     title: "Sign in to Transcendence",
     form: LoginForm,
-    footerTitle: "New to PAGE_TITLE?",
+    footerTitle: "New to Transcendence?",
     footerButtons: [
       { label: "Create an account", show: "register" },
       { label: "Forgot password?", show: "forgot-password" },

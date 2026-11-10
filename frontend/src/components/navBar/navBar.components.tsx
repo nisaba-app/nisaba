@@ -6,23 +6,15 @@ import { Button } from "../ui/button";
 import { BookSearch } from "../search/search";
 import { useSearchStore } from "../search/search-store";
 import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
-import type { Session } from "@/types";
 import NavAuthControl from "../Auth/NavAuthControl";
 
-type NavBarAuthProps = {
-  session: Session | null;
-  isPending: boolean;
-};
-
-export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
+export const NavBarMobile = () => {
   const { searchVisible, toggleSearch } = useSearchStore();
   return (
     <nav
-      //ref={ref}
       data-variant="mobile"
       data-viewport="phone"
       className={cn(NAV_BAR_BASE_CLASS)}
-      //{...props}
     >
       <div className="flex flex-col w-full">
         <div className="flex items-center w-full">
@@ -42,7 +34,7 @@ export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
                 <Search className="size-4" />
               )}
             </Button>
-            <NavAuthControl session={session} isPending={isPending} />
+            <NavAuthControl />
           </div>
         </div>
         {searchVisible && (
@@ -57,15 +49,13 @@ export const NavBarMobile = ({ session, isPending }: NavBarAuthProps) => {
 
 NavBarMobile.displayName = "NavBarMobile";
 
-export const NavBarTablet = ({ session, isPending }: NavBarAuthProps) => {
+export const NavBarTablet = () => {
   const { searchVisible, toggleSearch } = useSearchStore();
   return (
     <nav
-      // ref={ref}
       data-variant="tablet"
       data-viewport="tablet"
       className={cn(NAV_BAR_BASE_CLASS)}
-      // {...props}
     >
       <div className="flex flex-col w-full">
         <div className="flex items-center w-full">
@@ -85,7 +75,7 @@ export const NavBarTablet = ({ session, isPending }: NavBarAuthProps) => {
                 <Search className="size-4" />
               )}
             </Button>
-            <NavAuthControl session={session} isPending={isPending} />
+            <NavAuthControl />
           </div>
         </div>
         {searchVisible && (
@@ -99,17 +89,15 @@ export const NavBarTablet = ({ session, isPending }: NavBarAuthProps) => {
 };
 NavBarTablet.displayName = "NavBarTablet";
 
-export const NavBarDesktop = ({ session, isPending }: NavBarAuthProps) => {
+export const NavBarDesktop = () => {
   return (
     <nav
-      // ref={ref}
       data-variant="desktop"
       data-viewport="desktop"
       className={cn(
         NAV_BAR_BASE_CLASS,
         "grid grid-cols-[minmax(0,var(--nav-side))_auto_minmax(0,var(--nav-side))] justify-normal",
       )}
-      // {...props}
     >
       <div className="flex min-w-0 items-center">
         <Logo />
@@ -118,7 +106,7 @@ export const NavBarDesktop = ({ session, isPending }: NavBarAuthProps) => {
         <BookSearch className="flex min-w-0 flex-1 items-center justify-center" />
       </div>
       <div className="flex min-w-0 items-center justify-end">
-        <NavAuthControl session={session} isPending={isPending} />
+        <NavAuthControl />
       </div>
     </nav>
   );

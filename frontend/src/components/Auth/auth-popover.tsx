@@ -7,42 +7,28 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { User } from "lucide-react";
 import { authForms, FormState } from "./auth-forms";
 
-export default function AuthPopover() {
-  const [open, setOpen] = useState(false);
+export default function AuthPopover({ isPending }: { isPending: boolean }) {
   const [form, setForm] = useState<FormState>("login");
   const Form = authForms[form].form;
 
-  // Al abrir, siempre empezamos desde el login
-  function handleOpenChange(next: boolean) {
-    if (!next && form === "two-factor-auth") return;
-    if (next) setForm("login");
-    setOpen(next);
-  }
-
-  useEffect(() => {
-    console.log("AuthPopover mounted");
-    return () => console.log("AuthPopover unmounted");
-  }, []);
-
-  function handleSuccess() {
-    setOpen(false);
-  }
-
   return (
-    <Popover open={open} onOpenChange={handleOpenChange}>
+    <Popover>
       <PopoverTrigger
         render={
           <Button
+            disabled={isPending}
             size="icon-xl"
             className="rounded-sm desktop:w-auto desktop:px-4 desktop:gap-2 desktop:text-base"
             aria-label="Log in"
           >
             <User className="size-4 desktop:hidden" />
-            <span className="hidden desktop:inline">Log in</span>
+            <span className="hidden desktop:inline">
+              {isPending ? "..." : "Log in"}
+            </span>
           </Button>
         }
       />
@@ -51,7 +37,7 @@ export default function AuthPopover() {
           <PopoverTitle>{authForms[form].title}</PopoverTitle>
           <PopoverDescription>{authForms[form].description}</PopoverDescription>
         </PopoverHeader>
-        <Form setForm={setForm} onSubmitSuccessful={handleSuccess} />
+        <Form setForm={setForm} />
         <footer className="flex flex-col items-center">
           <p>{authForms[form].footerTitle}</p>
           {authForms[form].footerButtons.map((b) => (
