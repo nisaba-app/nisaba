@@ -79,6 +79,7 @@ export function CreateDiscussionDialog({
             New Discussion
           </Button>
         }
+        onSubmitSuccessful={() => setOpen(true)}
       />
     );
   }
