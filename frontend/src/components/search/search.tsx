@@ -82,7 +82,7 @@ export function BookSearch({
   const submitToSearchPage = React.useCallback(
     (args: SearchArgs) => {
       closeSearch();
-      router.push(buildSearchHref(args));
+      router.push(buildSearchHref({ ...args, langCodeValues: [] }));
     },
     [closeSearch, router],
   );
@@ -157,7 +157,7 @@ export function BookSearch({
           label="Search books"
           className={cn(
             "relative p-0 w-full h-fit gap-1 overflow-visible rounded-sm",
-            !fullWidth && "max-w-[800px]",
+            !fullWidth && "max-w-200",
           )}
           shouldFilter={false}
           disablePointerSelection

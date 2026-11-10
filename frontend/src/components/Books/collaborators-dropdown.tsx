@@ -41,11 +41,14 @@ export function CollaboratorRow({
     <div
       className={cn(
         "flex items-center justify-between gap-2 p-4 bg-muted/40 transition-colors hover:bg-muted/40 rounded-sm",
-        className
+        className,
       )}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <Avatar size="sm" className="shrink-0 rounded-full border border-border/60">
+        <Avatar
+          size="sm"
+          className="shrink-0 rounded-full border border-border/60"
+        >
           <AvatarFallback className="bg-muted text-xs font-medium text-muted-foreground">
             {initialsOf(name)}
           </AvatarFallback>
@@ -104,7 +107,11 @@ export function CollaboratorsDropdown({
             <Button
               variant="outline"
               size="sm"
-              aria-label={expanded ? "Hide collaborators" : `Show ${rest.length} more collaborators`}
+              aria-label={
+                expanded
+                  ? "Hide collaborators"
+                  : `Show ${rest.length} more collaborators`
+              }
               aria-expanded={expanded}
               aria-controls={panelId}
               onClick={() => setExpanded((prev) => !prev)}
@@ -136,14 +143,11 @@ export function CollaboratorsDropdown({
             "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
             expanded
               ? "grid-rows-[1fr] opacity-100"
-              : "grid-rows-[0fr] opacity-0"
+              : "grid-rows-[0fr] opacity-0",
           )}
         >
           <div className="overflow-hidden">
-            <ul
-              role="list"
-              className="flex flex-col gap-1"
-            >
+            <ul role="list" className="flex flex-col gap-1">
               {expanded &&
                 rest.map((contributor, index) => (
                   <li key={`${contributor.author}-${index}`} role="listitem">

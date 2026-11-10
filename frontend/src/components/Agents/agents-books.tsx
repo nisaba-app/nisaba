@@ -18,7 +18,7 @@ export default function AgentsBooksTable({ agent }: { agent: Agent }) {
             {agent.booksCover.map((book) => (
               <TableHead
                 key={book.id}
-                className="min-w-[160px] max-w-[160px] whitespace-normal break-words text-center"
+                className="min-w-40 max-w-40 whitespace-normal wrap-break-word text-center"
               >
                 {book.title}
               </TableHead>
@@ -31,7 +31,7 @@ export default function AgentsBooksTable({ agent }: { agent: Agent }) {
             {agent.booksCover.map((book) => (
               <TableCell
                 key={book.id}
-                className="min-w-[160px] text-center align-top"
+                className="min-w-40 text-center align-top"
               >
                 <Link href={`/books/${book.id}`} className="inline-block">
                   {book.cover && (

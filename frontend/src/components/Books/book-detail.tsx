@@ -17,7 +17,7 @@ function Description({ description }: { description: string | null }) {
     <div className="flex flex-col px-4 py-5 gap-5 border-b">
       <div className="relative">
         <div
-          className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${expanded ? "max-h-[2000px]" : "max-h-[80px]"}`}
+          className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${expanded ? "max-h-[2000px]" : "max-h-20"}`}
         >
           <p
             className={`w-full min-w-0 text-balance first-letter:float-left first-letter:font-serif first-letter:mr-1 first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.75]`}
@@ -26,7 +26,7 @@ function Description({ description }: { description: string | null }) {
           </p>
         </div>
         <div
-          className={`absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-card to-transparent pointer-events-none transition-opacity duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${expanded ? "opacity-0" : "opacity-100"}`}
+          className={`absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-card to-transparent pointer-events-none transition-opacity duration-300 ease-in-out ${expanded ? "opacity-0" : "opacity-100"}`}
         />
       </div>
 
@@ -123,7 +123,9 @@ export function BookDetail({
         {/* Document Metadata — adapted from Figma node 97:468 */}
         <div className="flex flex-row border-t">
           <div className="flex-1 bg-muted/30 p-4 flex flex-col gap-2 items-start">
-            <p className="text-sm text-muted-foreground font-sans">Issued Date</p>
+            <p className="text-sm text-muted-foreground font-sans">
+              Issued Date
+            </p>
             <p className="text-base font-semibold text-foreground tracking-tight">
               {book.issuedDate
                 ? formatDateUTC(book.issuedDate)
@@ -132,14 +134,24 @@ export function BookDetail({
           </div>
           <div className="flex-1 bg-muted/30 border-l border-solid border-border/60 p-4 flex flex-col gap-2 items-start">
             <p className="text-sm text-muted-foreground font-sans">Language</p>
-            <Link href={`/search?category=Books&langCode=${encodeURIComponent(book.langCode || "")}`} className="text-base font-semibold text-foreground tracking-tight underline underline-offset-4 decoration-dotted decoration-foreground/30 hover:text-foreground/80 transition-colors">
+            <Link
+              href={`/search?category=Books&langCode=${encodeURIComponent(book.langCode || "")}`}
+              className="text-base font-semibold text-foreground tracking-tight underline underline-offset-4 decoration-dotted decoration-foreground/30 hover:text-foreground/80 transition-colors"
+            >
               {book.langCode ? book.langCode.toUpperCase() : "—"}
             </Link>
           </div>
           <div className="flex-1 bg-muted/30 border-l border-solid border-border/60 p-4 flex flex-col gap-2 items-start">
-            <p className="text-sm text-muted-foreground font-sans">Favourited by</p>
-            <Link href={`/search?category=Users&favouritedBookId=${book.id}`} className="text-base font-semibold text-foreground tracking-tight underline underline-offset-4 decoration-dotted decoration-foreground/30 hover:text-foreground/80 transition-colors">
-              {book.favouritesCount !== undefined ? `${book.favouritesCount} users` : "— users"}
+            <p className="text-sm text-muted-foreground font-sans">
+              Favourited by
+            </p>
+            <Link
+              href={`/search?category=Users&favouritedBookId=${book.id}`}
+              className="text-base font-semibold text-foreground tracking-tight underline underline-offset-4 decoration-dotted decoration-foreground/30 hover:text-foreground/80 transition-colors"
+            >
+              {book.favouritesCount !== undefined
+                ? `${book.favouritesCount} users`
+                : "— users"}
             </Link>
           </div>
         </div>

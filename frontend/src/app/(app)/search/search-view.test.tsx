@@ -74,6 +74,7 @@ const STATE: SearchUrlState = {
   domainValues: [],
   genreValues: [],
   topicValues: [],
+  langCodeValues: [],
 };
 
 function mount(): HTMLElement {

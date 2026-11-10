@@ -180,6 +180,7 @@ function ViewAllResults({
     domainValues: args.domainValues,
     genreValues: args.genreValues,
     topicValues: args.topicValues,
+    langCodeValues: [],
   });
 
   return (
@@ -278,11 +279,15 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
                   [key]: prev[key] === false ? true : false,
                 }))
               }
-              className="sticky top-0 z-10 w-full px-3 py-2 sm:py-3 md:py-3 sm:min-h-[48px] md:min-h-[48px] text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-muted/40"
+              className="sticky top-0 z-10 w-full px-3 py-2 sm:py-3 md:py-3 sm:min-h-12 md:min-h-12 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-muted/40"
             >
               <span>{label}</span>
               <span>
-                {expanded[key] !== false ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                {expanded[key] !== false ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
               </span>
             </button>
             {expanded[key] !== false ? (
@@ -323,11 +328,15 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
             [category]: prev[category] === false ? true : false,
           }))
         }
-        className="sticky top-0 z-10 w-full px-3 py-2 sm:py-3 md:py-3 sm:min-h-[48px] md:min-h-[48px] text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-muted/40"
+        className="sticky top-0 z-10 w-full px-3 py-2 sm:py-3 md:py-3 sm:min-h-12 md:min-h-12 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-muted/40"
       >
         <span>{groupLabel}</span>
         <span>
-          {expanded[category] !== false ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          {expanded[category] !== false ? (
+            <ChevronUp className="h-4 w-4" />
+          ) : (
+            <ChevronDown className="h-4 w-4" />
+          )}
         </span>
       </button>
       <CommandList ref={listRef} className={RESULT_LIST_CLASS}>

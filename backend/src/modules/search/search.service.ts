@@ -149,7 +149,9 @@ export function normalizeSearchParams(
       genre: facets.genre,
       topic: facets.topic,
       langCode: facets.langCode,
-      favouritedBookId: raw.favouritedBookId ? toPositiveInt(raw.favouritedBookId) ?? undefined : undefined,
+      favouritedBookId: raw.favouritedBookId
+        ? (toPositiveInt(raw.favouritedBookId) ?? undefined)
+        : undefined,
       page: toPositiveInt(raw.page),
       pageSize: toPositiveInt(raw.pageSize),
     },

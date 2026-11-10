@@ -8,7 +8,10 @@ function ToggleGroup({
   return (
     <ToggleGroupPrimitive
       data-slot="toggle-group"
-      className={cn("flex flex-wrap items-center gap-2 sm:gap-3 w-full", className)}
+      className={cn(
+        "flex flex-wrap items-center gap-2 sm:gap-3 w-full",
+        className,
+      )}
       {...props}
     />
   );

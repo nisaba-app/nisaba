@@ -16,6 +16,7 @@ const VIEW_MORE_HREF = buildSearchHref({
   domainValues: [],
   genreValues: [],
   topicValues: [],
+  langCodeValues: [],
 });
 
 export default async function Home() {

@@ -2,7 +2,7 @@ import { getAuthorImage } from "@/lib/author-image";
 
 export function ImagePlaceholder({ text }: { text: string }) {
   return (
-    <div className="flex h-[200px] w-[200px] items-center justify-center bg-gray-100 text-sm text-gray-500">
+    <div className="flex h-50 w-50 items-center justify-center bg-gray-100 text-sm text-gray-500">
       {text}
     </div>
   );

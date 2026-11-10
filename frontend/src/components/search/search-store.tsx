@@ -304,6 +304,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
       domainValues: filters.domainValues,
       genreValues: filters.genreValues,
       topicValues: filters.topicValues,
+      langCodeValues: [],
     });
 
     fetchSearch(params, { signal: controller.signal })

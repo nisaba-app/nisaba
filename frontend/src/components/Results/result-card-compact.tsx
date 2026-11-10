@@ -32,7 +32,7 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
     <article className={cn("w-full h-full", className)}>
       <Card
         className={cn(
-          "relative flex ring-0.5 flex-col items-center gap-2.5 overflow-hidden rounded-xs border border-border/40 bg-card p-3 min-h-[290px] pb-14 text-center shadow-xs transition-shadow hover:shadow-md h-full group",
+          "relative flex ring-0.5 flex-col items-center gap-2.5 overflow-hidden rounded-xs border border-border/40 bg-card p-3 min-h-72.5 pb-14 text-center shadow-xs transition-shadow hover:shadow-md h-full group",
         )}
       >
         {/* Media: 1:1.6 for a book cover, 1:1 for an author portrait */}

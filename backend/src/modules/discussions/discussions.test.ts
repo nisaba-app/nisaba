@@ -38,7 +38,11 @@ beforeEach(async () => {
 });
 
 async function seedDiscussion(
-  overrides: Partial<{ title: string; bookId: number; userId: string | null }> = {},
+  overrides: Partial<{
+    title: string;
+    bookId: number;
+    userId: string | null;
+  }> = {},
 ) {
   // Ensure a book exists for the required bookId FK.
   const book = await booksRepository.insert({

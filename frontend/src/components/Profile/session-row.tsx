@@ -17,7 +17,6 @@ function parseUserAgent(userAgent: string | null | undefined): string {
   return `${ua?.browser?.name || "Unknown browser"} (${ua?.os?.name || "Unknown OS"})`;
 }
 
-
 export default function SessionRow({
   session,
   current = false,
