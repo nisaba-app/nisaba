@@ -7,12 +7,13 @@ import path from "node:path";
 import { userRepository } from "../users/users.repository";
 import type { User } from "better-auth";
 
-const VOLUME_PATH = "/workspace/backend/public";
-const UPLOADS_PATH = "uploads";
+const BASE_URL = process.env.APP_URL;
+const VOLUME_PATH = "/workspace/public";
+const IMAGES_PATH = "images";
 
 async function removeEmptyDirectory(userId: string) {
   try {
-    await rmdir(path.join(VOLUME_PATH, UPLOADS_PATH, userId));
+    await rmdir(path.join(VOLUME_PATH, IMAGES_PATH, userId));
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code !== "ENOTEMPTY" && code !== "EEXIST" && code !== "ENOENT")
@@ -30,9 +31,10 @@ async function removeAvatarFile(userId: string, avatarURL: User["image"]) {
   if (!avatarURL) return;
   try {
     const fileName = getFileNameFromURL(avatarURL);
-    const avatarPath = path.join(VOLUME_PATH, UPLOADS_PATH, userId, fileName);
+    const avatarPath = path.join(VOLUME_PATH, IMAGES_PATH, userId, fileName);
     await rm(avatarPath, { force: true });
   } catch (err) {
+    console.error("Could not remove file from " + avatarURL);
     return;
   }
 }
@@ -49,7 +51,7 @@ async function processAvatar(
     .toBuffer();
 
   // Create directory
-  const avatarDir = path.join(VOLUME_PATH, UPLOADS_PATH, userId);
+  const avatarDir = path.join(VOLUME_PATH, IMAGES_PATH, userId);
   await mkdir(avatarDir, { recursive: true });
 
   // Save 'avatar-(...).png' into directory
@@ -67,12 +69,11 @@ async function uploadAvatar(req: Request, res: Response) {
   await removeAvatarFile(user.id, user.image);
 
   // Create avatar path and public URL
-  //const timeStamp = Date.now();
   const fileName = `avatar-${Date.now()}.png`;
   await processAvatar(req.file.buffer, user.id, fileName);
 
-  const avatarUrl =
-    "http://localhost:3001/" + path.join(UPLOADS_PATH, user.id, fileName);
+  const avatarUrl = new URL(`${IMAGES_PATH}/${user.id}/${fileName}`, BASE_URL)
+    .href;
 
   // Update user profile
   const { status } = await auth.api.updateUser({
