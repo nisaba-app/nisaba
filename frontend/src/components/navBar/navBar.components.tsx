@@ -60,6 +60,7 @@ export const NavBarMobile = () => {
                 <Search className="size-4" />
               )}
             </Button>
+            <MessagesButton />
             <NavAuthControl />
           </div>
         </div>
@@ -101,6 +102,7 @@ export const NavBarTablet = () => {
                 <Search className="size-4" />
               )}
             </Button>
+            <MessagesButton />
             <NavAuthControl />
           </div>
         </div>
@@ -132,6 +134,7 @@ export const NavBarDesktop = () => {
         <BookSearch className="flex min-w-0 flex-1 items-center justify-center" />
       </div>
       <div className="flex min-w-0 items-center justify-end">
+        <MessagesButton />
         <NavAuthControl />
       </div>
     </nav>
