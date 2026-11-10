@@ -128,13 +128,13 @@ afterEach(async () => {
 });
 
 describe("ResultCardCompact content", () => {
-  it("keeps the cover, the title, the author and the download menu", () => {
+  it("keeps the cover, the title, the author and the download button", () => {
     const mounted = compact();
     expect(text(mounted)).toContain("The King in Yellow");
     expect(text(mounted)).toContain("Robert W. Chambers");
     expect(document.querySelector('[data-slot="card"]')).not.toBeNull();
     expect(
-      document.querySelector('[data-slot="dropdown-menu-trigger"]'),
+      document.querySelector('[data-slot="download-button"]'),
     ).not.toBeNull();
   });
 
@@ -204,11 +204,11 @@ describe("ResultCardCompact links", () => {
 });
 
 describe("ResultCardCompact click targets above the stretched link", () => {
-  it("stacks the author and the download menu above it", () => {
+  it("stacks the author and the download button above it", () => {
     compact();
     for (const selector of [
       '[aria-label^="View agent"]',
-      '[data-slot="dropdown-menu-trigger"]',
+      '[data-slot="download-button"]',
     ]) {
       expect(classTokens(query(selector))).toContain("relative");
       expect(classTokens(query(selector))).toContain("z-10");
@@ -221,65 +221,56 @@ describe("ResultCardCompact click targets above the stretched link", () => {
   });
 });
 
-describe("ResultCardCompact download menu", () => {
-  it("offers a disabled item when the book has no formats", async () => {
+describe("ResultCardCompact download button", () => {
+  it("disables the button when the book has no EPUB", () => {
     compact({ formats: [] });
-    await click(query('[data-slot="dropdown-menu-trigger"]'));
-    const items = Array.from(
-      document.querySelectorAll(
-        '[data-slot="dropdown-menu-content"] [data-slot="dropdown-menu-item"]',
-      ),
-    );
-    expect(items).toHaveLength(1);
-    expect(items[0].hasAttribute("data-disabled")).toBe(true);
-    expect(items[0].getAttribute("aria-disabled")).toBe("true");
-    expect(text(items[0])).toBe("No formats available");
-    expect(
-      document.querySelectorAll('[data-slot="dropdown-menu-content"] a'),
-    ).toHaveLength(0);
+    const button = query('[data-slot="download-button"]');
+    expect(button.tagName).toBe("BUTTON");
+    expect(button.hasAttribute("disabled")).toBe(true);
+    expect(button.getAttribute("title")).toBe("EPUB not available");
   });
 
-  it("links one download item per format", async () => {
+  it("disables the button when the book only has other formats", () => {
+    compact({
+      formats: [{ mimeType: "application/pdf", fileUrl: "/files/42.pdf" }],
+    });
+    const button = query('[data-slot="download-button"]');
+    expect(button.tagName).toBe("BUTTON");
+    expect(button.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("links straight to the EPUB and ignores the other formats", () => {
     compact({
       formats: [
         { mimeType: "application/pdf", fileUrl: "/files/42.pdf" },
+        {
+          mimeType: "application/epub+zip",
+          fileUrl: "/files/42.epub",
+        },
         { mimeType: "text/plain", fileUrl: "/files/42.txt" },
       ],
     });
-    await click(query('[data-slot="dropdown-menu-trigger"]'));
-    const items = Array.from(
-      document.querySelectorAll(
-        '[data-slot="dropdown-menu-content"] [data-slot="dropdown-menu-item"]',
-      ),
-    );
-    expect(items).toHaveLength(2);
-    const links = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>(
-        '[data-slot="dropdown-menu-content"] a',
-      ),
-    );
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/files/42.pdf",
-      "/files/42.txt",
-    ]);
-    for (const link of links) {
-      expect(link.hasAttribute("download")).toBe(true);
-      // The anchor *is* the menu item: it carries the menu role plus keyboard
-      // activation, and no Radix-only props leak onto the DOM element.
-      expect(link.getAttribute("role")).toBe("menuitem");
-      expect(link.hasAttribute("asChild")).toBe(false);
-      expect(link.closest('[data-slot="dropdown-menu-item"]')).toBe(link);
-    }
+    const link = query('[data-slot="download-button"]') as HTMLAnchorElement;
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("href")).toBe("/files/42.epub");
+    expect(link.hasAttribute("download")).toBe(true);
+    expect(
+      document.querySelectorAll('[data-slot="download-button"]'),
+    ).toHaveLength(1);
   });
 
-  it("keeps an accessible name on the icon-only trigger", () => {
-    compact();
-    const trigger = query('[data-slot="dropdown-menu-trigger"]');
-    expect(trigger.getAttribute("aria-label")).toBe(
-      "Download The King in Yellow",
+  it("keeps an accessible name on the icon-only button", () => {
+    compact({
+      formats: [
+        { mimeType: "application/epub+zip", fileUrl: "/files/42.epub" },
+      ],
+    });
+    const button = query('[data-slot="download-button"]');
+    expect(button.getAttribute("aria-label")).toBe(
+      "Download The King in Yellow as EPUB",
     );
-    // Icons only: no visible label inside the trigger.
-    expect(text(trigger).trim()).toBe("");
+    // Icons only: no visible label inside the button.
+    expect(text(button).trim()).toBe("");
   });
 });
 
@@ -376,12 +367,12 @@ describe("ResultCardCompact over an agent row", () => {
     expect(image?.getAttribute("alt")).toBe("Ambrose Bierce");
   });
 
-  it("drops the download menu and offers a follow action instead", async () => {
+  it("drops the download button and offers a follow action instead", async () => {
     compactAgent();
-    expect(queryOrNull('[data-slot="dropdown-menu-trigger"]')).toBeNull();
+    expect(queryOrNull('[data-slot="download-button"]')).toBeNull();
     const follow = query('button[aria-label="Follow Ambrose Bierce"]');
     expect(follow.getAttribute("aria-pressed")).toBe("false");
-    // Full width, the way the download menu filled this slot, and labelled.
+    // Full width, the way the download button filled this slot, and labelled.
     expect(classTokens(follow)).toContain("w-full");
     expect(text(follow).trim()).toBe("Follow");
     expect(classTokens(follow)).toContain("z-10");

@@ -6,7 +6,7 @@ import {
   ContributorLink,
   CardMedia,
   CardOverlayLink,
-  DownloadMenu,
+  DownloadButton,
   FollowButton,
   getResultCardModel,
 } from "./result-card-shared";
@@ -21,7 +21,7 @@ export interface ResultCardCompactProps {
  * The narrow result card, one for books and one for authors.
  *
  * Only what survives at this width: a name, a secondary line, the media and
- * one action. A book keeps its download menu, an author its follow button, in
+ * one action. A book keeps its EPUB download, an author its follow button, in
  * the same bottom slot.
  */
 export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
@@ -68,7 +68,7 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
           {isAuthor ? (
             <FollowButton name={model.title} fullWidth />
           ) : (
-            <DownloadMenu
+            <DownloadButton
               title={model.title}
               formats={model.formats}
               compact

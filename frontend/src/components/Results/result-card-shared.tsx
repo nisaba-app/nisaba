@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ChevronDown,
   Download,
   Link2,
   MessageSquare,
@@ -16,13 +15,7 @@ import { getBookCoverUrl } from "@/lib/search/book-adapter";
 import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
 import type { Agent, Book } from "@/types";
 import { FavouriteButton } from "@/components/Favourites/favourite-button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLinkItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 // --- Types & Data Helpers ---
@@ -318,7 +311,7 @@ export function CardBadges({
  * The toggle is local for now: there is no follow endpoint to call, so this
  * mirrors Favourite as a stub that must still stop the click before it reaches
  * the stretched link underneath. `fullWidth` fills the compact card's bottom
- * slot, where it carries its label the way the download menu does.
+ * slot, where it carries its label the way the download button does.
  */
 export function FollowButton({
   name,
@@ -441,7 +434,16 @@ export function CardOverlayLink({
   );
 }
 
-export function DownloadMenu({
+/** Picks the EPUB rendition, the only format the download button offers. */
+export function getEpubFormat(formats: BookFormat[]): BookFormat | undefined {
+  return formats.find(
+    (format) =>
+      format.mimeType.toLowerCase().includes("epub") ||
+      format.fileUrl.toLowerCase().endsWith(".epub"),
+  );
+}
+
+export function DownloadButton({
   title,
   formats,
   compact = false,
@@ -454,47 +456,51 @@ export function DownloadMenu({
   fullWidth?: boolean;
   className?: string;
 }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-        aria-label={compact ? `Download ${title}` : undefined}
-        className={cn(
-          "relative z-10 items-center gap-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-sm hover:bg-primary/90 transition-colors h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-          // Mutually exclusive layout logic:
-          fullWidth
-            ? "flex w-full justify-center px-2"
-            : compact
-              ? "inline-flex w-8 justify-center px-0 shrink-0"
-              : "inline-flex px-2 py-1 shrink-0",
-          className,
-        )}
+  const epub = getEpubFormat(formats);
+  const label = `Download ${title} as EPUB`;
+  const buttonClassName = cn("relative z-10", fullWidth && "w-full", className);
+  const content = (
+    <>
+      <Download />
+      {!compact && <span>Download</span>}
+    </>
+  );
+
+  if (!epub) {
+    return (
+      <Button
+        type="button"
+        size={compact ? "icon" : "sm"}
+        disabled
+        data-slot="download-button"
+        aria-label={label}
+        title="EPUB not available"
+        onClick={(e) => e.stopPropagation()}
+        className={buttonClassName}
       >
-        <Download className="size-3.5" strokeWidth={2} />
-        {!compact && <span>Download</span>}
-        <ChevronDown className="size-3.5" strokeWidth={2} />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-40">
-        {formats.length === 0 ? (
-          <DropdownMenuItem disabled>No formats available</DropdownMenuItem>
-        ) : (
-          formats.map((fmt) => (
-            <DropdownMenuLinkItem
-              key={`${fmt.mimeType}-${fmt.fileUrl}`}
-              href={fmt.fileUrl}
-              download
-              closeOnClick
-              onClick={(e) => e.stopPropagation()}
-              className="w-full cursor-pointer"
-            >
-              {fmt.mimeType}
-            </DropdownMenuLinkItem>
-          ))
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        {content}
+      </Button>
+    );
+  }
+
+  return (
+    <Button
+      size={compact ? "icon" : "sm"}
+      nativeButton={false}
+      data-slot="download-button"
+      render={
+        <a
+          href={epub.fileUrl}
+          download
+          data-slot="download-button"
+          aria-label={label}
+          title={compact ? label : undefined}
+          onClick={(e) => e.stopPropagation()}
+        />
+      }
+      className={buttonClassName}
+    >
+      {content}
+    </Button>
   );
 }

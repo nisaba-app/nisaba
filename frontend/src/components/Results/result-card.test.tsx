@@ -276,12 +276,12 @@ describe("ResultCard links", () => {
  * stacking context is the contract these assert.
  */
 describe("ResultCard click targets above the stretched link", () => {
-  it("stacks the action buttons, the author and the download menu above it", () => {
+  it("stacks the action buttons, the author and the download button above it", () => {
     card();
     for (const selector of [
       '[data-slot="card-action"]',
       '[aria-label^="View agent"]',
-      '[data-slot="dropdown-menu-trigger"]',
+      '[data-slot="download-button"]',
     ]) {
       expect(classTokens(query(selector))).toContain("relative");
       expect(classTokens(query(selector))).toContain("z-10");
@@ -291,6 +291,32 @@ describe("ResultCard click targets above the stretched link", () => {
   it("positions the card as the stretched link's containing block", () => {
     card();
     expect(classTokens(query('[data-slot="card"]'))).toContain("relative");
+  });
+});
+
+describe("ResultCard download button", () => {
+  it("links straight to the EPUB, without a format menu", () => {
+    card({
+      formats: [
+        { mimeType: "application/pdf", fileUrl: "/files/42.pdf" },
+        { mimeType: "application/epub+zip", fileUrl: "/files/42.epub" },
+      ],
+    });
+    const link = query('[data-slot="download-button"]') as HTMLAnchorElement;
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("href")).toBe("/files/42.epub");
+    expect(link.hasAttribute("download")).toBe(true);
+    expect(queryOrNull('[data-slot="dropdown-menu-trigger"]')).toBeNull();
+    expect(text(link)).toContain("Download");
+  });
+
+  it("disables the button when the book has no EPUB", () => {
+    card({
+      formats: [{ mimeType: "application/pdf", fileUrl: "/files/42.pdf" }],
+    });
+    const button = query('[data-slot="download-button"]');
+    expect(button.tagName).toBe("BUTTON");
+    expect(button.hasAttribute("disabled")).toBe(true);
   });
 });
 
@@ -355,10 +381,10 @@ describe("ResultCard over an author row", () => {
     expect(text(mounted)).not.toContain("An American soldier");
   });
 
-  it("has no badges, no tags, no domain and no download menu", () => {
+  it("has no badges, no tags, no domain and no download button", () => {
     const mounted = authorCard({ bio: null });
     expect(tags()).toEqual([]);
-    expect(queryOrNull('[data-slot="dropdown-menu-trigger"]')).toBeNull();
+    expect(queryOrNull('[data-slot="download-button"]')).toBeNull();
     expect(queryOrNull('[data-slot="card-footer"]')).toBeNull();
     expect(text(mounted)).not.toContain("No formats available");
     expect(text(mounted)).not.toContain("AMBIERCE");
