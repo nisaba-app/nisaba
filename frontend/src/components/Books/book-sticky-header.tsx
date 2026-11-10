@@ -59,7 +59,7 @@ export function BookStickyHeader({
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
-          className="flex w-full cursor-pointer items-center gap-3 border-b bg-background/95 px-3 py-2 shadow-sm backdrop-blur supports-backdrop-filter:bg-background/80"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-b-md border-b bg-card px-3 py-2 text-card-foreground shadow-sm"
           data-slot="book-sticky-header"
         >
           {cover ? (
