@@ -17,6 +17,7 @@ function urlState(overrides: Partial<SearchUrlState> = {}): SearchUrlState {
     domainValues: [],
     genreValues: [],
     topicValues: [],
+    langCodeValues: [],
     ...overrides,
   };
 }

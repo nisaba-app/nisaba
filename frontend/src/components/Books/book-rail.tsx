@@ -29,12 +29,12 @@ function RailBook({ book }: { book: Book }) {
     <img
       src={cover}
       alt={book.title}
-      className="h-[213px] w-[141px] shrink-0 rounded-sm object-cover shadow-md transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:rotate-[-1deg] hover:shadow-xl"
+      className="h-53.25 w-35.25 shrink-0 rounded-sm object-cover shadow-md transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:-rotate-1 hover:shadow-xl"
     />
   ) : (
     <span
       aria-hidden="true"
-      className="font-eb-garamond flex h-[213px] w-[141px] shrink-0 items-center justify-center rounded-sm bg-muted text-2xl text-muted-foreground shadow-md transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:rotate-[-1deg] hover:shadow-xl"
+      className="font-eb-garamond flex h-53.25 w-35.25 shrink-0 items-center justify-center rounded-sm bg-muted text-2xl text-muted-foreground shadow-md transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:-rotate-1 hover:shadow-xl"
       data-testid="book-cover-fallback"
     >
       {initialOf(book.title)}

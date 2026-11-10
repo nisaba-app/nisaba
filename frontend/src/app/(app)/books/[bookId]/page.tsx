@@ -20,7 +20,10 @@ export default async function BookPage({
   const sp = await searchParams;
   const order = parseDiscussionOrder(sp.order);
   const discussionQuery = (sp.q ?? "").trim();
-  const page = sp.page !== undefined && Number.isFinite(Number(sp.page)) ? Number(sp.page) : undefined;
+  const page =
+    sp.page !== undefined && Number.isFinite(Number(sp.page))
+      ? Number(sp.page)
+      : undefined;
   const query = buildDiscussionListQuery({
     order,
     q: discussionQuery,
@@ -46,8 +49,11 @@ export default async function BookPage({
   const discussionItems = discussions ?? [];
   const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   return (
-    <section className="flex flex-col gap-6 pb-4">
-      <BookDetailWithStickyHeader book={book} initialFavourited={initialLiked} />
+    <section className="flex flex-col gap-4 pb-4">
+      <BookDetailWithStickyHeader
+        book={book}
+        initialFavourited={initialLiked}
+      />
       {metadisc && (
         <div className="flex flex-col border rounded-md bg-card">
           <BookDiscussions

@@ -81,6 +81,7 @@ export default function HomeHero() {
     domainValues: [],
     genreValues: [HERO_WORDS[WORDS[index]]],
     topicValues: [],
+    langCodeValues: [],
   });
 
   return (
@@ -93,7 +94,7 @@ export default function HomeHero() {
         className="absolute inset-0 h-full w-full object-cover object-center -z-10"
       />
       {/* Background overlays */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/80 to-background/95" />
+      <div className="absolute inset-0 bg-linear-to-b from-background/70 via-background/80 to-background/95" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_oklch,var(--foreground)_6%,transparent),transparent_70%)]" />
 
       <div className="relative z-10 flex min-h-[85vh] flex-col items-center justify-center px-8 md:px-16 lg:px-24 xl:px-32 text-center">
@@ -121,8 +122,24 @@ export default function HomeHero() {
             favourite{" "}
             <span className="relative inline-block text-primary italic">
               <Link
-                href={mounted ? genreHref : buildSearchHref({ query: "", category: "Books", order: "Relevance", domainValues: [], genreValues: ["Poetry"], topicValues: [] })}
-                aria-label={mounted ? `Search ${HERO_WORDS[WORDS[index]]}` : "Search Poetry"}
+                href={
+                  mounted
+                    ? genreHref
+                    : buildSearchHref({
+                        query: "",
+                        category: "Books",
+                        order: "Relevance",
+                        domainValues: [],
+                        genreValues: ["Poetry"],
+                        topicValues: [],
+                        langCodeValues: [],
+                      })
+                }
+                aria-label={
+                  mounted
+                    ? `Search ${HERO_WORDS[WORDS[index]]}`
+                    : "Search Poetry"
+                }
                 suppressHydrationWarning
                 className="underline decoration-primary/60 decoration-[2.5px] underline-offset-[0.2em]"
               >

@@ -17,7 +17,7 @@ export function formatDate(iso: Date | string) {
   }).format(new Date(iso));
 }
 
-// Rendering through the machine's local timezone makes the server and the 
+// Rendering through the machine's local timezone makes the server and the
 // browser disagree during hydration, so dates rendered through this
 export function formatDateUTC(iso: Date | string) {
   return new Intl.DateTimeFormat("en-GB", {

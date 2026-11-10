@@ -175,7 +175,7 @@ export default function EditUserForm({
             <Field
               data-invalid={fieldState.invalid}
               orientation="horizontal"
-              className="min-h-[1lh]"
+              className="min-h-lh"
             >
               <FieldLabel htmlFor="edit-user-email-verified" className="w-full">
                 Verified:

@@ -63,7 +63,7 @@ export default function PasswordForm() {
           <Button
             type="button"
             variant="outline"
-            className="shrink-1 w-min"
+            className="shrink w-min"
             onClick={() => setIsEditing(!isEditing)}
           >
             <span>Change password </span>

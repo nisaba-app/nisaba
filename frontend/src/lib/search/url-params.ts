@@ -23,7 +23,12 @@ import {
 } from "./request-params";
 
 /** Facet params, in the order they are written to the URL. */
-export const URL_FACET_PARAMS = ["domain", "genre", "topic", "langCode"] as const;
+export const URL_FACET_PARAMS = [
+  "domain",
+  "genre",
+  "topic",
+  "langCode",
+] as const;
 export type UrlFacetParam = (typeof URL_FACET_PARAMS)[number];
 
 export const PARAM_QUERY = "q";
@@ -164,6 +169,7 @@ export function buildFacetHref(
     domainValues: facet === "domain" ? [value] : [],
     genreValues: facet === "genre" ? [value] : [],
     topicValues: facet === "topic" ? [value] : [],
+    langCodeValues: facet === "langCode" ? [value] : [],
   });
 }
 

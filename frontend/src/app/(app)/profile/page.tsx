@@ -47,10 +47,10 @@ export default async function ProfilePage() {
         <DeleteUserButton />
       </div>
       <div className="flex flex-col gap-2">
-      <h2 className="text-xl">Active sessions</h2>
-      <div className="space-y-8">
-        <Sessions />
-      </div>
+        <h2 className="text-xl">Active sessions</h2>
+        <div className="space-y-8">
+          <Sessions />
+        </div>
       </div>
     </section>
   );

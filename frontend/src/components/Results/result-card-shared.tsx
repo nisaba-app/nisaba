@@ -213,7 +213,7 @@ export function CardMedia({
     <div
       className={cn(
         shape,
-        "bg-gradient-to-br from-muted to-muted-foreground/20 flex items-center justify-center",
+        "bg-linear-to-br from-muted to-muted-foreground/20 flex items-center justify-center",
       )}
       data-slot="card-media"
     >

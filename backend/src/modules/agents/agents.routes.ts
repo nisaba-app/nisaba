@@ -20,7 +20,11 @@ import { IdParamSchema } from "../common/zod-schemas";
 
 const router: Router = express.Router();
 
-router.get("/:id", validateParams(IdParamSchema), agentsControllers.getAgentById);
+router.get(
+  "/:id",
+  validateParams(IdParamSchema),
+  agentsControllers.getAgentById,
+);
 
 router.get(
   "/",

@@ -199,10 +199,7 @@ export const BookEntity: EntityDefinition<Book> = {
     {
       path: ["formats"],
       as: "formats",
-      fields: [
-        { columns: ["mimeType"] },
-        { columns: ["fileUrl"] },
-      ],
+      fields: [{ columns: ["mimeType"] }, { columns: ["fileUrl"] }],
     },
   ],
 };
