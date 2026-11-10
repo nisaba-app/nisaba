@@ -10,7 +10,7 @@ import {
 import type { DiscussionQueryParamsSchema } from "./discussions.validation-schema";
 import { getValidatedQuery } from "@/middleware/validate";
 
-export async function getDiscussion(req: Request, res: Response) {
+async function getDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const discussion = await discussionsRepository.getById(discussionId);
   if (discussion) {
@@ -29,7 +29,7 @@ export async function getDiscussion(req: Request, res: Response) {
   }
 }
 
-export async function getDiscussionsByBookId(req: Request, res: Response) {
+async function getDiscussionsByBookId(req: Request, res: Response) {
   const bookId = Number(req.params.id);
   const { page, pageSize, order, q } =
     getValidatedQuery<DiscussionQueryParamsSchema>(res);
@@ -48,7 +48,7 @@ export async function getDiscussionsByBookId(req: Request, res: Response) {
   res.sendSuccess({ data, meta });
 }
 
-export async function createDiscussion(req: Request, res: Response) {
+async function createDiscussion(req: Request, res: Response) {
   if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   const discussion = await discussionsRepository.insertNested({
     bookId: Number(req.params.id),
@@ -68,7 +68,7 @@ export async function createDiscussion(req: Request, res: Response) {
   }
 }
 
-export async function deleteDiscussion(req: Request, res: Response) {
+async function deleteDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const deleted = await discussionsRepository.delete(discussionId);
   if (deleted) {
@@ -77,7 +77,7 @@ export async function deleteDiscussion(req: Request, res: Response) {
     res.sendError({ code: "DISCUSSION_NOT_FOUND" });
   }
 }
-export async function updateDiscussion(req: Request, res: Response) {
+async function updateDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const updated = await discussionsRepository.update(discussionId, req.body);
   if (updated) {
@@ -87,7 +87,7 @@ export async function updateDiscussion(req: Request, res: Response) {
   }
 }
 
-export async function getByUserId(req: Request, res: Response) {
+async function getByUserId(req: Request, res: Response) {
   const userId = String(req.params.userId);
   const discussion = await discussionsRepository.getByUserId(userId);
   if (discussion) {
