@@ -43,9 +43,7 @@ export function OnlinePresence({ children }: { children: ReactNode }) {
     const connect = () => {
       if (disposed) return;
       const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const ws = new WebSocket(
-        `${protocol}//${window.location.hostname}:3001/ws`,
-      );
+      const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
       activeSocket = ws;
       setSocket(ws);
 

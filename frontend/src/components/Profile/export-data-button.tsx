@@ -9,7 +9,7 @@ export default function ExportDataButton() {
         favourites, messages sent and sessions) in a JSON format
       </p>
       <Link
-        href={`http://localhost:3001/api/me/export`}
+        href={`${process.env.NEXT_PUBLIC_APP_URL}/api/me/export`}
         className={buttonVariants({ variant: "default" })}
       >
         Download my data
