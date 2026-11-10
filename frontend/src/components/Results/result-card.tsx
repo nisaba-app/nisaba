@@ -14,7 +14,7 @@ import {
   CardBadges,
   CardMedia,
   CardOverlayLink,
-  DownloadMenu,
+  DownloadButton,
   getResultCardModel,
   ResultCardActions,
 } from "./result-card-shared";
@@ -122,7 +122,7 @@ export function ResultCard({
             )}
           </CardContent>
 
-          {/* Footer: Domain & Download Menu — books only */}
+          {/* Footer: Domain & EPUB download — books only */}
           {model.kind === "book" && (
             <CardFooter className="flex items-end justify-between gap-4 p-0 pt-1 mt-auto">
               {model.domain ? (
@@ -133,7 +133,7 @@ export function ResultCard({
                 <span />
               )}
 
-              <DownloadMenu title={model.title} formats={model.formats} />
+              <DownloadButton title={model.title} formats={model.formats} />
             </CardFooter>
           )}
         </div>

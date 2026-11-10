@@ -10,6 +10,7 @@ import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
 import { formatDateUTC } from "@/lib/utils";
 import { CollaboratorsDropdown } from "./collaborators-dropdown";
 import { FavouriteButton } from "../Favourites/favourite-button";
+import { getEpubFormat } from "../Results/result-card-shared";
 
 function Description({ description }: { description: string | null }) {
   const [expanded, setExpanded] = useState(false);
@@ -57,6 +58,8 @@ export function BookDetail({
   favourited?: boolean;
   onFavouritedChange?: (value: boolean) => void;
 }) {
+  const epub = getEpubFormat(book.formats ?? []);
+
   return (
     <Card className="flex flex-col p-0 gap-0 overflow-hidden sm:flex-row rounded-sm">
       {/*Cover*/}
@@ -68,10 +71,28 @@ export function BookDetail({
             className="block h-auto w-full rounded-sm overflow-hidden"
           />
         )}
-        <Button size="xl" variant="default" className="w-full gap-2">
-          <ArrowDownToLine data-icon="inline-start" />
-          Download <span className="text-background/50">.epub</span>
-        </Button>
+        {epub ? (
+          <Button
+            size="xl"
+            nativeButton={false}
+            render={<a href={epub.fileUrl} download />}
+            className="w-full gap-2"
+          >
+            <ArrowDownToLine data-icon="inline-start" />
+            Download <span className="text-background/50">.epub</span>
+          </Button>
+        ) : (
+          <Button
+            size="xl"
+            variant="default"
+            className="w-full gap-2"
+            disabled
+            title="EPUB not available"
+          >
+            <ArrowDownToLine data-icon="inline-start" />
+            Download <span className="text-background/50">.epub</span>
+          </Button>
+        )}
         <FavouriteButton
           bookId={book.id}
           name={book.title}

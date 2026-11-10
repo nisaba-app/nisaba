@@ -4,7 +4,7 @@ import * as React from "react";
 import { Book } from "@/types";
 import { BookDetail } from "./book-detail";
 import { FavouriteButton } from "../Favourites/favourite-button";
-import { DownloadMenu } from "../Results/result-card-shared";
+import { DownloadButton } from "../Results/result-card-shared";
 import { cn } from "@/lib/utils";
 
 interface BookStickyHeaderProps {
@@ -59,20 +59,20 @@ export function BookStickyHeader({
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
-          className="flex w-full cursor-pointer items-center gap-3 rounded-b-md border-b bg-card px-3 py-2 text-card-foreground shadow-sm"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-b-md border-b bg-card px-3 py-2 text-card-foreground shadow-sm tablet:gap-4 tablet:px-4 tablet:py-2.5 desktop:gap-4 desktop:px-5 desktop:py-3"
           data-slot="book-sticky-header"
         >
           {cover ? (
             <img
               src={cover}
               alt={title}
-              className="h-12 w-8 shrink-0 rounded-sm object-cover"
+              className="h-12 w-8 shrink-0 rounded-sm object-cover tablet:h-15 tablet:w-10 desktop:h-18 desktop:w-12"
               loading="lazy"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-12 w-8 shrink-0 items-center justify-center rounded-sm bg-muted font-eb-garamond text-lg text-muted-foreground"
+              className="flex h-12 w-8 shrink-0 items-center justify-center rounded-sm bg-muted font-eb-garamond text-lg text-muted-foreground tablet:h-15 tablet:w-10 tablet:text-xl desktop:h-18 desktop:w-12 desktop:text-2xl"
               data-slot="card-media-placeholder"
             >
               {initial}
@@ -80,22 +80,30 @@ export function BookStickyHeader({
           )}
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 className="truncate text-sm font-medium text-foreground">
+            <h2 className="truncate text-sm font-medium text-foreground tablet:text-base desktop:text-lg">
               {title}
             </h2>
             {author ? (
-              <p className="truncate text-xs text-muted-foreground">{author}</p>
+              <p className="truncate text-xs text-muted-foreground tablet:text-sm desktop:text-base">
+                {author}
+              </p>
             ) : null}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 tablet:gap-3">
             <FavouriteButton
               bookId={book.id}
               name={title}
               favourited={favourited}
               onFavouritedChange={onFavouritedChange}
+              className="tablet:size-10 desktop:size-11"
             />
-            <DownloadMenu title={title} formats={book.formats ?? []} compact />
+            <DownloadButton
+              title={title}
+              formats={book.formats ?? []}
+              compact
+              className="size-9 tablet:size-10 desktop:size-11"
+            />
           </div>
         </div>
       </div>
