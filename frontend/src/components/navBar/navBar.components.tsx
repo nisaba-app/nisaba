@@ -8,10 +8,12 @@ import { useSearchStore } from "../search/search-store";
 import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
 import NavAuthControl from "../Auth/NavAuthControl";
 import { useChatDrawer } from "../Chat/ChatDrawer";
+import { authClient } from "@/lib/auth-client";
 
 function MessagesButton() {
+  const { data: session } = authClient.useSession();
   const { openDrawer, totalUnread } = useChatDrawer();
-
+  if (!session) return null;
   return (
     <Button
       variant="secondary"
@@ -31,6 +33,7 @@ function MessagesButton() {
     </Button>
   );
 }
+
 export const NavBarMobile = () => {
   const { searchVisible, toggleSearch } = useSearchStore();
   return (
