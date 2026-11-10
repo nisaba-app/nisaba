@@ -14,7 +14,7 @@ export const authClient = createAuthClient({
     adminClient({ ac, roles: { admin, user } }),
     twoFactorClient(),
   ],
-  baseURL: "http://localhost:3001",
+  baseURL: process.env.APP_URL,
 });
 
 export const authClientServer = createAuthClient({
@@ -24,7 +24,7 @@ export const authClientServer = createAuthClient({
     adminClient({ ac, roles: { admin, user } }),
     twoFactorClient(),
   ],
-  baseURL: "http://backend:3001",
+  baseURL: process.env.BACKEND_CONTAINER_URL,
 });
 
 export async function getServerSession(headers: ReadonlyHeaders) {

@@ -66,7 +66,7 @@ import { and, isNull } from "drizzle-orm";
 export const auth = betterAuth({
   baseURL: process.env.BACKEND_URL,
   database: drizzleAdapter(db, { provider: "pg", usePlural: true }),
-  trustedOrigins: [process.env.FRONTEND_URL || "http://localhost:3000"],
+  trustedOrigins: [process.env.APP_URL!],
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 3,

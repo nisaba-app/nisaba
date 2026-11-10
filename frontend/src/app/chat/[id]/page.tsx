@@ -295,7 +295,7 @@ export default function ChatConversation() {
 
     try {
       const res = await fetch(
-        `http://localhost:3001/api/conversations/${conversationId}/messages`,
+        `${process.env.NEXT_PUBLIC_APP_URL}/api/conversations/${conversationId}/messages`,
         {
           method: "POST",
           credentials: "include",
