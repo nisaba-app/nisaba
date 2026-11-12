@@ -16,6 +16,16 @@
   --nav-side: 12rem;
 }
 
+/* Color para los iconos del footer */
+.icon-footer {
+  filter: invert(100%);
+  transition: filter 0.3s ease;
+}
+
+.dark .icon-footer {
+  filter: none;
+}
+
 :root {
   --background: oklch(0.972 0.01 255);
   --foreground: oklch(0.32 0.05 262);

@@ -1,5 +1,6 @@
 import { AgentBioProps, WikipediaSummary } from "@/types";
 import { ExternalLink } from "lucide-react";
+import Footer from "../Footer/footer";
 
 export default async function AgentBio({ externalUrls }: AgentBioProps) {
   const urls = externalUrls ?? [];
