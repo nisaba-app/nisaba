@@ -33,7 +33,7 @@ export default async function AgentPage({
             <AuthorImage image={data.image} />
           </Suspense>
         )}
-        <div className="flex flex-col gap-12">
+        <div className="flex flex-col">
           <div>
             {"Bio"}: <AgentBio externalUrls={data.externalUrls} />
           </div>
