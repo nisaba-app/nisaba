@@ -1,58 +1,66 @@
+"use client";
+
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+type CollapsibleContextValue = {
+  open: boolean;
+  toggle: () => void;
+};
+
+const CollapsibleContext = React.createContext<CollapsibleContextValue | null>(
+  null,
+);
+
+function useCollapsible() {
+  const context = React.useContext(CollapsibleContext);
+
+  if (!context) {
+    throw new Error(
+      "Collapsible components must be used within <Collapsible>.",
+    );
+  }
+
+  return context;
+}
+
 function Collapsible({
   open,
+  defaultOpen = false,
   onOpenChange,
   children,
+  className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & {
   open?: boolean;
+  defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
-  const [isOpen, setIsOpen] = React.useState(open ?? false);
-  const [syncedOpen, setSyncedOpen] = React.useState(open);
-
-  // Adjust-during-render: a controlled `open` change has to land before the
-  // subtree reads it, and doing it in an effect would paint one frame stale
-  // (and cascade an extra render).
-  if (open !== undefined && open !== syncedOpen) {
-    setSyncedOpen(open);
-    setIsOpen(open);
-  }
+  const isControlled = open !== undefined;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const isOpen = isControlled ? open : uncontrolledOpen;
 
   const handleToggle = () => {
     const next = !isOpen;
-    setIsOpen(next);
+
+    if (!isControlled) {
+      setUncontrolledOpen(next);
+    }
+
     onOpenChange?.(next);
   };
 
   return (
-    <div data-state={isOpen ? "open" : "closed"} {...props}>
-      {React.Children.map(children, (child) => {
-        if (React.isValidElement(child) && child.type === CollapsibleTrigger) {
-          return React.cloneElement(
-            child as React.ReactElement<
-              React.ButtonHTMLAttributes<HTMLButtonElement>
-            >,
-            {
-              onClick: handleToggle,
-              "aria-expanded": isOpen,
-            },
-          );
-        }
-        if (React.isValidElement(child) && child.type === CollapsibleContent) {
-          return React.cloneElement(
-            child as React.ReactElement<{ open?: boolean }>,
-            {
-              open: isOpen,
-            },
-          );
-        }
-        return child;
-      })}
-    </div>
+    <CollapsibleContext.Provider value={{ open: isOpen, toggle: handleToggle }}>
+      <div
+        data-state={isOpen ? "open" : "closed"}
+        className={cn(className)}
+        {...props}
+      >
+        {children}
+      </div>
+    </CollapsibleContext.Provider>
   );
 }
 
@@ -61,20 +69,24 @@ function CollapsibleTrigger({
   children,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const { open, toggle } = useCollapsible();
+
   return (
     <button
       type="button"
+      {...props}
+      aria-expanded={open}
+      onClick={toggle}
       className={cn(
         "flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className,
       )}
-      {...props}
     >
       <span>{children}</span>
       <ChevronDown
         className={cn(
           "ml-2 h-4 w-4 shrink-0 transition-transform duration-200",
-          props["aria-expanded"] ? "rotate-180" : "rotate-0",
+          open ? "rotate-180" : "rotate-0",
         )}
       />
     </button>
@@ -83,10 +95,11 @@ function CollapsibleTrigger({
 
 function CollapsibleContent({
   className,
-  open,
   children,
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & { open?: boolean }) {
+}: React.HTMLAttributes<HTMLDivElement>) {
+  const { open } = useCollapsible();
+
   return (
     <div
       className={cn(
