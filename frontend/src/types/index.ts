@@ -4,6 +4,7 @@ import type {
   Book as BasicBook,
   Comment as CommentRow,
   Discussion,
+  RatingsSelect as Rating,
 } from "@ft/shared/schema";
 
 export type ConversationWithPartner = {
@@ -124,3 +125,5 @@ export type UsersStats = {
   notVerified: number;
   banned: number;
 };
+
+export { type Rating };
