@@ -53,6 +53,8 @@ function makeBook(overrides: Partial<Book> = {}): Book {
     mdCoverImageUrl: null,
     lgCoverImageUrl: null,
     licenseStatement: "Public domain",
+    ratingTotal: 25,
+    ratingCount: 5,
     createdAt: new Date(0),
     updatedAt: null,
     contributors: [

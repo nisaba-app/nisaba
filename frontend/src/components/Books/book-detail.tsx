@@ -11,6 +11,8 @@ import { formatDateUTC } from "@/lib/utils";
 import { CollaboratorsDropdown } from "./collaborators-dropdown";
 import { FavouriteButton } from "../Favourites/favourite-button";
 import { getEpubFormat } from "../Results/result-card-shared";
+import UserRatings from "../Ratings/user-ratings";
+import BookRatings from "../Ratings/book-ratings";
 
 function Description({ description }: { description: string | null }) {
   const [expanded, setExpanded] = useState(false);
@@ -101,6 +103,7 @@ export function BookDetail({
           onFavouritedChange={onFavouritedChange}
           labeled
         />
+        <UserRatings bookId={book.id} />
       </div>
       {/*Details*/}
       <div className="flex-1 min-w-0 sm:border-l">
@@ -108,6 +111,10 @@ export function BookDetail({
           <h6 className=" font-sans text-foreground/80 text-xs pt-1 pb-3">
             Last edited: {formatDateUTC(book.createdAt)}
           </h6>
+          <BookRatings
+            ratingCount={book.ratingCount}
+            ratingTotal={book.ratingTotal}
+          />
           <h1 className="w-full min-w-0 line-clamp-2 ps-[0.1em] font-eb-garamond font-medium leading-14 text-5xl tracking-normal wrap-break-words">
             {book.title}
           </h1>
