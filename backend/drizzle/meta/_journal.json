@@ -78,6 +78,13 @@
       "when": 1793991123469,
       "tag": "0010_burly_the_twelve",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794407279615,
+      "tag": "0011_omniscient_the_initiative",
+      "breakpoints": true
     }
   ]
 }

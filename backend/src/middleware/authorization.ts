@@ -9,6 +9,7 @@ import {
 } from "@/config";
 import { commentsRepository } from "@/modules/comments/comments.repository";
 import { discussionsRepository } from "@/modules/discussions/discussions.repository";
+import { ratingsRepository } from "@/modules/ratings/ratings.repository";
 
 // Get user session from Better Auth api and attach it to `req.session`
 // Send 401 Authentication Required error response if invalid or no session
@@ -56,6 +57,7 @@ async function hasPermission(
 const repositories: Record<Resource, any> = {
   comment: commentsRepository,
   discussion: discussionsRepository,
+  rating: ratingsRepository,
   avatar: null,
 };
 
