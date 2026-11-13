@@ -1,6 +1,6 @@
 import type { Roles } from "./index.ts";
 
-const RESOURCES = ["comment", "discussion", "avatar"] as const;
+const RESOURCES = ["comment", "discussion", "avatar", "rating"] as const;
 
 const ACTIONS = [
   "create",
@@ -19,11 +19,13 @@ const PERMISSIONS: Record<Roles, Record<Resource, Action[]>> = {
     comment: ["create", "update:own", "delete:own"],
     discussion: ["create", "update:own"],
     avatar: ["create", "delete:own"],
+    rating: ["create", "update:own", "delete:own"],
   },
   admin: {
     comment: [...ACTIONS],
     discussion: [...ACTIONS],
     avatar: [...ACTIONS],
+    rating: [...ACTIONS],
   },
 };
 

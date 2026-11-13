@@ -28,6 +28,8 @@ export const books = pgTable(
     mdCoverImageUrl: text("md_cover_image_url"),
     lgCoverImageUrl: text("lg_cover_image_url"),
     licenseStatement: text("license_statement").notNull(),
+    ratingTotal: integer("rating_total").notNull().default(0),
+    ratingCount: integer("rating_count").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),
