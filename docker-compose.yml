@@ -56,7 +56,7 @@ services:
     environment:
       - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB must be set in .env}
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
-      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+      - POSTGRES_PASSWORD_FILE=${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}
       - DATABASE_HOST=${DATABASE_HOST:?DATABASE_HOST must be set in .env}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}
@@ -68,7 +68,7 @@ services:
       - SEED_API_KEY_FILE=${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}
       - GMAIL_ADDRESS=${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}
       - GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD:?GMAIL_APP_PASSWORD must be set in .env}
-      - ADMIN_PASSWORD_FILE=/run/secrets/admin_password
+      - ADMIN_PASSWORD_FILE=${ADMIN_PASSWORD_FILE:?ADMIN_PASSWORD_FILE must be set in .env}
       - ADMIN_EMAIL=${ADMIN_EMAIL:?ADMIN_EMAIL must be set in .env}
       - ADMIN_NAME=${ADMIN_NAME:?ADMIN_NAME must be set in .env}
       - ADMIN_FULLNAME=${ADMIN_FULLNAME:?ADMIN_FULLNAME must be set in .env}
@@ -115,12 +115,12 @@ services:
     environment:
       - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB must be set in .env}
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
-      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+      - POSTGRES_PASSWORD_FILE=${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}
     volumes:
       # postgres:18+ requires the mount at /var/lib/postgresql (data lives
       # in a versioned subdirectory, e.g. .../18/data). Do NOT narrow it to
       # /var/lib/postgresql/data: the image refuses to start in that case.
-      - db_data:/var/lib/postgresql
+      - db_data:/var/lib/postgresql:z
     ports:
       - "5432:5432"
     networks:
@@ -136,10 +136,13 @@ services:
 secrets:
   postgres_password:
     file: ./secrets/postgres_password.sec
+    x-podman.relabel: z
   admin_password:
     file: ./secrets/admin_password.sec
+    x-podman.relabel: z
   seed_api_key:
     file: ./secrets/seed_api_key.sec
+    x-podman.relabel: z
 
 networks:
   frontend_network:

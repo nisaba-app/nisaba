@@ -26,6 +26,7 @@ The project is orchestrated through a central [`Makefile`](./Makefile) that driv
 | Make targets        | [`Makefile`](./Makefile)                             | Direct targets (`up`/`down`/`shell`/`logs`/`secrets`/`clean`/`fclean`/`help`). Env: `dev` (default) or `prod`. Services passed as positional args. |
 | Env template        | [`.env.example`](./.env.example)                     | Copy to `.env`; see [Environment Variables & Secrets](#environment-variables--secrets).                                                  |
 | npm config          | [`.npmrc`](./.npmrc)                                 | Pins peer-dependency resolution. See [npm workspaces](#npm-workspaces--shared-package).                                                  |
+| Devcontainer        | [`.devcontainer/`](./.devcontainer)                  | Monorepo development container (workspace + PostgreSQL) for VS Code / Dev Containers. See [Devcontainer](#devcontainer).               |
 
 ### Repository layout
 
@@ -43,6 +44,7 @@ from the repo root so `npm ci` can see every workspace manifest.
 ├── docker-compose.yml    # Base compose definition (prod target)
 ├── docker-compose.dev.yml# Dev overlay (development target + bind mounts)
 ├── .env.example          # Env template (copy to .env)
+├── .devcontainer/        # Monorepo dev container (Dockerfile + compose + bootstrap)
 ├── secrets/              # Docker secrets (gitignored, .gitkeep kept)
 │   ├── postgres_password.sec
 │   ├── admin_password.sec   # Admin seed secret (consumed by `make seed-admin`)
@@ -232,6 +234,7 @@ Required variables (read by `docker-compose.yml` with `:?` fail-fast expansion):
 | :------------------- | :----------------------- | :-------------------------------------------------------------------- |
 | `POSTGRES_DB`        | `db_test`                | PostgreSQL database name; used by the `db` container.                 |
 | `POSTGRES_USER`      | `db_user`                | PostgreSQL superuser; used by the `db` container and its healthcheck. |
+| `POSTGRES_PASSWORD_FILE` | `/run/secrets/postgres_password` | Docker secret file path for the DB password.               |
 | `DATABASE_HOST`      | `postgresql_db`          | Database container host name.                                        |
 | `BETTER_AUTH_SECRET` | `better_secret`          | Auth secret for the backend.                                          |
 | `BETTER_AUTH_URL`    | `http://localhost:3001`  | Auth base URL for the backend.                                        |
@@ -303,10 +306,11 @@ one and re-run `make secrets` to rotate it. If a `secrets/` dir is missing,
 
 ## Prerequisites
 
-| Tool                            | Required for      | Notes                                     |
-| :------------------------------ | :---------------- | :---------------------------------------- |
-| **GNU Make** + **Bash**         | All               | All commands go through `make`.           |
-| **Docker Engine** + **Compose** | Container targets | Required for `make up` / `make down` etc. |
+| Tool                                      | Required for      | Notes                                                                                                                                       |
+| :---------------------------------------- | :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| **GNU Make** + **Bash**                   | All               | All commands go through `make`.                                                                                                             |
+| **Docker Engine** + **Compose**           | Container targets | Required for `make up` / `make down` etc.                                                                                                   |
+| **VS Code** + **Dev Containers** extension | Optional          | Opens the whole monorepo in one container; see [Devcontainer](#devcontainer). Podman works through its Docker-compatible socket.            |
 
 ---
 
@@ -324,6 +328,61 @@ Source is bind-mounted from the host (hot-reload), `.env`/`secrets` live on the 
 - Frontend: `http://localhost:3000`
 - Backend: `http://localhost:3001`
 - Database: `localhost:5432`
+
+### Devcontainer
+
+The `.devcontainer/` directory provides a single **monorepo** development
+container instead of one container per service. It is for editing and running
+the repository, not for replacing the compose stack: `make up` / `make down`
+still manage the application stack and are meant to run on the host.
+
+Open the repository with **Dev Containers: Reopen in Container**
+(`F1` → *Dev Containers: Reopen in Container*).
+
+- **One install, one workspace.** `npm ci` installs every workspace into the
+  shared root `node_modules`, which is masked by named volumes so host-built
+  modules never leak into the container. The same volumes are reused on
+  rebuild; re-run `npm ci` after `package-lock.json` changes.
+- **Database.** `db` publishes `5432` and is reachable from the workspace as
+  `db` (`DATABASE_HOST` is overridden for the container). It uses the same
+  `secrets/postgres_password.sec` as the compose stack, so the two cannot
+  disagree. Because the port is the same as the stack's database, stop a
+  running `make up` stack before opening the devcontainer.
+- **Migrations.** `postStartCommand` runs
+  [`.devcontainer/post-start.sh`](./.devcontainer/post-start.sh), which applies
+  `backend/drizzle/` on every start, mirroring `backend/entrypoint.sh`. It is
+  idempotent.
+- **Running the apps.** The same start script launches both dev servers
+  detached, so `http://localhost:3000` and `http://localhost:3001` answer as
+  soon as the window is attached. Servers that are already running are left
+  alone, so restarting the container never starts a second copy. Output goes to
+  `/tmp/`, which is reset when the container is recreated:
+
+  Drizzle Studio on `:3002`:
+  `npm run db:studio --workspace @ft/backend`.
+
+- **No Docker socket.** The devcontainer does not mount the host container
+  runtime, so `make up` / `make down` are not available inside it. Run those on
+  the host; use the devcontainer for editing, app dev servers and tests.
+- **Flatpak VS Code.** The Dev Containers CLI generates a
+  `Dockerfile-with-features` in `os.tmpdir()`. A Flatpak app gets a private
+  `/tmp`, but `podman-compose` runs in the host namespace and cannot read it
+  (`Dockerfile not found in /tmp/devcontainercli-…`). Point the app's temp
+  directory at a host-visible path once, then fully restart VS Code:
+
+  ```bash
+  mkdir -p ~/.var/app/com.visualstudio.code/cache/devcontainer-tmp
+  flatpak override --user \
+    --env=TMPDIR=$HOME/.var/app/com.visualstudio.code/cache/devcontainer-tmp \
+    com.visualstudio.code
+  ```
+
+  Revert with `flatpak override --user --unset-env=TMPDIR com.visualstudio.code`.
+
+  The directory accumulates `devcontainercli-*` and `container-features` files
+  over time; with VS Code closed, clear it with
+  `rm -rf ~/.var/app/com.visualstudio.code/cache/devcontainer-tmp/*` (keep the
+  directory itself — the override points at it).
 
 ---
 
@@ -408,6 +467,7 @@ Keep this file in sync with the code it describes. Each section has a single sou
 | [Build targets](#multi-stage-build-targets)           | [`frontend/Dockerfile`](./frontend/Dockerfile), [`backend/Dockerfile`](./backend/Dockerfile)             | Changing stages, base images, `NODE_ENV`, or entrypoints.          |
 | [Env vars & secrets](#environment-variables--secrets) | [`.env.example`](./.env.example), [`docker-compose.yml`](./docker-compose.yml) `environment:`/`secrets:` | Adding/renaming env vars, secret files, or their wiring.           |
 | [Make targets](#makefile-command-reference)           | [`Makefile`](./Makefile) `up`/`down`/`shell`/`logs`/`secrets`/`clean`/`fclean`/`restart`/`rebuild`/`help` text                         | Adding/renaming a target or verb.                                  |
+| [Devcontainer](#devcontainer)                         | [`.devcontainer/`](./.devcontainer) (`Dockerfile`, `compose.yaml`, `devcontainer.json`, `initialize.sh`)  | Changing the dev image, services, mounts, ports, or lifecycle commands. |
 | [Networking & security](#networking--security)        | [`docker-compose.yml`](./docker-compose.yml) networks/secrets/healthchecks                               | Changing topology, secrets handling, or healthchecks.              |
 
 ### Edit checklist

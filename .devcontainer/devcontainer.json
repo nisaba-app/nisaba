@@ -1,0 +1,62 @@
+{
+  "name": "ft_transcendence",
+  "dockerComposeFile": ["compose.yaml"],
+  "service": "dev",
+  "runServices": ["dev", "db"],
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+
+  "initializeCommand": [
+    "bash",
+    "${localWorkspaceFolder}/.devcontainer/initialize.sh"
+  ],
+  "postCreateCommand": "npm ci",
+  "postStartCommand": [
+    "bash",
+    "${containerWorkspaceFolder}/.devcontainer/post-start.sh"
+  ],
+
+  "remoteUser": "root",
+  "updateRemoteUserUID": false,
+
+  "forwardPorts": [3000, 3001, 3002],
+  "portsAttributes": {
+    "3000": {
+      "label": "Frontend (Next.js)",
+      "onAutoForward": "notify"
+    },
+    "3001": {
+      "label": "Backend (Express)",
+      "onAutoForward": "notify"
+    },
+    "3002": {
+      "label": "Drizzle Studio",
+      "onAutoForward": "silent"
+    }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer"
+      ],
+      "settings": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true,
+        "eslint.useFlatConfig": true,
+        "eslint.workingDirectories": [{ "mode": "auto" }],
+        "files.watcherExclude": {
+          "**/node_modules/**": true,
+          "**/.next/**": true
+        },
+        "search.exclude": {
+          "**/node_modules": true,
+          "**/.next": true
+        }
+      }
+    }
+  }
+}
