@@ -12,10 +12,15 @@ services:
     build:
       target: development
     volumes:
+      # ':z' relabels the host directory with a shared SELinux label. Without
+      # it, an enforcing host (e.g. Fedora Silverblue) leaves the files at
+      # user_home_t and the container cannot even read them ("Permission
+      # denied"). Docker Desktop has no SELinux and ignores the flag.
+      #
       # Bind mount the source from the host so hot-reload works
-      - ./frontend:/workspace/frontend
+      - ./frontend:/workspace/frontend:z
       # Shared workspace package, editing it must hot-reload the frontend too
-      - ./packages:/workspace/packages
+      - ./packages:/workspace/packages:z
       # Next.js build artifacts stay out of the host bind mount
       - frontend_next:/workspace/frontend/.next
       # Prevent host OS node_modules from overwriting container node_modules.
@@ -33,10 +38,12 @@ services:
     build:
       target: development
     volumes:
+      # ':z' is required for the same SELinux reason as the frontend mounts.
+      #
       # Bind mount the source from the host so hot-reload works
-      - ./backend:/workspace/backend
+      - ./backend:/workspace/backend:z
       # Shared workspace package, editing it must restart the backend
-      - ./packages:/workspace/packages
+      - ./packages:/workspace/packages:z
       - backend_root_node_modules:/workspace/node_modules
       - backend_node_modules:/workspace/backend/node_modules
 
