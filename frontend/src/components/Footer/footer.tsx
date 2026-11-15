@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer() {
   return (
     <footer
@@ -130,19 +132,19 @@ export default function Footer() {
           <hr className="text-white-0"></hr>
 
           <div className="text-background font-serif body-sm-sbold text-[12px] gap-20">
-            <p> - Guidelines </p>
+            <Link href={"/guidelines"}> - Guidelines </Link>
           </div>
           <div className=""></div>
           <div className="text-background font-serif body-sm-sbold text-[12px] gap-20">
-            <p> - Privacy </p>
+            <Link href={"/privacy "}> - Privacy </Link>
           </div>
           <div className=""></div>
           <div className="text-background font-serif body-sm-sbold text-[12px] gap-20">
-            <p> - Copyright Policy </p>
+            <Link href={"/copyright-policy"}> - Copyright Policy </Link>
           </div>
           <div className=""></div>
           <div className="text-background font-serif body-sm-sbold text-[12px] gap-20">
-            <p> - Terms of Service </p>
+            <Link href={"/terms-of-service"}> - Terms of Service </Link>
           </div>
           <div className=""></div>
         </nav>
