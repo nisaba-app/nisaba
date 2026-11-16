@@ -3,22 +3,22 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer
-      className="w-full bg-foreground px-3 pa-t-80 pa-b-32"
+      className="mt-auto w-full bg-foreground px-3 pt-8 pb-16"
       role="contentinfo"
     >
-      <div className="container-xxl max-w-6xl mx-auto flex-row flex justify-between place-items-stretch gap-16 px-6">
-        <div className="col-12 col-lg-3 d-flex flex-column gap-16 ma-b-64">
+      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start gap-4 px-6">
+        <div>
           <div className="w-25">
             <img src="/NisabaLogo.png" alt="NisabaLogo"></img>
           </div>
-          <p className="text-background text-[8px]">
+          <p className="text-background text-xs">
             {" "}
             42 Madrid Fundación Telefónica. Distrito Telefónica, Edificio Norte
             3, 28050 Madrid
           </p>
           <div className="flex flex-row gap-2">
             <a
-              aria-label="Enlace a Facebook"
+              aria-label="Link to Facebook"
               rel="noopener"
               href="https://www.facebook.com"
               target="_blank"
@@ -33,7 +33,7 @@ export default function Footer() {
               ></img>
             </a>
             <a
-              aria-label="Enlace a Instagram"
+              aria-label="Link to Instagram"
               rel="noopener"
               href="https://www.instagram.com"
               target="_blank"
@@ -48,7 +48,7 @@ export default function Footer() {
               ></img>
             </a>
             <a
-              aria-label="Enlace a Linkedin"
+              aria-label="Link to Linkedin"
               rel="noopener"
               href="https://www.linkedin.com"
               target="_blank"
@@ -63,7 +63,7 @@ export default function Footer() {
               ></img>
             </a>
             <a
-              aria-label="Enlace a Telegram"
+              aria-label="Link to Telegram"
               rel="noopener"
               href="https://www.telegram.org"
               target="_blank"
@@ -78,7 +78,7 @@ export default function Footer() {
               ></img>
             </a>
             <a
-              aria-label="Enlace a Tik-tok"
+              aria-label="Link to Tik-tok"
               rel="noopener"
               href="https://www.tiktok.com"
               target="_blank"
@@ -93,7 +93,7 @@ export default function Footer() {
               ></img>
             </a>
             <a
-              aria-label="Enlace a X"
+              aria-label="Link to X"
               rel="noopener"
               href="https://www.x.com"
               target="_blank"
@@ -108,7 +108,7 @@ export default function Footer() {
               ></img>
             </a>
             <a
-              aria-label="Enlace a Youtube"
+              aria-label="Link to Youtube"
               rel="noopener"
               href="https://www.youtube.com"
               target="_blank"
@@ -124,29 +124,26 @@ export default function Footer() {
             </a>
           </div>
         </div>
-        <nav className="col-20 col-md-10 col-lg-16 d-flex flex-col gap-16 ma-b-32 pa-e-100 ">
-          <p className="text-background font-bold font-serif body-sm-sbold uppercase text-[12px]">
+        <nav className="text-sm -order-1 sm:order-1">
+          <p className="text-background font-bold font-serif uppercase">
             {" "}
             about us{" "}
           </p>
           <hr className="text-white-0"></hr>
-
-          <div className="text-background font-serif body-sm-sbold text-[12px] gap-20">
-            <Link href={"/guidelines"}> - Guidelines </Link>
-          </div>
-          <div className=""></div>
-          <div className="text-background font-serif body-sm-sbold text-[12px] gap-20">
-            <Link href={"/privacy "}> - Privacy </Link>
-          </div>
-          <div className=""></div>
-          <div className="text-background font-serif body-sm-sbold text-[12px] gap-20">
-            <Link href={"/copyright-policy"}> - Copyright Policy </Link>
-          </div>
-          <div className=""></div>
-          <div className="text-background font-serif body-sm-sbold text-[12px] gap-20">
-            <Link href={"/terms-of-service"}> - Terms of Service </Link>
-          </div>
-          <div className=""></div>
+          <ul className="list-disc list-inside">
+            <li className="text-background font-serif">
+              <Link href={"/guidelines"}>Guidelines</Link>
+            </li>
+            <li className="text-background font-serif">
+              <Link href={"/privacy "}>Privacy</Link>
+            </li>
+            <li className="text-background font-serif">
+              <Link href={"/copyright-policy"}>Copyright Policy</Link>
+            </li>
+            <li className="text-background font-serif">
+              <Link href={"/terms-of-service"}>Terms of Service</Link>
+            </li>
+          </ul>
         </nav>
       </div>
     </footer>

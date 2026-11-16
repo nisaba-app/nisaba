@@ -7,12 +7,12 @@ export default function Layout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
+    <div className="min-h-screen flex flex-col">
       <NavBar />
-      <main className="pt-(--header-height) max-w-6xl mx-auto px-6 phone:px-2">
+      <main className="pt-(--header-height) pb-10 max-w-6xl mx-auto px-6 phone:px-2">
         {children}
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { BooksRail } from "@/components/Books/book-rail";
+import Footer from "@/components/Footer/footer";
 import HomeHero from "@/components/Home/HomeHero";
 import { NavBar } from "@/components/navBar/navBar";
 import { fetchBooks } from "@/lib/fetch";
@@ -34,6 +35,7 @@ export default async function Home() {
           />
         </div>
       )}
+      <Footer />
     </>
   );
 }
