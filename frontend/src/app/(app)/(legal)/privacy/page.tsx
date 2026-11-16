@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import LegalPage, { type LegalSectionData } from "@/components/Legal/Legal-page";
+import LegalPage, {
+  type LegalSectionData,
+} from "@/components/Legal/Legal-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -20,7 +22,7 @@ const sections: LegalSectionData[] = [
     title: "Data we collect",
     list: [
       "Account data: your name or username, email address, password (stored in hashed form), and date of birth to verify your age.",
-      "Profile and activity: your profile information, reviews, ratings, reading lists, posts, comments, and the clubs you join.",
+      "Profile and activity: your profile information, reviews, ratings, reading lists, posts and comments.",
       "Messages: the direct and group messages you send through the platform.",
       "Technical data: IP address, browser and device type, pages visited, and cookie identifiers.",
       "Communications with us: anything you send us when you contact support or report content.",
@@ -30,8 +32,7 @@ const sections: LegalSectionData[] = [
     id: "how-we-use",
     title: "How we use your data",
     list: [
-      "To provide the platform, including your account, profile, clubs, and messaging.",
-      "To personalize your experience, such as the content you see in your For You feed.",
+      "To provide the platform, including your account, profile and messaging.",
       "To keep the community safe by moderating content in line with our Community Guidelines.",
       "To send you service emails, such as account confirmations and security notices.",
       "To understand how the platform is used and to improve it.",
@@ -47,7 +48,6 @@ const sections: LegalSectionData[] = [
     list: [
       "Contract: to provide the service you signed up for.",
       "Legitimate interests: to keep the platform secure, prevent abuse, and improve our service.",
-      "Consent: for optional features such as marketing emails or non-essential cookies. You can withdraw your consent at any time.",
       "Legal obligation: when the law requires us to process or keep certain data.",
     ],
   },
@@ -56,7 +56,7 @@ const sections: LegalSectionData[] = [
     title: "Who we share your data with",
     paragraphs: [
       "We do not sell your personal data.",
-      "Public content, such as your profile, posts, reviews, and comments, can be seen by other people. Content shared in private clubs is visible to the members of that club.",
+      "Public content, such as your profile, posts, reviews, and comments, can be seen by other people.",
       "We share data with trusted service providers, such as hosting, email delivery, and analytics, who process it on our behalf under contract. We may also disclose data to public authorities when we are legally required to do so.",
     ],
   },
@@ -64,7 +64,7 @@ const sections: LegalSectionData[] = [
     id: "cookies",
     title: "Cookies",
     paragraphs: [
-      "We use essential cookies to keep you logged in and make the platform work. Analytics or other non-essential cookies are only used if you give your consent, and you can change your choice at any time.",
+      "We use essential cookies to keep you logged in and make the platform work.",
     ],
   },
   {

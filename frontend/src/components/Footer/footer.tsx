@@ -6,7 +6,7 @@ export default function Footer() {
       className="w-full bg-foreground px-3 pa-t-80 pa-b-32"
       role="contentinfo"
     >
-      <div className="container-xxl max-w-6xl mx-auto flex-row flex justify-evenly place-items-stretch gap-16">
+      <div className="container-xxl max-w-6xl mx-auto flex-row flex justify-between place-items-stretch gap-16 px-6">
         <div className="col-12 col-lg-3 d-flex flex-column gap-16 ma-b-64">
           <div className="w-25">
             <img src="/NisabaLogo.png" alt="NisabaLogo"></img>
