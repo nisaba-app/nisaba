@@ -56,6 +56,7 @@ export interface NormalizedSearchRequest {
   genre: string[];
   topic: string[];
   langCode: string[];
+  author: string[];
   favouritedBookId?: number;
   page?: number;
   pageSize?: number;
@@ -149,6 +150,7 @@ export function normalizeSearchParams(
       genre: facets.genre,
       topic: facets.topic,
       langCode: facets.langCode,
+      author: facets.author,
       favouritedBookId: raw.favouritedBookId
         ? (toPositiveInt(raw.favouritedBookId) ?? undefined)
         : undefined,

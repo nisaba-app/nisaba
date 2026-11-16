@@ -36,6 +36,7 @@ export const PARAM_CATEGORY = "category";
 export const PARAM_ORDER = "order";
 export const PARAM_PAGE = "page";
 export const PARAM_PAGE_SIZE = "pageSize";
+export const PARAM_AUTHOR = "author";
 
 export const SEARCH_ROUTE = "/search";
 
@@ -47,6 +48,7 @@ export interface SearchUrlState {
   genreValues: string[];
   topicValues: string[];
   langCodeValues: string[];
+  author?: string;
   favouritedBookId?: string;
   page?: number;
   pageSize?: number;
@@ -85,6 +87,7 @@ export function parseSearchParams(params: URLSearchParams): SearchUrlState {
     genreValues: toStringArray(params, "genre"),
     topicValues: toStringArray(params, "topic"),
     langCodeValues: toStringArray(params, "langCode"),
+    author: params.get(PARAM_AUTHOR)?.trim() || undefined,
     favouritedBookId: params.get("favouritedBookId") || undefined,
     page: toPositiveInt(params.get(PARAM_PAGE)),
     pageSize: toPositiveInt(params.get(PARAM_PAGE_SIZE)),
@@ -130,6 +133,9 @@ export function buildSearchParams(
       if (value) params.append(facet, value);
     }
   }
+
+  const author = state.author?.trim();
+  if (author) params.set(PARAM_AUTHOR, author);
 
   // `page` is meaningless in the aggregate panel: there is no single page to
   // advance, so it is never written there.

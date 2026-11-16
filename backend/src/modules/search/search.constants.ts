@@ -41,7 +41,13 @@ export type SearchOrder = (typeof SEARCH_ORDERS)[number];
 export const DEFAULT_ORDER: SearchOrder = "Relevance";
 
 /** Facet groups the client may filter by, regardless of category. */
-export const FACET_KEYS = ["domain", "genre", "topic", "langCode"] as const;
+export const FACET_KEYS = [
+  "domain",
+  "genre",
+  "topic",
+  "langCode",
+  "author",
+] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
 /**
@@ -56,6 +62,7 @@ export const CATEGORY_FIELD_MAP: Record<
     readonly genre: string | null;
     readonly topic: string | null;
     readonly langCode: string | null;
+    readonly author: string | null;
   }
 > = {
   Books: {
@@ -64,6 +71,7 @@ export const CATEGORY_FIELD_MAP: Record<
     genre: "genres",
     topic: "topics",
     langCode: "langCode",
+    author: "agents",
   },
   Authors: {
     term: "name",
@@ -71,6 +79,7 @@ export const CATEGORY_FIELD_MAP: Record<
     genre: "genres",
     topic: "topic",
     langCode: null,
+    author: null,
   },
   Users: {
     term: "fullName",
@@ -78,6 +87,7 @@ export const CATEGORY_FIELD_MAP: Record<
     genre: null,
     topic: null,
     langCode: null,
+    author: null,
   },
 };
 
