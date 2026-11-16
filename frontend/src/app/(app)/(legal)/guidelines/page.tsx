@@ -24,12 +24,12 @@ const sections: Section[] = [
   {
     id: "public-content",
     title: "Appropriate content in public spaces",
-    body: "We love a good romance novel, but public posts, quotes, comments, and images must be appropriate for all audiences. If you want to talk about For more explicit content, do so in private clubs or direct messages with consenting adults over 18.",
+    body: "We love a good romance novel, but public posts, quotes, comments, and images must be appropriate for all audiences. If you want to talk about more explicit content, do so in direct messages with consenting adults over 18.",
   },
   {
     id: "give-back",
     title: "Give more than you ask for",
-    body: "Trascnedence exists to build community around stories. Keep your posts focused on that goal and avoid spam and unsolicited advertising in posts, comments, and messages.",
+    body: "Transcendence exists to build community around stories. Keep your posts focused on that goal and avoid spam and unsolicited advertising in posts, comments, and messages.",
   },
 ];
 
