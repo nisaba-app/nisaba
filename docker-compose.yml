@@ -97,10 +97,13 @@ services:
       - SEED_API_KEY_FILE=${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}
       - CHUNK_SIZE=${CHUNK_SIZE:-500}
       - MAX_RESULTS=${MAX_RESULTS:-}
-      - MIRROR=${MIRROR:-gutenberg}
+      - MIRROR=${MIRROR:-pglaf}
+      - LOCAL_ARCHIVE=${LOCAL_ARCHIVE:-}
       - INCLUDE_LICENSED=${INCLUDE_LICENSED:-false}
       - CONTINUE_ON_ERROR=${CONTINUE_ON_ERROR:-false}
       - USE_WIKI_IMAGES=${USE_WIKI_IMAGES:-false}
+    volumes:
+      - ./local-archives:/data:ro
     depends_on:
       backend:
         condition: service_healthy
