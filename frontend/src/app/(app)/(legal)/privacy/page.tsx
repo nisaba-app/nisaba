@@ -14,7 +14,7 @@ const sections: LegalSectionData[] = [
     title: "Who we are",
     paragraphs: [
       `Transcendence is a social platform for readers. This policy explains what personal data we collect, why we collect it, how we use it, and what rights you have over it.`,
-      `The data controller is {LEGAL_ENTITY}. You can contact us at {our.web.page@xxxxx.com}.`,
+      `You can contact us at {our.web.page@xxxxx.com}.`,
     ],
   },
   {
