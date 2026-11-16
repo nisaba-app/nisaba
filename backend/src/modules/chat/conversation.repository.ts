@@ -17,6 +17,8 @@ export type ConversationWithPartner = {
   partnerId: string | null;
   userName: string | null;
   partnerName: string | null;
+  userLastReadMessageId: number;
+  partnerLastReadMessageId: number;
 };
 
 export type ConversationInboxItem = ConversationWithPartner & {
@@ -53,6 +55,8 @@ export const conversationRepository = {
         partnerId: conversations.partnerId,
         userName: owner.name,
         partnerName: partner.name,
+        userLastReadMessageId: conversations.userLastReadMessageId,
+        partnerLastReadMessageId: conversations.partnerLastReadMessageId,
       })
       .from(conversations)
       .leftJoin(owner, eq(conversations.userId, owner.id))
@@ -175,6 +179,8 @@ export const conversationRepository = {
         partnerId: conversations.partnerId,
         userName: owner.name,
         partnerName: partner.name,
+        userLastReadMessageId: conversations.userLastReadMessageId,
+        partnerLastReadMessageId: conversations.partnerLastReadMessageId,
       })
       .from(conversations)
       .leftJoin(owner, eq(conversations.userId, owner.id))
