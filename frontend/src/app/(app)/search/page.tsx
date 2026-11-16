@@ -87,8 +87,9 @@ export default async function SearchPage({
     meta: emptyMeta(),
   };
 
-  const title =
-    query.length > 0
+  const title = state.author
+    ? `Books by ${state.author}`
+    : query.length > 0
       ? `Results for “${query}”`
       : state.order === "Popular"
         ? // "Popular" only has meaning for books; elsewhere it is a browse

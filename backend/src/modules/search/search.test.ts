@@ -367,6 +367,15 @@ describe("buildEntityQuery", () => {
     expect(buildEntityQuery("Users", request).filters).toEqual({});
   });
 
+  it("filters books by author through the agent relation", () => {
+    const { request } = normalizeSearchParams({ author: "Charles Dickens" });
+    expect(buildEntityQuery("Books", request).filters).toEqual({
+      agents: ["Charles Dickens"],
+    });
+    expect(buildEntityQuery("Authors", request).filters).toEqual({});
+    expect(buildEntityQuery("Users", request).filters).toEqual({});
+  });
+
   it("omits an empty term rather than filtering on a blank string", () => {
     const { request } = normalizeSearchParams({});
     expect(buildEntityQuery("Books", request).filters).toEqual({});

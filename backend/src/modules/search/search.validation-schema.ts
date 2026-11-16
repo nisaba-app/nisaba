@@ -25,6 +25,7 @@ export const SearchQueryParamsSchema = z.object({
   genre: facetValueSchema.optional(),
   topic: facetValueSchema.optional(),
   langCode: facetValueSchema.optional(),
+  author: facetValueSchema.optional(),
   page: z.coerce.number().min(MINPAGE).optional(),
   pageSize: z.coerce.number().min(PAGESIZEMIN).max(PAGESIZEMAX).optional(),
   favouritedBookId: z.coerce.number().optional(),

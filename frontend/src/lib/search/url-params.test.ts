@@ -248,6 +248,10 @@ describe("round trip", () => {
     ["a page", { query: "dune", category: "Books", page: 3 }],
     ["a page size", { query: "dune", pageSize: 20 }],
     [
+      "an author",
+      { category: "Books", order: "Popular", author: "Charles Dickens" },
+    ],
+    [
       "a fully specified search",
       {
         query: "the regent",
