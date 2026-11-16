@@ -48,7 +48,12 @@ export function ConversationDrawer({
   onNavigate,
 }: ConversationDrawerProps) {
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="left">
+    <Drawer
+      modal={false}
+      open={open}
+      onOpenChange={onOpenChange}
+      swipeDirection="left"
+    >
       <DrawerContent className="p-0">
         <DrawerHeader className="pr-12">
           <DrawerTitle>Messages</DrawerTitle>
