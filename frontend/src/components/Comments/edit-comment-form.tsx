@@ -64,7 +64,7 @@ export default function EditCommentForm({
                     textareaRef.current = element;
                   }}
                   autoFocus={true}
-                  className="border-none focus-visible:ring-0"
+                  className="border-none focus-visible:ring-0 text-inherit"
                   id={`${formId}-comment`}
                   aria-invalid={fieldState.invalid}
                   autoComplete="off"

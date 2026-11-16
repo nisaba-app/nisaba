@@ -1,16 +1,17 @@
 import { fetchBook, fetchDiscussionById } from "@/lib/fetch";
 import ErrorMessage from "@/components/Error/error-message";
-import { H1 } from "@/components/Headings/headings";
-import { Comment, CommentWithReplies, DiscussionWithComments } from "@/types";
+import { Comment, CommentWithReplies } from "@/types";
 import CommentItem from "@/components/Comments/comment-item";
 import { getServerSession } from "@/lib/auth-client";
 import { headers } from "next/headers";
 import CommentHeader from "@/components/Comments/comment-header";
-import { MessageCircle } from "lucide-react";
 import ReplyRootForm from "@/components/Comments/reply-root-form";
-import { Book } from "@ft/shared";
-import Link from "next/link";
 import CommentBackToThread from "@/components/Comments/comment-back-thread";
+import BookHeader from "@/components/Discussions/book-header";
+import OriginalComment from "@/components/Discussions/original-comment";
+import NoReplies from "@/components/Discussions/no-replies";
+import EditOriginalComment from "@/components/Discussions/edit-original-comment";
+import DiscussionHeader from "@/components/Discussions/discussion-header";
 
 export function buildTree(
   comments: Comment[],
@@ -41,60 +42,6 @@ export function buildTree(
   return start ? [buildNode(start)] : [];
 }
 
-function BookHeader({ book }: { book: Book }) {
-  return (
-    <Link href={"/books/" + book.id}>
-      <div className="dark relative h-32 w-full overflow-hidden mb-4">
-        <img
-          src={book.mdCoverImageUrl || undefined}
-          alt={book.title}
-          className="absolute inset-0 h-full w-full object-cover object-center -z-10"
-        />
-        <div className="absolute inset-0 bg-linear-to-b from-background/70 via-background/80 to-background/95" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_oklch,var(--foreground)_6%,transparent),transparent_70%)]" />
-
-        <div className="relative z-10 flex h-full flex-col items-center justify-center">
-          <H1 variant="serif" size="2xl" italic className="m-0 text-white">
-            {book.title}
-          </H1>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-function NoReplies() {
-  return (
-    <div className="py-16 flex flex-col items-center justify-center gap-4">
-      <p className="font-bold">No replies yet</p>
-      <p className="text-sm">
-        Be the first to comment. Add your thoughts and get the conversation
-        going.
-      </p>
-    </div>
-  );
-}
-
-function OriginalComment({
-  discussion,
-}: {
-  discussion: DiscussionWithComments;
-}) {
-  return (
-    <div>
-      <H1 className="mt-2 mb-4 text-3xl" bold variant="serif">
-        {discussion.title}
-      </H1>
-      <p className="whitespace-break-spaces mb-4">
-        {discussion.comments[0].content}
-      </p>
-      <span className="inline-flex gap-1 text-xs items-center bg-accent px-2 py-1 rounded-xl">
-        <MessageCircle size="20" /> {discussion.comments.length - 1} replies
-      </span>
-    </div>
-  );
-}
-
 export default async function DiscussionPage({
   params,
   searchParams,
@@ -121,12 +68,15 @@ export default async function DiscussionPage({
   return (
     <section>
       <BookHeader book={book} />
-      <CommentHeader
+      <DiscussionHeader
+        discussion={discussion}
         comment={discussion.comments[0]}
-        isOriginalPoster={false}
-        isCommentAuthor={false}
       />
-      <OriginalComment discussion={discussion} />
+      {discussion.userId == session?.user.id ? (
+        <EditOriginalComment discussion={discussion} />
+      ) : (
+        <OriginalComment discussion={discussion} />
+      )}
       <ReplyRootForm discussionId={discussionId} />
       {at && <CommentBackToThread />}
       {replies.length == 0 ? (

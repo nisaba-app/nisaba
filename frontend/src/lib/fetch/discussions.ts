@@ -7,7 +7,7 @@ import {
   CreateComment,
 } from "@/types";
 import { apiFetch, apiPostFetch, apiPatchFetch } from "./fetch";
-import { EditComment } from "@/schemas";
+import { EditComment, EditDiscussion } from "@/schemas";
 
 // Get one discussion by its id
 export async function fetchDiscussionById(discussionId: string) {
@@ -36,6 +36,17 @@ export async function createDiscussion(
 ) {
   return await apiPostFetch<Discussion, CreateDiscussion>(
     `books/${bookId}/discussions`,
+    body,
+  );
+}
+
+// Edit discussion
+export async function editDiscussion(
+  discussionId: string | number,
+  body: EditDiscussion,
+) {
+  return await apiPatchFetch<Discussion, EditDiscussion>(
+    `discussions/${discussionId}`,
     body,
   );
 }
