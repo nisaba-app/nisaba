@@ -89,7 +89,7 @@ export const discussionsRepository = {
   ): Promise<discussionSelect | undefined> {
     const [row] = await db
       .update(discussions)
-      .set(values)
+      .set({ ...values, updatedAt: new Date() })
       .where(eq(discussions.id, id))
       .returning();
     return row;
