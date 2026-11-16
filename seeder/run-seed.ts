@@ -8,6 +8,7 @@
 //   CHUNK_SIZE           - books per chunk file (default: 500)
 //   MAX_RESULTS          - optional limit on total books parsed
 //   MIRROR               - predefined mirror key or custom URL (default: gutenberg)
+//   LOCAL_ARCHIVE        - path to a local rdf-files.tar.bz2 archive to use instead of downloading from remote. When set, the parser uses the local archive file as a positional argument rather than downloading from a mirror.
 //   INCLUDE_LICENSED     - "true" to include non-public-domain ebooks
 //   CONTINUE_ON_ERROR    - "true" to continue after a failed chunk
 //   USE_WIKI_IMAGES      - "true" to pass --wiki-images to parser
@@ -58,6 +59,7 @@ function getEnvInt(name: string, fallback: number): number {
 interface ParserOptions {
   maxResults: number | null;
   mirror: string;
+  localArchive: string | null;
   includeLicensed: boolean;
   useWikiImages: boolean;
 }
@@ -67,16 +69,32 @@ async function runParser(
   chunkSize: number,
   options: ParserOptions,
 ): Promise<void> {
-  const args = [
-    "--download",
-    "-o",
-    join(outputDir, "chunk.json"),
-    "-c",
-    String(chunkSize),
-    "--bridge",
-    "--mirror",
-    options.mirror,
-  ];
+  const args: string[] = [];
+  // When localArchive is set, use the local tar.bz2 file as positional argument
+  // instead of downloading from a remote mirror
+  if (options.localArchive) {
+    args.push(options.localArchive);
+    // Pass output and chunk size for local archive parsing
+    args.push("-o");
+    args.push(join(outputDir, "chunk.json"));
+    args.push("-c");
+    args.push(String(chunkSize));
+    args.push("--bridge");
+    // Optionally pass mirror even with local archive (for link mapping)
+    if (options.mirror && options.mirror !== "gutenberg") {
+      args.push("--mirror", options.mirror);
+    }
+  } else {
+    // Default behavior: download from mirror
+    args.push("--download");
+    args.push("-o");
+    args.push(join(outputDir, "chunk.json"));
+    args.push("-c");
+    args.push(String(chunkSize));
+    args.push("--bridge");
+    args.push("--mirror");
+    args.push(options.mirror);
+  }
   if (options.maxResults)
     args.push("--max-results", String(options.maxResults));
   if (options.includeLicensed) args.push("--include-licensed");
@@ -231,6 +249,7 @@ async function main() {
     ? getEnvInt("MAX_RESULTS", 0)
     : null;
   const mirror = getEnv("MIRROR");
+  const localArchive = process.env.LOCAL_ARCHIVE || null;
   const includeLicensed = getEnvBool("INCLUDE_LICENSED", false);
   const continueOnError = getEnvBool("CONTINUE_ON_ERROR", false);
   const useWikiImages = getEnvBool("USE_WIKI_IMAGES", false);
@@ -248,6 +267,7 @@ async function main() {
     await runParser(tmpDir, chunkSize, {
       maxResults,
       mirror,
+      localArchive,
       includeLicensed,
       useWikiImages,
     });
