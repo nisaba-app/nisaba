@@ -140,12 +140,24 @@ async function handleMessage(
         userId,
         lastReadMessageId,
       );
-      sendToUser(userSockets, userId, {
-        type: "chat:read",
+      const readEvent = {
+        type: "chat:read" as const,
         conversationId: event.conversationId,
         userId,
         lastReadMessageId,
-      });
+      };
+
+      sendToUser(userSockets, userId, readEvent);
+
+      const conversation = await conversationRepository.getById(
+        event.conversationId,
+      );
+
+      const otherId =
+        conversation?.userId === userId
+          ? conversation.partnerId
+          : conversation?.userId;
+      if (otherId) sendToUser(userSockets, otherId, readEvent);
     } catch (error) {
       console.error("Failed to persist read marker:", error);
       sendError(ws, "MESSAGE_CREATION_ERROR");

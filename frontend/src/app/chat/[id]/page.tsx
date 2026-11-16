@@ -8,7 +8,14 @@ import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/fetch";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CornerDownLeft, Send, Menu } from "lucide-react";
+import {
+  ArrowLeft,
+  CornerDownLeft,
+  Send,
+  Menu,
+  Check,
+  CheckCheck,
+} from "lucide-react";
 import { InputGroupTextarea } from "@/components/ui/input-group";
 import type { ChatMessage, ServerSocketEvent } from "@ft/shared";
 import { useOnlinePresence } from "@/components/Presence/OnlinePresence";
@@ -20,6 +27,8 @@ type Conversation = {
   partnerId: string;
   userName: string | null;
   partnerName: string | null;
+  userLastReadMessageId: number;
+  partnerLastReadMessageId: number;
 };
 
 export default function ChatConversation() {
@@ -43,6 +52,7 @@ export default function ChatConversation() {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [subscribed, setSubscribed] = useState(false);
+  const [otherLastRead, setOtherLastRead] = useState(0);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -62,6 +72,15 @@ export default function ChatConversation() {
       cancelled = true;
     };
   }, [conversationId]);
+
+  useEffect(() => {
+    if (!conversation || !myId) return;
+    const cursor =
+      conversation.userId === myId
+        ? conversation.partnerLastReadMessageId
+        : conversation.userLastReadMessageId;
+    setOtherLastRead((prev) => Math.max(prev, cursor));
+  }, [conversation, myId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -153,6 +172,12 @@ export default function ChatConversation() {
               }),
             );
           }
+        } else if (
+          payload.type === "chat:read" &&
+          payload.conversationId === parsedConversationId &&
+          payload.userId !== myId
+        ) {
+          setOtherLastRead((prev) => Math.max(prev, payload.lastReadMessageId));
         }
       } catch {
         // Ignorar mensajes con formato inesperado
@@ -177,7 +202,7 @@ export default function ChatConversation() {
         );
       }
     };
-  }, [socket, conversationId, loading, errorCode]);
+  }, [socket, conversationId, loading, errorCode, myId]);
 
   useEffect(() => {
     if (!socket || !validConversationId) return;
@@ -357,7 +382,23 @@ export default function ChatConversation() {
                     align={mine ? "end" : "start"}
                     variant={mine ? "default" : "secondary"}
                   >
-                    <BubbleContent className="my-0">{m.text}</BubbleContent>
+                    <BubbleContent className="my-0">
+                      <span>{m.text}</span>
+                      {mine && (
+                        <span
+                          className="mt-1 flex items-center justify-end"
+                          aria-label={
+                            otherLastRead >= m.id ? "Visto" : "Enviado"
+                          }
+                        >
+                          {otherLastRead >= m.id ? (
+                            <CheckCheck className="h-3.5 w-3.5" />
+                          ) : (
+                            <Check className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                      )}
+                    </BubbleContent>
                   </Bubble>
                 );
               })}
