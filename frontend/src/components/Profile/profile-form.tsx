@@ -60,7 +60,7 @@ export default function ProfileForm({ user }: { user: User }) {
 
   return (
     <form id="profile-form" onSubmit={form.handleSubmit(onSubmit)}>
-      <FieldGroup className="gap-8">
+      <FieldGroup className="gap-2">
         <Controller
           name="fullName"
           control={form.control}

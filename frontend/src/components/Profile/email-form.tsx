@@ -30,8 +30,6 @@ export default function EmailForm({ email }: Pick<User, "email">) {
     },
   });
 
-  const [isEditing, setIsEditing] = useState<boolean>(false);
-
   async function onSubmit(formData: FormSchema) {
     form.clearErrors();
     if (!isDirty) {
@@ -58,7 +56,6 @@ export default function EmailForm({ email }: Pick<User, "email">) {
         message: error.message || "Unexpected error",
       });
     }
-    setIsEditing(false);
   }
 
   return (
@@ -80,8 +77,8 @@ export default function EmailForm({ email }: Pick<User, "email">) {
                   type="email"
                   aria-invalid={fieldState.invalid}
                   autoComplete="off"
-                  readOnly={!isEditing}
-                  disabled={!isEditing}
+                  //readOnly={!isEditing}
+                  //disabled={!isEditing}
                   field={field}
                   resetField={() => form.resetField(field.name)}
                   isSubmitting={isSubmitting}

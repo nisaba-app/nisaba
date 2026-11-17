@@ -3,22 +3,32 @@
 import { Button } from "@/components/ui/button";
 import { deleteAvatar, uploadAvatar } from "@/lib/fetch";
 import { User } from "@/types";
-import { Ban, ImagePlus, Upload, X } from "lucide-react";
+import { Ban, ImagePlus, Trash, Trash2, Upload, X } from "lucide-react";
 import { useState } from "react";
 import { FileRejection, useDropzone } from "react-dropzone";
 import { Spinner } from "../ui/spinner";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "../ui/toast";
+import { cn } from "cn";
 
 const ONE_MB = 1024 * 1024;
 const MAX_AVATAR_SIZE = 2 * ONE_MB;
 
-function AvatarPreview({ user, image }: { user: User; image: User["image"] }) {
-  if (image)
-    return <img src={image} alt={user.name} className="rounded-full size-48" />;
+function IconWrapper({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
   return (
-    <div className="rounded-full size-full flex items-center justify-center bg-muted text-[100px] text-muted-foreground">
-      <ImagePlus size="100px" />
+    <div
+      className={cn(
+        "absolute p-8 inset-0 flex items-center justify-center",
+        "bg-muted text-muted-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {children}
     </div>
   );
 }
@@ -83,38 +93,51 @@ export default function AvatarDropzone({ user }: { user: User }) {
   }
 
   return (
-    <div className="w-full">
-      <div className="size-48 relative">
-        <div className="size-48 rounded-full" {...getRootProps()}>
-          <AvatarPreview image={image} user={user} />
-          <input {...getInputProps()} name="avatar" />
-          {isDragActive && !isDragReject && (
-            <div className="absolute inset-0 bg-white/50 border-2 border-dashed border-foreground rounded-full flex items-center justify-center text-8xl backdrop-blur-sm">
-              <Upload size="1lh" />
-            </div>
-          )}
-          {isLoading && (
-            <div className="absolute inset-0 bg-pink-700/50 rounded-full flex items-center justify-center">
-              <Spinner className="size-[1lh]" />
-            </div>
-          )}
-          {isDragReject && (
-            <div className="absolute inset-0 bg-white/50 text-destructive rounded-full flex items-center justify-center">
-              <Ban size="100px" />
-            </div>
-          )}
-        </div>
+    <div className="flex flex-col items-end">
+      <div className="flex gap-2">
         {image && (
           <Button
             type="button"
             onClick={handleDelete}
-            className="absolute top-0 right-0 rounded-full"
+            className="rounded-full"
             variant="destructive"
             size="icon"
+            disabled={!image}
           >
-            <X />
+            <Trash />
           </Button>
         )}
+        <div className="size-40 relative overflow-clip rounded-sm">
+          <div className="" {...getRootProps()}>
+            <input {...getInputProps()} name="avatar" />
+
+            {image ? (
+              <img src={image} alt={user.name} />
+            ) : (
+              <IconWrapper>
+                <ImagePlus size="100%" />
+              </IconWrapper>
+            )}
+
+            {isDragActive && !isDragReject && (
+              <IconWrapper className="bg-muted/50 border-2 border-dashed border-foreground backdrop-blur-sm">
+                <Upload size="100%" />
+              </IconWrapper>
+            )}
+
+            {isDragReject && (
+              <IconWrapper className="bg-muted/50 text-destructive backdrop-blur-sm">
+                <Ban size="100%" />
+              </IconWrapper>
+            )}
+
+            {isLoading && (
+              <IconWrapper>
+                <Spinner className="size-full" />
+              </IconWrapper>
+            )}
+          </div>
+        </div>
       </div>
       {error && <p className="text-destructive">{error}</p>}
     </div>
