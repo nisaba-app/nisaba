@@ -7,7 +7,6 @@ import {
   CardMedia,
   CardOverlayLink,
   DownloadButton,
-  FollowButton,
   getResultCardModel,
 } from "./result-card-shared";
 import type { Agent, Book } from "@/types";
@@ -21,8 +20,7 @@ export interface ResultCardCompactProps {
  * The narrow result card, one for books and one for authors.
  *
  * Only what survives at this width: a name, a secondary line, the media and
- * one action. A book keeps its EPUB download, an author its follow button, in
- * the same bottom slot.
+ * one action. A book keeps its EPUB download; an author has no action.
  */
 export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
   const model = getResultCardModel(item);
@@ -63,19 +61,17 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
           )}
         </div>
 
-        {/* Footer: Bottom anchored action */}
-        <div className="absolute bottom-3 inset-x-3">
-          {isAuthor ? (
-            <FollowButton name={model.title} fullWidth />
-          ) : (
+        {/* Footer: Bottom anchored action, books only */}
+        {!isAuthor && (
+          <div className="absolute bottom-3 inset-x-3">
             <DownloadButton
               title={model.title}
               formats={model.formats}
               compact
               fullWidth
             />
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-ring opacity-0 peer-focus:opacity-100 transition-opacity z-10" />
 

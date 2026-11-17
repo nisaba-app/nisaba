@@ -1,15 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   Download,
   Link2,
   MessageSquare,
   SquareArrowOutUpRight,
-  User,
-  UserMinus,
-  UserPlus,
 } from "lucide-react";
 import { getBookCoverUrl } from "@/lib/search/book-adapter";
 import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
@@ -68,9 +64,9 @@ export interface BookResultModel extends ResultCardBase {
 }
 
 /**
- * An author is the same card with a square portrait, a follow action and no
- * footer. Everything the base already carries — title, alias, description,
- * image — it fills from the agent itself.
+ * An author is the same card with a square portrait and no footer. Everything
+ * the base already carries — title, alias, description, image — it fills from
+ * the agent itself.
  */
 export interface AuthorResultModel extends ResultCardBase {
   kind: "author";
@@ -305,70 +301,6 @@ export function CardBadges({
   );
 }
 
-/**
- * Follow, for an author whose work the reader wants to keep an eye on.
- *
- * The toggle is local for now: there is no follow endpoint to call, so this
- * mirrors Favourite as a stub that must still stop the click before it reaches
- * the stretched link underneath. `fullWidth` fills the compact card's bottom
- * slot, where it carries its label the way the download button does.
- */
-export function FollowButton({
-  name,
-  fullWidth = false,
-}: {
-  name: string;
-  fullWidth?: boolean;
-}) {
-  const [following, setFollowing] = useState(false);
-  const [hovered, setHovered] = useState(false);
-
-  const Icon = following
-    ? hovered
-      ? UserMinus
-      : User
-    : hovered
-      ? UserPlus
-      : User;
-
-  const filled = following && !hovered;
-  const label = following ? "Following" : "Follow";
-
-  return (
-    <button
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setFollowing((value) => !value);
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={cn(
-        "relative z-10 items-center gap-1.5 rounded-sm transition-colors h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-        fullWidth
-          ? "flex w-full justify-center px-2 bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90"
-          : cn(
-              "inline-flex size-9 justify-center shrink-0",
-              following
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-foreground hover:bg-muted/80",
-            ),
-      )}
-      aria-label={`${following ? "Unfollow" : "Follow"} ${name}`}
-      aria-pressed={following}
-      title={label}
-      type="button"
-    >
-      <Icon
-        className={fullWidth ? "size-3.5" : "size-5"}
-        strokeWidth={filled ? 0 : 2}
-        fill={filled ? "currentColor" : "none"}
-      />
-      {fullWidth && <span>{label}</span>}
-    </button>
-  );
-}
-
 function CopyLinkButton({ href }: { href: string }) {
   return (
     <button
@@ -388,9 +320,9 @@ function CopyLinkButton({ href }: { href: string }) {
 }
 
 /**
- * The header actions. The primary action is the only thing that differs
- * between kinds: a book can be favourited, an author followed. Sharing the
- * entity is the same gesture either way, and copies the card's own link.
+ * The header actions. A book can be favourited; sharing the entity is the same
+ * gesture either way, and copies the card's own link. Authors have no primary
+ * action, so they only get the copy link.
  */
 export function ResultCardActions({
   model,
@@ -404,9 +336,7 @@ export function ResultCardActions({
       className="relative z-10 flex items-center gap-2 shrink-0 self-start"
       data-slot="card-action"
     >
-      {model.kind === "author" ? (
-        <FollowButton name={model.title} />
-      ) : (
+      {model.kind === "book" && (
         <FavouriteButton
           bookId={model.id}
           name={model.title}
