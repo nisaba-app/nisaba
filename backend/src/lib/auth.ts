@@ -61,12 +61,14 @@ import {
 import { ac, admin, user } from "@ft/shared/access-control";
 import { conversations } from "@ft/shared/schema";
 import { and, isNull } from "drizzle-orm";
+import { getAllowedOrigins, getEnv, getSecret } from "@ft/shared/secrets";
 // import { ROLES } from "@/config";
 
 export const auth = betterAuth({
-  baseURL: process.env.BACKEND_URL,
+  secret: getSecret("BETTER_AUTH_SECRET"),
+  baseURL: getEnv("BETTER_AUTH_URL"),
   database: drizzleAdapter(db, { provider: "pg", usePlural: true }),
-  trustedOrigins: [process.env.APP_URL!],
+  trustedOrigins: getAllowedOrigins(),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 3,
@@ -96,8 +98,8 @@ export const auth = betterAuth({
   socialProviders: {
     google: {
       prompt: "select_account",
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+      clientId: getEnv("GOOGLE_CLIENT_ID"),
+      clientSecret: getSecret("GOOGLE_CLIENT_SECRET"),
       mapProfileToUser: (profile) => {
         return {
           name: profile.email.slice(0, profile.email.indexOf("@")),
@@ -134,8 +136,8 @@ export const auth = betterAuth({
       config: [
         {
           providerId: "42",
-          clientId: process.env.FORTYTWO_CLIENT_ID!,
-          clientSecret: process.env.FORTYTWO_CLIENT_SECRET,
+          clientId: getEnv("FORTYTWO_CLIENT_ID"),
+          clientSecret: getSecret("FORTYTWO_CLIENT_SECRET"),
           authorizationUrl: "https://api.intra.42.fr/oauth/authorize",
           tokenUrl: "https://api.intra.42.fr/oauth/token",
           userInfoUrl: "https://api.intra.42.fr/v2/me",
