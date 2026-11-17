@@ -100,13 +100,6 @@ function classTokens(element: Element): string[] {
   return (element.getAttribute("class") ?? "").split(/\s+/);
 }
 
-async function click(target: Element) {
-  const event = new MouseEvent("click", { bubbles: true, cancelable: true });
-  await act(async () => {
-    target.dispatchEvent(event);
-  });
-}
-
 function text(node: ParentNode): string {
   return node.textContent ?? "";
 }
@@ -369,19 +362,14 @@ describe("ResultCardCompact over an agent row", () => {
     expect(image?.getAttribute("alt")).toBe("Ambrose Bierce");
   });
 
-  it("drops the download button and offers a follow action instead", async () => {
+  it("drops the download button and the follow action", () => {
     compactAgent();
     expect(queryOrNull('[data-slot="download-button"]')).toBeNull();
-    const follow = query('button[aria-label="Follow Ambrose Bierce"]');
-    expect(follow.getAttribute("aria-pressed")).toBe("false");
-    // Full width, the way the download button filled this slot, and labelled.
-    expect(classTokens(follow)).toContain("w-full");
-    expect(text(follow).trim()).toBe("Follow");
-    expect(classTokens(follow)).toContain("z-10");
-
-    await click(follow);
-    const unfollow = query('button[aria-label="Unfollow Ambrose Bierce"]');
-    expect(unfollow.getAttribute("aria-pressed")).toBe("true");
-    expect(text(unfollow).trim()).toBe("Following");
+    expect(
+      queryOrNull('button[aria-label="Follow Ambrose Bierce"]'),
+    ).toBeNull();
+    expect(
+      queryOrNull('button[aria-label="Unfollow Ambrose Bierce"]'),
+    ).toBeNull();
   });
 });

@@ -392,25 +392,21 @@ describe("ResultCard over an author row", () => {
     expect(text(mounted)).not.toContain("AMBIERCE");
   });
 
-  it("offers a follow action instead of a favourite", () => {
+  it("offers no favourite and no follow action", () => {
     authorCard();
     expect(queryOrNull('button[aria-label="Favourite"]')).toBeNull();
-    const follow = query('button[aria-label="Follow Ambrose Bierce"]');
-    expect(follow.getAttribute("aria-pressed")).toBe("false");
-    // Above the stretched link, or the toggle would never be clickable.
-    expect(classTokens(follow)).toContain("relative");
-    expect(classTokens(follow)).toContain("z-10");
+    expect(
+      queryOrNull('button[aria-label="Follow Ambrose Bierce"]'),
+    ).toBeNull();
+    expect(
+      queryOrNull('button[aria-label="Unfollow Ambrose Bierce"]'),
+    ).toBeNull();
+    expect(queryOrNull('button[aria-label="Copy link"]')).not.toBeNull();
   });
 
-  it("toggles follow locally and copies the agent link", async () => {
+  it("copies the agent link", async () => {
     const writeText = stubClipboard();
     authorCard();
-    click(query('button[aria-label="Follow Ambrose Bierce"]'));
-    expect(
-      queryOrNull('button[aria-label="Unfollow Ambrose Bierce"]')?.getAttribute(
-        "aria-pressed",
-      ),
-    ).toBe("true");
     click(query('button[aria-label="Copy link"]'));
     await act(async () => {});
     expect(writeText).toHaveBeenCalledWith(
