@@ -5,7 +5,13 @@ import { Button } from "@/components/ui/button";
 import { initialsFrom } from "./avatar-initials";
 import { User } from "@/types";
 import Link from "next/link";
-import { LoaderCircle, LogOut, SettingsIcon, UserIcon } from "lucide-react";
+import {
+  LoaderCircle,
+  LogOut,
+  SettingsIcon,
+  ShieldUser,
+  UserIcon,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -58,16 +64,22 @@ export default function UserAvatar({ user }: { user: User }) {
               {user.email}
             </p>
           </DropdownMenuLabel>
-          <Link href="/profile">
+          <Link href={`/users/${user.id}`}>
             <DropdownMenuItem>
               <UserIcon />
-              Profile
+              Public profile
+            </DropdownMenuItem>
+          </Link>
+          <Link href="/account">
+            <DropdownMenuItem>
+              <SettingsIcon />
+              Account
             </DropdownMenuItem>
           </Link>
           {user.role == "admin" && (
             <Link href="/admin">
               <DropdownMenuItem>
-                <SettingsIcon />
+                <ShieldUser />
                 Admin
               </DropdownMenuItem>
             </Link>

@@ -35,8 +35,9 @@ export default function InputEditable<T extends FieldValues>({
         <InputGroupInput
           {...field}
           {...props}
-          readOnly={!isEditing}
-          disabled={!isEditing}
+          onClick={() => setIsEditing(true)}
+          //readOnly={!isEditing}
+          //disabled={!isEditing}
         />
         <InputGroupAddon align="inline-end">
           {isEditing ? (
