@@ -8,7 +8,7 @@
 // Driver selection (via DB_DRIVER):
 //   - "pglite"                 → embedded Postgres (PGlite), data dir from
 //                                PGLITE_DATA_DIR; no external server needed
-//   - anything else (default)  → node-postgres Pool using secret + env vars
+//   - anything else (default)  → node-postgres Pool using *_FILE secrets
 //
 // Exports:
 //   - db                       → Drizzle instance bound to ./schema
@@ -23,37 +23,17 @@ import { drizzle as drizzleNodePg } from "drizzle-orm/node-postgres";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
-import fs from "node:fs";
 import * as schema from "@ft/shared/schema";
-
-function getEnv(key: string): string {
-  const value = process.env[key];
-  if (!value) {
-    throw new Error(`❌ Missing critical environment variable: ${key}`);
-  }
-  return value;
-}
-
-// Exported so the migration runner can open its own connection
-export function getDatabaseUrl(): string {
-  const user = getEnv("POSTGRES_USER");
-  const dbName = getEnv("POSTGRES_DB");
-  const host = getEnv("DATABASE_HOST");
-
-  const passwordFile = getEnv("POSTGRES_PASSWORD_FILE");
-  const password = fs.readFileSync(passwordFile, "utf8").trim();
-
-  return `postgres://${user}:${password}@${host}:5432/${dbName}`;
-}
+import { getDatabaseConfig } from "@/lib/database/config";
 
 function initDatabase() {
-  if (process.env.DB_DRIVER === "pglite") {
-    const dataDir = getEnv("PGLITE_DATA_DIR");
-    const client = new PGlite(dataDir);
+  const config = getDatabaseConfig();
+  if (config.driver === "pglite") {
+    const client = new PGlite(config.dataDir);
     return drizzlePglite({ client, schema });
   }
 
-  const client = new Pool({ connectionString: getDatabaseUrl() });
+  const client = new Pool({ connectionString: config.url });
   return drizzleNodePg({ client, schema });
 }
 
