@@ -58,11 +58,13 @@ export default function DeleteUserButton() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel type="button">Cancel</AlertDialogCancel>
-            <form id="form-delete" onSubmit={handleDelete}>
-              <AlertDialogAction type="submit" variant="destructive">
-                Delete account
-              </AlertDialogAction>
-            </form>
+            <AlertDialogAction
+              type="button"
+              variant="destructive"
+              onClick={handleDelete}
+            >
+              Delete account
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -108,11 +108,15 @@ export default function AvatarDropzone({ user }: { user: User }) {
           </Button>
         )}
         <div className="size-40 relative overflow-clip rounded-sm">
-          <div className="" {...getRootProps()}>
+          <div className="size-40" {...getRootProps()}>
             <input {...getInputProps()} name="avatar" />
 
             {image ? (
-              <img src={image} alt={user.name} />
+              <img
+                src={image}
+                alt={user.name}
+                className="size-full object-fill"
+              />
             ) : (
               <IconWrapper>
                 <ImagePlus size="100%" />

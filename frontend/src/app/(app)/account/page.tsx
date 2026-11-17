@@ -62,11 +62,15 @@ export default async function AccountPage() {
         </AccountSection>
         <AccountSection title="Password and authentication">
           {isOAuth ? (
-            <p>Your password is managed by your auth provider</p>
+            <p className="text-muted-foreground text-sm">
+              Your password is managed by your auth provider
+            </p>
           ) : (
-            <PasswordForm />
+            <>
+              <PasswordForm />
+              <TwoFactorForm />
+            </>
           )}
-          <TwoFactorForm />
         </AccountSection>
         <AccountSection title="Export account data">
           <ExportDataButton />
