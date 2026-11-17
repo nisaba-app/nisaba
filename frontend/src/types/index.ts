@@ -41,12 +41,6 @@ export type BookContributor = {
   agentId?: number;
 };
 
-export type AgentBooksCover = {
-  title: string;
-  cover: string;
-  id: number;
-};
-
 export type Book = BasicBook & {
   contributors: BookContributor[];
   genre: string[];
@@ -60,11 +54,7 @@ export type Book = BasicBook & {
 // Agent  types
 export type Agent = BasicAgent & {
   titles: string[];
-  booksCover: AgentBooksCover[];
-};
-
-export type AgentBioProps = {
-  externalUrls: string[] | null;
+  booksCover: Array<{ id: number; title: string; cover: string }>;
 };
 
 export type WikipediaSummary = {
