@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Book } from "@/lib/books";
-import { getRoutePrefix } from "@/lib/search/request-params";
 import { cn } from "@/lib/utils";
 import {
   Carousel,
@@ -11,50 +10,23 @@ import {
   CarouselItem,
   useCarousel,
 } from "@/components/ui/carousel";
+import { BookRailItem, type BookRailItemProps } from "./book-rail-item";
 
 export interface BooksRailProps {
   books: Book[];
   title?: string;
   viewMoreHref?: string;
   className?: string;
-}
-
-function initialOf(title: string): string {
-  return title.trim().charAt(0).toUpperCase() || "?";
-}
-
-function RailBook({ book }: { book: Book }) {
-  const cover = book.cover;
-  const card = cover ? (
-    <img
-      src={cover}
-      alt={book.title}
-      className="h-53.25 w-35.25 shrink-0 rounded-sm object-cover shadow-md transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:-rotate-1 hover:shadow-xl"
-    />
-  ) : (
-    <span
-      aria-hidden="true"
-      className="font-eb-garamond flex h-53.25 w-35.25 shrink-0 items-center justify-center rounded-sm bg-muted text-2xl text-muted-foreground shadow-md transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:-rotate-1 hover:shadow-xl"
-      data-testid="book-cover-fallback"
-    >
-      {initialOf(book.title)}
-    </span>
-  );
-
-  if (book.id === undefined) return card;
-
-  return (
-    <Link href={`${getRoutePrefix("Books")}/${book.id}`} className="shrink-0">
-      {card}
-    </Link>
-  );
+  itemProps?: Omit<BookRailItemProps, "book">;
 }
 
 function ProgressBar() {
-  const { scrollProgress } = useCarousel();
+  const { canScrollPrev, canScrollNext, scrollProgress } = useCarousel();
+  if (!canScrollPrev && !canScrollNext) return null;
+
   return (
-    <div className="w-full px-4 pt-1 pb-1">
-      <div className="w-full h-1 bg-muted rounded-full overflow-hidden">
+    <div className="border-t px-4 py-3">
+      <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
         <div
           className="h-full bg-foreground transition-transform duration-150 ease-out"
           style={{
@@ -72,6 +44,7 @@ export function BooksRail({
   title = "Most Popular Books",
   viewMoreHref,
   className,
+  itemProps,
 }: BooksRailProps) {
   if (books.length === 0) return null;
 
@@ -85,11 +58,11 @@ export function BooksRail({
     <Carousel
       opts={{ align: "start", loop: false, slidesToScroll: 1, dragFree: true }}
       className={cn(
-        "flex w-full flex-col gap-1 bg-card p-2 rounded-sm overflow-hidden",
+        "flex w-full flex-col overflow-hidden rounded-sm border bg-card",
         className,
       )}
     >
-      <header className="flex w-full items-center justify-between px-4 py-2">
+      <header className="flex items-center justify-between gap-3 border-b px-4 py-4">
         <h2 className="font-eb-garamond text-2xl font-medium tracking-normal text-foreground">
           {title}
         </h2>
@@ -101,24 +74,17 @@ export function BooksRail({
             render={<Link href={viewMoreHref} />}
             className="h-9 rounded-sm bg-muted px-4 text-foreground hover:bg-muted/80"
           >
-            View more
+            View all
           </Button>
-        ) : (
-          <Button
-            variant="ghost"
-            className="h-9 rounded-sm bg-muted px-4 text-foreground hover:bg-muted/80"
-          >
-            View more
-          </Button>
-        )}
+        ) : null}
       </header>
 
-      <CarouselContent className="pl-4 py-2">
+      <CarouselContent className="px-4 py-4">
         {chunks.map((chunk, idx) => (
           <CarouselItem key={idx} className="basis-auto">
             <div className="flex w-max items-center gap-2">
               {chunk.map((book, index) => (
-                <RailBook key={book.id ?? index} book={book} />
+                <BookRailItem key={book.id ?? index} book={book} {...itemProps} />
               ))}
             </div>
           </CarouselItem>
