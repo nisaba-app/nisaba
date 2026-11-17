@@ -30,7 +30,7 @@
 //     it can manage its own request body parsing for webhook-style endpoints.
 //   - The error handler MUST be last to catch errors from all previous
 //     middleware and routes.
-//   - CORS origin is read from FRONTEND_URL env (defaults to localhost:3000).
+//   - CORS origins come from APP_URL, BETTER_AUTH_URL, and APP_ALLOWED_ORIGINS.
 // -----------------------------------------------------------------------------
 
 import express, { type Express, type Request, type Response } from "express";
