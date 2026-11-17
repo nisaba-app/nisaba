@@ -5,85 +5,29 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1791718872352,
+      "when": 1794873310237,
       "tag": "0000_enable_pg_trgm",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1791718873101,
-      "tag": "0001_initial_schema",
+      "when": 1794873311090,
+      "tag": "0001_brainy_mauler",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
-      "when": 1791718873844,
+      "when": 1794873311927,
       "tag": "0002_user_soft_delete",
       "breakpoints": true
     },
     {
       "idx": 3,
       "version": "7",
-      "when": 1791718874594,
+      "when": 1794873312768,
       "tag": "0003_user_ban_comments",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1792594379736,
-      "tag": "0004_friendly_colossus",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1792594707443,
-      "tag": "0005_worried_maria_hill",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1792594881212,
-      "tag": "0006_tiresome_doomsday",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1792595394784,
-      "tag": "0007_aspiring_callisto",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1792665127392,
-      "tag": "0008_spicy_lockheed",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1793722684371,
-      "tag": "0009_natural_blob",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1793991123469,
-      "tag": "0010_burly_the_twelve",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1794407279615,
-      "tag": "0011_omniscient_the_initiative",
       "breakpoints": true
     }
   ]

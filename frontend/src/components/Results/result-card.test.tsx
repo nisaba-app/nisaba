@@ -80,7 +80,7 @@ function makeAgent(overrides: Partial<Agent> = {}): Agent {
     birthDate: null,
     deathDate: null,
     createdAt: new Date(0),
-    updatedAt: null,
+    updatedAt: new Date(0),
     titles: [],
     booksCover: [],
     ...overrides,
