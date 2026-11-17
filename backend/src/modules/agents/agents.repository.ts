@@ -39,7 +39,7 @@ export const agentsRepository = {
   ): Promise<agentSelect | undefined> {
     const [row] = await db
       .update(agents)
-      .set(values)
+      .set({ ...values, updatedAt: sql`NOW()` })
       .where(eq(agents.id, id))
       .returning();
     return row;
