@@ -19,7 +19,7 @@ services:
     environment:
       NODE_ENV: development
       BACKEND_URL: http://localhost:3001
-      DATABASE_HOST: db
+      POSTGRES_CONTAINER_URL: postgres://db:5432
 
     volumes:
       # ':z' relabels the host directory for SELinux, ignored otherwise.

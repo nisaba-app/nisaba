@@ -12,22 +12,24 @@ import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 import * as schema from "@ft/shared/schema";
-import { getDatabaseUrl } from "./db";
+import { getDatabaseConfig } from "@/lib/database/config";
+import { optionalEnv } from "@ft/shared/secrets";
 
-const MIGRATIONS_FOLDER = process.env.MIGRATIONS_FOLDER ?? "drizzle";
+const MIGRATIONS_FOLDER = optionalEnv("MIGRATIONS_FOLDER", "drizzle");
 
 async function runMigrations() {
   console.log(`[migrate] applying migrations from '${MIGRATIONS_FOLDER}'`);
 
-  if (process.env.DB_DRIVER === "pglite") {
-    const client = new PGlite(process.env.PGLITE_DATA_DIR!);
+  const config = getDatabaseConfig();
+  if (config.driver === "pglite") {
+    const client = new PGlite(config.dataDir);
     await migratePglite(drizzlePglite({ client, schema }), {
       migrationsFolder: MIGRATIONS_FOLDER,
     });
   } else {
     // A dedicated pool: migrations must not compete with (or be blocked by)
     // the application's connection pool.
-    const pool = new Pool({ connectionString: getDatabaseUrl() });
+    const pool = new Pool({ connectionString: config.url });
     try {
       await migrateNodePg(drizzleNodePg({ client: pool, schema }), {
         migrationsFolder: MIGRATIONS_FOLDER,
