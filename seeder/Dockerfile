@@ -25,9 +25,15 @@ RUN apk add --no-cache wget tar \
 # Runtime (glibc required for the GNU binary)
 #===============================================================================
 FROM node:26-bookworm-slim
+
 WORKDIR /app
-COPY run-seed.ts ./
+
+COPY --chown=node:node run-seed.ts ./
 COPY --from=downloader /out/gutenberg_parser /usr/local/bin/gutenberg_parser
+
 RUN chmod +x /usr/local/bin/gutenberg_parser \
-  && chown -R root:root /app
+  && chown -R node:node /app
+
+USER node
+
 ENTRYPOINT ["node", "run-seed.ts"]
