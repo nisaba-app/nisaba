@@ -1,25 +1,17 @@
 // -----------------------------------------------------------------------------
 // Shared-secret guard for the Gutenberg bulk-import endpoint.
-// Fails closed when SEED_API_KEY_FILE is unset; compares the x-import-key header.
+// Fails closed when the secret is unset; compares the x-import-key header.
 // -----------------------------------------------------------------------------
 
+import { getSecret } from "@ft/shared/secrets";
 import type { NextFunction, Request, Response } from "express";
-import fs from "node:fs";
 
 export function requireImportKey(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
-  const filePath = process.env.SEED_API_KEY_FILE || "/run/secrets/seed_api_key";
-  let expected = "";
-  if (fs.existsSync(filePath)) {
-    try {
-      expected = fs.readFileSync(filePath, "utf-8").trim();
-    } catch {
-      expected = "";
-    }
-  }
+  const expected = getSecret("SEED_API_KEY");
   const provided = req.header("x-import-key");
 
   if (!expected || provided !== expected) {

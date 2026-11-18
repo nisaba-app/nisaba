@@ -242,7 +242,7 @@ function readApiKey(): string {
 }
 
 async function main() {
-  const backendUrl = getEnv("BACKEND_URL");
+  const backendUrl = getEnv("BACKEND_CONTAINER_URL");
   const apiKey = readApiKey();
   const chunkSize = getEnvInt("CHUNK_SIZE", 500);
   const maxResults = process.env.MAX_RESULTS

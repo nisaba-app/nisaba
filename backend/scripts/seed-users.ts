@@ -1,30 +1,26 @@
 import { db } from "../src/database/db";
+import { getEnv } from "@ft/shared/secrets";
 import { users } from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
 
-function getEnv(key: string): string {
-  const value = process.env[key];
-  if (!value) {
-    throw new Error(`❌ Missing critical environment variable: ${key}`);
-  }
-  return value;
-}
-
-const AUTH_URL = getEnv("BETTER_AUTH_URL");
+// BETTER_AUTH_URL is the public URL used by Better Auth for redirects/cookies.
+// Inside the backend container, `localhost` is not NGINX, so internal calls must
+// use the Compose service URL instead.
+const AUTH_URL = getEnv("BACKEND_CONTAINER_URL");
 
 const SEED_USERS = [
   {
     email: "user1@test.local",
     password: "password",
-    fullName: "Test User Two",
-    name: "testuser2",
+    fullName: "Test User One",
+    name: "testuser1",
     role: "user",
   },
   {
     email: "user2@test.local",
     password: "password",
-    fullName: "Test User One",
-    name: "testuser1",
+    fullName: "Test User Two",
+    name: "testuser2",
     role: "user",
   },
 ];
@@ -50,14 +46,14 @@ export async function main() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Origin: getEnv("FRONTEND_URL"),
+        Origin: getEnv("APP_URL"),
       },
       body: JSON.stringify({
         email: seed.email,
         password: seed.password,
         fullName: seed.fullName,
         name: seed.name,
-        callbackURL: getEnv("FRONTEND_URL"),
+        callbackURL: getEnv("APP_URL"),
       }),
     });
 
