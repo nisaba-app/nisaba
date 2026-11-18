@@ -23,8 +23,9 @@ import type { Request, Response } from "express";
 import { auth } from "@/lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import { attachChatHandlers } from "./chat/chat.ws";
+import { optionalEnv } from "@ft/shared/secrets";
 
-const PORT = Number(process.env.PORT || 3001);
+const PORT = Number(optionalEnv("BACKEND_PORT", "3001"));
 const server = createServer(app);
 const wssChat = new WebSocketServer({ noServer: true });
 
@@ -60,10 +61,8 @@ app.post("/send", (req: Request, res: Response) => {
   res.sendStatus(200);
 });
 
-// Kept out of the "upgrade" emitter for the same reason as the chat message
-// handler: http does not observe the returned promise, so a rejected auth or
-// repository call would become an unhandled rejection. Destroying the socket
-// in the catch prevents leaking a half-authenticated connection.
+// http.Server ignores returned promises, so handleUpgrade catches its own errors
+// and destroys the socket on failure to prevent leaked connections.
 server.on("upgrade", (request, socket, head) => {
   void handleUpgrade(request, socket, head);
 });
@@ -104,9 +103,8 @@ async function handleUpgrade(
 server
   .listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);
-    // Seeding is best-effort startup work: both calls already handle their own
-    // errors, so the rejection cannot escape, but the async callback must not be
-    // passed straight to listen() where net.Server would ignore its promise.
+    // Best-effort seeding (runStartupSeeds handles its own errors); keep the
+    // listen() callback synchronous since net.Server ignores returned promises.
     void runStartupSeeds();
   })
   .on("error", (err) => {

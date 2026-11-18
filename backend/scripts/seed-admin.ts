@@ -12,38 +12,20 @@
 // Idempotent
 // -----------------------------------------------------------------------------
 import { eq } from "drizzle-orm";
-import { readFileSync } from "node:fs";
 import { db } from "../src/database/db";
+import { getEnv, getSecret, optionalEnv } from "@ft/shared/secrets";
 import { users } from "@ft/shared/schema";
-
-function getEnv(key: string): string {
-  const value = process.env[key];
-  if (!value) {
-    throw new Error(`❌ Missing critical environment variable: ${key}`);
-  }
-  return value;
-}
-
-function optionalEnv(key: string, fallback: string): string {
-  return process.env[key] || fallback;
-}
-
-function readSecretFile(path: string): string {
-  const value = readFileSync(path, "utf8").trim();
-  if (!value) {
-    throw new Error(`❌ Secret file '${path}' is empty`);
-  }
-  return value;
-}
 
 export async function main() {
   const email = getEnv("ADMIN_EMAIL");
   const name = optionalEnv("ADMIN_NAME", "Admin");
   const fullName = optionalEnv("ADMIN_FULLNAME", name);
-  const role = optionalEnv("ADMIN_ROLE", "admin");
-  const password = readSecretFile(getEnv("ADMIN_PASSWORD_FILE"));
-  const authUrl = getEnv("BETTER_AUTH_URL");
-  const origin = optionalEnv("FRONTEND_URL", "http://localhost:3000");
+  const role = "admin";
+  const password = getSecret("ADMIN_PASSWORD");
+  // Better Auth's baseURL is the public origin; call it internally via the
+  // Compose service URL so this works from inside the backend container too.
+  const authUrl = getEnv("BACKEND_CONTAINER_URL");
+  const origin = getEnv("APP_URL");
 
   // Idempotency gate: an existing admin is left exactly as it is.
   const existing = await db

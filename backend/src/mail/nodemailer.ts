@@ -1,12 +1,13 @@
 import nodemailer from "nodemailer";
+import { getEnv, getSecret } from "@ft/shared/secrets";
 
 /* export const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
   port: 465,
   secure: true,
   auth: {
-    user: process.env.GMAIL_ADDRESS,
-    pass: process.env.GMAIL_APP_PASSWORD,
+    user: getEnv("GMAIL_ADDRESS"),
+    pass: getSecret("GMAIL_APP_PASSWORD"),
   },
 }); */
 
@@ -35,7 +36,7 @@ export async function sendEmail({
 }) {
   try {
     const result = await transporter.sendMail({
-      from: `"Transcendence Book Application" <${process.env.GMAIL_ADDRESS}>`,
+      from: `"Transcendence Book Application" <${getEnv("GMAIL_ADDRESS")}>`,
       to,
       subject,
       html,
