@@ -66,9 +66,9 @@ export function BookDetail({
     <Card className="flex flex-col p-0 gap-0 overflow-hidden sm:flex-row rounded-sm">
       {/*Cover*/}
       <div className="flex flex-col items-center self-center w-full p-4 gap-2 min-w-40 max-w-56 sm:items-stretch sm:self-auto">
-        {book.mdCoverImageUrl && (
+        {(book.localCoverPath ?? book.externalCoverUrl) && (
           <img
-            src={book.mdCoverImageUrl}
+            src={book.localCoverPath ?? book.externalCoverUrl ?? undefined}
             alt={book.title}
             className="block h-auto w-full rounded-sm overflow-hidden"
           />

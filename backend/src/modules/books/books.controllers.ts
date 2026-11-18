@@ -72,9 +72,8 @@ async function createBook(req: Request, res: Response) {
       viewCount: 0,
       downloadCount: 0,
       pgDownloadCount: body.pgDownloadCount ?? 0,
-      mdCoverImageUrl: body.mdCoverImageUrl,
-      smCoverImageUrl: body.smCoverImageUrl,
-      lgCoverImageUrl: body.lgCoverImageUrl,
+      externalCoverUrl: body.externalCoverUrl,
+      localCoverPath: body.localCoverPath,
       agents: body.agents,
       genres: body.genres,
       topics: body.topics,
@@ -99,9 +98,8 @@ async function createBook(req: Request, res: Response) {
     viewCount: 0,
     downloadCount: 0,
     pgDownloadCount: body.pgDownloadCount ?? 0,
-    mdCoverImageUrl: body.mdCoverImageUrl,
-    smCoverImageUrl: body.smCoverImageUrl,
-    lgCoverImageUrl: body.lgCoverImageUrl,
+    externalCoverUrl: body.externalCoverUrl,
+    localCoverPath: body.localCoverPath,
   });
   if (created) {
     res.sendSuccess({ data: created, status: 201 });

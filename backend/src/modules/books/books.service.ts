@@ -28,9 +28,8 @@ export interface BookNestedInput {
   viewCount?: number;
   downloadCount?: number;
   pgDownloadCount?: number;
-  mdCoverImageUrl?: string;
-  smCoverImageUrl?: string;
-  lgCoverImageUrl?: string;
+  externalCoverUrl?: string;
+  localCoverPath?: string;
   agents?: Array<{ name: string; role: string }>;
   genres?: string[];
   topics?: string[];
@@ -53,9 +52,8 @@ export const booksService = {
         viewCount: data.viewCount ?? 0,
         downloadCount: data.downloadCount ?? 0,
         pgDownloadCount: data.pgDownloadCount ?? 0,
-        mdCoverImageUrl: data.mdCoverImageUrl ?? null,
-        smCoverImageUrl: data.smCoverImageUrl ?? null,
-        lgCoverImageUrl: data.lgCoverImageUrl ?? null,
+        externalCoverUrl: data.externalCoverUrl ?? null,
+        localCoverPath: data.localCoverPath ?? null,
       };
 
       const [book] = await tx.insert(books).values(bookValues).returning();

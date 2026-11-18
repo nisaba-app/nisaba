@@ -128,7 +128,7 @@ export async function upsertBooks(
                 domainId,
                 issuedDate: book.issued_date,
                 pgDownloadCount: book.pg_download_count,
-                mdCoverImageUrl: book.md_cover_image_url,
+                externalCoverUrl: book.external_cover_url,
                 licenseStatement: book.license_statement,
               })
               .where(eq(books.id, existing.id));
@@ -145,7 +145,7 @@ export async function upsertBooks(
               domainId,
               issuedDate: book.issued_date,
               pgDownloadCount: book.pg_download_count,
-              mdCoverImageUrl: book.md_cover_image_url,
+              externalCoverUrl: book.external_cover_url,
               licenseStatement: book.license_statement,
             })
             .returning();

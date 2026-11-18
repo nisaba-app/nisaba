@@ -23,9 +23,8 @@ function makeBook(overrides: Partial<Book> = {}): Book {
     viewCount: 0,
     downloadCount: 0,
     pgDownloadCount: 0,
-    smCoverImageUrl: null,
-    mdCoverImageUrl: null,
-    lgCoverImageUrl: null,
+    localCoverPath: null,
+    externalCoverUrl: null,
     licenseStatement: "Public domain",
     ratingTotal: 25,
     ratingCount: 5,
@@ -272,9 +271,8 @@ describe("ResultCardCompact download button", () => {
 describe("ResultCardCompact cover", () => {
   it("falls back to the title initial when no cover URL is present", () => {
     const mounted = compact({
-      smCoverImageUrl: null,
-      mdCoverImageUrl: null,
-      lgCoverImageUrl: null,
+      localCoverPath: null,
+      externalCoverUrl: null,
     });
     expect(document.querySelector("img")).toBeNull();
     const placeholder = mounted.querySelector(
@@ -284,27 +282,25 @@ describe("ResultCardCompact cover", () => {
     expect(text(placeholder as Element)).toBe("T");
   });
 
-  it("prefers the smallest cover the adapter hands back", () => {
+  it("prefers the local cover path over the external fallback", () => {
     compact({
-      smCoverImageUrl: "/covers/42-sm.jpg",
-      mdCoverImageUrl: "/covers/42-md.jpg",
-      lgCoverImageUrl: "/covers/42-lg.jpg",
+      localCoverPath: "/images/books/42/cover.jpg",
+      externalCoverUrl: "https://example.com/covers/42.jpg",
     });
     const image = document.querySelector<HTMLImageElement>("img");
-    expect(image?.getAttribute("src")).toBe("/covers/42-sm.jpg");
+    expect(image?.getAttribute("src")).toBe("/images/books/42/cover.jpg");
     expect(image?.getAttribute("loading")).toBe("lazy");
     expect(image?.getAttribute("alt")).toBe("The King in Yellow");
   });
 
-  it("falls through to the large cover when the others are missing", () => {
+  it("falls back to the external cover URL when no local cover exists", () => {
     compact({
-      smCoverImageUrl: null,
-      mdCoverImageUrl: null,
-      lgCoverImageUrl: "/covers/42-lg.jpg",
+      localCoverPath: null,
+      externalCoverUrl: "https://example.com/covers/42.jpg",
     });
     expect(
       document.querySelector<HTMLImageElement>("img")?.getAttribute("src"),
-    ).toBe("/covers/42-lg.jpg");
+    ).toBe("https://example.com/covers/42.jpg");
   });
 
   it("keeps a book cover at 1:1.6", () => {

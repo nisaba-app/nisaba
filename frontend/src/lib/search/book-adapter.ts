@@ -2,25 +2,19 @@ import type { Book as DisplayBook } from "@/lib/books";
 import type { Book } from "@/types";
 
 export interface ApiBookCoverSource {
-  smCoverImageUrl?: string | null;
-  mdCoverImageUrl?: string | null;
-  lgCoverImageUrl?: string | null;
+  localCoverPath?: string | null;
+  externalCoverUrl?: string | null;
 }
 
 /**
  * Pick the display cover URL for an API book.
- * Priority is sm -> md -> lg (O(1) nullish chain, no deps).
+ * Priority is local path -> external fallback URL.
  * Returns undefined when every source URL is missing.
  */
 export function getBookCoverUrl(
   source: ApiBookCoverSource | null | undefined,
 ): string | undefined {
-  return (
-    source?.smCoverImageUrl ??
-    source?.mdCoverImageUrl ??
-    source?.lgCoverImageUrl ??
-    undefined
-  );
+  return source?.localCoverPath ?? source?.externalCoverUrl ?? undefined;
 }
 
 /**
