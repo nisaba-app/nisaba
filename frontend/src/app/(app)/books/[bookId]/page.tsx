@@ -34,6 +34,7 @@ export default async function BookPage({
     fetchBook(bookId),
     getServerSession(await headers()),
   ]);
+  await new Promise((resolve) => setTimeout(resolve, 50000));
   if (error) return <ErrorMessage message={error.message} />;
   if (!book) return <p>Book not found</p>;
   const {
