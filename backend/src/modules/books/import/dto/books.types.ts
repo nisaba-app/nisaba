@@ -42,7 +42,7 @@ export interface Book {
   taxonomy: BookTaxonomy;
   pg_download_count: number;
   pg_id: number;
-  md_cover_image_url: string;
+  external_cover_url: string;
   license_statement: string;
 }
 

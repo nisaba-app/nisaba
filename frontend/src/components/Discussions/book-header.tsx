@@ -7,7 +7,7 @@ export default function BookHeader({ book }: { book: Book }) {
     <Link href={"/books/" + book.id}>
       <div className="dark relative h-32 w-full overflow-hidden mb-4">
         <img
-          src={book.mdCoverImageUrl || undefined}
+          src={book.localCoverPath ?? book.externalCoverUrl ?? undefined}
           alt={book.title}
           className="absolute inset-0 h-full w-full object-cover object-center -z-10"
         />

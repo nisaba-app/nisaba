@@ -275,20 +275,14 @@
           "notNull": true,
           "default": 0
         },
-        "sm_cover_image_url": {
-          "name": "sm_cover_image_url",
+        "external_cover_url": {
+          "name": "external_cover_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "md_cover_image_url": {
-          "name": "md_cover_image_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "lg_cover_image_url": {
-          "name": "lg_cover_image_url",
+        "local_cover_path": {
+          "name": "local_cover_path",
           "type": "text",
           "primaryKey": false,
           "notNull": false

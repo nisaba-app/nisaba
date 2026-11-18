@@ -177,8 +177,12 @@ export const AgentsEntity: EntityDefinition<Agent> = {
           columns: ["title", "id"],
         },
         {
-          columns: ["mdCoverImageUrl"],
-          as: "cover",
+          columns: ["localCoverPath"],
+          as: "localCoverPath",
+        },
+        {
+          columns: ["externalCoverUrl"],
+          as: "externalCoverUrl",
         },
       ],
     },
@@ -186,5 +190,26 @@ export const AgentsEntity: EntityDefinition<Agent> = {
 };
 
 export async function searchAgents(params: SearchParams) {
-  return searchEntities<Agent>(AgentsEntity, params);
+  const result = await searchEntities<Agent>(AgentsEntity, params);
+  const data = (
+    result.data as Array<
+      Agent & {
+        booksCover?: Array<{
+          id: number;
+          title: string;
+          localCoverPath?: string | null;
+          externalCoverUrl?: string | null;
+          cover?: string;
+        }>;
+      }
+    >
+  ).map((agent) => ({
+    ...agent,
+    booksCover: agent.booksCover?.map((book) => ({
+      id: book.id,
+      title: book.title,
+      cover: book.localCoverPath ?? book.externalCoverUrl ?? "",
+    })),
+  }));
+  return { ...result, data } as typeof result;
 }

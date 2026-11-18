@@ -22,11 +22,7 @@ export function BookStickyHeader({
 }: BookStickyHeaderProps) {
   const title = book.title;
   const author = book.contributors?.[0]?.author ?? "";
-  const cover =
-    book.mdCoverImageUrl ??
-    book.smCoverImageUrl ??
-    book.lgCoverImageUrl ??
-    null;
+  const cover = book.localCoverPath ?? book.externalCoverUrl ?? null;
 
   const [top, setTop] = React.useState<number | string>("var(--header-height)");
   React.useEffect(() => {
