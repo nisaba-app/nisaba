@@ -1,0 +1,4 @@
+volumes:
+  public:
+  database_data:
+  database_backups:

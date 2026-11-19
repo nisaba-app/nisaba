@@ -13,10 +13,8 @@ services:
       target: development
     volumes:
       # ':z' relabels the host directory with a shared SELinux label. Without
-      # it, an enforcing host (e.g. Fedora Silverblue) leaves the files at
-      # user_home_t and the container cannot even read them ("Permission
-      # denied"). Docker Desktop has no SELinux and ignores the flag.
-      #
+      # it, an enforcing host and the container cannot even read them.
+
       # Bind mount the source from the host so hot-reload works
       - ./frontend:/workspace/frontend:z
       # Shared workspace package, editing it must hot-reload the frontend too
