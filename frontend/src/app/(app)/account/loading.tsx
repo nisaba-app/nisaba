@@ -1,5 +1,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <section>LOADING PAGE TO DO...</section>;
+  return (
+    <section aria-busy="true">
+      <span className="sr-only">Loading search results…</span>
+    </section>
+  );
 }
