@@ -6,14 +6,17 @@ import sharp from "sharp";
 import path from "node:path";
 import { userRepository } from "../users/users.repository";
 import type { User } from "better-auth";
+import {
+  AVATAR_URL_PATH,
+  buildAvatarPath,
+  getAvatarFileName,
+} from "./avatar-path";
 
-const BASE_URL = process.env.APP_URL;
-const VOLUME_PATH = "/workspace/public";
-const IMAGES_PATH = "images";
+const VOLUME_PATH = "/srv/public";
 
 async function removeEmptyDirectory(userId: string) {
   try {
-    await rmdir(path.join(VOLUME_PATH, IMAGES_PATH, userId));
+    await rmdir(path.join(VOLUME_PATH, AVATAR_URL_PATH, userId));
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code !== "ENOTEMPTY" && code !== "EEXIST" && code !== "ENOENT")
@@ -21,17 +24,17 @@ async function removeEmptyDirectory(userId: string) {
   }
 }
 
-function getFileNameFromURL(url: string) {
-  const avatarURL = new URL(url);
-  return path.basename(avatarURL.pathname);
-}
-
-// Remove avatar file by its URL
+// Remove avatar file by its stored path or URL
 async function removeAvatarFile(userId: string, avatarURL: User["image"]) {
   if (!avatarURL) return;
   try {
-    const fileName = getFileNameFromURL(avatarURL);
-    const avatarPath = path.join(VOLUME_PATH, IMAGES_PATH, userId, fileName);
+    const fileName = getAvatarFileName(avatarURL);
+    const avatarPath = path.join(
+      VOLUME_PATH,
+      AVATAR_URL_PATH,
+      userId,
+      fileName,
+    );
     await rm(avatarPath, { force: true });
   } catch (err) {
     console.error("Could not remove file from " + avatarURL);
@@ -51,7 +54,7 @@ async function processAvatar(
     .toBuffer();
 
   // Create directory
-  const avatarDir = path.join(VOLUME_PATH, IMAGES_PATH, userId);
+  const avatarDir = path.join(VOLUME_PATH, AVATAR_URL_PATH, userId);
   await mkdir(avatarDir, { recursive: true });
 
   // Save 'avatar-(...).png' into directory
@@ -68,27 +71,27 @@ async function uploadAvatar(req: Request, res: Response) {
   // Remove possibly existing previous avatar
   await removeAvatarFile(user.id, user.image);
 
-  // Create avatar path and public URL
+  // Store a same-origin path: NGINX serves `/images` from the public volume,
+  // so no host or port is baked into the database.
   const fileName = `avatar-${Date.now()}.png`;
   await processAvatar(req.file.buffer, user.id, fileName);
 
-  const avatarUrl = new URL(`${IMAGES_PATH}/${user.id}/${fileName}`, BASE_URL)
-    .href;
+  const avatarPath = buildAvatarPath(user.id, fileName);
 
   // Update user profile
   const { status } = await auth.api.updateUser({
-    body: { image: avatarUrl },
+    body: { image: avatarPath },
     headers: fromNodeHeaders(req.headers),
   });
 
   // Delete file if database update was unsuccessful
   if (!status) {
-    await removeAvatarFile(user.id, avatarUrl);
+    await removeAvatarFile(user.id, avatarPath);
     return res.sendError();
   }
 
   // Send success response
-  return res.sendSuccess({ data: { image: avatarUrl }, status: 201 });
+  return res.sendSuccess({ data: { image: avatarPath }, status: 201 });
 }
 
 async function deleteAvatar(req: Request, res: Response) {
@@ -96,7 +99,7 @@ async function deleteAvatar(req: Request, res: Response) {
   const userId = req.params.userId as string;
   const user = await userRepository.getById(userId);
 
-  // Get original avatar URL
+  // Get original avatar path or URL
   const originalImageURL = user?.image;
 
   // Delete avatar file

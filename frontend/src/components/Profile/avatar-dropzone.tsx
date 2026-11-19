@@ -3,16 +3,14 @@
 import { Button } from "@/components/ui/button";
 import { deleteAvatar, uploadAvatar } from "@/lib/fetch";
 import { User } from "@/types";
-import { Ban, ImagePlus, Trash, Trash2, Upload, X } from "lucide-react";
+import { Ban, ImagePlus, Trash, Upload } from "lucide-react";
 import { useState } from "react";
 import { FileRejection, useDropzone } from "react-dropzone";
 import { Spinner } from "../ui/spinner";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "../ui/toast";
 import { cn } from "cn";
-
-const ONE_MB = 1024 * 1024;
-const MAX_AVATAR_SIZE = 2 * ONE_MB;
+import { AVATAR_ACCEPT, MAX_AVATAR_FILE_SIZE } from "@ft/shared/config";
 
 function IconWrapper({
   className,
@@ -41,7 +39,8 @@ export default function AvatarDropzone({ user }: { user: User }) {
 
   const { getRootProps, getInputProps, isDragActive, isDragReject } =
     useDropzone({
-      accept: { "image/*": [] },
+      accept: AVATAR_ACCEPT,
+      maxSize: MAX_AVATAR_FILE_SIZE,
       maxFiles: 1,
       multiple: false,
       onDropAccepted: handleFileUpload,
@@ -55,10 +54,6 @@ export default function AvatarDropzone({ user }: { user: User }) {
 
   async function handleFileUpload(acceptedFiles: File[]) {
     if (acceptedFiles.length != 1) return;
-    if (acceptedFiles[0].size > MAX_AVATAR_SIZE) {
-      setError("File too large");
-      return;
-    }
     setError(null);
     setIsLoading(true);
     setImage(null);
