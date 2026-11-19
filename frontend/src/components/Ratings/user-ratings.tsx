@@ -23,8 +23,11 @@ function RatingIcon({
   parentHover: boolean;
 } & React.ComponentProps<"button">) {
   return (
-    <button className="size-6 text-amber-500" {...props}>
-      <Star fill={(fill && !parentHover) || hover ? "#ffd230" : "#fef3c6"} />
+    <button type="button" className="size-6 text-amber-500" {...props}>
+      <Star
+        aria-hidden="true"
+        fill={(fill && !parentHover) || hover ? "#ffd230" : "#fef3c6"}
+      />
     </button>
   );
 }
@@ -39,19 +42,23 @@ function RatingIcons({
   const [hover, setHover] = useState<number | null>(null);
   return (
     <div className="flex">
-      {Array.from({ length: RATING_SIZE }).map((_, i) => (
-        <RatingIcon
-          key={i}
-          onClick={() => handleClick(i + 1)}
-          onMouseEnter={() => setHover(i + 1)}
-          onMouseLeave={() => setHover(null)}
-          onFocus={() => setHover(i + 1)}
-          onBlur={() => setHover(null)}
-          parentHover={Boolean(hover)}
-          hover={hover ? hover > i : false}
-          fill={rating ? rating > i : false}
-        />
-      ))}
+      {Array.from({ length: RATING_SIZE }).map((_, i) => {
+        const value = i + 1;
+        return (
+          <RatingIcon
+            key={i}
+            aria-label={`Rate ${value} out of ${RATING_SIZE} stars`}
+            onClick={() => handleClick(value)}
+            onMouseEnter={() => setHover(value)}
+            onMouseLeave={() => setHover(null)}
+            onFocus={() => setHover(value)}
+            onBlur={() => setHover(null)}
+            parentHover={Boolean(hover)}
+            hover={hover ? hover > i : false}
+            fill={rating ? rating > i : false}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -131,8 +138,9 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
             variant="destructive"
             type="button"
             onClick={handleDelete}
+            aria-label="Remove rating"
           >
-            <X />
+            <X aria-hidden="true" />
           </Button>
         </span>
       )}
