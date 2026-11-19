@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function Loading() {
   return (
     <section>
+      <span className="sr-only">Loading discussion results…</span>
       <Skeleton className="h-32 w-full border mb-3" />
       <div className="flex items-center gap-2 mb-3 sm:items-stretch sm:self-auto">
         <Skeleton className="aspect-square rounded-full w-8" />

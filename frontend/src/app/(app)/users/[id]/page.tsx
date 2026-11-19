@@ -10,7 +10,6 @@ import { headers } from "next/headers";
 import CreateCOnversationButton from "./CreateConversationButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { fetchFollowStatus } from "@/lib/fetch/followers";
-import FollowButton from "./FollowButton";
 import FollowSection from "./FollowSection";
 import OnlineStatus from "@/components/Presence/OnlineStatus";
 
