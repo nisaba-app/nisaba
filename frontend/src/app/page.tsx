@@ -22,17 +22,15 @@ const VIEW_MORE_HREF = buildSearchHref({
 
 export default async function Home() {
   const { data, error } = await fetchBooks(new URLSearchParams(RAIL_QUERY));
+  const books = !error && data ? data.map(mapApiBookToBook) : [];
 
   return (
     <>
       <NavBar />
       <HomeHero />
-      {!error && (
+      {books.length > 0 && (
         <div className="relative -mt-20 md:px-16 lg:px-24 xl:px-32 z-10">
-          <BooksRail
-            books={data.map(mapApiBookToBook)}
-            viewMoreHref={VIEW_MORE_HREF}
-          />
+          <BooksRail books={books} viewMoreHref={VIEW_MORE_HREF} />
         </div>
       )}
       <Footer />
