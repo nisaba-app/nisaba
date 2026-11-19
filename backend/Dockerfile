@@ -2,6 +2,7 @@
 #===============================================================================
 FROM node:26-alpine AS base
 WORKDIR /workspace
+# TODO: check if expose is needed, or only informational?
 EXPOSE 3001
 
 # Install dependencies stage
@@ -51,6 +52,8 @@ RUN npm ci --omit=dev --workspace @ft/backend
 #===============================================================================
 FROM base AS prod
 ENV NODE_ENV=production
+
+RUN mkdir -p /srv/public && chown node:node /srv/public
 USER node
 WORKDIR /workspace/backend
 
