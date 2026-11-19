@@ -24,9 +24,8 @@ export default function DiscussionHeader({
   const { user } = comment;
   return (
     <div className="flex items-center gap-2">
-      <Avatar user={user} link />
-      <p className="text-sm">
-        <span className={"font-bold py-1"}>{user?.name ?? "Unknown user"}</span>
+      <Avatar user={user} link online name bold />
+      <p className="text-sm text-muted-foreground">
         <span> • </span>
         <DateWithTooltip date={comment?.createdAt} relative />
         {(discussion?.updatedAt || comment?.updatedAt) && (

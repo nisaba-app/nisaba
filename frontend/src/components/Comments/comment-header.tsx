@@ -16,30 +16,20 @@ export default function CommentHeader({
   const visible = comment.status === "visible";
   const { user } = comment;
   return (
-    <div className="flex items-center gap-2">
-      <Avatar user={user} link />
-      <p className="text-sm">
-        <span
-          className={cn("font-bold py-1", {
-            "px-2 border border-amber-500 rounded-2xl": isOriginalPoster,
-            "px-2 border border-fuchsia-500 rounded-2xl": isCommentAuthor,
-          })}
-        >
-          {user?.name ?? "Unknown user"}
-        </span>
-        {isOriginalPoster && <Badge className="bg-amber-500 ml-1">OP</Badge>}
-        <span> • </span>
-        <DateWithTooltip date={comment?.createdAt} relative />
-        {comment?.updatedAt && (
-          <>
-            <span className="text-xs">{" • "}</span>
-            <span className="text-xs italic">
-              {visible ? "Edited" : "Deleted"}{" "}
-              <DateWithTooltip date={comment?.updatedAt} relative />
-            </span>
-          </>
-        )}
-      </p>
+    <div className="flex items-center gap-2 text-sm">
+      <Avatar user={user} link online name bold />
+      {isOriginalPoster && null}
+      <span> • </span>
+      <DateWithTooltip date={comment?.createdAt} relative />
+      {comment?.updatedAt && (
+        <>
+          <span className="text-xs">{" • "}</span>
+          <span className="text-xs italic">
+            {visible ? "Edited" : "Deleted"}{" "}
+            <DateWithTooltip date={comment?.updatedAt} relative />
+          </span>
+        </>
+      )}
     </div>
   );
 }

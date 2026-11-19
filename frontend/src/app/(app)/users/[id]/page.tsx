@@ -1,4 +1,4 @@
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getServerSession } from "@/lib/auth-client";
 import { Card } from "@/components/ui/card";
 import { Fragment } from "react/jsx-runtime";
