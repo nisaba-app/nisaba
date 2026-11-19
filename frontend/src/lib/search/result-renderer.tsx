@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useEffect } from "react";
+import { GroupToggle } from "./group-toggle";
 import {
   CommandList,
   CommandEmpty,
@@ -24,7 +24,6 @@ import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { ChevronDown, ChevronUp } from "lucide-react";
 
 const RESULT_LIST_CLASS =
   "min-h-12 max-h-100 scrollbar-thin scrollbar-thumb-muted overflow-y-auto rounded-sm scroll-pt-8 scroll-pb-1";
@@ -201,7 +200,7 @@ function ViewAllResults({
   );
 }
 
-export function getItemLink(category: EntityCategory, id: string | number) {
+function getItemLink(category: EntityCategory, id: string | number) {
   return `${getRoutePrefix(category)}/${id}`;
 }
 
@@ -211,7 +210,6 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [overflowed, setOverflowed] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const el = listRef.current;
@@ -260,106 +258,45 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     );
   }
 
-  if (category === AGGREGATE_CATEGORY) {
-    const groups = ENTITY_CATEGORIES.map((key) => ({
-      key,
-      label: getCategoryLabel(key),
-      items: rows[CATEGORY_CONFIG[key].resultsKey],
-    })).filter(({ items }) => items.length > 0);
-
-    return (
-      <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
-        {groups.map(({ key, label, items }) => (
-          <div key={key}>
-            <button
-              type="button"
-              onClick={() =>
-                setExpanded((prev) => ({
-                  ...prev,
-                  [key]: prev[key] === false ? true : false,
-                }))
-              }
-              className="sticky top-0 z-10 w-full px-3 py-2 sm:py-3 md:py-3 sm:min-h-12 md:min-h-12 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-muted/40"
-            >
-              <span>{label}</span>
-              <span>
-                {expanded[key] !== false ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-              </span>
-            </button>
-            {expanded[key] !== false ? (
-              <CommandGroup key={`${key}-group`}>
-                {items.map((item, idx) => (
-                  <SearchItem
-                    key={`${key}:${"id" in item ? String(item.id) : idx}`}
-                    item={item}
-                    category={key}
-                    args={currentArgs}
-                    onSelect={onSelect}
-                  />
-                ))}
-              </CommandGroup>
-            ) : null}
-          </div>
-        ))}
-        {overflowed && !atBottom && (
-          <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
-            More results below — scroll to see all
-          </div>
-        )}
-        <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
-      </CommandList>
-    );
-  }
-
-  const groupLabel = getCategoryLabel(category);
-  const groupItems = rows[CATEGORY_CONFIG[category].resultsKey];
+  // `All` shows every non-empty bucket; a specific category shows just its own.
+  const groups =
+    category === AGGREGATE_CATEGORY
+      ? ENTITY_CATEGORIES.map((key) => ({
+          key,
+          label: getCategoryLabel(key),
+          items: rows[CATEGORY_CONFIG[key].resultsKey],
+        })).filter(({ items }) => items.length > 0)
+      : [
+          {
+            key: category,
+            label: getCategoryLabel(category),
+            items: rows[CATEGORY_CONFIG[category].resultsKey],
+          },
+        ];
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={() =>
-          setExpanded((prev) => ({
-            ...prev,
-            [category]: prev[category] === false ? true : false,
-          }))
-        }
-        className="sticky top-0 z-10 w-full px-3 py-2 sm:py-3 md:py-3 sm:min-h-12 md:min-h-12 text-left text-sm font-medium text-muted-foreground hover:text-foreground flex items-center justify-between gap-2 bg-muted/40"
-      >
-        <span>{groupLabel}</span>
-        <span>
-          {expanded[category] !== false ? (
-            <ChevronUp className="h-4 w-4" />
-          ) : (
-            <ChevronDown className="h-4 w-4" />
-          )}
-        </span>
-      </button>
-      <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
-        {expanded[category] !== false && (
+    <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
+      {groups.map(({ key, label, items }) => (
+        <GroupToggle key={key} groupKey={key} label={label}>
           <CommandGroup>
-            {groupItems.map((item, idx) => (
+            {items.map((item, idx) => (
               <SearchItem
-                key={`${category}:${"id" in item ? String(item.id) : idx}`}
+                key={`${key}:${"id" in item ? String(item.id) : idx}`}
                 item={item}
-                category={category}
+                category={key}
                 args={currentArgs}
                 onSelect={onSelect}
               />
             ))}
           </CommandGroup>
-        )}
-        {overflowed && !atBottom && (
-          <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
-            More results below — scroll to see all
-          </div>
-        )}
-        <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
-      </CommandList>
-    </div>
+        </GroupToggle>
+      ))}
+      {overflowed && !atBottom && (
+        <div className="sticky bottom-0 z-10 px-2 py-1 text-xs text-muted-foreground text-center bg-popover/90 backdrop-blur-sm border-t border-border/50">
+          More results below — scroll to see all
+        </div>
+      )}
+      <ViewAllResults args={currentArgs} onDismiss={onDismiss} />
+    </CommandList>
   );
 }
