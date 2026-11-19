@@ -1,0 +1,32 @@
+networks:
+  # Network between the Internet and the NGINX-WAF
+  public_edge_net:
+    driver: bridge
+
+  # Network between NGINX-WAF, Frontend and Backend services
+  proxy_net:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.gateway_mode_ipv6: isolated
+
+  # Network between Backend and Database (Postgres)
+  data_net:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.gateway_mode_ipv6: isolated
+
+  # Network between Backend and Secrets Vault (HashiCorp or infisical)
+  secrets_net:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.gateway_mode_ipv6: isolated
+
+  # Network for outgoing requests from Backend to external APIs
+  egress_net:
+    driver: bridge

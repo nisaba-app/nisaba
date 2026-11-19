@@ -1,190 +1,371 @@
-# -----------------------------------------------------------------------------
-# Base compose definition for the ft_transcendence stack.
-#
-# Three services: frontend (Next.js, :3000), backend (Express + Drizzle, :3001)
-# and db (PostgreSQL 18, :5432), split across two bridge networks so the
-# database is unreachable from the frontend. Healthchecks gate startup order:
-# backend waits on db, frontend waits on backend.
-#
-# The DB password is injected into db via a Docker secret file. This base file
-# builds the "prod" image target; the docker-compose.dev.yml overlay switches to
-# the "development" target and adds hot-reload bind mounts.
-#
-# Driven by: Makefile -> `make up` / `make up prod`
-# -----------------------------------------------------------------------------
+include:
+  - docker-compose.networks.yml
+  - docker-compose.secrets.yml
+  - docker-compose.volumes.yml
+
 services:
-  frontend:
+  nginx-waf:
+    # --------------------------------------------------------
+    ## Identity and build
     build:
-      context: .
-      dockerfile: frontend/Dockerfile
-      target: prod
-    container_name: frontend
-    networks:
-      - frontend_network
-    environment:
-      - APP_URL=${APP_URL:?APP_URL must be set in .env}
-      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:?NEXT_PUBLIC_APP_URL must be set in .env}
-      - FRONTEND_CONTAINER_URL=${FRONTEND_CONTAINER_URL:?FRONTEND_CONTAINER_URL must be set in .env}
-      - BACKEND_CONTAINER_URL=${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}
-    depends_on:
-      backend:
-        condition: service_healthy
-    healthcheck:
-      # Static liveness route (src/app/health/route.ts) with no backend call, so
-      # this reports whether the Next.js server is serving.
-      test: ["CMD", "wget", "--spider", "http://127.0.0.1:3000/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 5s
-    restart: always
-
-  backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-      target: prod
-    container_name: backend
-    secrets:
-      - postgres_password
-      - admin_password
-      - seed_api_key
-    networks:
-      - backend_network
-      - frontend_network
-    volumes:
-      - public:/workspace/public
-    environment:
-      - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB must be set in .env}
-      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
-      - POSTGRES_PASSWORD_FILE=${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}
-      - DATABASE_HOST=${DATABASE_HOST:?DATABASE_HOST must be set in .env}
-      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
-      - BETTER_AUTH_URL=${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}
-      - FRONTEND_URL=${FRONTEND_URL:?FRONTEND_URL must be set in .env}
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID must be set in .env}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET must be set in .env}
-      - FORTYTWO_CLIENT_ID=${FORTYTWO_CLIENT_ID:?FORTYTWO_CLIENT_ID must be set in .env}
-      - FORTYTWO_CLIENT_SECRET=${FORTYTWO_CLIENT_SECRET:?FORTYTWO_CLIENT_SECRET must be set in .env}
-      - SEED_API_KEY_FILE=${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}
-      - GMAIL_ADDRESS=${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}
-      - GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD:?GMAIL_APP_PASSWORD must be set in .env}
-      - ADMIN_PASSWORD_FILE=${ADMIN_PASSWORD_FILE:?ADMIN_PASSWORD_FILE must be set in .env}
-      - ADMIN_EMAIL=${ADMIN_EMAIL:?ADMIN_EMAIL must be set in .env}
-      - ADMIN_NAME=${ADMIN_NAME:?ADMIN_NAME must be set in .env}
-      - ADMIN_FULLNAME=${ADMIN_FULLNAME:?ADMIN_FULLNAME must be set in .env}
-      - ADMIN_ROLE=${ADMIN_ROLE:?ADMIN_ROLE must be set in .env}
-      - APP_URL=${APP_URL:?APP_URL must be set in .env}
-      - FRONTEND_CONTAINER_URL=${FRONTEND_CONTAINER_URL:?FRONTEND_CONTAINER_URL must be set in .env}
-      - BACKEND_CONTAINER_URL=${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "http://localhost:3001/ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 5s
-    depends_on:
-      db:
-        condition: service_healthy
-    restart: always
-
-  nginx:
-    environment:
-      - HTTP_PORT=${HTTP_PORT:?HTTP_PORT must be set in .env}
-      - HTTPS_PORT=${HTTPS_PORT:?HTTPS_PORT must be set in .env}
-    build: ./nginx
-    container_name: nginx
-    secrets:
-      - ssl_certificate_key
-      - ssl_certificate
-    ports:
-      - "${HTTP_PORT}:80"
-      - "${HTTPS_PORT}:443"
-    networks:
-      - backend_network
-      - frontend_network
-    volumes:
-      - public:/srv/public
+      context: ./nginx
+    platform: linux/amd64
+    # --------------------------------------------------------
+    ## Lifecycle & Execution
+    restart: unless-stopped
     depends_on:
       frontend:
         condition: service_healthy
-    restart: always
-
-  seeder:
-    build:
-      context: ./seeder
-    profiles:
-      - seed
-    restart: "no"
-    secrets:
-      - seed_api_key
-    environment:
-      - BACKEND_URL=${BACKEND_URL:?BACKEND_URL must be set in .env}
-      - SEED_API_KEY_FILE=${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}
-      - CHUNK_SIZE=${CHUNK_SIZE:-500}
-      - MAX_RESULTS=${MAX_RESULTS:-}
-      - MIRROR=${MIRROR:-pglaf}
-      - LOCAL_ARCHIVE=${LOCAL_ARCHIVE:-}
-      - INCLUDE_LICENSED=${INCLUDE_LICENSED:-false}
-      - CONTINUE_ON_ERROR=${CONTINUE_ON_ERROR:-false}
-      - USE_WIKI_IMAGES=${USE_WIKI_IMAGES:-false}
-    volumes:
-      - ./local-archives:/data:ro
-    depends_on:
       backend:
         condition: service_healthy
+    # --------------------------------------------------------
+    ## Security & Privilege Boundaries
+    user: "101:101"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # --------------------------------------------------------
+    ## Networking
     networks:
-      - backend_network
-
-  db:
-    image: postgres:18-alpine
-    container_name: postgresql_db
-    secrets:
-      - postgres_password
-    environment:
-      - POSTGRES_DB=${POSTGRES_DB:?POSTGRES_DB must be set in .env}
-      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER must be set in .env}
-      - POSTGRES_PASSWORD_FILE=${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}
-    volumes:
-      # postgres:18+ requires the mount at /var/lib/postgresql (data lives
-      # in a versioned subdirectory, e.g. .../18/data). Do NOT narrow it to
-      # /var/lib/postgresql/data: the image refuses to start in that case.
-      - db_data:/var/lib/postgresql:z
+      - public_edge_net
+      - proxy_net
     ports:
-      - "5432:5432"
-    networks:
-      - backend_network
+      - "0.0.0.0:${APP_HTTP_PORT:?APP_HTTP_PORT not set}:${NGINX_HTTP_PORT:?NGINX_HTTP_PORT not set}"
+      - "0.0.0.0:${APP_HTTPS_PORT:?APP_HTTPS_PORT not set}:${NGINX_HTTPS_PORT:?NGINX_HTTPS_PORT not set}"
+    # --------------------------------------------------------
+    ## Storage, Configs & Secrets
+    volumes:
+      - public:/srv/public:ro
+    # configs:
+    #   - source: request-exclusions.conf
+    #     target: /etc/modsecurity.d/crs-setup.conf
+    secrets:
+      - source: ssl_cert
+        target: /etc/nginx/ssl/ssl_certificate
+        uid: "101"
+        gid: "0"
+        mode: 0440
+      - source: ssl_key
+        target: /etc/nginx/ssl/ssl_certificate_key
+        uid: "101"
+        gid: "0"
+        mode: 0440
+    # --------------------------------------------------------
+    ## Environment
+    environment:
+      FRONTEND_CONTAINER_URL: "${FRONTEND_CONTAINER_URL:?FRONTEND_CONTAINER_URL must be set in .env}"
+      # - Nginx engine config variables (used by nginx.conf.template)
+      NGINX_HTTP_PORT: "${NGINX_HTTP_PORT:?NGINX_HTTP_PORT must be set in .env}"
+      NGINX_HTTPS_PORT: "${NGINX_HTTPS_PORT:?NGINX_HTTPS_PORT must be set in .env}"
+      # Host-facing port used in the HTTP -> HTTPS redirect (NGINX_HTTPS_PORT is
+      # the container-internal port and can differ, e.g. 8443 -> 8433).
+      APP_HTTPS_PORT: "${APP_HTTPS_PORT:?APP_HTTPS_PORT must be set in .env}"
+      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
+      NGINX_WORKER_PROCESSES: "${NGINX_WORKER_PROCESSES:-auto}"
+      WORKER_CONNECTIONS: "${WORKER_CONNECTIONS:-1024}"
+      CLIENT_BODY_TIMEOUT: "${CLIENT_BODY_TIMEOUT:-10}"
+      KEEPALIVE_TIMEOUT: "${KEEPALIVE_TIMEOUT:-60}"
+      HTTP2: "${HTTP2:-on}"
+      HTTP3: "${HTTP3:-off}"
+      NGINX_PORT_IN_REDIRECT: "${NGINX_PORT_IN_REDIRECT:-on}"
+      # REAL_IP_HEADER: "${REAL_IP_HEADER:-X-Forwarded-For}" # Only needed if NGINX is behind a reverse proxy, e.g. Cloudflare
+      # SET_REAL_IP_FROM: "${SET_REAL_IP_FROM:-173.245.48.0/20}" # Only needed if NGINX is behind a reverse proxy, e.g. Cloudflare
+      # - ModSecurity engine config variables (used by modsecurity.conf.template)
+      MODSEC_RULE_ENGINE: "${MODSEC_RULE_ENGINE:?MODSEC_RULE_ENGINE must be set in .env}"
+      BLOCKING_PARANOIA: "${BLOCKING_PARANOIA:-1}"
+      ANOMALY_INBOUND: "${ANOMALY_INBOUND:-5}"
+      ANOMALY_OUTBOUND: "${ANOMALY_OUTBOUND:-4}"
+      MODSEC_REQ_BODY_ACCESS: "${MODSEC_REQ_BODY_ACCESS:-on}"
+      MODSEC_RESP_BODY_ACCESS: "${MODSEC_RESP_BODY_ACCESS:-off}"
+      MODSEC_AUDIT_ENGINE: "${MODSEC_AUDIT_ENGINE:-RelevantOnly}"
+      MODSEC_AUDIT_LOG: "${MODSEC_AUDIT_LOG:-/var/log/modsecurity/audit.log}"
+      MODSEC_AUDIT_LOG_FORMAT: "${MODSEC_AUDIT_LOG_FORMAT:-JSON}"
+      MODSEC_AUDIT_LOG_TYPE: "${MODSEC_AUDIT_LOG_TYPE:-Serial}"
+      MODSEC_AUDIT_LOG_PARTS: "${MODSEC_AUDIT_LOG_PARTS:-ABIJDEFHZ}"
+    # --------------------------------------------------------
+    ## Healthcheck & Logging
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD", "/usr/local/bin/healthcheck"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  database:
+    # --------------------------------------------------------
+    ## Identity and build
+    image: postgres:19-alpine
+    platform: linux/amd64
+    # --------------------------------------------------------
+    ## Lifecycle & Execution
+    restart: unless-stopped
+    command: ["postgres", "-p", "${POSTGRES_PORT:-5432}"]
+    # --------------------------------------------------------
+    ## Security & Privilege Boundaries
+    user: "70:70"
+    cap_drop:
+      - ALL
+    # cap_add:
+    #   - CHOWN
+    #   - FOWNER
+    #   - SETUID
+    #   - SETGID
+    #   - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+    # --------------------------------------------------------
+    ## Networking
+    networks:
+      - data_net
+    # --------------------------------------------------------
+    ## Storage, Configs & Secrets
+    volumes:
+      # postgres:18+ requires the mount at /var/lib/postgresql
+      - database_data:/var/lib/postgresql
+    # configs:
+    secrets:
+      - source: database_password
+        target: ${POSTGRES_PASSWORD_FILE}
+        uid: "70"
+        gid: "0"
+        mode: 0440
+      - source: database_user
+        target: ${POSTGRES_USER_FILE}
+        uid: "70"
+        gid: "0"
+        mode: 0440
+      - source: database_name
+        target: ${POSTGRES_DB_FILE}
+        uid: "70"
+        gid: "0"
+        mode: 0440
+    # --------------------------------------------------------
+    ## Environment
+    environment:
+      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}"
+      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?POSTGRES_USER_FILE must be set in .env}"
+      POSTGRES_DB_FILE: "${POSTGRES_DB_FILE:?POSTGRES_DB_FILE must be set in .env}"
+
+    ## Healthcheck & Logging
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U $$(cat $$POSTGRES_USER_FILE) -d $$(cat $$POSTGRES_DB_FILE)",
+        ]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  backend:
+    # --------------------------------------------------------
+    ## Identity and build
+    build:
+      context: .
+      dockerfile: ./backend/Dockerfile
+      target: prod
+    platform: linux/amd64
+    # --------------------------------------------------------
+    ## Lifecycle & Execution
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    # --------------------------------------------------------
+    ## Security & Privilege Boundaries
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # --------------------------------------------------------
+    ## Networking
+    networks:
+      - proxy_net
+      - data_net
+      # egress network for external API calls
+      - egress_net
+    # --------------------------------------------------------
+    ## Storage, Configs & Secrets
+    volumes:
+      - public:/srv/public
+    secrets:
+      - source: database_password
+        target: ${POSTGRES_PASSWORD_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+      - source: database_user
+        target: ${POSTGRES_USER_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+      - source: database_name
+        target: ${POSTGRES_DB_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+      - source: seed_api_key
+        target: ${SEED_API_KEY_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+      - source: better_auth_secret
+        target: ${BETTER_AUTH_SECRET_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+      - source: google_client_secret
+        target: ${GOOGLE_CLIENT_SECRET_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+      - source: fortytwo_client_secret
+        target: ${FORTYTWO_CLIENT_SECRET_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+      - source: gmail_app_password
+        target: ${GMAIL_APP_PASSWORD_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+      - source: admin_password
+        target: ${ADMIN_PASSWORD_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+    # --------------------------------------------------------
+    ## Environment
+    environment:
+      APP_URL: "${APP_URL:?APP_URL must be set in .env}"
+      APP_ALLOWED_ORIGINS: "${APP_ALLOWED_ORIGINS:-}"
+      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
+      BACKEND_PORT: "${BACKEND_PORT:?BACKEND_PORT must be set in .env}"
+      BETTER_AUTH_URL: "${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}"
+      POSTGRES_CONTAINER_URL: "${POSTGRES_CONTAINER_URL:?POSTGRES_CONTAINER_URL must be set in .env}"
+      POSTGRES_DB_FILE: "${POSTGRES_DB_FILE:?POSTGRES_DB_FILE must be set in .env}"
+      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?POSTGRES_USER_FILE must be set in .env}"
+      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}"
+      BETTER_AUTH_SECRET_FILE: "${BETTER_AUTH_SECRET_FILE:?BETTER_AUTH_SECRET_FILE must be set in .env}"
+      SEED_API_KEY_FILE: "${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}"
+      GOOGLE_CLIENT_SECRET_FILE: "${GOOGLE_CLIENT_SECRET_FILE:?GOOGLE_CLIENT_SECRET_FILE must be set in .env}"
+      FORTYTWO_CLIENT_SECRET_FILE: "${FORTYTWO_CLIENT_SECRET_FILE:?FORTYTWO_CLIENT_SECRET_FILE must be set in .env}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID must be set in .env}"
+      FORTYTWO_CLIENT_ID: "${FORTYTWO_CLIENT_ID:?FORTYTWO_CLIENT_ID must be set in .env}"
+      GMAIL_ADDRESS: "${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}"
+      GMAIL_APP_PASSWORD_FILE: "${GMAIL_APP_PASSWORD_FILE:?GMAIL_APP_PASSWORD_FILE must be set in .env}"
+      ADMIN_PASSWORD_FILE: "${ADMIN_PASSWORD_FILE:?ADMIN_PASSWORD_FILE must be set in .env}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:?ADMIN_EMAIL must be set in .env}"
+      ADMIN_NAME: "${ADMIN_NAME:?ADMIN_NAME must be set in .env}"
+      ADMIN_FULLNAME: "${ADMIN_FULLNAME:?ADMIN_FULLNAME must be set in .env}"
+    healthcheck:
+      test:
+        ["CMD", "wget", "--spider", "http://127.0.0.1:${BACKEND_PORT}/health"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
-    restart: always
 
-secrets:
-  postgres_password:
-    file: ./secrets/postgres_password.sec
-    x-podman.relabel: z
-  admin_password:
-    file: ./secrets/admin_password.sec
-    x-podman.relabel: z
-  seed_api_key:
-    file: ./secrets/seed_api_key.sec
-    x-podman.relabel: z
-  ssl_certificate_key:
-    file: ./secrets/ssl_certificate_key.key
-  ssl_certificate:
-    file: ./secrets/ssl_certificate.crt
+  frontend:
+    # --------------------------------------------------------
+    ## Identity and build
+    build:
+      context: .
+      dockerfile: ./frontend/Dockerfile
+      target: prod
+      args:
+        FRONTEND_PORT: "${FRONTEND_PORT:-3000}"
+        BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
+    platform: linux/amd64
+    # --------------------------------------------------------
+    ## Lifecycle & Execution
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    # --------------------------------------------------------
+    ## Security & Privilege Boundaries
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # --------------------------------------------------------
+    ## Networking
+    networks:
+      - proxy_net
+    # --------------------------------------------------------
+    ## Storage, Configs & Secrets
+    # --------------------------------------------------------
+    ## Environment
+    environment:
+      APP_URL: "${APP_URL:?APP_URL must be set in .env}"
+      FRONTEND_CONTAINER_URL: "${FRONTEND_CONTAINER_URL:?FRONTEND_CONTAINER_URL must be set in .env}"
+      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
+    # --------------------------------------------------------
+    ## Healthcheck & Logging
+    healthcheck:
+      # Use 127.0.0.1: Node/Next binds to IPv4 (HOSTNAME=0.0.0.0), while Alpine's
+      # `localhost` resolves to ::1 first and wget does not retry over IPv4.
+      test:
+        [
+          "CMD",
+          "wget",
+          "--spider",
+          "http://127.0.0.1:${FRONTEND_PORT:-3000}/health",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
 
-networks:
-  frontend_network:
-    name: frontend_network
-    driver: bridge
-  backend_network:
-    name: backend_network
-    driver: bridge
-
-volumes:
-  db_data:
-  public:
+  seeder:
+    # --------------------------------------------------------
+    ## Identity and build
+    build:
+      context: ./seeder
+    platform: linux/amd64
+    # --------------------------------------------------------
+    ## Lifecycle & Execution
+    restart: "no"
+    depends_on:
+      backend:
+        condition: service_healthy
+    # --------------------------------------------------------
+    ## Security & Privilege Boundaries
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # --------------------------------------------------------
+    ## Networking
+    networks:
+      - egress_net
+    # --------------------------------------------------------
+    ## Storage, Configs & Secrets
+    volumes:
+      - ./local-archives:/srv/archive:ro
+    secrets:
+      - source: seed_api_key
+        target: ${SEED_API_KEY_FILE}
+        uid: "1000"
+        gid: "0"
+        mode: 0440
+    # --------------------------------------------------------
+    ## Environment
+    environment:
+      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
+      SEED_API_KEY_FILE: "${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}"
+      CHUNK_SIZE: "${CHUNK_SIZE:-}"
+      MAX_RESULTS: "${MAX_RESULTS:-}"
+      MIRROR: "${MIRROR:-}"
+      LOCAL_ARCHIVE: "${LOCAL_ARCHIVE:-}"
+      INCLUDE_LICENSED: "${INCLUDE_LICENSED:-}"
+      CONTINUE_ON_ERROR: "${CONTINUE_ON_ERROR:-}"
+      USE_WIKI_IMAGES: "${USE_WIKI_IMAGES:-}"
