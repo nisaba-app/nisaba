@@ -3,11 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+//import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { BookContributor } from "@/types";
+import Avatar from "../Avatar/avatar";
 
 /** "Carroll, Lewis" -> "CL"; single word keeps its first letter. */
 function initialsOf(author: string): string {
@@ -45,14 +46,7 @@ export function CollaboratorRow({
       )}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <Avatar
-          size="sm"
-          className="shrink-0 rounded-full border border-border/60"
-        >
-          <AvatarFallback className="bg-muted text-xs font-medium text-muted-foreground">
-            {initialsOf(name)}
-          </AvatarFallback>
-        </Avatar>
+        <Avatar user={{ name }} size="sm" />
         <div className="flex min-w-0 items-center gap-1.5">
           {name &&
             (contributor.agentId ? (

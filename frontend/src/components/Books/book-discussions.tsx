@@ -81,19 +81,9 @@ function DiscussionRow({ item }: { item: DiscussionWithUser }) {
             {item.commentCount}
           </Badge>
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Avatar user={item.user ?? {}} size="sm" />
-          {item.userId ? (
-            <Link
-              href={`/users/${item.userId}`}
-              className="relative z-10 rounded-xs font-bold text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-            >
-              {item.user?.name}
-            </Link>
-          ) : (
-            <span className="font-bold">{item.user?.name}</span>
-          )}
-          <span>•</span>
+        <div className="flex items-center gap-2 text-sm">
+          <Avatar user={item.user} size="sm" name bold link />
+          <span className="text-muted-foreground">•</span>
           <span>{formatRelativeDate(item.createdAt)}</span>
         </div>
       </CardContent>

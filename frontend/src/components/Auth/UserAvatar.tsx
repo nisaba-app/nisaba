@@ -1,8 +1,7 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Avatar from "../Avatar/avatar";
 import { Button } from "@/components/ui/button";
-import { initialsFrom } from "./avatar-initials";
 import { User } from "@/types";
 import Link from "next/link";
 import {
@@ -40,19 +39,7 @@ export default function UserAvatar({ user }: { user: User }) {
             className={SQUARE_CORNERS}
             aria-label={`Open account menu for ${displayName}`}
           >
-            <Avatar size="lg" className={SQUARE_CORNERS_ROOT}>
-              {user.image ? (
-                <AvatarImage
-                  src={user.image}
-                  alt=""
-                  className={SQUARE_CORNERS}
-                />
-              ) : null}
-              <AvatarFallback className={SQUARE_CORNERS}>
-                <span aria-hidden="true">{initialsFrom(user)}</span>
-                <span className="sr-only">{displayName}</span>
-              </AvatarFallback>
-            </Avatar>
+            <Avatar user={user} size="lg" />
           </Button>
         }
       />
