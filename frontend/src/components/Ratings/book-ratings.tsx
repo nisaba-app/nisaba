@@ -9,20 +9,28 @@ export default function BookRatings({
   ratingCount: number;
   ratingTotal: number;
 }) {
-  //if (ratingCount == 0 || ratingTotal == 0) return <p>No ratings</p>;
-  const ratingWidth = ((ratingTotal / ratingCount) * 100) / 5;
-  const ratingWidthPcent = isNaN(ratingWidth)
-    ? "0%"
-    : ratingWidth.toString() + "%";
+  const hasRatings = ratingCount > 0 && ratingTotal > 0;
+  const averageRating = hasRatings ? ratingTotal / ratingCount : 0;
+  const ratingWidthPcent = hasRatings ? `${(averageRating * 100) / 5}%` : "0%";
+
+  const accessibleLabel = hasRatings
+    ? `Rated ${averageRating.toFixed(2)} out of ${RATING_SIZE} stars`
+    : "No ratings yet";
+
   return (
     <div className="flex items-center gap-3 min-h-8">
-      <div className="relative max-w-fit">
-        <div className="flex text-gray-400">
+      <div
+        role="img"
+        aria-label={accessibleLabel}
+        className="relative max-w-fit"
+      >
+        <div aria-hidden="true" className="flex text-gray-400">
           {Array.from({ length: RATING_SIZE }).map((_, i) => (
             <Star size={24} key={i} fill="#eee" className="shrink-0" />
           ))}
         </div>
         <div
+          aria-hidden="true"
           style={{ "--rating-width": ratingWidthPcent } as React.CSSProperties}
           className="flex text-amber-500 absolute top-0 left-0 bottom-0 max-w-(--rating-width) overflow-clip"
         >
@@ -31,16 +39,18 @@ export default function BookRatings({
           ))}
         </div>
       </div>
-      {(ratingTotal == 0 || ratingCount == 0) && (
+
+      {!hasRatings && (
         <span className="text-xs text-muted-foreground">No ratings</span>
       )}
-      {ratingTotal > 0 && ratingCount > 0 && (
+
+      {hasRatings && (
         <>
           <span className="font-serif text-2xl">
-            {(ratingTotal / ratingCount).toFixed(2)}
+            {averageRating.toFixed(2)}
           </span>
           <span className="text-xs text-muted-foreground">
-            {ratingCount} {ratingCount == 1 ? "rating" : "ratings"}
+            {ratingCount} {ratingCount === 1 ? "rating" : "ratings"}
           </span>
         </>
       )}
