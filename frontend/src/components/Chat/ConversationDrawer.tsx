@@ -6,6 +6,8 @@ import { Badge } from "../ui/badge";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "../ui/drawer";
 import { cn } from "@/lib/utils";
 import type { ConversationWithPartner } from "@/types";
+import { Button } from "../ui/button";
+import ChatPanel from "./ChatPanel";
 
 type ConversationDrawerProps = {
   open: boolean;
@@ -13,7 +15,8 @@ type ConversationDrawerProps = {
   conversations: ConversationWithPartner[];
   activeId: number | null;
   myId: string;
-  onNavigate?: () => void;
+  onSelect: () => void;
+  onBack: () => void;
 };
 
 function getOtherName(conversation: ConversationWithPartner, myId: string) {
@@ -45,7 +48,8 @@ export function ConversationDrawer({
   conversations,
   activeId,
   myId,
-  onNavigate,
+  onSelect,
+  onBack,
 }: ConversationDrawerProps) {
   return (
     <Drawer
@@ -55,56 +59,63 @@ export function ConversationDrawer({
       swipeDirection="left"
     >
       <DrawerContent className="p-0">
-        <DrawerHeader className="pr-12">
-          <DrawerTitle>Messages</DrawerTitle>
-        </DrawerHeader>
+        {activeId === null ? (
+          <>
+            <DrawerHeader className="pr-12">
+              <DrawerTitle>Messages</DrawerTitle>
+            </DrawerHeader>
 
-        <div className="flex-1 overflow-y-auto">
-          {conversations.length === 0 ? (
-            <p className="p-4 text-sm text-muted-foreground">
-              Todavia no hay conversaciones.
-            </p>
-          ) : (
-            <ul className="py-1">
-              {conversations.map((conversation) => {
-                const name = getOtherName(conversation, myId) ?? "User";
-                const isActive = conversation.id === activeId;
+            <div className="flex-1 overflow-y-auto">
+              {conversations.length === 0 ? (
+                <p className="p-4 text-sm text-muted-foreground">
+                  No conversations yet.
+                </p>
+              ) : (
+                <ul className="py-1">
+                  {conversations.map((conversation) => {
+                    const name = getOtherName(conversation, myId) ?? "User";
+                    const isActive = conversation.id === activeId;
 
-                return (
-                  <li key={conversation.id}>
-                    <Link
-                      href={`/chat/${conversation.id}`}
-                      onClick={onNavigate}
-                      className={cn(
-                        "flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted",
-                        isActive && "bg-muted",
-                      )}
-                    >
-                      <Avatar className="h-10 w-10 shrink-0">
-                        <AvatarFallback>{getInitials(name)}</AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-sm font-medium">{name}</p>
-                          {conversation.unreadCount > 0 && (
-                            <Badge className="min-w-5 justify-center px-1.5">
-                              {conversation.unreadCount > 99
-                                ? "99"
-                                : conversation.unreadCount}
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {getPreview(conversation, myId)}
-                        </p>
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                    return (
+                      <li key={conversation.id}>
+                        <Button
+                          className="w-full h-auto p-2"
+                          variant="outline"
+                          onClick={() => onSelect(conversation.id)}
+                        >
+                          <div className="mx-5 flex w-full justify-around">
+                            <Avatar className="h-10 w-10 shrink-0">
+                              <AvatarFallback>
+                                {getInitials(name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-medium">
+                                {name}
+                              </p>
+                              {conversation.unreadCount > 0 && (
+                                <Badge className="min-w-5 justify-center px-1.5">
+                                  {conversation.unreadCount > 99
+                                    ? "99"
+                                    : conversation.unreadCount}
+                                </Badge>
+                              )}
+                              <p className="truncate text-xs text-muted-foreground">
+                                {getPreview(conversation, myId)}
+                              </p>
+                            </div>
+                          </div>
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </>
+        ) : (
+          <ChatPanel key={activeId} conversationId={activeId} onBack={onBack} />
+        )}
       </DrawerContent>
     </Drawer>
   );

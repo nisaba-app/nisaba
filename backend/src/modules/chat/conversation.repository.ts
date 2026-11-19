@@ -82,7 +82,7 @@ export const conversationRepository = {
       .where(or(eq(conversations.userId, me), eq(conversations.partnerId, me)))
       .orderBy(messages.conversationId, desc(messages.id));
 
-    //mensajes sin leer por conversacion
+    //unread messages per conversation
     const unreadRows = await db
       .select({
         conversationId: messages.conversationId,
@@ -105,7 +105,7 @@ export const conversationRepository = {
       )
       .groupBy(messages.conversationId);
 
-    //unir las cosultas en memoria
+    //join the queries in memory
     const lasByConversation = new Map(
       lastMessage.map((m) => [m.conversationId, m]),
     );
@@ -142,7 +142,7 @@ export const conversationRepository = {
 
     if (!row) return;
 
-    //greatest devuelve el mayor asi el cursor nunca retrocede
+    //greatest returns the largest value so the cursor never goes backwards
     if (row.userId === userId) {
       await db
         .update(conversations)

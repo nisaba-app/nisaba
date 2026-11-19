@@ -23,12 +23,16 @@ import { toast } from "../ui/toast";
 type ChatDrawerContextValue = {
   openDrawer: () => void;
   closeDrawer: () => void;
+  openConversation: (id: number) => void;
+  activeConversationId: number | null;
   totalUnread: number;
 };
 
 const ChatDrawerContext = createContext<ChatDrawerContextValue>({
   openDrawer: () => {},
   closeDrawer: () => {},
+  openConversation: () => {},
+  activeConversationId: null,
   totalUnread: 0,
 });
 
@@ -40,20 +44,14 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
   const { data: session, isPending } = authClient.useSession();
   const myId = session?.user?.id;
   const { socket } = useOnlinePresence();
-  const pathname = usePathname();
 
   const [conversations, setConversations] = useState<ConversationWithPartner[]>(
     [],
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const activeId = useMemo(() => {
-    const match = /^\/chat\/(\d+)$/.exec(pathname ?? "");
-    return match ? Number(match[1]) : null;
-  }, [pathname]);
-
-  const activeIdRef = useRef<number | null>(activeId);
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const activeIdRef = useRef<number | null>(null);
   activeIdRef.current = activeId;
-
   const loadConversations = useCallback(async () => {
     const res = await apiFetch<ConversationWithPartner[]>("conversations", {
       options: { credentials: "include" },
@@ -157,10 +155,6 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
     return () => socket.removeEventListener("message", onMessage);
   }, [socket, myId, activeId]);
 
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [pathname]);
-
   const openDrawer = useCallback(() => {
     setDrawerOpen(true);
     if (myId) void loadConversations();
@@ -180,18 +174,40 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
     () => conversations.reduce((sum, c) => sum + c.unreadCount, 0),
     [conversations],
   );
+
+  const openConversation = useCallback((id: number) => {
+    setActiveId(id);
+    setDrawerOpen(true);
+    setConversations((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, unreadCount: 0 } : c)),
+    );
+  }, []);
+
+  const handleOpenChange = useCallback((open: boolean) => {
+    setDrawerOpen(open);
+    if (!open) setActiveId(null);
+  }, []);
+
+  const backToList = useCallback(() => setActiveId(null), []);
   return (
     <ChatDrawerContext.Provider
-      value={{ openDrawer, closeDrawer, totalUnread }}
+      value={{
+        openDrawer,
+        closeDrawer,
+        openConversation,
+        activeConversationId: activeId,
+        totalUnread,
+      }}
     >
       {myId && (
         <ConversationDrawer
           open={drawerOpen}
-          onOpenChange={setDrawerOpen}
+          onOpenChange={handleOpenChange}
           conversations={orderedConversations}
           activeId={activeId}
           myId={myId}
-          onNavigate={closeDrawer}
+          onSelect={openConversation}
+          onBack={backToList}
         />
       )}
       {children}

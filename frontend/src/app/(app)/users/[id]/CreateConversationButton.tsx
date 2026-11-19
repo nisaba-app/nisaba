@@ -1,7 +1,7 @@
 "use client";
+import { useChatDrawer } from "@/components/Chat/ChatDrawer";
 import { Button } from "@/components/ui/button";
 import { createConversation } from "@/lib/fetch/conversations";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function CreateCOnversationButton({
@@ -9,17 +9,15 @@ export default function CreateCOnversationButton({
 }: {
   partnerId: string;
 }) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
+  const { openConversation } = useChatDrawer();
 
   async function onClick() {
     setPending(true);
     const { data, error } = await createConversation(partnerId);
-    if (data) router.push(`/chat/${data.id}`);
-    if (error) {
-      console.log(error.message);
-      setPending(false);
-    }
+    if (data) openConversation(data.id);
+    if (error) console.log(error.message);
+    setPending(false);
   }
 
   return (
