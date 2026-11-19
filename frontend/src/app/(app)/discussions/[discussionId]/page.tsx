@@ -49,7 +49,6 @@ export default async function DiscussionPage({
   params: Promise<{ discussionId: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  await new Promise((resolve) => setTimeout(resolve, 50000));
   const { discussionId } = await params;
   const { at } = await searchParams;
   const startId = at ? Number(at) : undefined;

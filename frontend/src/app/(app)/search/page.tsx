@@ -56,6 +56,8 @@ export default async function SearchPage({
 }: {
   searchParams: Promise<SearchParamsInput>;
 }) {
+  await new Promise((resolve) => setTimeout(resolve, 50000));
+
   const params = toSearchParams(await searchParams);
   const state = parseSearchParams(params);
 
