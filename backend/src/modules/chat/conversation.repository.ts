@@ -16,7 +16,9 @@ export type ConversationWithPartner = {
   userId: string | null;
   partnerId: string | null;
   userName: string | null;
+  userImage: string | null;
   partnerName: string | null;
+  partnerImage: string | null;
   userLastReadMessageId: number;
   partnerLastReadMessageId: number;
 };
@@ -51,10 +53,14 @@ export const conversationRepository = {
     const rows = await db
       .select({
         id: conversations.id,
+        user: {},
+        partner: {},
         userId: conversations.userId,
         partnerId: conversations.partnerId,
         userName: owner.name,
+        userImage: owner.image,
         partnerName: partner.name,
+        partnerImage: partner.image,
         userLastReadMessageId: conversations.userLastReadMessageId,
         partnerLastReadMessageId: conversations.partnerLastReadMessageId,
       })
@@ -178,7 +184,9 @@ export const conversationRepository = {
         userId: conversations.userId,
         partnerId: conversations.partnerId,
         userName: owner.name,
+        userImage: owner.image,
         partnerName: partner.name,
+        partnerImage: partner.image,
         userLastReadMessageId: conversations.userLastReadMessageId,
         partnerLastReadMessageId: conversations.partnerLastReadMessageId,
       })
