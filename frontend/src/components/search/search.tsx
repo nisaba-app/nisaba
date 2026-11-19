@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Command } from "@/components/ui/command";
+import { Command, CommandList } from "@/components/ui/command";
 import { SearchInput } from "./SearchInput";
 import { FilterPanel } from "./FilterPanel";
 import { ResultRenderer } from "@/lib/search/result-renderer";
@@ -222,6 +222,8 @@ export function BookSearch({
               )}
             </div>
           )}
+          {/* The list is always rendered, for aria things */}
+          {!dropdownOpen && <CommandList hidden />}
         </Command>
       </div>
     </div>

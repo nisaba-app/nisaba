@@ -247,7 +247,9 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
       currentArgs.query.trim().length === 0 &&
       !hasActiveFilters(currentArgs)
     ) {
-      return null;
+      // cmdk's input always references its listbox through `aria-controls`.
+      // so need to keep a hidden listbox in the DOM even when the dropdown is closed.
+      return <CommandList hidden ref={listRef} />;
     }
     return (
       <CommandList ref={listRef} className={RESULT_LIST_CLASS}>
