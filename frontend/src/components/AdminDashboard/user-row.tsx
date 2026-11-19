@@ -1,4 +1,3 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   Item,
@@ -16,37 +15,40 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { User } from "@/types";
+import Avatar from "../Avatar/avatar";
+import Link from "next/link";
 
 export default function UserRow({ user }: { user: User }) {
   return (
     <TableRow>
       <TableCell>
-        <Item>
+        <Item className="p-0">
           <ItemMedia>
-            <Avatar>
-              {user.image && <AvatarImage src={user.image} />}
-              <AvatarFallback>{user.name[0].toUpperCase()}</AvatarFallback>
-            </Avatar>
+            <Avatar user={user} link size="lg" />
           </ItemMedia>
-          <ItemContent>
-            <ItemTitle>{user.name}</ItemTitle>
+          <ItemContent className="gap-0">
+            <ItemTitle>
+              <Link href={`/users/${user.id}`}>{user.name}</Link>
+            </ItemTitle>
             <ItemDescription>{user.email}</ItemDescription>
           </ItemContent>
         </Item>
       </TableCell>
-      <TableCell>
+      <TableCell className="text-center">
         {(user.role == "admin" || user.role == "user") && (
           <Badge variant={user.role}>{user.role}</Badge>
         )}
       </TableCell>
-      <TableCell>
-        {user.emailVerified ? (
-          <Check size={16} className="text-constructive" />
-        ) : (
-          <X size={16} className="text-destructive" />
-        )}
+      <TableCell className="text-center align-middle">
+        <div className="flex items-center justify-center">
+          {user.emailVerified ? (
+            <Check size={16} className="text-constructive" />
+          ) : (
+            <X size={16} className="text-destructive" />
+          )}
+        </div>
       </TableCell>
-      <TableCell>
+      <TableCell className="text-center">
         <>
           {!user.banned && <Badge variant="constructive">active</Badge>}
           {user.banned && (
@@ -66,8 +68,10 @@ export default function UserRow({ user }: { user: User }) {
           )}
         </>
       </TableCell>
-      <TableCell>{user.createdAt.toDateString()}</TableCell>
-      <TableCell>
+      <TableCell className="hidden sm:table-cell">
+        {user.createdAt.toDateString()}
+      </TableCell>
+      <TableCell className="text-right">
         <AdminActions user={user} />
       </TableCell>
     </TableRow>

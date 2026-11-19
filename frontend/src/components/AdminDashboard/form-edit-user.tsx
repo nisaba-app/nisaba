@@ -24,9 +24,9 @@ import { Switch } from "@/components/ui/switch";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { deleteAvatar } from "@/lib/fetch";
 import { useState } from "react";
+import Avatar from "../Avatar/avatar";
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -232,9 +232,7 @@ export default function EditUserForm({
           <FieldLabel className="w-full">Avatar:</FieldLabel>
           {avatar ? (
             <div className="w-full flex justify-between items-center gap-2">
-              <Avatar size="lg">
-                <AvatarImage src={avatar} />
-              </Avatar>
+              <Avatar user={user} size="lg" />
               <Button
                 type="button"
                 variant="destructive"
