@@ -7,15 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { delay } from "@/lib/utils";
 import { registerSchema as formSchema } from "@/schemas";
 import InputPassword from "./input-password";
+import { AuthFormProps } from "./auth-forms";
 
-export default function RegisterForm({
-  onSubmitSuccessful,
-}: {
-  onSubmitSuccessful?: () => void;
-}) {
+export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
   const {
     formState: { isSubmitting, errors, isSubmitSuccessful },
     ...form
@@ -31,31 +27,24 @@ export default function RegisterForm({
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     form.clearErrors();
-    await delay();
     const { data, error } = await authClient.signUp.email({
       ...formData,
+      callbackURL: location.href,
     });
-    if (error) {
+    if (data) {
+      setProp && setProp(formData.fullName);
+      setForm && setForm("post-register");
+    } else if (error) {
       form.setError("root.serverError", {
         message: error.message || "Unexpected error",
       });
       return;
     }
-    onSubmitSuccessful && onSubmitSuccessful();
   }
 
   return (
-    <form
-      className="relative"
-      id="register"
-      onSubmit={form.handleSubmit(onSubmit)}
-    >
-      {isSubmitSuccessful && (
-        <div className="absolute inset-0 bg-card flex justify-center items-center border border-red-500">
-          <p>Check your email</p>
-        </div>
-      )}
-      <FieldGroup>
+    <form id="register" onSubmit={form.handleSubmit(onSubmit)}>
+      <FieldGroup className="gap-3">
         <Controller
           name="fullName"
           control={form.control}

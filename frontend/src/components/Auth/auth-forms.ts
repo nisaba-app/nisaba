@@ -2,50 +2,73 @@ import LoginForm from "./form-login";
 import RegisterForm from "./form-register";
 import ForgotPasswordForm from "./form-forgot-password";
 import TwoFactorForm from "./form-two-factor";
+import PostRegisterScreen from "./post-register-screen";
+import PostForgotPasswordScreen from "./post-forgot-password-screen";
 
 export type FormState =
-  "login" | "register" | "forgot-password" | "two-factor-auth";
+  | "login"
+  | "register"
+  | "forgot-password"
+  | "two-factor-auth"
+  | "post-register"
+  | "post-forgot-password";
 
-type AuthFormProps = {
+export type AuthFormProps = {
   onSubmitSuccessful?: () => void;
   setForm?: (arg: FormState) => void;
+  setProp?: (arg: string) => void;
+  prop?: string;
 };
 
 type AuthData = {
   title: string;
   description?: string;
   form: React.ComponentType<AuthFormProps>;
-  footerTitle: string;
-  footerButtons: { label: string; show: FormState }[];
+  footer?: {
+    title: string;
+    buttons: { label: string; show: FormState }[];
+  };
 };
 
 export const authForms: Record<FormState, AuthData> = {
   login: {
     title: "Sign in to Transcendence",
     form: LoginForm,
-    footerTitle: "New to Transcendence?",
-    footerButtons: [
-      { label: "Create an account", show: "register" },
-      { label: "Forgot password?", show: "forgot-password" },
-    ],
+    footer: {
+      title: "New to Transcendence?",
+      buttons: [
+        { label: "Create an account", show: "register" },
+        { label: "Forgot password?", show: "forgot-password" },
+      ],
+    },
   },
   register: {
     title: "Register",
     form: RegisterForm,
-    footerTitle: "Already have an account?",
-    footerButtons: [{ label: "Sign in", show: "login" }],
+    footer: {
+      title: "Already have an account?",
+      buttons: [{ label: "Sign in", show: "login" }],
+    },
+  },
+  "post-register": {
+    title: "Registration complete",
+    form: PostRegisterScreen,
   },
   "forgot-password": {
     title: "Forgot password?",
     description: "Enter your email address and we will send you a reset link",
     form: ForgotPasswordForm,
-    footerTitle: "Already have an account?",
-    footerButtons: [{ label: "Sign in", show: "login" }],
+    footer: {
+      title: "Already have an account?",
+      buttons: [{ label: "Sign in", show: "login" }],
+    },
+  },
+  "post-forgot-password": {
+    title: "Email sent",
+    form: PostForgotPasswordScreen,
   },
   "two-factor-auth": {
     title: "Two step verification",
     form: TwoFactorForm,
-    footerTitle: "",
-    footerButtons: [],
   },
 };

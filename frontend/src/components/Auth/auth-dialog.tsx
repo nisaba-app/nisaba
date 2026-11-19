@@ -18,7 +18,9 @@ export default function AuthDialog({
   onSubmitSuccessful: () => void;
 }) {
   const [form, setForm] = useState<FormState>("login");
+  const [prop, setProp] = useState<string>("");
   const Form = authForms[form].form;
+
   return (
     <Dialog>
       <DialogTrigger render={trigger} />
@@ -27,19 +29,27 @@ export default function AuthDialog({
           <DialogTitle>{authForms[form].title}</DialogTitle>
           <DialogDescription>{authForms[form].description}</DialogDescription>
         </DialogHeader>
-        <Form onSubmitSuccessful={onSubmitSuccessful} setForm={setForm} />
-        <footer className="flex flex-col items-center">
-          <p>{authForms[form].footerTitle}</p>
-          {authForms[form].footerButtons.map((b) => (
-            <Button
-              key={b.label}
-              variant="link"
-              onClick={() => setForm(b.show)}
-            >
-              {b.label}
-            </Button>
-          ))}
-        </footer>
+        <Form
+          onSubmitSuccessful={onSubmitSuccessful}
+          setForm={setForm}
+          setProp={setProp}
+          prop={prop}
+        />
+        {authForms[form].footer && (
+          <footer className="flex flex-col items-center">
+            <p>{authForms[form].footer.title}</p>
+            {authForms[form].footer.buttons.map((b) => (
+              <Button
+                key={b.label}
+                type="button"
+                variant="link"
+                onClick={() => setForm(b.show)}
+              >
+                {b.label}
+              </Button>
+            ))}
+          </footer>
+        )}
       </DialogContent>
     </Dialog>
   );

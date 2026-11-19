@@ -5,12 +5,9 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "../ui/spinner";
+import { AuthFormProps } from "./auth-forms";
 
-export default function TwoFactorForm({
-  onSubmitSuccessful,
-}: {
-  onSubmitSuccessful?: () => void;
-}) {
+export default function TwoFactorForm({ onSubmitSuccessful }: AuthFormProps) {
   const [code, setCode] = useState("");
   const [useBackup, setBackup] = useState(false);
   const [trustDevice, setTrustDevice] = useState(false);
@@ -60,6 +57,7 @@ export default function TwoFactorForm({
         <Input
           value={code}
           onChange={(e) => setCode(e.target.value)}
+          type={useBackup ? "text" : "number"}
           inputMode={useBackup ? "text" : "numeric"}
           placeholder={useBackup ? "Backup code" : "123456"}
           autoComplete="one-time-code"
