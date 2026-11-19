@@ -12,7 +12,6 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { changeEmailSchema as formSchema } from "@/schemas";
 import { User } from "@/types";
-import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { delay } from "@/lib/utils";
 import InputEditable from "../Auth/input-editable";

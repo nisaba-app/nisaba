@@ -124,4 +124,8 @@ export const discussionsRepository = {
   async getByUserId(userId: string): Promise<discussionSelect[]> {
     return db.select().from(discussions).where(eq(discussions.userId, userId));
   },
+
+  async getAllDiscussions(params: SearchParams) {
+    return searchEntities<Discussion>(DiscussionEntity, params);
+  },
 };

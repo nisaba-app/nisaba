@@ -9,6 +9,11 @@ import {
 import { apiFetch, apiPostFetch, apiPatchFetch } from "./fetch";
 import { EditComment, EditDiscussion } from "@/schemas";
 
+// Get all discussions
+export async function fetchAllDiscussions(params: string) {
+  return await apiFetch<DiscussionWithUser[]>(`discussions/${params}`);
+}
+
 // Get one discussion by its id
 export async function fetchDiscussionById(discussionId: string) {
   return await apiFetch<DiscussionWithComments>(`discussions/${discussionId}`);

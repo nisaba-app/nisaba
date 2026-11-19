@@ -26,6 +26,11 @@ nestedRouter.post(
 
 // Flat for individual discussion
 const resourceRouter: Router = express.Router();
+resourceRouter.get(
+  "/",
+  validateQueryParams(DiscussionQueryParamsSchema),
+  discussionsController.getAllDiscussions,
+);
 resourceRouter.get("/:discussionId", discussionsController.getDiscussion);
 resourceRouter.use("/:discussionId/comments", discussionCommentsRouter);
 resourceRouter.use(validateSession);

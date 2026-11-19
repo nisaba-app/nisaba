@@ -10,6 +10,17 @@ import {
 import type { DiscussionQueryParamsSchema } from "./discussions.validation-schema";
 import { getValidatedQuery } from "@/middleware/validate";
 
+async function getAllDiscussions(req: Request, res: Response) {
+  const { page, pageSize, order, q, ...filters } =
+    getValidatedQuery<DiscussionQueryParamsSchema>(res);
+  const { data, meta } = await searchDiscussions({
+    filters,
+    pagination: { page, pageSize },
+    sort: { by: "createdAt", dir: "desc" },
+  });
+  res.sendSuccess({ data, meta });
+}
+
 async function getDiscussion(req: Request, res: Response) {
   const discussionId = Number(req.params.discussionId);
   const discussion = await discussionsRepository.getById(discussionId);
@@ -97,7 +108,7 @@ async function getByUserId(req: Request, res: Response) {
   }
 }
 export default {
-  //   getAllDiscussions,
+  getAllDiscussions,
   getDiscussionsByBookId,
   getDiscussion,
   createDiscussion,

@@ -38,6 +38,7 @@ export default async function AccountPage() {
   const { data: accounts, error: accountsError } = await listServerAccounts(
     await headers(),
   );
+  await new Promise((resolve) => setTimeout(resolve, 50000));
   if (!data || error || accountsError) redirect("/");
   const { user } = data;
   const isOAuth = accounts.some((a) => a.providerId != "credential");
