@@ -4,19 +4,29 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
 import { resetPasswordSchema as formSchema } from "@/schemas";
 import Link from "next/link";
-import { delay } from "@/lib/utils";
 import InputPassword from "./input-password";
+import { Check } from "lucide-react";
+
+function PostResetPasswordScreen() {
+  return (
+    <Card className="w-full sm:max-w-md flex items-center">
+      <p className="text-constructive animate-in zoom-in-90 slide-in-from-bottom-20 duration-300">
+        <Check size={48} />
+      </p>
+      <CardContent className="bg-card flex justify-center items-center">
+        <p>Your password has been updated</p>
+        <p>
+          <Link href="/">Go home</Link>
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function ResetPasswordForm({ token }: { token: string }) {
   const {
@@ -31,7 +41,6 @@ export default function ResetPasswordForm({ token }: { token: string }) {
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     form.clearErrors();
-    await delay();
     if (!token) {
       form.setError("password", { message: "Invalid empty token" });
       return;
@@ -47,16 +56,10 @@ export default function ResetPasswordForm({ token }: { token: string }) {
     }
   }
 
+  if (isSubmitSuccessful) return <PostResetPasswordScreen />;
+
   return (
-    <Card className="relative w-full sm:max-w-md">
-      {isSubmitSuccessful && (
-        <CardContent className="absolute inset-0 bg-card flex justify-center items-center">
-          <p>Your password has been updated</p>
-          <p>
-            <Link href="/login">Login</Link>
-          </p>
-        </CardContent>
-      )}
+    <Card className="w-full sm:max-w-md">
       <CardHeader>
         <CardTitle>
           <h2 className="text-xl text-center">Reset Password</h2>
@@ -64,7 +67,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
       </CardHeader>
       <CardContent>
         <form id="reset-password-form" onSubmit={form.handleSubmit(onSubmit)}>
-          <FieldGroup>
+          <FieldGroup className="gap-3">
             <Controller
               name="password"
               control={form.control}
@@ -83,20 +86,18 @@ export default function ResetPasswordForm({ token }: { token: string }) {
                 </Field>
               )}
             />
+            <Field>
+              <Button
+                type="submit"
+                form="reset-password-form"
+                disabled={isSubmitting}
+              >
+                Reset password
+              </Button>
+            </Field>
           </FieldGroup>
         </form>
       </CardContent>
-      <CardFooter>
-        <Field>
-          <Button
-            type="submit"
-            form="reset-password-form"
-            disabled={isSubmitting}
-          >
-            Reset password
-          </Button>
-        </Field>
-      </CardFooter>
     </Card>
   );
 }

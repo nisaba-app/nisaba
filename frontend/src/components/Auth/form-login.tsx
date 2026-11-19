@@ -13,7 +13,7 @@ import { Marker, MarkerContent } from "@/components/ui/marker";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import { FormState } from "./auth-forms";
+import { AuthFormProps } from "./auth-forms";
 
 function ProviderLoginButton({
   provider,
@@ -48,10 +48,7 @@ function ProviderLoginButton({
 export default function LoginForm({
   setForm,
   onSubmitSuccessful,
-}: {
-  setForm?: (arg: FormState) => void;
-  onSubmitSuccessful?: () => void;
-}) {
+}: AuthFormProps) {
   const router = useRouter();
   const {
     formState: { isSubmitting, errors },
@@ -74,7 +71,6 @@ export default function LoginForm({
     form.clearErrors();
 
     const { data, error } = await authClient.signIn.email(formData);
-
     if (error) {
       setRootError(error.message);
       return;
@@ -93,7 +89,7 @@ export default function LoginForm({
 
   return (
     <form id="login" onSubmit={form.handleSubmit(onSubmit)}>
-      <FieldGroup>
+      <FieldGroup className="gap-3">
         <Controller
           name="email"
           control={form.control}
@@ -135,7 +131,7 @@ export default function LoginForm({
             {isSubmitting ? <Spinner /> : "Login"}
           </Button>
         </Field>
-        <Marker variant="separator">
+        <Marker variant="separator" className="my-2">
           <MarkerContent>or</MarkerContent>
         </Marker>
         <Field>

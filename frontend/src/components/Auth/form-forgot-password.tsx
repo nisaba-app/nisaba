@@ -6,11 +6,14 @@ import * as z from "zod";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { delay } from "@/lib/utils";
 import { forgotPasswordSchema as formSchema } from "@/schemas";
 import { Button } from "../ui/button";
+import { AuthFormProps } from "./auth-forms";
 
-export default function ForgotPasswordForm() {
+export default function ForgotPasswordForm({
+  setProp,
+  setForm,
+}: AuthFormProps) {
   const {
     formState: { isSubmitting, isSubmitSuccessful },
     ...form
@@ -23,12 +26,15 @@ export default function ForgotPasswordForm() {
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     form.clearErrors();
-    await delay();
+
     const { data, error } = await authClient.requestPasswordReset({
       ...formData,
       redirectTo: `http://localhost:3000/reset-password`,
     });
-    if (error) {
+    if (data) {
+      setProp && setProp(formData.email);
+      setForm && setForm("post-forgot-password");
+    } else if (error) {
       form.setError("email", { message: error.message || "Unexpected error" });
     }
   }
@@ -39,12 +45,7 @@ export default function ForgotPasswordForm() {
       id="forgot-password"
       onSubmit={form.handleSubmit(onSubmit)}
     >
-      {isSubmitSuccessful && (
-        <div className="absolute inset-0 bg-card flex justify-center items-center">
-          <p>Check your email</p>
-        </div>
-      )}
-      <FieldGroup>
+      <FieldGroup className="gap-3">
         <Controller
           name="email"
           control={form.control}

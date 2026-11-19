@@ -6,9 +6,10 @@ export default async function ResetPasswordPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const token = (await searchParams).token;
-  if (!token || Array.isArray(token)) return <p>Redirect to error page</p>;
+  if (!token || Array.isArray(token))
+    throw new Error("Reset password token not valid");
   return (
-    <div className="mt-20">
+    <div className="mt-4 sm:mt-20 flex items-center justify-center">
       <ResetPasswordForm token={token} />
     </div>
   );
