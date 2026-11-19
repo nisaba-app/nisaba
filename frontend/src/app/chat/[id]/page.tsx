@@ -102,13 +102,13 @@ export default function ChatConversation() {
         if (!cancelled) {
           if (res?.success) setMessages(res.data ?? []);
           else {
-            setError(res?.error?.message ?? "No se pudo cargar el chat");
+            setError(res?.error?.message ?? "Could not load the chat");
             setErrorCode(res?.error?.code ?? "UNKNOWN");
           }
         }
       } catch {
         if (!cancelled) {
-          setError("No se pudo cargar el chat");
+          setError("Could not load the chat");
           setErrorCode("UNKNOWN");
         }
       } finally {
@@ -180,7 +180,7 @@ export default function ChatConversation() {
           setOtherLastRead((prev) => Math.max(prev, payload.lastReadMessageId));
         }
       } catch {
-        // Ignorar mensajes con formato inesperado
+        // Ignore messages with an unexpected format
       }
     };
 
@@ -241,11 +241,11 @@ export default function ChatConversation() {
       if (name) return name;
     }
     const fromOther = messages.find((m) => m.senderId !== myId);
-    return fromOther?.senderName ?? "Cargando...";
+    return fromOther?.senderName ?? "Loading...";
   })();
 
   const initials =
-    otherName === "Cargando..."
+    otherName === "Loading..."
       ? "..."
       : otherName
           .split(" ")
@@ -279,7 +279,7 @@ export default function ChatConversation() {
     const parsedConversationId = Number(conversationId);
     if (socket?.readyState === WebSocket.OPEN) {
       if (!subscribed || !Number.isInteger(parsedConversationId)) {
-        setError("Conectando al chat. Inténtalo de nuevo en un momento.");
+        setError("Connecting to the chat. Please try again in a moment.");
         return;
       }
       socket.send(
@@ -308,15 +308,15 @@ export default function ChatConversation() {
         setMessages((prev) => [...prev, body.data as ChatMessage]);
         setDraft("");
       } else {
-        setError(body?.error?.message ?? "No se pudo enviar el mensaje");
+        setError(body?.error?.message ?? "Could not send the message");
       }
     } catch {
-      setError("No se pudo enviar el mensaje");
+      setError("Could not send the message");
     }
   }
 
   function handleComposerKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter y Ctrl+Enter envían; Shift+Enter deja el salto de línea nativo.
+    // Enter and Ctrl+Enter send; Shift+Enter keeps the native line break.
     if (e.key !== "Enter" || e.shiftKey) return;
     e.preventDefault();
     e.currentTarget.form?.requestSubmit();
@@ -337,7 +337,7 @@ export default function ChatConversation() {
           variant="ghost"
           size="icon"
           onClick={openDrawer}
-          aria-label="Abrir conversaciones"
+          aria-label="Open conversations"
         >
           <Menu className="h-5 w-5" />
         </Button>
@@ -346,7 +346,7 @@ export default function ChatConversation() {
           variant="ghost"
           size="icon"
           onClick={() => router.back()}
-          aria-label="Volver"
+          aria-label="Back"
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
@@ -356,19 +356,19 @@ export default function ChatConversation() {
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-semibold">{otherName}</p>
           <p className="text-xs text-muted-foreground">
-            {partnerOnline ? "en línea" : "desconectado"}
+            {partnerOnline ? "online" : "offline"}
           </p>
         </div>
       </header>
 
       <div className="flex-1 space-y-2 overflow-y-auto p-4">
         {loading && (
-          <p className="text-sm text-muted-foreground">Cargando mensajes…</p>
+          <p className="text-sm text-muted-foreground">Loading messages…</p>
         )}
         {error && <p className="text-sm text-destructive">{error}</p>}
         {!loading && messages.length === 0 && !error && (
           <p className="text-sm text-muted-foreground">
-            Todavía no hay mensajes. ¡Escribe el primero abajo!
+            No messages yet. Write the first one below!
           </p>
         )}
         <div className="flex flex-col gap-4">
@@ -388,7 +388,7 @@ export default function ChatConversation() {
                         <span
                           className="mt-1 flex items-center justify-end"
                           aria-label={
-                            otherLastRead >= m.id ? "Visto" : "Enviado"
+                            otherLastRead >= m.id ? "Seen" : "Sent"
                           }
                         >
                           {otherLastRead >= m.id ? (
@@ -417,7 +417,7 @@ export default function ChatConversation() {
           id="block-end-textarea"
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleComposerKeyDown}
-          placeholder="Escribe un mensaje…"
+          placeholder="Write a message…"
           autoComplete="off"
         />
         <Button
@@ -425,7 +425,7 @@ export default function ChatConversation() {
           variant="default"
           size="xl"
           className="phone:w-11 phone:gap-0 phone:px-0"
-          title="Enviar — Enter o Ctrl+Enter. Shift+Enter para salto de línea."
+          title="Send — Enter or Ctrl+Enter. Shift+Enter for a line break."
           aria-keyshortcuts="Enter Control+Enter"
         >
           <Send className="size-4 desktop:hidden" />
