@@ -1,0 +1,94 @@
+name: Checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "26"
+
+jobs:
+  static:
+    name: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: node:26-bookworm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # - name: Lint
+      #   run: npm run lint
+
+      - name: Format
+        run: npm run format
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build frontend
+        run: npm run build:frontend
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: node:26-bookworm
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_DB: ft_transcendence_ci
+          POSTGRES_USER: ft_ci
+          POSTGRES_PASSWORD: ci_postgres_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ft_ci -d ft_transcendence_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup CI environment
+        uses: ./.github/actions/setup-ci-env
+        with:
+          generate-tls: "false"
+
+      - name: Apply migrations
+        env:
+          POSTGRES_CONTAINER_URL: postgres://postgres:5432
+        run: npm run migrate --workspace @ft/backend
+
+      - name: Test all workspaces
+        env:
+          POSTGRES_CONTAINER_URL: postgres://postgres:5432
+        run: npm test
+
+  stack-smoke:
+    name: stack-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup CI environment
+        uses: ./.github/actions/setup-ci-env
+
+      - name: Validate and smoke-test compose stacks
+        run: bash scripts/ci/smoke.sh

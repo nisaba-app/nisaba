@@ -15,9 +15,8 @@ node_modules/
 # secrets
 secrets/*
 !secrets/.gitkeep
-# CI replicates the `secrets/` layout at the repo root so its working
-# directory matches a local one; same rule, or a developer's untracked copy
-# is one `git add .` away from being committed.
+# Generated CI env, host secret files and throwaway TLS material. Never commit.
+.ci/
 .ci-secrets/
 
 # build output
