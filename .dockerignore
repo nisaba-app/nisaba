@@ -28,6 +28,8 @@ node_modules
 # Baking these into an image layer is unrecoverable once the image is pushed.
 secrets
 **/secrets
+.ci
+**/.ci
 **/.env
 **/.env.*
 **/.env*
