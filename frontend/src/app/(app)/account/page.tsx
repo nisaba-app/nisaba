@@ -1,4 +1,4 @@
-import { getServerSession, listServerAccounts } from "@/lib/auth-client";
+import { getServerSession, listServerAccounts } from "@/lib/auth-client-server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Sessions from "@/components/Profile/sessions";

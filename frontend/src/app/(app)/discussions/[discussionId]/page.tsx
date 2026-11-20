@@ -2,7 +2,7 @@ import { fetchBook, fetchDiscussionById } from "@/lib/fetch";
 import ErrorMessage from "@/components/Error/error-message";
 import { Comment, CommentWithReplies } from "@/types";
 import CommentItem from "@/components/Comments/comment-item";
-import { getServerSession } from "@/lib/auth-client";
+import { getServerSession } from "@/lib/auth-client-server";
 import { headers } from "next/headers";
 import CommentHeader from "@/components/Comments/comment-header";
 import ReplyRootForm from "@/components/Comments/reply-root-form";

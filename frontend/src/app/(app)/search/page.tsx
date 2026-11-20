@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { fetchSearch } from "@/lib/fetch";
-import { getServerSession } from "@/lib/auth-client";
+import { getServerSession } from "@/lib/auth-client-server";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { MIN_QUERY_LENGTH, normalizeQuery } from "@/lib/search/search-args";
 import { getCategoryLabel } from "@/lib/search/request-params";
