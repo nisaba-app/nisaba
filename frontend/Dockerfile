@@ -1,9 +1,10 @@
 # Base stage
 #===============================================================================
 FROM node:26-alpine AS base
+ARG FRONTEND_PORT=3000
 RUN apk add --no-cache libc6-compat
 WORKDIR /workspace
-EXPOSE 3000
+EXPOSE ${FRONTEND_PORT}
 
 # Install dependencies stage
 #
@@ -20,7 +21,9 @@ RUN npm ci --workspace @ft/frontend
 # Development Target
 #===============================================================================
 FROM deps AS development
+ARG FRONTEND_PORT=3000
 ENV NODE_ENV=development
+ENV PORT=${FRONTEND_PORT}
 
 COPY --link . /workspace/
 
@@ -32,6 +35,9 @@ CMD ["npx", "next", "dev", "-H", "0.0.0.0"]
 FROM deps AS builder
 ENV NODE_ENV=production
 
+# Needed while Next.js evaluates modules at build time.
+ARG BACKEND_CONTAINER_URL
+
 COPY --link . /workspace/
 
 WORKDIR /workspace/frontend
@@ -40,9 +46,10 @@ RUN npm run build --workspace @ft/frontend
 # Production Target (Next.js Standalone)
 #===============================================================================
 FROM base AS prod
+ARG FRONTEND_PORT=3000
 # ENV vars consumed by the server.js produced by the standalone output
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=${FRONTEND_PORT}
 ENV HOSTNAME="0.0.0.0"
 
 USER node
