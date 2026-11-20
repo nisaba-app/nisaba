@@ -1,4 +1,4 @@
-import { authClientServer, getServerSession } from "@/lib/auth-client";
+import { authClientServer, getServerSession } from "@/lib/auth-client-server";
 import { redirect } from "next/navigation";
 import UsersTable from "@/components/AdminDashboard/users-table";
 import { headers } from "next/headers";

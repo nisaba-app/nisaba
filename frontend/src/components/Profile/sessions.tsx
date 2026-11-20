@@ -5,7 +5,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getServerSession, listServerSessions } from "@/lib/auth-client";
+import { getServerSession, listServerSessions } from "@/lib/auth-client-server";
 import { headers } from "next/headers";
 import SessionRow from "./session-row";
 
