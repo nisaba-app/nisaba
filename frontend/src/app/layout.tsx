@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, EB_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,23 +7,29 @@ import { Toaster } from "@/components/ui/toast";
 import { OnlinePresence } from "@/components/Presence/OnlinePresence";
 import { ChatDrawerProvider } from "@/components/Chat/ChatDrawer";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+// Self-hosted so the container does not need outbound access to Google Fonts.
+const inter = localFont({
+  src: "../fonts/inter-latin.woff2",
+  variable: "--font-sans",
+  weight: "100 900",
+  display: "swap",
+});
 
-const ebGaramond = EB_Garamond({
-  subsets: ["latin"],
+const ebGaramond = localFont({
+  src: [
+    {
+      path: "../fonts/eb-garamond-latin.woff2",
+      weight: "400 800",
+      style: "normal",
+    },
+    {
+      path: "../fonts/eb-garamond-italic-latin.woff2",
+      weight: "400 800",
+      style: "italic",
+    },
+  ],
   variable: "--font-eb-garamond",
-  weight: ["400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -42,8 +48,6 @@ export default function RootLayout({
       className={cn(
         "h-full",
         "antialiased",
-        geistSans.variable,
-        geistMono.variable,
         ebGaramond.variable,
         "font-sans",
         inter.variable,
