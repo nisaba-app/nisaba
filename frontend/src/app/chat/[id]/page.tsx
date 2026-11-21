@@ -294,15 +294,12 @@ export default function ChatConversation() {
     }
 
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_APP_URL}/api/conversations/${conversationId}/messages`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
-        },
-      );
+      const res = await fetch(`/api/conversations/${conversationId}/messages`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
       const body = await res.json();
       if (body?.success && body.data) {
         setMessages((prev) => [...prev, body.data as ChatMessage]);

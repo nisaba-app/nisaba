@@ -1,7 +1,11 @@
 import { ApiErrorResponse, ApiSuccessResponse } from "@ft/shared";
+import { getEnv } from "@ft/shared/secrets";
 
-let BASE_URL = process.env.NEXT_PUBLIC_APP_URL;
-if (typeof window == "undefined") BASE_URL = process.env.BACKEND_CONTAINER_URL!;
+// Server rendering and build-time evaluation run inside the Docker network, so
+// they use the container URL from the environment. The browser uses relative
+// same-origin URLs; no public URL is inlined into the client bundle.
+const BASE_URL =
+  typeof window === "undefined" ? getEnv("BACKEND_CONTAINER_URL") : "";
 
 export async function apiFetch<T = unknown>(
   endpoint: string,
