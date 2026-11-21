@@ -29,7 +29,7 @@ export default function ForgotPasswordForm({
 
     const { data, error } = await authClient.requestPasswordReset({
       ...formData,
-      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+      redirectTo: new URL("/reset-password", window.location.origin).toString(),
     });
     if (data) {
       setProp && setProp(formData.email);
