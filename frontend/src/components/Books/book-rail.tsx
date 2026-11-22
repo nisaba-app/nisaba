@@ -84,7 +84,11 @@ export function BooksRail({
           <CarouselItem key={idx} className="basis-auto">
             <div className="flex w-max items-center gap-2">
               {chunk.map((book, index) => (
-                <BookRailItem key={book.id ?? index} book={book} {...itemProps} />
+                <BookRailItem
+                  key={book.id ?? index}
+                  book={book}
+                  {...itemProps}
+                />
               ))}
             </div>
           </CarouselItem>
