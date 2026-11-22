@@ -6,6 +6,11 @@ import { fetchBooks } from "@/lib/fetch";
 import { mapApiBookToBook } from "@/lib/search/book-adapter";
 import { buildSearchHref } from "@/lib/search/url-params";
 
+// Forces regenerate of page,
+// TODO: implement a smarter cache with hash for page versions,
+// regenerate on stale, increase cache time if unchanged
+export const dynamic = "force-dynamic";
+
 // The rail is a browse affordance, so it still asks the books endpoint
 // directly. "View more" hands off to the search route instead.
 const RAIL_QUERY = { by: "pgDownloadCount", dir: "desc", pageSize: "20" };
