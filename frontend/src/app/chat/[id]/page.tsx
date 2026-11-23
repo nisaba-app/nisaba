@@ -384,9 +384,7 @@ export default function ChatConversation() {
                       {mine && (
                         <span
                           className="mt-1 flex items-center justify-end"
-                          aria-label={
-                            otherLastRead >= m.id ? "Seen" : "Sent"
-                          }
+                          aria-label={otherLastRead >= m.id ? "Seen" : "Sent"}
                         >
                           {otherLastRead >= m.id ? (
                             <CheckCheck className="h-3.5 w-3.5" />
