@@ -1,15 +1,12 @@
 // -----------------------------------------------------------------------------
 // Search Constants
 //
-// Single source of truth for the `/api/search` vocabulary and for the
-// translation between the flat, category-agnostic URL params the client sends
-// and the per-entity field names the query builders actually understand.
+// Single source of truth for `/api/search` params and their mapping to
+// per-entity query builder fields.
 //
-// The two vocabularies disagree on purpose of history, not by accident:
-// books filter on `domains`/`genres`/`topics` while agents filter on
-// `domain`/`genres`/`topic`. Encoding that asymmetry in the URL would force
-// every client to know which category it is talking to, so it lives here
-// instead and the client only ever sees `domain`/`genre`/`topic`.
+// Normalizes historical schema inconsistencies (e.g., books use
+// `domains`/`topics` while authors use `domain`/`topic`) so clients always
+// send `domain`/`genre`/`topic`.
 // -----------------------------------------------------------------------------
 
 export const SEARCH_CATEGORIES = ["All", "Books", "Authors", "Users"] as const;
@@ -17,7 +14,7 @@ export type SearchCategory = (typeof SEARCH_CATEGORIES)[number];
 
 export type EntityCategory = Exclude<SearchCategory, "All">;
 
-/** Panel that searches every entity at once rather than one of them. */
+/** Searches across all entity categories at once. */
 export const AGGREGATE_CATEGORY = "All";
 
 export const DEFAULT_CATEGORY: SearchCategory = AGGREGATE_CATEGORY;
@@ -28,7 +25,7 @@ export function isEntityCategory(
   return category !== AGGREGATE_CATEGORY;
 }
 
-/** The categories the aggregate panel fans out to, in display order. */
+/** Categories queried in aggregate searches, in display order. */
 export const ENTITY_CATEGORIES: readonly EntityCategory[] = [
   "Books",
   "Authors",
@@ -40,7 +37,7 @@ export type SearchOrder = (typeof SEARCH_ORDERS)[number];
 
 export const DEFAULT_ORDER: SearchOrder = "Relevance";
 
-/** Facet groups the client may filter by, regardless of category. */
+/** Supported client-facing filter facets. */
 export const FACET_KEYS = [
   "domain",
   "genre",
@@ -50,10 +47,7 @@ export const FACET_KEYS = [
 ] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
-/**
- * URL-facing category -> entity field names. A `null` entry means the entity
- * has no such facet, so the filter is simply not forwarded.
- */
+/** Maps URL facets to entity field names (`null` omits the filter). */
 export const CATEGORY_FIELD_MAP: Record<
   EntityCategory,
   {
@@ -91,21 +85,17 @@ export const CATEGORY_FIELD_MAP: Record<
   },
 };
 
-/** Which bucket of the response envelope a category's rows land in. */
+/** Response envelope key for each category's results. */
 export const CATEGORY_BUCKET: Record<EntityCategory, string> = {
   Books: "books",
   Authors: "agents",
   Users: "users",
 };
 
-/** Column behind `order=Popular`. Only books carry it. */
+/** Sort column for `order=Popular` (Books only). */
 export const POPULAR_SORT_COLUMN = "pgDownloadCount";
 
-/**
- * `pageSize` serves two roles. In a single-category search it is the page
- * size; in the aggregate panel there is no single page, so it becomes the
- * per-bucket cap.
- */
+/** Default `pageSize`: page limit for single-category, or per-bucket cap for aggregate. */
 export const DEFAULT_PAGESIZE_SINGLE = 20;
 export const DEFAULT_PAGESIZE_AGGREGATE = 10;
 
@@ -115,10 +105,8 @@ export interface SortTranslation {
 }
 
 /**
- * Maps a category-agnostic order onto the per-entity column the engine sorts
- * on. Returning `{}` leaves the engine's relevance default in place, which is
- * what `Relevance` means and also how `Popular` degrades on entities that
- * have no popularity signal.
+ * Translates a search order into an entity sort column.
+ * Returns `{}` to use default relevance (for `Relevance` or unsupported `Popular`).
  */
 export function translateOrder(
   order: SearchOrder,
@@ -135,14 +123,10 @@ export function translateOrder(
   return {};
 }
 
-/**
- * Term params retired in favour of `q`. Kept so links written against the
- * old per-entity endpoints keep working; see `search.service.ts` for how hits
- * are instrumented.
- */
+/** Deprecated term params mapped to `q` for backwards compatibility (tracked in `search.service.ts`). */
 export const LEGACY_TERM_ALIASES = ["title", "name", "fullName"] as const;
 
-/** Facet params retired in favour of `domain`/`genre`/`topic`. */
+/** Deprecated facet params mapped to `domain`/`genre`/`topic`. */
 export const LEGACY_FACET_ALIASES: Record<string, FacetKey> = {
   domains: "domain",
   genres: "genre",
