@@ -6,6 +6,7 @@
 
 import express, { type Router } from "express";
 import booksController from "./books.controllers";
+import coverController from "./covers/cover.controllers";
 import importRouter from "./import/import.routes";
 import ratingsRouter from "../ratings/ratings.routes";
 import { nestedRouter as bookDiscussionsRouter } from "../discussions/discussions.routes";
@@ -45,6 +46,12 @@ router.get(
   "/filters/topics",
   validateQueryParams(FilterQueryParamsSchema),
   booksController.getFilterTopics,
+);
+
+router.get(
+  "/:id/cover",
+  validateParams(IdParamSchema),
+  coverController.getBookCover,
 );
 
 router.get("/:id", validateParams(IdParamSchema), booksController.getBook);
