@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer
-      className="mt-auto w-full bg-foreground py-12 sm:py-16"
+      className="mx-(--page-edge-gap) mb-(--page-edge-gap) mt-auto bg-foreground py-12 sm:py-16 rounded-sm"
       role="contentinfo"
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 sm:flex-row sm:items-start sm:justify-between">
