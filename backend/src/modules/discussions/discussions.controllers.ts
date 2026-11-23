@@ -11,12 +11,12 @@ import type { DiscussionQueryParamsSchema } from "./discussions.validation-schem
 import { getValidatedQuery } from "@/middleware/validate";
 
 async function getAllDiscussions(req: Request, res: Response) {
-  const { page, pageSize, order, q, ...filters } =
+  const { page, pageSize, by, dir, ...filters } =
     getValidatedQuery<DiscussionQueryParamsSchema>(res);
   const { data, meta } = await searchDiscussions({
     filters,
-    pagination: { page, pageSize },
-    sort: { by: "createdAt", dir: "desc" },
+    pagination: { page, pageSize, skipCount: true },
+    sort: { by: by ?? "createdAt", dir: dir ?? "desc" },
   });
   res.sendSuccess({ data, meta });
 }

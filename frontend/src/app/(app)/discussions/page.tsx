@@ -1,10 +1,25 @@
+import DiscussionHeatTable from "@/components/Discussions/discussions-heat-table";
 import { fetchAllDiscussions } from "@/lib/fetch";
+import Link from "next/link";
 
 export default async function DiscussionPage() {
-  const { data, error } = await fetchAllDiscussions("");
+  const monthAgo = new Date();
+
+  monthAgo.setMonth(monthAgo.getMonth() - 1);
+
+  const { data: discussions, error } = await fetchAllDiscussions({
+    page: 1,
+    pageSize: 10,
+    by: "commentCount",
+    dir: "desc",
+    createdAtMin: monthAgo.toISOString(),
+  });
+
   if (error) return <p>{error.message}</p>;
-  const discussions = data
-    .sort((a, b) => b.commentCount - a.commentCount)
-    .slice(0, 10);
-  return <section>{discussions.map((d) => JSON.stringify(d))}</section>;
+
+  return (
+    <section>
+      <DiscussionHeatTable items={discussions} />
+    </section>
+  );
 }

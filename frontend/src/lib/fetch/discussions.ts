@@ -5,13 +5,22 @@ import {
   DiscussionWithComments,
   DiscussionWithUser,
   CreateComment,
+  DiscussionListParams,
 } from "@/types";
 import { apiFetch, apiPostFetch, apiPatchFetch } from "./fetch";
 import { EditComment, EditDiscussion } from "@/schemas";
 
 // Get all discussions
-export async function fetchAllDiscussions(params: string) {
-  return await apiFetch<DiscussionWithUser[]>(`discussions/${params}`);
+export async function fetchAllDiscussions(params: DiscussionListParams = {}) {
+  const qs = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) qs.set(key, String(value));
+  }
+  const suffix = qs.size ? `?${qs}` : "";
+
+  console.log("URL:", `discussions/${suffix}`);
+  return await apiFetch<DiscussionWithUser[]>(`discussions/${suffix}`);
 }
 
 // Get one discussion by its id
