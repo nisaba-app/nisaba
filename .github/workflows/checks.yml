@@ -24,6 +24,11 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      - name: Setup CI environment
+        uses: ./.github/actions/setup-ci-env
+        with:
+          generate-tls: "false"
+
       # - name: Lint
       #   run: npm run lint
 
