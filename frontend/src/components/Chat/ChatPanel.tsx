@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Bubble, BubbleContent, BubbleGroup } from "@/components/ui/bubble";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/fetch";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   ArrowLeft,
   CornerDownLeft,
@@ -17,13 +16,16 @@ import {
 import { InputGroupTextarea } from "@/components/ui/input-group";
 import type { ChatMessage, ServerSocketEvent } from "@ft/shared";
 import { useOnlinePresence } from "@/components/Presence/OnlinePresence";
+import Avatar from "../Avatar/avatar";
 
 type Conversation = {
   id: number;
   userId: string;
   partnerId: string;
   userName: string | null;
+  userImage: string | null;
   partnerName: string | null;
+  partnerImage: string | null;
   userLastReadMessageId: number;
   partnerLastReadMessageId: number;
 };
@@ -240,15 +242,6 @@ export default function ChatPanel({ conversationId, onBack }: ChatPanelProps) {
     return fromOther?.senderName ?? "Loading...";
   })();
 
-  const initials =
-    otherName === "Loading..."
-      ? "..."
-      : otherName
-          .split(" ")
-          .map((p) => p[0])
-          .slice(0, 2)
-          .join("")
-          .toUpperCase();
   const partnerId = conversation
     ? conversation.userId === myId
       ? conversation.partnerId
@@ -325,6 +318,12 @@ export default function ChatPanel({ conversationId, onBack }: ChatPanelProps) {
   )
     return <p>Conversation not found</p>;
 
+  const otherImage = conversation
+    ? conversation.userId === myId
+      ? conversation.partnerImage
+      : conversation.userImage
+    : null;
+
   return (
     <div className="mx-auto flex h-full min-h-0 w-full flex-col overflow-hidden bg-background">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b px-3">
@@ -337,9 +336,17 @@ export default function ChatPanel({ conversationId, onBack }: ChatPanelProps) {
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <Avatar className="h-10 w-10">
-          <AvatarFallback>{initials}</AvatarFallback>
-        </Avatar>
+        <Avatar
+          user={{
+            id: partnerId ?? undefined,
+            name: otherName,
+            image: otherImage,
+          }}
+          size="lg"
+          online
+          className="shrink-0"
+          link
+        />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-semibold">{otherName}</p>
           <p className="text-xs text-muted-foreground">
@@ -374,9 +381,7 @@ export default function ChatPanel({ conversationId, onBack }: ChatPanelProps) {
                       {mine && (
                         <span
                           className="mt-1 flex items-center justify-end"
-                          aria-label={
-                            otherLastRead >= m.id ? "Seen" : "Sent"
-                          }
+                          aria-label={otherLastRead >= m.id ? "Seen" : "Sent"}
                         >
                           {otherLastRead >= m.id ? (
                             <CheckCheck className="h-3.5 w-3.5" />

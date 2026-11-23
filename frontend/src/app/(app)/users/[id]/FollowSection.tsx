@@ -90,9 +90,8 @@ export default function FollowSection({
     setUsers(data ?? []);
   }
 
-  console.log({ initialFollowers, followers, session });
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-end">
       <FollowStats
         followers={followers}
         following={followingCount}

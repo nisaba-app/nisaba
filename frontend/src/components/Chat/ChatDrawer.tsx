@@ -189,6 +189,11 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const backToList = useCallback(() => setActiveId(null), []);
+  const pathname = usePathname();
+  useEffect(() => {
+    setDrawerOpen(false);
+    setActiveId(null);
+  }, [pathname]);
   return (
     <ChatDrawerContext.Provider
       value={{
@@ -206,6 +211,7 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
           conversations={orderedConversations}
           activeId={activeId}
           myId={myId}
+          totalUnread={totalUnread}
           onSelect={openConversation}
           onBack={backToList}
         />

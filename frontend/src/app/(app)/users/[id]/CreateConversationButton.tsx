@@ -2,6 +2,7 @@
 import { useChatDrawer } from "@/components/Chat/ChatDrawer";
 import { Button } from "@/components/ui/button";
 import { createConversation } from "@/lib/fetch/conversations";
+import { MessageCircle } from "lucide-react";
 import { useState } from "react";
 
 export default function CreateCOnversationButton({
@@ -22,11 +23,12 @@ export default function CreateCOnversationButton({
 
   return (
     <Button
-      variant={"secondary"}
+      variant="secondary"
       disabled={pending}
       onClick={onClick}
-      className="w-full"
+      className="gap-2"
     >
+      <MessageCircle />
       create conversation
     </Button>
   );

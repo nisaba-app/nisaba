@@ -1,13 +1,11 @@
 "use client";
-
-import Link from "next/link";
-import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "../ui/drawer";
-import { cn } from "@/lib/utils";
 import type { ConversationWithPartner } from "@/types";
 import { Button } from "../ui/button";
 import ChatPanel from "./ChatPanel";
+import Avatar from "../Avatar/avatar";
+import { cn } from "@/lib/utils";
 
 type ConversationDrawerProps = {
   open: boolean;
@@ -15,30 +13,28 @@ type ConversationDrawerProps = {
   conversations: ConversationWithPartner[];
   activeId: number | null;
   myId: string;
-  onSelect: () => void;
+  totalUnread: number;
+  onSelect: (id: number) => void;
   onBack: () => void;
 };
 
-function getOtherName(conversation: ConversationWithPartner, myId: string) {
-  return conversation.userId === myId
-    ? conversation.partnerName
-    : conversation.userName;
-}
-
-function getInitials(name: string | null) {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+function getOtherUser(c: ConversationWithPartner, myId: string) {
+  return c.userId === myId
+    ? {
+        id: c.partnerId ?? undefined,
+        name: c.partnerName ?? undefined,
+        image: c.partnerImage,
+      }
+    : {
+        id: c.userId ?? undefined,
+        name: c.userName ?? undefined,
+        image: c.userImage,
+      };
 }
 
 function getPreview(conversation: ConversationWithPartner, myId: string) {
-  if (!conversation.lastMessageText) return "without message";
-  const prefix = conversation.lastMessageSenderId === myId ? "You" : "";
+  if (!conversation.lastMessageText) return "No messages yet";
+  const prefix = conversation.lastMessageSenderId === myId ? "You: " : "";
   return `${prefix}${conversation.lastMessageText}`;
 }
 
@@ -48,6 +44,7 @@ export function ConversationDrawer({
   conversations,
   activeId,
   myId,
+  totalUnread,
   onSelect,
   onBack,
 }: ConversationDrawerProps) {
@@ -62,7 +59,14 @@ export function ConversationDrawer({
         {activeId === null ? (
           <>
             <DrawerHeader className="pr-12">
-              <DrawerTitle>Messages</DrawerTitle>
+              <DrawerTitle className="flex items-center gap-2">
+                Messages
+                {totalUnread > 0 && (
+                  <Badge className="min-w-5 justify-center px-1.5 tabular-nums">
+                    {totalUnread > 99 ? "99" : totalUnread}
+                  </Badge>
+                )}
+              </DrawerTitle>
             </DrawerHeader>
 
             <div className="flex-1 overflow-y-auto">
@@ -73,34 +77,49 @@ export function ConversationDrawer({
               ) : (
                 <ul className="py-1">
                   {conversations.map((conversation) => {
-                    const name = getOtherName(conversation, myId) ?? "User";
+                    const user = getOtherUser(conversation, myId);
                     const isActive = conversation.id === activeId;
+                    const unread = conversation.unreadCount > 0;
 
                     return (
                       <li key={conversation.id}>
                         <Button
-                          className="w-full h-auto p-2"
-                          variant="outline"
+                          variant={isActive ? "secondary" : "ghost"}
+                          aria-current={isActive ? "true" : undefined}
+                          className="h-auto w-full justify-start gap-3 rounded-sm px-3 py-2.5 text-left"
                           onClick={() => onSelect(conversation.id)}
                         >
-                          <div className="mx-5 flex w-full justify-around">
-                            <Avatar className="h-10 w-10 shrink-0">
-                              <AvatarFallback>
-                                {getInitials(name)}
-                              </AvatarFallback>
-                            </Avatar>
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <Avatar
+                              user={user}
+                              size="lg"
+                              online
+                              className="shrink-0"
+                            />
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium">
-                                {name}
-                              </p>
-                              {conversation.unreadCount > 0 && (
-                                <Badge className="min-w-5 justify-center px-1.5">
-                                  {conversation.unreadCount > 99
-                                    ? "99"
-                                    : conversation.unreadCount}
-                                </Badge>
-                              )}
-                              <p className="truncate text-xs text-muted-foreground">
+                              <div className="flex items-center gap-2">
+                                <p
+                                  className={cn(
+                                    "min-w-0 flex-1 truncate text-sm font-medium",
+                                    unread && "font-semibold text-foreground",
+                                  )}
+                                >
+                                  {user.name ?? "User"}
+                                </p>
+                                {unread && (
+                                  <Badge className="ml-auto min-w-5 justify-center px-1.5 tabular-nums">
+                                    {conversation.unreadCount > 99
+                                      ? "99"
+                                      : conversation.unreadCount}
+                                  </Badge>
+                                )}
+                              </div>
+                              <p
+                                className={cn(
+                                  "mt-0.5 truncate text-xs text-muted-foreground",
+                                  unread && "text-foreground/80",
+                                )}
+                              >
                                 {getPreview(conversation, myId)}
                               </p>
                             </div>
