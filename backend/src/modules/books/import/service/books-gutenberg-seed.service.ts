@@ -32,6 +32,7 @@ import {
 } from "@ft/shared/schema";
 import type { Book, BookAgent, UpsertResult } from "../dto/books.types";
 import { mapAgentToRow } from "./agent-mapper";
+import { buildBookCoverPath } from "../../covers/cover-path";
 
 function validateBook(book: Book): string | null {
   if (!book.title?.trim()) return "title is required";
@@ -151,6 +152,13 @@ export async function upsertBooks(
             .returning();
           return created!.id;
         })();
+
+        if (book.external_cover_url?.trim()) {
+          await tx
+            .update(books)
+            .set({ localCoverPath: buildBookCoverPath(bookId) })
+            .where(eq(books.id, bookId));
+        }
 
         await tx.delete(formats).where(eq(formats.bookId, bookId));
         await tx

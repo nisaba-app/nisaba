@@ -20,7 +20,7 @@
 // API routes:
 //   /api/auth/*                 → better-auth (sign-up, sign-in, sign-out,
 //                                  get-session, update-user, etc.)
-//   /api/books                  → book CRUD and import (books.routes.ts)
+//   /api/books                  → book CRUD, import and cached covers (books.routes.ts)
 //   /api/search                 → search aggregator (search.routes.ts)
 //   /                           → hello-world greeting
 //   /ping /ready /health ...    → health checks (returns 200)
