@@ -3,8 +3,8 @@
 # bulk-import endpoint.
 # The parser binary is downloaded from the project GitHub releases at build time.
 # Version and architecture can be overridden via build args.
-# Invoked by: make seed (delegated from `make up seeder`), which removes the
-# container and this image once the run finishes
+# Invoked by: make seed, which runs it as a one-off job and removes the
+# container once the run finishes
 # -----------------------------------------------------------------------------
 
 ARG GUTENBERG_PARSER_VERSION=1.5.4
