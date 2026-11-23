@@ -13,8 +13,8 @@
 //   CONTINUE_ON_ERROR    - "true" to continue after a failed chunk
 //   USE_WIKI_IMAGES      - "true" to pass --wiki-images to parser
 //
-// Invoked by: make seed (delegated from `make up seeder`), which removes the
-// container and its image once this run finishes.
+// Invoked by: make seed, which runs it as a one-off job and removes the
+// container once this run finishes.
 // -----------------------------------------------------------------------------
 
 import { readdir, readFile, rm, mkdtemp } from "node:fs/promises";

@@ -331,6 +331,7 @@ services:
     build:
       context: ./seeder
     platform: linux/amd64
+    profiles: [seed]
     # --------------------------------------------------------
     ## Lifecycle & Execution
     restart: "no"
