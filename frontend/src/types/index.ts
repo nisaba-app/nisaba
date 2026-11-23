@@ -12,7 +12,9 @@ export type ConversationWithPartner = {
   userId: string | null;
   partnerId: string | null;
   userName: string | null;
+  userImage: string | null;
   partnerName: string | null;
+  partnerImage: string | null;
   lastMessageText: string | null;
   lastMessageId: number | null;
   lastMessageSenderId: string | null;

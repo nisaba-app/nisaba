@@ -12,7 +12,7 @@ export default function OnlineStatus({ userId }: { userId: string }) {
         aria-hidden="true"
         className={`size-2 rounded-full ${online ? "bg-green-500" : "bg-muted-foreground/40"}`}
       />
-      {online ? "En línea" : "Desconectado"}
+      {online ? "Online" : "Offline"}
     </span>
   );
 }
