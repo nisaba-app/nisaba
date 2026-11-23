@@ -11,11 +11,12 @@ SHELL = /bin/sh
 #   make up ENV=prod SERVICE="backend nginx" SECRETS=env
 ENV = dev
 SECRETS = infisical
+INFISICAL_AUTH = auto
 SERVICE =
 DETACH =
 COMPOSE_PROJECT_NAME = ft_transcendence
 
-ARGS = ENV='$(ENV)' SECRETS='$(SECRETS)' DETACH='$(DETACH)' COMPOSE_PROJECT_NAME='$(COMPOSE_PROJECT_NAME)'
+ARGS = ENV='$(ENV)' SECRETS='$(SECRETS)' INFISICAL_AUTH='$(INFISICAL_AUTH)' DETACH='$(DETACH)' COMPOSE_PROJECT_NAME='$(COMPOSE_PROJECT_NAME)'
 
 all: help
 
@@ -68,6 +69,6 @@ help: FORCE
 		'  ENV=prod uses docker-compose.yml only; ENV=dev also merges docker-compose.dev.yml.' \
 		'  SECRETS=infisical injects via infisical run; SECRETS=env reads .env instead.' \
 		'  INFISICAL_AUTH=auto|user|machine selects credentials (default: auto).' \
-		"  Current: ENV=$(ENV) SECRETS=$(SECRETS) INFISICAL_AUTH=$${INFISICAL_AUTH:-auto} SERVICE=[$(SERVICE)]"
+		'  Current: ENV=$(ENV) SECRETS=$(SECRETS) INFISICAL_AUTH=$(INFISICAL_AUTH) SERVICE=[$(SERVICE)]'
 
 FORCE:
