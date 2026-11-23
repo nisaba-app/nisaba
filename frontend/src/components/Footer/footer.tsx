@@ -2,179 +2,184 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer
-      className="mx-(--page-edge-gap) mb-(--page-edge-gap) mt-auto bg-foreground py-12 sm:py-16 rounded-sm"
-      role="contentinfo"
-    >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 sm:flex-row sm:items-start sm:justify-between">
-        {/* Brand and social links */}
-        <div className="flex max-w-sm flex-col items-start">
-          <Link href="/" aria-label="Nisaba home">
-            <img
-              src="/NisabaLogo.png"
-              alt="Nisaba"
-              className="w-28 object-contain"
-            />
-          </Link>
+    <div className="mt-auto">
+      <footer
+        className="m-(--page-edge-gap) bg-foreground py-12 sm:py-16 rounded-sm"
+        role="contentinfo"
+      >
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 sm:flex-row sm:items-start sm:justify-between">
+          {/* Brand and social links */}
+          <div className="flex max-w-sm flex-col items-start">
+            <Link href="/" aria-label="Nisaba home">
+              <img
+                src="/NisabaLogo.png"
+                alt="Nisaba"
+                className="w-28 object-contain"
+              />
+            </Link>
 
-          <p className="mt-4 text-sm leading-relaxed text-background/80">
-            42 Madrid Fundación Telefónica. Distrito Telefónica, Edificio Norte
-            3, 28050 Madrid
-          </p>
+            <p className="mt-4 text-sm leading-relaxed text-background/80">
+              42 Madrid Fundación Telefónica. Distrito Telefónica, Edificio
+              Norte 3, 28050 Madrid
+            </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <a
-              href="https://www.facebook.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit Nisaba on Facebook"
-              className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-            >
-              <img
-                src="/facebook.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="icon-footer"
-              />
-            </a>
-            <a
-              href="https://www.instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit Nisaba on Instagram"
-              className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-            >
-              <img
-                src="/instagram.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="icon-footer"
-              />
-            </a>
-            <a
-              href="https://www.linkedin.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit Nisaba on LinkedIn"
-              className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-            >
-              <img
-                src="/linkedin.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="icon-footer"
-              />
-            </a>
-            <a
-              href="https://www.telegram.org"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit Nisaba on Telegram"
-              className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-            >
-              <img
-                src="/telegram.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="icon-footer"
-              />
-            </a>
-            <a
-              href="https://www.tiktok.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit Nisaba on TikTok"
-              className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-            >
-              <img
-                src="/tik-tok.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="icon-footer"
-              />
-            </a>
-            <a
-              href="https://www.x.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit Nisaba on X"
-              className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-            >
-              <img
-                src="/x.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="icon-footer"
-              />
-            </a>
-            <a
-              href="https://www.youtube.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit Nisaba on YouTube"
-              className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-            >
-              <img
-                src="/youtube.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="icon-footer"
-              />
-            </a>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <a
+                href="https://www.facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Nisaba on Facebook"
+                className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+              >
+                <img
+                  src="/facebook.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-footer"
+                />
+              </a>
+              <a
+                href="https://www.instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Nisaba on Instagram"
+                className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+              >
+                <img
+                  src="/instagram.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-footer"
+                />
+              </a>
+              <a
+                href="https://www.linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Nisaba on LinkedIn"
+                className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+              >
+                <img
+                  src="/linkedin.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-footer"
+                />
+              </a>
+              <a
+                href="https://www.telegram.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Nisaba on Telegram"
+                className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+              >
+                <img
+                  src="/telegram.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-footer"
+                />
+              </a>
+              <a
+                href="https://www.tiktok.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Nisaba on TikTok"
+                className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+              >
+                <img
+                  src="/tik-tok.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-footer"
+                />
+              </a>
+              <a
+                href="https://www.x.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Nisaba on X"
+                className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+              >
+                <img
+                  src="/x.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-footer"
+                />
+              </a>
+              <a
+                href="https://www.youtube.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Nisaba on YouTube"
+                className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+              >
+                <img
+                  src="/youtube.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="icon-footer"
+                />
+              </a>
+            </div>
           </div>
+
+          {/* Navigation */}
+          <nav
+            className="w-full max-w-xs sm:w-56"
+            aria-label="Footer navigation"
+          >
+            <h2 className="mb-4 text-xl font-serif font-semibold tracking-wider text-background">
+              About us
+            </h2>
+
+            <div className="mb-4 h-px w-full bg-background/20" />
+
+            <ul className="flex list-none flex-col gap-1 p-0">
+              <li className="m-0 p-0">
+                <Link
+                  href="/guidelines"
+                  className="flex min-h-10 items-center rounded-md text-sm font-medium text-background/75 transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                >
+                  Guidelines
+                </Link>
+              </li>
+              <li className="m-0 p-0">
+                <Link
+                  href="/privacy"
+                  className="flex min-h-10 items-center rounded-md text-sm font-medium text-background/75 transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                >
+                  Privacy
+                </Link>
+              </li>
+              <li className="m-0 p-0">
+                <Link
+                  href="/copyright-policy"
+                  className="flex min-h-10 items-center rounded-md text-sm font-medium text-background/75 transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                >
+                  Copyright Policy
+                </Link>
+              </li>
+              <li className="m-0 p-0">
+                <Link
+                  href="/terms-of-service"
+                  className="flex min-h-10 items-center rounded-md text-sm font-medium text-background/75 transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                >
+                  Terms of Service
+                </Link>
+              </li>
+            </ul>
+          </nav>
         </div>
-
-        {/* Navigation */}
-        <nav className="w-full max-w-xs sm:w-56" aria-label="Footer navigation">
-          <h2 className="mb-4 text-xl font-serif font-semibold tracking-wider text-background">
-            About us
-          </h2>
-
-          <div className="mb-4 h-px w-full bg-background/20" />
-
-          <ul className="flex list-none flex-col gap-1 p-0">
-            <li className="m-0 p-0">
-              <Link
-                href="/guidelines"
-                className="flex min-h-10 items-center rounded-md text-sm font-medium text-background/75 transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-              >
-                Guidelines
-              </Link>
-            </li>
-            <li className="m-0 p-0">
-              <Link
-                href="/privacy"
-                className="flex min-h-10 items-center rounded-md text-sm font-medium text-background/75 transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-              >
-                Privacy
-              </Link>
-            </li>
-            <li className="m-0 p-0">
-              <Link
-                href="/copyright-policy"
-                className="flex min-h-10 items-center rounded-md text-sm font-medium text-background/75 transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-              >
-                Copyright Policy
-              </Link>
-            </li>
-            <li className="m-0 p-0">
-              <Link
-                href="/terms-of-service"
-                className="flex min-h-10 items-center rounded-md text-sm font-medium text-background/75 transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-              >
-                Terms of Service
-              </Link>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 }
