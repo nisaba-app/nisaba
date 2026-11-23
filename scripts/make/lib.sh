@@ -8,6 +8,7 @@ set -eu
 ENV=${ENV:-dev}
 SECRETS=${SECRETS:-infisical}
 COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-ft_transcendence}
+INFISICAL_AUTH=${INFISICAL_AUTH:-auto}
 
 die() {
 	printf '[make] ERROR: %s\n' "$*" >&2
@@ -30,6 +31,13 @@ validate_config() {
 		infisical | env) ;;
 		*) die "SECRETS must be 'infisical' or 'env' (got: '$SECRETS')" ;;
 	esac
+
+	if [ "$SECRETS" = infisical ]; then
+		case "$INFISICAL_AUTH" in
+			auto | user | machine) ;;
+			*) die "INFISICAL_AUTH must be 'auto', 'user', or 'machine' (got: '$INFISICAL_AUTH')" ;;
+		esac
+	fi
 
 	command -v docker >/dev/null 2>&1 || die "docker CLI not found"
 	docker compose version >/dev/null 2>&1 || die "docker compose plugin not available"

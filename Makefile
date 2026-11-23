@@ -67,6 +67,7 @@ help: FORCE
 		'' \
 		'  ENV=prod uses docker-compose.yml only; ENV=dev also merges docker-compose.dev.yml.' \
 		'  SECRETS=infisical injects via infisical run; SECRETS=env reads .env instead.' \
-		'  Current: ENV=$(ENV) SECRETS=$(SECRETS) SERVICE=[$(SERVICE)]'
+		'  INFISICAL_AUTH=auto|user|machine selects credentials (default: auto).' \
+		"  Current: ENV=$(ENV) SECRETS=$(SECRETS) INFISICAL_AUTH=$${INFISICAL_AUTH:-auto} SERVICE=[$(SERVICE)]"
 
 FORCE:
