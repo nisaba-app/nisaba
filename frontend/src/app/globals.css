@@ -27,6 +27,9 @@
 }
 
 :root {
+  /* Shared inset from the viewport edges for the navbar and footer. */
+  --page-edge-gap: calc(var(--spacing) * 2);
+
   --background: oklch(0.972 0.01 255);
   --foreground: oklch(0.32 0.05 262);
   --card: oklch(0.99 0.005 255);
