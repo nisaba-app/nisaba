@@ -3,12 +3,14 @@ import { QueryParamsSchema } from "../common/zod-schemas";
 import { DISCUSSION_ORDERS } from "./discussions.constants";
 
 const DiscussionSchema = z.strictObject({
-  discussionId: z.number(),
-  parentId: z.number().optional(),
-  title: z.string(),
-  bookId: z.number(),
+  discussionId: z.coerce.number(),
+  parentId: z.coerce.number().optional(),
+  title: z.coerce.string(),
+  bookId: z.coerce.number(),
   userId: z.string(),
   comment: z.string(),
+  createdMinAt: z.date(),
+  commentCount: z.number(),
   //comment: CommentInsertSchema,
 });
 
@@ -26,6 +28,9 @@ export const DiscussionQueryParamsSchema = QueryParamsSchema.omit({
   by: true,
   dir: true,
 }).extend({
+  by: z.enum(["createdAt", "commentCount"]).optional(),
+  dir: z.enum(["asc", "desc"]).optional(),
+  createdAtMin: z.coerce.date().optional(),
   order: z.enum(DISCUSSION_ORDERS).optional(),
   q: z.string().max(255).optional(),
 });

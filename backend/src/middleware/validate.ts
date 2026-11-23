@@ -25,6 +25,7 @@ export function validateQueryParams<T>(schema: ZodType<T>) {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.query);
     if (!result.success) {
+      console.error(result.error.issues);
       return res.sendError({
         code: "INVALID_QUERY_PARAMS",
         details: z.treeifyError(result.error),

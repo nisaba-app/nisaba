@@ -91,6 +91,11 @@ export const DiscussionEntity: EntityDefinition<Discussion> = {
       columns: ["name", "image"],
       as: "user",
     },
+    {
+      path: ["book"],
+      columns: ["title"],
+      as: "bookTitle",
+    },
   ],
 };
 

@@ -78,6 +78,7 @@ export type DiscussionWithComments = Discussion & {
 export type DiscussionWithUser = Omit<Discussion, "createdAt" | "updatedAt"> & {
   createdAt: string;
   updatedAt: string | null;
+  bookTitle: string;
   user: Pick<UserProfile, "name" | "image"> | null;
   commentCount: number;
 };
@@ -117,3 +118,11 @@ export type UsersStats = {
 };
 
 export { type Rating };
+
+export type DiscussionListParams = {
+  page?: number;
+  pageSize?: number;
+  by?: "createdAt" | "commentCount";
+  dir?: "asc" | "desc";
+  createdAtMin?: string;
+};
