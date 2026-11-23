@@ -25,7 +25,7 @@ export default async function Home() {
   const books = !error && data ? data.map(mapApiBookToBook) : [];
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col">
       <NavBar />
       <HomeHero />
       {books.length > 0 && (
@@ -34,6 +34,6 @@ export default async function Home() {
         </div>
       )}
       <Footer />
-    </>
+    </div>
   );
 }
