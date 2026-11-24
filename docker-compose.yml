@@ -340,6 +340,7 @@ services:
         condition: service_healthy
     # --------------------------------------------------------
     ## Security & Privilege Boundaries
+    user: "0:0"
     cap_drop:
       - ALL
     security_opt:
@@ -351,7 +352,7 @@ services:
     # --------------------------------------------------------
     ## Storage, Configs & Secrets
     volumes:
-      - ./local-archives:/data:ro
+      - ./local-archives:/data
     secrets:
       - source: seed_api_key
         target: ${SEED_API_KEY_FILE}
