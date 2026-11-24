@@ -19,6 +19,7 @@ import { fetchFollowStatus } from "@/lib/fetch/followers";
 import FollowSection from "./FollowSection";
 import OnlineStatus from "@/components/Presence/OnlineStatus";
 import { H1 } from "@/components/Headings/headings";
+import ErrorMessage from "@/components/Error/error-message";
 
 function initialsFrom(name: string) {
   return (
@@ -94,7 +95,8 @@ export default async function UserProfile({
   const isSelf = session?.user.id === id;
   const { data: follow } = await fetchFollowStatus(id, h.get("cookie") ?? "");
 
-  if (error || !user) return <p>User not found</p>;
+  if (error)
+    return <ErrorMessage message={error.message} status={error.status} />;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">

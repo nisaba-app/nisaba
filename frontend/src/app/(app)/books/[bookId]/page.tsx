@@ -34,14 +34,17 @@ export default async function BookPage({
     fetchBook(bookId),
     getServerSession(await headers()),
   ]);
-  if (error) return <ErrorMessage message={error.message} />;
-  if (!book) return <p>Book not found</p>;
+  if (error)
+    return <ErrorMessage message={error.message} status={error.status} />;
   const {
     data: discussions,
     meta: metadisc,
     error: discerror,
   } = await fetchDiscussions(bookId, query);
-  if (discerror) return <ErrorMessage message={discerror.message} />;
+  if (discerror)
+    return (
+      <ErrorMessage message={discerror.message} status={discerror.status} />
+    );
 
   const { data: favourites } = session?.user
     ? await fetchFavourites(session.user.id)

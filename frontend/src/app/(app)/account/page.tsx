@@ -11,6 +11,7 @@ import DeleteUserButton from "@/components/Profile/delete-account-dialog";
 import { H1, H2 } from "@/components/Headings/headings";
 import { cn } from "cn";
 import TwoFactorForm from "@/components/TwoFactorSetting/two-factor-form";
+import ErrorMessage from "@/components/Error/error-message";
 
 function AccountSection({
   title,
@@ -38,8 +39,16 @@ export default async function AccountPage() {
   const { data: accounts, error: accountsError } = await listServerAccounts(
     await headers(),
   );
-  await new Promise((resolve) => setTimeout(resolve, 50000));
-  if (!data || error || accountsError) redirect("/");
+  if (error)
+    return <ErrorMessage message={error.message} status={error.status} />;
+  if (accountsError)
+    return (
+      <ErrorMessage
+        message={accountsError.message}
+        status={accountsError.status}
+      />
+    );
+  if (!data) redirect("/");
   const { user } = data;
   const isOAuth = accounts.some((a) => a.providerId != "credential");
 

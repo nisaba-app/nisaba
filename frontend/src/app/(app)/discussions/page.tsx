@@ -1,4 +1,5 @@
 import DiscussionHeatTable from "@/components/Discussions/discussions-heat-table";
+import ErrorMessage from "@/components/Error/error-message";
 import { fetchAllDiscussions } from "@/lib/fetch";
 import Link from "next/link";
 
@@ -15,7 +16,8 @@ export default async function DiscussionPage() {
     createdAtMin: monthAgo.toISOString(),
   });
 
-  if (error) return <p>{error.message}</p>;
+  if (error)
+    return <ErrorMessage message={error.message} status={error.status} />;
 
   return (
     <section>

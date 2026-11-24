@@ -12,6 +12,7 @@ import OriginalComment from "@/components/Discussions/original-comment";
 import NoReplies from "@/components/Discussions/no-replies";
 import EditOriginalComment from "@/components/Discussions/edit-original-comment";
 import DiscussionHeader from "@/components/Discussions/discussion-header";
+import { notFound } from "next/navigation";
 
 export function buildTree(
   comments: Comment[],
@@ -54,16 +55,22 @@ export default async function DiscussionPage({
   const startId = at ? Number(at) : undefined;
 
   const { data: discussion, error } = await fetchDiscussionById(discussionId);
-  if (error) return <ErrorMessage message={error.message} />;
+  if (error)
+    return <ErrorMessage message={error.message} status={error.status} />;
 
   const { data: book, error: bookError } = await fetchBook(discussion.bookId);
-  if (bookError) return <ErrorMessage message={bookError.message} />;
+  if (bookError)
+    return (
+      <ErrorMessage message={bookError.message} status={bookError.status} />
+    );
 
   const { data: session } = await getServerSession(await headers());
 
   const replies = at
     ? buildTree(discussion.comments, startId)
     : buildTree(discussion.comments, startId).slice(1);
+
+  if (at && replies.length == 0) return notFound();
 
   return (
     <section>

@@ -16,7 +16,14 @@ export default async function AdminPage({
   const { data: session, error: sessionError } = await getServerSession(
     await headers(),
   );
-  if (sessionError || !session || session.user.role != "admin") redirect("/");
+  if (sessionError)
+    return (
+      <ErrorMessage
+        message={sessionError.message}
+        status={sessionError.status}
+      />
+    );
+  if (!session || session.user.role != "admin") redirect("/");
 
   // Query params
   const params = await searchParams;
@@ -35,7 +42,8 @@ export default async function AdminPage({
     { headers: await headers() },
   );
   // Return error message if error
-  if (error) return <ErrorMessage message={error.message} />;
+  if (error)
+    return <ErrorMessage status={error.status} message={error.message} />;
 
   // Return component
   const users = data.users as User[];
