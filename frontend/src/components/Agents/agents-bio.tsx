@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { WikipediaSummary } from "@/types";
 import { cn } from "@/lib/utils";
 import { BiographyDescription } from "./biography-description";
@@ -158,7 +158,9 @@ export async function AgentBiography({
 
   return (
     <BiographyDescription>
-      <BiographyText bio={bio} wikipediaUrl={wikipediaUrl} />
+      <Suspense fallback={<p>Loading…</p>}>
+        <BiographyText bio={bio} wikipediaUrl={wikipediaUrl} />
+      </Suspense>
     </BiographyDescription>
   );
 }
