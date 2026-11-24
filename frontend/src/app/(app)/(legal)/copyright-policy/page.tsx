@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Copyright Policy",
-  description: "How Transcendence protects the rights of authors and creators",
+  description: `How ${process.env.NEXT_PUBLIC_PAGE_TITLE} protects the rights of authors and creators`,
 };
 
 const sections: LegalSectionData[] = [
@@ -13,14 +13,14 @@ const sections: LegalSectionData[] = [
     id: "commitment",
     title: "Our commitment to creators",
     paragraphs: [
-      "Transcendence is built around stories, and stories come from people. We respect the intellectual property rights of authors, publishers, and other creators, and we expect our community to do the same.",
+      `${process.env.NEXT_PUBLIC_PAGE_TITLE} is built around stories, and stories come from people. We respect the intellectual property rights of authors, publishers, and other creators, and we expect our community to do the same.`,
     ],
   },
   {
     id: "your-content",
     title: "Your content",
     paragraphs: [
-      `You keep ownership of everything you post on Transcendence. By posting, you give us a non-exclusive, worldwide, royalty-free license to host, display, reproduce, and distribute your content on the platform, only as needed to operate and promote the service. This license ends when you delete your content or your account, except for copies that other users have legitimately shared or that we must keep by law.`,
+      `You keep ownership of everything you post on ${process.env.NEXT_PUBLIC_PAGE_TITLE}. By posting, you give us a non-exclusive, worldwide, royalty-free license to host, display, reproduce, and distribute your content on the platform, only as needed to operate and promote the service. This license ends when you delete your content or your account, except for copies that other users have legitimately shared or that we must keep by law.`,
       "Only post content that you created or that you have the right to share.",
     ],
   },
@@ -47,7 +47,7 @@ const sections: LegalSectionData[] = [
     id: "report",
     title: "How to report copyright infringement",
     paragraphs: [
-      `If you believe that something on Transcendence infringes your copyright, send a notice to {our.web.page@xxxxx.com} that includes:`,
+      `If you believe that something on ${process.env.NEXT_PUBLIC_PAGE_TITLE} infringes your copyright, send a notice to {our.web.page@xxxxx.com} that includes:`,
     ],
     list: [
       "Your name and contact details.",

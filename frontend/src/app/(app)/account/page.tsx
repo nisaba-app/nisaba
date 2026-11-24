@@ -12,6 +12,11 @@ import { H1, H2 } from "@/components/Headings/headings";
 import { cn } from "cn";
 import TwoFactorForm from "@/components/TwoFactorSetting/two-factor-form";
 import ErrorMessage from "@/components/Error/error-message";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "My account",
+};
 
 function AccountSection({
   title,
@@ -36,11 +41,13 @@ function AccountSection({
 
 export default async function AccountPage() {
   const { data, error } = await getServerSession(await headers());
+  if (error)
+    return <ErrorMessage message={error.message} status={error.status} />;
+  if (!data) redirect("/");
+
   const { data: accounts, error: accountsError } = await listServerAccounts(
     await headers(),
   );
-  if (error)
-    return <ErrorMessage message={error.message} status={error.status} />;
   if (accountsError)
     return (
       <ErrorMessage
@@ -48,7 +55,6 @@ export default async function AccountPage() {
         status={accountsError.status}
       />
     );
-  if (!data) redirect("/");
   const { user } = data;
   const isOAuth = accounts.some((a) => a.providerId != "credential");
 

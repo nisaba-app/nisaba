@@ -1,7 +1,11 @@
 import DiscussionHeatTable from "@/components/Discussions/discussions-heat-table";
 import ErrorMessage from "@/components/Error/error-message";
 import { fetchAllDiscussions } from "@/lib/fetch";
-import Link from "next/link";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Discussions",
+};
 
 export default async function DiscussionPage() {
   const monthAgo = new Date();

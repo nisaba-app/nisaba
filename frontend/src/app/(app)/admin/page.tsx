@@ -6,6 +6,11 @@ import Pagination from "@/components/Pagination/Pagination";
 import { User } from "@/types";
 import ErrorMessage from "@/components/Error/error-message";
 import Stats from "@/components/AdminDashboard/stats";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Admin page",
+};
 
 export default async function AdminPage({
   searchParams,
