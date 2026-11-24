@@ -128,7 +128,7 @@ export const auth = betterAuth({
   },
   plugins: [
     twoFactor({
-      issuer: "Transcendence", // Nombre que aparece en Google Authenticator
+      issuer: process.env.PAGE_TITLE, // Nombre que aparece en Google Authenticator
       totpOptions: { digits: 6, period: 30 },
     }),
     adminPlugin({ ac, roles: { admin, user } }),
