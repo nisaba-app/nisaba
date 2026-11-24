@@ -36,7 +36,7 @@ export async function sendEmail({
 }) {
   try {
     const result = await transporter.sendMail({
-      from: `"Transcendence Book Application" <${getEnv("GMAIL_ADDRESS")}>`,
+      from: `${process.env.PAGE_TITLE} <${getEnv("GMAIL_ADDRESS")}>`,
       to,
       subject,
       html,
