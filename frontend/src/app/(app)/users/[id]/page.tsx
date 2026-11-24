@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { fetchUserById, fetchDiscussionByUserId } from "@/lib/fetch";
 import { headers } from "next/headers";
-import CreateCOnversationButton from "./CreateConversationButton";
+import CreateConversationButton from "./CreateConversationButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { fetchFollowStatus } from "@/lib/fetch/followers";
 import FollowSection from "./FollowSection";
@@ -61,7 +61,7 @@ function ContentCard({
   children?: React.ReactNode;
 }) {
   return (
-    <Card className="flex min-h-64 flex-col overflow-hidden rounded-sm">
+    <Card className="flex min-h-64 flex-col overflow-hidden rounded-sm gap-0 p-0">
       <div className="flex items-center gap-2 border-b px-4 py-3">
         <Icon className="size-4 shrink-0 text-muted-foreground" />
         <h2 className="font-medium">{title}</h2>
@@ -113,8 +113,8 @@ export default async function UserProfile({
     return <ErrorMessage message={error.message} status={error.status} />;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <Card className="overflow-hidden rounded-sm border-border">
+    <div className="mx-auto flex w-full flex-col gap-6">
+      <Card className="overflow-hidden rounded-sm border-border p-0">
         <div className="h-24 bg-linear-to-r from-primary/15 via-primary/5 to-transparent" />
         <div className="flex flex-col items-center gap-5 px-5 pb-6 sm:-mt-10 sm:flex-row sm:items-end sm:px-6">
           <Avatar className="size-32 shrink-0 ring-4 ring-background shadow-sm sm:size-40">
@@ -160,7 +160,7 @@ export default async function UserProfile({
                 Edit profile
               </Button>
             ) : (
-              <CreateCOnversationButton partnerId={id} />
+              <CreateConversationButton partnerId={id} />
             )}
           </div>
         </div>

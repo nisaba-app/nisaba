@@ -5,7 +5,7 @@ import { createConversation } from "@/lib/fetch/conversations";
 import { MessageCircle } from "lucide-react";
 import { useState } from "react";
 
-export default function CreateCOnversationButton({
+export default function CreateConversationButton({
   partnerId,
 }: {
   partnerId: string;
