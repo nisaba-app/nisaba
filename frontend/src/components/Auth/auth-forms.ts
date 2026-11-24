@@ -32,10 +32,10 @@ type AuthData = {
 
 export const authForms: Record<FormState, AuthData> = {
   login: {
-    title: "Sign in to Transcendence",
+    title: `Sign in to ${process.env.NEXT_PUBLIC_PAGE_TITLE}`,
     form: LoginForm,
     footer: {
-      title: "New to Transcendence?",
+      title: `New to ${process.env.NEXT_PUBLIC_PAGE_TITLE}?`,
       buttons: [
         { label: "Create an account", show: "register" },
         { label: "Forgot password?", show: "forgot-password" },

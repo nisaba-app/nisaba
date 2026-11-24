@@ -9,6 +9,23 @@ import {
   buildDiscussionListQuery,
   parseDiscussionOrder,
 } from "@/lib/discussions/order";
+import { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ bookId: string }>;
+}): Promise<Metadata> {
+  const { bookId } = await params;
+  const { data: book } = await fetchBook(bookId);
+  return {
+    title: book?.title || "Book not found",
+    description: book?.description || "No description",
+    //openGraph: {
+    //  images: [book?.smCoverImageUrl, book?.mdCoverImageUrl],
+    //},
+  };
+}
 
 export default async function BookPage({
   params,

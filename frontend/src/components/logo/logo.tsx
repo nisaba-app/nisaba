@@ -28,7 +28,15 @@ export interface LogoProps
 }
 
 export const Logo = React.forwardRef<HTMLDivElement, LogoProps>(
-  ({ variant = "both", label = "Transcendence", className, ...props }, ref) => {
+  (
+    {
+      variant = "both",
+      label = process.env.NEXT_PUBLIC_PAGE_TITLE,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
     const icon = <BookOpen className="size-6" aria-label="Logo icon" />;
 
     const type = (

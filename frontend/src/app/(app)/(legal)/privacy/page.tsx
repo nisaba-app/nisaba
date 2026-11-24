@@ -5,7 +5,7 @@ import LegalPage, {
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `How Transcendence collects, uses, and protects your personal data.`,
+  description: `How ${process.env.NEXT_PUBLIC_PAGE_TITLE} collects, uses, and protects your personal data.`,
 };
 
 const sections: LegalSectionData[] = [
@@ -13,7 +13,7 @@ const sections: LegalSectionData[] = [
     id: "who-we-are",
     title: "Who we are",
     paragraphs: [
-      `Transcendence is a social platform for readers. This policy explains what personal data we collect, why we collect it, how we use it, and what rights you have over it.`,
+      `${process.env.NEXT_PUBLIC_PAGE_TITLE} is a social platform for readers. This policy explains what personal data we collect, why we collect it, how we use it, and what rights you have over it.`,
       `You can contact us at {our.web.page@xxxxx.com}.`,
     ],
   },
@@ -112,7 +112,7 @@ const sections: LegalSectionData[] = [
     id: "children",
     title: "Children",
     paragraphs: [
-      `Transcendence is not intended for people under 14 years old. If we learn that we have collected data from someone under that age, we will delete it.`,
+      `${process.env.NEXT_PUBLIC_PAGE_TITLE} is not intended for people under 14 years old. If we learn that we have collected data from someone under that age, we will delete it.`,
     ],
   },
   {

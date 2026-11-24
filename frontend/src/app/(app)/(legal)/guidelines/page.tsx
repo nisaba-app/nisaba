@@ -6,7 +6,7 @@ import LegalPage, {
 
 export const metadata: Metadata = {
   title: "Community Guidelines",
-  description: `The rules that keep Transcendence a kind, authentic, and inclusive community.`,
+  description: `The rules that keep ${process.env.NEXT_PUBLIC_PAGE_TITLE} a kind, authentic, and inclusive community.`,
 };
 
 const sections: LegalSectionData[] = [
@@ -42,7 +42,7 @@ const sections: LegalSectionData[] = [
     id: "give-back",
     title: "Give more than you ask for",
     paragraphs: [
-      `Transcendence exists to build community around stories. Keep your posts focused on that goal and avoid spam and unsolicited advertising in posts, comments, and messages.`,
+      `${process.env.NEXT_PUBLIC_PAGE_TITLE} exists to build community around stories. Keep your posts focused on that goal and avoid spam and unsolicited advertising in posts, comments, and messages.`,
     ],
   },
 ];
@@ -61,7 +61,7 @@ export default function GuidelinesPage() {
   return (
     <LegalPage
       title="Community Guidelines"
-      intro={`At Transcendence, we believe that each person is the author of their own story. That's why we want a community of diverse voices where everyone feels included. Everything shared here should be respectful, kind, and authentic. These rules help us maintain a welcoming space for those who love stories.`}
+      intro={`At ${process.env.NEXT_PUBLIC_PAGE_TITLE}, we believe that each person is the author of their own story. That's why we want a community of diverse voices where everyone feels included. Everything shared here should be respectful, kind, and authentic. These rules help us maintain a welcoming space for those who love stories.`}
       lastUpdated="November 15, 2016"
       sections={sections}
     >

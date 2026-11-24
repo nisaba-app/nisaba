@@ -4,7 +4,6 @@ import { Comment, CommentWithReplies } from "@/types";
 import CommentItem from "@/components/Comments/comment-item";
 import { getServerSession } from "@/lib/auth-client-server";
 import { headers } from "next/headers";
-import CommentHeader from "@/components/Comments/comment-header";
 import ReplyRootForm from "@/components/Comments/reply-root-form";
 import CommentBackToThread from "@/components/Comments/comment-back-thread";
 import BookHeader from "@/components/Discussions/book-header";
@@ -13,6 +12,7 @@ import NoReplies from "@/components/Discussions/no-replies";
 import EditOriginalComment from "@/components/Discussions/edit-original-comment";
 import DiscussionHeader from "@/components/Discussions/discussion-header";
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
 
 export function buildTree(
   comments: Comment[],
@@ -41,6 +41,19 @@ export function buildTree(
 
   const start = comments.find((c) => c.id === startId);
   return start ? [buildNode(start)] : [];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ discussionId: string }>;
+}): Promise<Metadata> {
+  const { discussionId } = await params;
+  const { data: discussion } = await fetchDiscussionById(discussionId);
+  return {
+    title: discussion?.title || "Discussion not found",
+    description: discussion?.comments[0].content || "No description",
+  };
 }
 
 export default async function DiscussionPage({

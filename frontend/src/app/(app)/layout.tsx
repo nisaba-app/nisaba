@@ -1,6 +1,16 @@
 import Footer from "@/components/Footer/footer";
 import { NavBar } from "@/components/navBar/navBar";
 import BackNavigation from "@/components/Navigation/back-navigation";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: {
+    template: `%s | ${process.env.NEXT_PUBLIC_PAGE_TITLE}`,
+    default: process.env.NEXT_PUBLIC_PAGE_TITLE!,
+  },
+  description:
+    "A social network where readers connect, discover books, share reviews and join the conversation.",
+};
 
 export default function Layout({
   children,

@@ -12,6 +12,11 @@ import {
 } from "@/lib/search/url-params";
 import { SearchResultsView } from "./search-view";
 import type { SearchResponse } from "@/lib/fetch/search";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Search",
+};
 
 /** Rows per page for a single-category search. */
 const RESULTS_PAGE_SIZE = 20;

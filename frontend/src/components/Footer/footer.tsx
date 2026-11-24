@@ -10,10 +10,10 @@ export default function Footer() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 sm:flex-row sm:items-start sm:justify-between">
           {/* Brand and social links */}
           <div className="flex max-w-sm flex-col items-start">
-            <Link href="/" aria-label="Nisaba home">
+            <Link href="/" aria-label="Home">
               <img
-                src="/NisabaLogo.png"
-                alt="Nisaba"
+                src="/logo.png"
+                alt={`${process.env.NEXT_PUBLIC_PAGE_TITLE} logo`}
                 className="w-28 object-contain"
               />
             </Link>
@@ -28,11 +28,11 @@ export default function Footer() {
                 href="https://www.facebook.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit Nisaba on Facebook"
+                aria-label={`Visit ${process.env.NEXT_PUBLIC_PAGE_TITLE} on Facebook`}
                 className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
               >
                 <img
-                  src="/facebook.svg"
+                  src="/social/facebook.svg"
                   alt=""
                   width={24}
                   height={24}
@@ -43,11 +43,11 @@ export default function Footer() {
                 href="https://www.instagram.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit Nisaba on Instagram"
+                aria-label={`Visit ${process.env.NEXT_PUBLIC_PAGE_TITLE} on Instagram`}
                 className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
               >
                 <img
-                  src="/instagram.svg"
+                  src="/social/instagram.svg"
                   alt=""
                   width={24}
                   height={24}
@@ -58,11 +58,11 @@ export default function Footer() {
                 href="https://www.linkedin.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit Nisaba on LinkedIn"
+                aria-label={`Visit ${process.env.NEXT_PUBLIC_PAGE_TITLE} on LinkedIn`}
                 className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
               >
                 <img
-                  src="/linkedin.svg"
+                  src="/social/linkedin.svg"
                   alt=""
                   width={24}
                   height={24}
@@ -73,11 +73,11 @@ export default function Footer() {
                 href="https://www.telegram.org"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit Nisaba on Telegram"
+                aria-label={`Visit ${process.env.NEXT_PUBLIC_PAGE_TITLE} on Telegram`}
                 className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
               >
                 <img
-                  src="/telegram.svg"
+                  src="/social/telegram.svg"
                   alt=""
                   width={24}
                   height={24}
@@ -88,11 +88,11 @@ export default function Footer() {
                 href="https://www.tiktok.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit Nisaba on TikTok"
+                aria-label={`Visit ${process.env.NEXT_PUBLIC_PAGE_TITLE} on TikTok`}
                 className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
               >
                 <img
-                  src="/tik-tok.svg"
+                  src="/social/tik-tok.svg"
                   alt=""
                   width={24}
                   height={24}
@@ -103,11 +103,11 @@ export default function Footer() {
                 href="https://www.x.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit Nisaba on X"
+                aria-label={`Visit ${process.env.NEXT_PUBLIC_PAGE_TITLE} on X`}
                 className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
               >
                 <img
-                  src="/x.svg"
+                  src="/social/x.svg"
                   alt=""
                   width={24}
                   height={24}
@@ -118,11 +118,11 @@ export default function Footer() {
                 href="https://www.youtube.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit Nisaba on YouTube"
+                aria-label={`Visit ${process.env.NEXT_PUBLIC_PAGE_TITLE} on YouTube`}
                 className="flex size-10 items-center justify-center rounded-md transition-colors hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
               >
                 <img
-                  src="/youtube.svg"
+                  src="/social/youtube.svg"
                   alt=""
                   width={24}
                   height={24}

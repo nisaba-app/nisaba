@@ -4,6 +4,20 @@ import { AgentDetail } from "@/components/Agents/agents-detail";
 import ErrorMessage from "@/components/Error/error-message";
 import { BooksRail } from "@/components/Books/book-rail";
 import { buildSearchHref } from "@/lib/search/url-params";
+import { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ agentId: string }>;
+}): Promise<Metadata> {
+  const { agentId } = await params;
+  const { data } = await fetchAgent(agentId);
+  return {
+    title: data?.name || "Agent not found",
+    description: data?.bio || "No description",
+  };
+}
 
 export default async function AgentPage({
   params,

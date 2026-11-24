@@ -20,6 +20,20 @@ import FollowSection from "./FollowSection";
 import OnlineStatus from "@/components/Presence/OnlineStatus";
 import { H1 } from "@/components/Headings/headings";
 import ErrorMessage from "@/components/Error/error-message";
+import { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const { data: user } = await fetchUserById(id);
+  return {
+    title: `${user?.name}'s profile` || "User not found",
+    description: `${user?.name}'s profile page` || "No description",
+  };
+}
 
 function initialsFrom(name: string) {
   return (

@@ -7,7 +7,7 @@ import LegalPage, {
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: `The rules for using Transcendence.`,
+  description: `The rules for using ${process.env.NEXT_PUBLIC_PAGE_TITLE}.`,
 };
 
 const linkClass = "underline hover:no-underline";
@@ -18,8 +18,8 @@ const sections: LegalSectionData[] = [
     title: "Accepting these terms",
     paragraphs: [
       <>
-        By creating an account or using Transcendence, you agree to these Terms
-        of Service, our{" "}
+        By creating an account or using {process.env.NEXT_PUBLIC_PAGE_TITLE},
+        you agree to these Terms of Service, our{" "}
         <Link href="/guidelines" className={linkClass}>
           Community Guidelines
         </Link>
@@ -39,7 +39,7 @@ const sections: LegalSectionData[] = [
     id: "eligibility",
     title: "Who can use the platform",
     paragraphs: [
-      `You must be at least 14 years old to use Transcendence. By registering, you confirm that the information you give us is accurate and that you are allowed to enter into this agreement.`,
+      `You must be at least 14 years old to use ${process.env.NEXT_PUBLIC_PAGE_TITLE}. By registering, you confirm that the information you give us is accurate and that you are allowed to enter into this agreement.`,
     ],
   },
   {
@@ -69,7 +69,8 @@ const sections: LegalSectionData[] = [
     title: "Acceptable use",
     paragraphs: [
       <>
-        Everything you do on Transcendence must follow our{" "}
+        Everything you do on {process.env.NEXT_PUBLIC_PAGE_TITLE} must follow
+        our{" "}
         <Link href="/guidelines" className={linkClass}>
           Community Guidelines
         </Link>
@@ -97,7 +98,7 @@ const sections: LegalSectionData[] = [
     id: "our-property",
     title: "Our property",
     paragraphs: [
-      `The Transcendence name, logo, design, and software belong to us or our licensors. We give you a limited, revocable, non-transferable permission to use the platform for personal, non-commercial purposes. You may not copy, modify, or distribute any part of it without our permission.`,
+      `The ${process.env.NEXT_PUBLIC_PAGE_TITLE} name, logo, design, and software belong to us or our licensors. We give you a limited, revocable, non-transferable permission to use the platform for personal, non-commercial purposes. You may not copy, modify, or distribute any part of it without our permission.`,
     ],
   },
   {
@@ -111,7 +112,7 @@ const sections: LegalSectionData[] = [
     id: "disclaimer",
     title: "Service availability",
     paragraphs: [
-      `We work to keep Transcendence running smoothly, but we provide it "as is" and "as available". We cannot promise that it will always be uninterrupted or error-free.`,
+      `We work to keep ${process.env.NEXT_PUBLIC_PAGE_TITLE} running smoothly, but we provide it "as is" and "as available". We cannot promise that it will always be uninterrupted or error-free.`,
     ],
   },
   {
