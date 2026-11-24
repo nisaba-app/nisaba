@@ -13,7 +13,6 @@ import { authClient } from "@/lib/auth-client";
 import { changeEmailSchema as formSchema } from "@/schemas";
 import { User } from "@/types";
 import { toast } from "@/components/ui/toast";
-import { delay } from "@/lib/utils";
 import InputEditable from "../Auth/input-editable";
 
 type FormSchema = z.infer<typeof formSchema>;
@@ -38,7 +37,6 @@ export default function EmailForm({ email }: Pick<User, "email">) {
       });
       return;
     }
-    await delay();
     const { data, error } = await authClient.changeEmail({
       ...formData,
     });

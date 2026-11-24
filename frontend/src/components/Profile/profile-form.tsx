@@ -13,7 +13,6 @@ import { authClient } from "@/lib/auth-client";
 import { editProfileSchema as formSchema } from "@/schemas";
 import { User } from "@/types";
 import { toast } from "@/components/ui/toast";
-import { delay } from "@/lib/utils";
 import InputEditable from "../Auth/input-editable";
 
 type FormSchema = z.infer<typeof formSchema>;
@@ -42,7 +41,6 @@ export default function ProfileForm({ user }: { user: User }) {
     const { data, error } = await authClient.updateUser({
       ...formData,
     });
-    await delay();
     if (data) {
       form.reset({ ...formData });
       toast.add({
