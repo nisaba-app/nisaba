@@ -14,7 +14,8 @@ export default async function AgentPage({
 
   const { data, error } = await fetchAgent(agentId);
 
-  if (error) return <ErrorMessage message={error.message} />;
+  if (error)
+    return <ErrorMessage message={error.message} status={error.status} />;
 
   const books = data.booksCover.map(({ id, title, cover }) => ({
     id,

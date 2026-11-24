@@ -1,4 +1,4 @@
-import { TriangleAlert, ShieldX } from "lucide-react";
+import { TriangleAlert, ShieldX, FileQuestionMark } from "lucide-react";
 import {
   Item,
   ItemContent,
@@ -6,26 +6,35 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { notFound } from "next/navigation";
+
+const errorIcon: Record<string, React.ReactNode> = {
+  "401": <ShieldX />,
+  "403": <ShieldX />,
+  "404": <FileQuestionMark />,
+  default: <TriangleAlert />,
+};
 
 export default function ErrorMessage({
-  status,
   message,
-  details,
+  status,
 }: {
-  status?: number;
   message?: string;
-  details?: unknown;
+  status: number;
 }) {
+  if (status == 404) return notFound();
   return (
-    <div className="flex w-full max-w-lg flex-col gap-6">
-      <Item variant="outline">
+    <div className="shrink-0 grow flex w-full h-full flex-col gap-6 items-center justify-center">
+      <Item
+        variant="outline"
+        className="max-w-lg text-destructive border-destructive"
+      >
         <ItemMedia variant="icon">
-          {status == 403 || status == 401 ? <ShieldX /> : <TriangleAlert />}
+          {status in errorIcon ? errorIcon[status] : errorIcon.default}
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Error</ItemTitle>
           <ItemDescription>{message || "Unexpected error"}</ItemDescription>
-          {!!details && <ItemDescription>{String(details)}</ItemDescription>}
         </ItemContent>
       </Item>
     </div>

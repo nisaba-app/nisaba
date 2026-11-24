@@ -32,7 +32,8 @@ function StatCard({
 
 export default async function Stats() {
   const { data, error } = await fetchUsersStats(await headers());
-  if (error) return <ErrorMessage message={error.message} />;
+  if (error)
+    return <ErrorMessage message={error.message} status={error.status} />;
   const { total, verified, notVerified, banned } = data;
 
   return (
