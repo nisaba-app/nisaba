@@ -100,12 +100,11 @@ async function updateDiscussion(req: Request, res: Response) {
 
 async function getByUserId(req: Request, res: Response) {
   const userId = String(req.params.userId);
-  const discussion = await discussionsRepository.getByUserId(userId);
-  if (discussion) {
-    res.sendSuccess({ data: discussion });
-  } else {
-    res.sendError({ code: "DISCUSSION_NOT_FOUND" });
-  }
+  const { data } = await searchDiscussions({
+    filters: { userId },
+    pagination: { skipCount: true },
+  });
+  res.sendSuccess({ data });
 }
 export default {
   getAllDiscussions,

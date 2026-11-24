@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState, useId } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDebounce } from "@/lib/hooks/use-debounce";
-import { cn, formatRelativeDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import {
   buildDiscussionListQuery,
   DISCUSSION_ORDERS,
@@ -12,10 +11,7 @@ import {
   DISCUSSION_PAGE_SIZE,
   type DiscussionOrder,
 } from "@/lib/discussions/order";
-import { Card, CardContent } from "@/components/ui/card";
-import Avatar from "@/components/Avatar/avatar";
-import { Badge } from "@/components/ui/badge";
-import { MessageSquare, MessagesSquare } from "lucide-react";
+import { MessagesSquare } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -32,6 +28,7 @@ import { fetchDiscussions, createDiscussion } from "@/lib/fetch/discussions";
 import type { CreateDiscussion } from "@/schemas";
 import type { DiscussionWithUser } from "@/types";
 import Pagination from "@/components/Pagination/Pagination";
+import DiscussionRow from "@/components/Discussions/discussion-row";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const PAGE_SIZE = DISCUSSION_PAGE_SIZE;
@@ -55,41 +52,6 @@ type SettledListing = {
   items: DiscussionWithUser[];
   totalPages: number;
 };
-
-function DiscussionRow({ item }: { item: DiscussionWithUser }) {
-  return (
-    <Card className="relative rounded-none ring-0 bg-muted/10 p-5 shadow-none transition-colors has-[[data-row-overlay]:hover]:bg-muted/20">
-      {/* Row-wide click target — first in tab order */}
-      <Link
-        href={`/discussions/${item.id}`}
-        aria-label={`View discussion: ${item.title}`}
-        data-row-overlay
-        className="absolute inset-0 z-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-      />
-      <CardContent className="flex flex-col gap-2 p-0">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="min-w-0 flex-1 truncate text-xl font-regular group-has-[[data-row-overlay]:hover]/card:underline">
-            {item.title}
-          </h3>
-          <Badge
-            variant="default"
-            className="text-xs flex shrink-0 gap-1 rounded-sm"
-            data-icon="inline-start"
-            aria-label={`${item.commentCount} comments`}
-          >
-            <MessageSquare />
-            {item.commentCount}
-          </Badge>
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <Avatar user={item.user} size="sm" name bold link />
-          <span className="text-muted-foreground">•</span>
-          <span>{formatRelativeDate(item.createdAt)}</span>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 export function BookDiscussions({
   items: initialItems,

@@ -19,6 +19,7 @@ import { fetchFollowStatus } from "@/lib/fetch/followers";
 import FollowSection from "./FollowSection";
 import OnlineStatus from "@/components/Presence/OnlineStatus";
 import { H1 } from "@/components/Headings/headings";
+import DiscussionRow from "@/components/Discussions/discussion-row";
 import ErrorMessage from "@/components/Error/error-message";
 import { Metadata } from "next";
 
@@ -77,18 +78,6 @@ function ContentCard({
         )}
       </div>
     </Card>
-  );
-}
-
-function ListRow({ href, title }: { href: string; title: string }) {
-  return (
-    <Link
-      href={href}
-      className="flex items-center gap-2 border-b px-4 py-2.5 text-sm transition-colors last:border-b-0 hover:bg-muted/50"
-    >
-      <span className="min-w-0 flex-1 truncate">{title}</span>
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-    </Link>
   );
 }
 
@@ -173,15 +162,13 @@ export default async function UserProfile({
           count={discussions?.length ?? 0}
           empty="No discussions yet."
         >
-          {discussions?.length
-            ? discussions.map((d) => (
-                <ListRow
-                  key={d.id}
-                  href={`/discussions/${d.id}`}
-                  title={d.title}
-                />
-              ))
-            : null}
+          {discussions?.length ? (
+            <div className="divide-y">
+              {discussions.map((d) => (
+                <DiscussionRow key={d.id} item={d} />
+              ))}
+            </div>
+          ) : null}
         </ContentCard>
 
         <ContentCard
@@ -192,11 +179,14 @@ export default async function UserProfile({
         >
           {favourites?.length
             ? favourites.map((f) => (
-                <ListRow
+                <Link
                   key={f.id}
                   href={`/books/${f.bookId}`}
-                  title={f.title}
-                />
+                  className="flex items-center gap-2 border-b px-4 py-2.5 text-sm transition-colors last:border-b-0 hover:bg-muted/50"
+                >
+                  <span className="min-w-0 flex-1 truncate">{f.title}</span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                </Link>
               ))
             : null}
         </ContentCard>

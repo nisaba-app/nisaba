@@ -13,8 +13,7 @@
 //   - upsertById(values)       → insert or update by primary key, return row
 //
 // Entity-specific methods (relations):
-//   - getByBookId(bookId)      → fetch discussions for a book
-//   - getByUserId(userId)      → fetch discussions by user
+//   - getByBookId(params)      → fetch discussions for a book
 // -----------------------------------------------------------------------------
 import {
   searchEntities,
@@ -119,10 +118,6 @@ export const discussionsRepository = {
 
   async getByBookId(params: SearchParams) {
     return searchEntities<Discussion>(DiscussionEntity, params);
-  },
-
-  async getByUserId(userId: string): Promise<discussionSelect[]> {
-    return db.select().from(discussions).where(eq(discussions.userId, userId));
   },
 
   async getAllDiscussions(params: SearchParams) {
