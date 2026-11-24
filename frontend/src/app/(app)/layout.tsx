@@ -10,7 +10,7 @@ export default function Layout({
   return (
     <div className="min-h-screen flex flex-col">
       <NavBar />
-      <main className="pt-(--header-height) pb-10 w-full max-w-6xl mx-auto px-6 phone:px-2 flex flex-col gap-3">
+      <main className="shrink-0 grow pt-(--header-height) pb-10 w-full max-w-6xl mx-auto px-6 phone:px-2 flex flex-col gap-3">
         <div className="hidden md:block">
           <BackNavigation />
         </div>
