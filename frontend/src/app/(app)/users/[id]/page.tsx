@@ -15,11 +15,16 @@ import { fetchUserById, fetchDiscussionByUserId } from "@/lib/fetch";
 import { headers } from "next/headers";
 import CreateConversationButton from "./CreateConversationButton";
 import { fetchFavourites } from "@/lib/fetch/favourite";
-import { fetchFollowStatus } from "@/lib/fetch/followers";
+import {
+  fetchFollowStatus,
+  listFollowers,
+  listFollowing,
+} from "@/lib/fetch/followers";
 import FollowSection from "./FollowSection";
 import OnlineStatus from "@/components/Presence/OnlineStatus";
-import { H1 } from "@/components/Headings/headings";
 import DiscussionRow from "@/components/Discussions/discussion-row";
+import { BookSummaryRow } from "@/components/Books/book-summary-row";
+import { toFavouriteSummary } from "@/components/Books/book-summary";
 import ErrorMessage from "@/components/Error/error-message";
 import { Metadata } from "next";
 
@@ -62,21 +67,26 @@ function ContentCard({
   children?: React.ReactNode;
 }) {
   return (
-    <Card className="flex min-h-64 flex-col overflow-hidden rounded-sm gap-0 p-0">
-      <div className="flex items-center gap-2 border-b px-4 py-3">
-        <Icon className="size-4 shrink-0 text-muted-foreground" />
-        <h2 className="font-medium">{title}</h2>
-        <Badge variant="secondary" className="ml-auto tabular-nums">
+    <Card className="flex flex-col gap-0 overflow-hidden rounded-sm border border-border bg-card p-0 shadow-none ring-0">
+      <header className="flex items-center justify-between gap-2 border-b px-4 py-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <Icon
+            className="size-5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <h2 className="min-w-0 truncate font-eb-garamond text-2xl font-medium tracking-normal text-foreground">
+            {title}
+          </h2>
+        </div>
+        <Badge variant="secondary" className="h-6 shrink-0 tabular-nums">
           {count}
         </Badge>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {children ?? (
-          <p className="p-6 text-center text-sm text-muted-foreground">
-            {empty}
-          </p>
-        )}
-      </div>
+      </header>
+      {children ?? (
+        <p className="px-4 py-10 text-center text-sm text-muted-foreground">
+          {empty}
+        </p>
+      )}
     </Card>
   );
 }
@@ -87,47 +97,63 @@ export default async function UserProfile({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [{ data: user, error }, { data: discussions }, { data: favourites }] =
-    await Promise.all([
-      fetchUserById(id),
-      fetchDiscussionByUserId(id),
-      fetchFavourites(id),
-    ]);
   const h = await headers();
+  const cookie = h.get("cookie") ?? "";
   const { data: session } = await getServerSession(h);
   const isSelf = session?.user.id === id;
-  const { data: follow } = await fetchFollowStatus(id, h.get("cookie") ?? "");
+  const [
+    { data: user, error },
+    { data: discussions },
+    { data: favourites },
+    { data: follow },
+    { data: followerUsers },
+    { data: followingUsers },
+  ] = await Promise.all([
+    fetchUserById(id),
+    fetchDiscussionByUserId(id),
+    fetchFavourites(id),
+    fetchFollowStatus(id, cookie),
+    listFollowers(id, cookie),
+    listFollowing(id, cookie),
+  ]);
 
   if (error)
     return <ErrorMessage message={error.message} status={error.status} />;
 
   return (
-    <div className="mx-auto flex w-full flex-col gap-6">
-      <Card className="overflow-hidden rounded-sm border-border p-0">
-        <div className="h-24 bg-linear-to-r from-primary/15 via-primary/5 to-transparent" />
-        <div className="flex flex-col items-center gap-5 px-5 pb-6 sm:-mt-10 sm:flex-row sm:items-end sm:px-6">
-          <Avatar className="size-32 shrink-0 ring-4 ring-background shadow-sm sm:size-40">
-            <AvatarImage src={user.image ?? undefined} />
-            <AvatarFallback className="font-eb-garamond text-4xl">
-              {initialsFrom(user.name)}
-            </AvatarFallback>
-          </Avatar>
-
-          <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <H1
-                variant="serif"
-                size="4xl"
-                className="m-0 wrap-break-words leading-tight"
-              >
-                {user.name}
-              </H1>
-              {!isSelf && (
-                <Badge variant="secondary" className="h-6 [&_span]:text-xs">
-                  <OnlineStatus userId={id} />
-                </Badge>
-              )}
+    <section className="flex flex-col gap-4 pb-4">
+      <Card className="flex flex-col gap-0 overflow-hidden rounded-sm border border-border bg-card p-0 shadow-none ring-0 sm:flex-row">
+        <div className="flex w-full items-center justify-center p-4 sm:w-52 sm:shrink-0">
+          <div className={`relative ${!isSelf ? "mb-3" : ""}`}>
+            <div className="size-40 overflow-hidden rounded-sm border border-border/60 bg-muted sm:size-44">
+              <Avatar className="size-full rounded-sm after:rounded-sm">
+                <AvatarImage
+                  src={user.image ?? undefined}
+                  className="rounded-sm"
+                />
+                <AvatarFallback className="rounded-sm font-eb-garamond text-4xl">
+                  {initialsFrom(user.name)}
+                </AvatarFallback>
+              </Avatar>
             </div>
+            {!isSelf && (
+              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-4xl ring-2 ring-card">
+                <OnlineStatus userId={id} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0 flex-1 sm:border-l">
+          <header className="flex flex-col gap-1 border-b px-4 py-5">
+            <p className="font-sans text-xs text-foreground/80">
+              Community member
+            </p>
+            <h1 className="min-w-0 font-eb-garamond text-5xl leading-14 font-medium tracking-normal wrap-break-words text-foreground">
+              {user.name}
+            </h1>
+          </header>
+          <div className="px-4 py-4">
             <FollowSection
               key={`${id}-${session?.user.id ?? "anon"}`}
               userId={id}
@@ -135,22 +161,24 @@ export default async function UserProfile({
               initialFollowing={follow?.isFollowing ?? false}
               initialFollowers={follow?.followersCount ?? 0}
               followingCount={follow?.followingCount ?? 0}
+              initialFollowerUsers={followerUsers ?? []}
+              initialFollowingUsers={followingUsers ?? []}
+              actions={
+                isSelf ? (
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={<Link href="/account" />}
+                    className="h-11 w-full gap-2 sm:h-9 sm:w-auto"
+                  >
+                    <Pencil />
+                    Edit profile
+                  </Button>
+                ) : (
+                  <CreateConversationButton partnerId={id} />
+                )
+              }
             />
-          </div>
-
-          <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-end">
-            {isSelf ? (
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link href="/account" />}
-              >
-                <Pencil />
-                Edit profile
-              </Button>
-            ) : (
-              <CreateConversationButton partnerId={id} />
-            )}
           </div>
         </div>
       </Card>
@@ -179,18 +207,28 @@ export default async function UserProfile({
         >
           {favourites?.length
             ? favourites.map((f) => (
-                <Link
+                <BookSummaryRow
                   key={f.id}
-                  href={`/books/${f.bookId}`}
-                  className="flex items-center gap-2 border-b px-4 py-2.5 text-sm transition-colors last:border-b-0 hover:bg-muted/50"
+                  summary={toFavouriteSummary(f)}
+                  className="border-b px-4 py-4 transition-colors last:border-b-0 has-[[data-row-overlay]:hover]:bg-muted/50"
+                  actions={
+                    <ChevronRight
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  }
                 >
-                  <span className="min-w-0 flex-1 truncate">{f.title}</span>
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                </Link>
+                  <Link
+                    href={`/books/${f.bookId}`}
+                    aria-label={`View ${f.title}`}
+                    data-row-overlay
+                    className="absolute inset-0 z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  />
+                </BookSummaryRow>
               ))
             : null}
         </ContentCard>
       </section>
-    </div>
+    </section>
   );
 }
