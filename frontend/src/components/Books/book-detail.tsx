@@ -23,7 +23,7 @@ function Description({ description }: { description: string | null }) {
           className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${expanded ? "max-h-[2000px]" : "max-h-20"}`}
         >
           <p
-            className={`w-full min-w-0 text-balance first-letter:float-left first-letter:font-serif first-letter:mr-1 first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.75]`}
+            className={`w-full min-w-0 text-balance first-letter:float-left first-letter:font-eb-garamond first-letter:mr-1 first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.75]`}
           >
             {description}
           </p>
