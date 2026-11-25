@@ -282,8 +282,10 @@ services:
       dockerfile: ./frontend/Dockerfile
       target: prod
       args:
+        APP_URL: "${APP_URL:?APP_URL must be set in .env}"
+        NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL}"
+        BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL}"
         FRONTEND_PORT: "${FRONTEND_PORT:-3000}"
-        BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
     platform: linux/amd64
     # --------------------------------------------------------
     ## Lifecycle & Execution

@@ -36,7 +36,12 @@ FROM deps AS builder
 ENV NODE_ENV=production
 
 # Needed while Next.js evaluates modules at build time.
+ARG APP_URL
+ARG NEXT_PUBLIC_APP_URL
 ARG BACKEND_CONTAINER_URL
+ENV APP_URL=${APP_URL}
+ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
+ENV BACKEND_CONTAINER_URL=${BACKEND_CONTAINER_URL}
 
 COPY --link . /workspace/
 
