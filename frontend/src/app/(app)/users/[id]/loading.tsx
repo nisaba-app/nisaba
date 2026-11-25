@@ -11,17 +11,17 @@ export default function Loading() {
           </div>
         </div>
         <div className="min-w-0 flex-1 sm:border-l">
-          <div className="flex flex-col gap-2 border-b px-4 py-5">
+          <div className="flex flex-col items-center gap-2 border-b px-4 py-5 text-center sm:items-start sm:text-left">
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-12 w-56" />
           </div>
           <div className="px-4 py-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap gap-x-4 gap-y-2">
+              <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 sm:justify-start">
                 <Skeleton className="h-6 w-36" />
                 <Skeleton className="h-6 w-36" />
               </div>
-              <div className="flex gap-2">
+              <div className="flex justify-center gap-2 sm:justify-start">
                 <Skeleton className="h-9 w-24" />
                 <Skeleton className="h-9 w-28" />
               </div>

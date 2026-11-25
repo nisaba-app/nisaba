@@ -88,7 +88,7 @@ export default function FollowStats({
   onOpen: (kind: "followers" | "following") => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm sm:justify-start">
       <Stat
         count={followers}
         singular="follower"
