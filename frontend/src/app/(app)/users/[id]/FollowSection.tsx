@@ -1,4 +1,6 @@
 "use client";
+import AuthDialog from "@/components/Auth/auth-dialog";
+import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -129,14 +131,24 @@ export default function FollowSection({
         onOpen={onOpen}
       />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        {!isSelf && session?.user && (
-          <FollowButton
-            following={following}
-            pending={pending || isPending}
-            onToggle={toggle}
-            className="h-11 w-full sm:h-9 sm:w-auto"
-          />
-        )}
+        {!isSelf &&
+          (session?.user ? (
+            <FollowButton
+              following={following}
+              pending={pending || isPending}
+              onToggle={toggle}
+              className="h-11 w-full sm:h-9 sm:w-auto"
+            />
+          ) : !isPending ? (
+            <AuthDialog
+              trigger={
+                <Button className="h-11 w-full sm:h-9 sm:w-auto">
+                  Follow
+                </Button>
+              }
+              onSubmitSuccessful={() => {}}
+            />
+          ) : null)}
         {actions}
       </div>
       <FollowListDialog

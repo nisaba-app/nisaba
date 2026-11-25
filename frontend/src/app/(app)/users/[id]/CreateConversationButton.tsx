@@ -1,6 +1,8 @@
 "use client";
+import AuthDialog from "@/components/Auth/auth-dialog";
 import { useChatDrawer } from "@/components/Chat/ChatDrawer";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import { createConversation } from "@/lib/fetch/conversations";
 import { MessageCircle } from "lucide-react";
 import { useState } from "react";
@@ -12,6 +14,7 @@ export default function CreateConversationButton({
 }) {
   const [pending, setPending] = useState(false);
   const { openConversation } = useChatDrawer();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
 
   async function onClick() {
     setPending(true);
@@ -21,12 +24,28 @@ export default function CreateConversationButton({
     setPending(false);
   }
 
+  const triggerClassName = "h-11 w-full gap-2 sm:h-9 sm:w-auto";
+
+  if (!sessionPending && !session?.user) {
+    return (
+      <AuthDialog
+        trigger={
+          <Button variant="outline" className={triggerClassName}>
+            <MessageCircle />
+            Message
+          </Button>
+        }
+        onSubmitSuccessful={() => {}}
+      />
+    );
+  }
+
   return (
     <Button
       variant="outline"
-      disabled={pending}
+      disabled={pending || sessionPending}
       onClick={onClick}
-      className="h-11 w-full gap-2 sm:h-9 sm:w-auto"
+      className={triggerClassName}
     >
       <MessageCircle />
       Message

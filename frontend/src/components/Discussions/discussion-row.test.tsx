@@ -39,3 +39,9 @@ it.each([
 
   expect(screen.getByLabelText(label)).toBeTruthy();
 });
+
+it("hides the avatar when showAvatar is false", () => {
+  render(<DiscussionRow item={item} showAvatar={false} />);
+
+  expect(screen.queryByText("Author")).toBeNull();
+});

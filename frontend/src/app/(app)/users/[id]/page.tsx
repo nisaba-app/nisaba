@@ -82,7 +82,9 @@ function ContentCard({
           {count}
         </Badge>
       </header>
-      {children ?? (
+      {children ? (
+        <div className="max-h-96 overflow-y-auto">{children}</div>
+      ) : (
         <p className="px-4 py-10 text-center text-sm text-muted-foreground">
           {empty}
         </p>
@@ -124,7 +126,9 @@ export default async function UserProfile({
     <section className="flex flex-col gap-4 pb-4">
       <Card className="flex flex-col gap-0 overflow-hidden rounded-sm border border-border bg-card p-0 shadow-none ring-0 sm:flex-row">
         <div className="flex w-full items-center justify-center p-4 sm:w-52 sm:shrink-0">
-          <div className={`relative ${!isSelf ? "mb-3" : ""}`}>
+          <div
+            className={`relative ${!isSelf && session?.user ? "mb-3" : ""}`}
+          >
             <div className="size-40 overflow-hidden rounded-sm border border-border/60 bg-muted sm:size-44">
               <Avatar className="size-full rounded-sm after:rounded-sm">
                 <AvatarImage
@@ -136,7 +140,7 @@ export default async function UserProfile({
                 </AvatarFallback>
               </Avatar>
             </div>
-            {!isSelf && (
+            {!isSelf && session?.user && (
               <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-4xl ring-2 ring-card">
                 <OnlineStatus userId={id} />
               </div>
@@ -144,8 +148,8 @@ export default async function UserProfile({
           </div>
         </div>
 
-        <div className="min-w-0 flex-1 sm:border-l">
-          <header className="flex flex-col items-center gap-1 border-b px-4 py-5 text-center sm:items-start sm:text-left">
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 px-6 py-5">
+          <header className="flex flex-col items-center gap-1 text-center sm:items-start sm:text-left">
             <p className="font-sans text-xs text-foreground/80">
               Community member
             </p>
@@ -153,33 +157,31 @@ export default async function UserProfile({
               {user.name}
             </h1>
           </header>
-          <div className="px-4 py-4">
-            <FollowSection
-              key={`${id}-${session?.user.id ?? "anon"}`}
-              userId={id}
-              isSelf={isSelf}
-              initialFollowing={follow?.isFollowing ?? false}
-              initialFollowers={follow?.followersCount ?? 0}
-              followingCount={follow?.followingCount ?? 0}
-              initialFollowerUsers={followerUsers ?? []}
-              initialFollowingUsers={followingUsers ?? []}
-              actions={
-                isSelf ? (
-                  <Button
-                    variant="outline"
-                    nativeButton={false}
-                    render={<Link href="/account" />}
-                    className="h-11 w-full gap-2 sm:h-9 sm:w-auto"
-                  >
-                    <Pencil />
-                    Edit profile
-                  </Button>
-                ) : (
-                  <CreateConversationButton partnerId={id} />
-                )
-              }
-            />
-          </div>
+          <FollowSection
+            key={`${id}-${session?.user.id ?? "anon"}`}
+            userId={id}
+            isSelf={isSelf}
+            initialFollowing={follow?.isFollowing ?? false}
+            initialFollowers={follow?.followersCount ?? 0}
+            followingCount={follow?.followingCount ?? 0}
+            initialFollowerUsers={followerUsers ?? []}
+            initialFollowingUsers={followingUsers ?? []}
+            actions={
+              isSelf ? (
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link href="/account" />}
+                  className="h-11 w-full gap-2 sm:h-9 sm:w-auto"
+                >
+                  <Pencil />
+                  Edit profile
+                </Button>
+              ) : (
+                <CreateConversationButton partnerId={id} />
+              )
+            }
+          />
         </div>
       </Card>
 
@@ -193,7 +195,12 @@ export default async function UserProfile({
           {discussions?.length ? (
             <div className="divide-y">
               {discussions.map((d) => (
-                <DiscussionRow key={d.id} item={d} />
+                <DiscussionRow
+                  key={d.id}
+                  item={d}
+                  showBookTitle
+                  showAvatar={false}
+                />
               ))}
             </div>
           ) : null}
