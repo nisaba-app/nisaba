@@ -1,11 +1,12 @@
 import { useRouter } from "next/navigation";
-import { useRef, useState, useEffect } from "react";
+import { Fragment, useRef, useState, useEffect } from "react";
 import { GroupToggle } from "./group-toggle";
 import {
   CommandList,
   CommandEmpty,
   CommandGroup,
   CommandItem,
+  CommandSeparator,
 } from "../../components/ui/command";
 
 import { getBookCoverUrl } from "./book-adapter";
@@ -19,10 +20,16 @@ import {
 } from "./request-params";
 import { hasActiveFilters } from "./search-args";
 import { buildSearchHref } from "./url-params";
+import {
+  getUserLabel,
+  UserResultRow,
+} from "@/components/Results/user-result-row";
 import type { Agent, Book, User } from "@/types";
 import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 import { cn } from "@/lib/utils";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 const RESULT_LIST_CLASS =
@@ -61,7 +68,7 @@ function getItemDisplay(item: Book | Agent | User): ItemDisplay {
   }
   const userItem = item as User;
   return {
-    title: userItem.fullName || userItem.name,
+    title: getUserLabel(userItem),
     subtitle: userItem.role ?? "",
     cover: userItem.image ?? "",
     kind: "person",
@@ -94,7 +101,7 @@ function ItemThumbnail({ info }: { info: ItemDisplay }) {
     );
   }
   return (
-    <img
+    <Image
       src={info.cover}
       alt={info.title}
       className={cn(box, "shrink-0 rounded object-cover")}
@@ -122,9 +129,11 @@ function SearchItem({
   const modifiedClick = useRef(false);
   const info = getItemDisplay(item);
   const href = getItemLink(category, info.id);
+  const isUser = category === "Users";
 
   return (
     <CommandItem
+      className="p-0 [&>svg:last-child]:hidden"
       value={`${info.title} — ${info.subtitle}`}
       onPointerDown={(e) => {
         modifiedClick.current =
@@ -138,19 +147,32 @@ function SearchItem({
     >
       <Link
         href={href}
-        className="flex items-center gap-2 min-w-0"
+        className={cn(
+          "flex w-full min-w-0",
+          !isUser && "items-center gap-2 px-2 py-1.5",
+        )}
         onClick={(e) => {
           if (modifiedClick.current) return;
           e.preventDefault();
         }}
       >
-        <ItemThumbnail info={info} />
-        <div className="flex flex-col min-w-0">
-          <span className="text-sm font-medium truncate">{info.title}</span>
-          <span className="text-xs text-muted-foreground truncate">
-            {info.subtitle}
-          </span>
-        </div>
+        {isUser ? (
+          <UserResultRow user={item as User} />
+        ) : (
+          <>
+            <ItemThumbnail info={info} />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="text-sm font-medium truncate">{info.title}</span>
+              <span className="text-xs text-muted-foreground truncate">
+                {info.subtitle}
+              </span>
+            </div>
+            <ArrowUpRight
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </>
+        )}
       </Link>
     </CommandItem>
   );
@@ -282,13 +304,15 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
         <GroupToggle key={key} groupKey={key} label={label}>
           <CommandGroup>
             {items.map((item, idx) => (
-              <SearchItem
-                key={`${key}:${"id" in item ? String(item.id) : idx}`}
-                item={item}
-                category={key}
-                args={currentArgs}
-                onSelect={onSelect}
-              />
+              <Fragment key={`${key}:${"id" in item ? String(item.id) : idx}`}>
+                {idx > 0 ? <CommandSeparator className="bg-border/50" /> : null}
+                <SearchItem
+                  item={item}
+                  category={key}
+                  args={currentArgs}
+                  onSelect={onSelect}
+                />
+              </Fragment>
             ))}
           </CommandGroup>
         </GroupToggle>
