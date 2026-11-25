@@ -3,6 +3,8 @@ import ErrorMessage from "@/components/Error/error-message";
 import { fetchAllDiscussions } from "@/lib/fetch";
 import { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Discussions",
 };

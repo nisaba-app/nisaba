@@ -51,6 +51,7 @@ export default function EditOriginalComment({
           className="text-muted-foreground/75"
           variant="ghost"
           size="sm"
+          aria-label="Edit comment"
           onClick={() => setIsEditing(!isEditing)}
         >
           Edit
@@ -63,6 +64,7 @@ export default function EditOriginalComment({
                 variant="ghost"
                 size="sm"
                 className="text-muted-foreground/75"
+                aria-label="Delete comment"
               >
                 Delete
               </Button>

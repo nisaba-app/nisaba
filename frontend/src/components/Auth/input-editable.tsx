@@ -48,6 +48,7 @@ export default function InputEditable<T extends FieldValues>({
                 resetField();
                 setIsEditing(false);
               }}
+              aria-label="Undo changes"
             >
               <Undo2 />
             </InputGroupButton>
@@ -56,6 +57,7 @@ export default function InputEditable<T extends FieldValues>({
               type="button"
               size="icon-xs"
               onClick={() => setIsEditing(true)}
+              aria-label="Edit field"
             >
               <SquarePen />
             </InputGroupButton>

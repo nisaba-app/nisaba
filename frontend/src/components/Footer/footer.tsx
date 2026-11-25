@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import logo from "../../../public/logo.png";
 
 export default function Footer() {
   return (
@@ -11,8 +13,8 @@ export default function Footer() {
           {/* Brand and social links */}
           <div className="flex max-w-sm flex-col items-start">
             <Link href="/" aria-label="Home">
-              <img
-                src="/logo.png"
+              <Image
+                src={logo}
                 alt={`${process.env.NEXT_PUBLIC_PAGE_TITLE} logo`}
                 className="w-28 object-contain"
               />

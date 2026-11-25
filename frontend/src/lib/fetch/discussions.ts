@@ -19,7 +19,6 @@ export async function fetchAllDiscussions(params: DiscussionListParams = {}) {
   }
   const suffix = qs.size ? `?${qs}` : "";
 
-  console.log("URL:", `discussions/${suffix}`);
   return await apiFetch<DiscussionWithUser[]>(`discussions/${suffix}`);
 }
 

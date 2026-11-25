@@ -47,7 +47,11 @@ export default function EditTitleForm({
     return (
       <div className="border border-transparent rounded-xl flex justify-between items-center">
         {children}
-        <Button size="icon" onClick={() => setIsEditing(!isEditing)}>
+        <Button
+          size="icon"
+          onClick={() => setIsEditing(!isEditing)}
+          aria-label="Edit discussion title"
+        >
           <PencilLine />
         </Button>
       </div>

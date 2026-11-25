@@ -15,10 +15,11 @@ export default function TwoFactorForm() {
   return (
     <FieldGroup className="gap-4">
       <div className="flex sm:flex-row justify-between">
-        <FieldLabel htmlFor="password-placeholder">
+        <FieldLabel htmlFor="two-factor-settings">
           Two-factor authentication:
         </FieldLabel>
         <Button
+          id="two-factor-settings"
           type="button"
           variant="outline"
           className="shrink w-min"
