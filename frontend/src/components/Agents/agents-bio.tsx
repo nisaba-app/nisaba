@@ -7,6 +7,8 @@ import { BiographyDescription } from "./biography-description";
 const biographyProseClassName =
   "w-full min-w-0 text-balance first-letter:float-left first-letter:mr-1 first-letter:font-serif first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.75]";
 
+const WIKIPEDIA_FETCH_TIMEOUT_MS = 2_000;
+
 function parseExternalUrl(value: string) {
   try {
     return new URL(value);
@@ -55,6 +57,7 @@ async function fetchWikipediaSummary(url: URL) {
   const response = await fetch(apiUrl, {
     headers: { Accept: "application/json" },
     next: { revalidate: 86400 },
+    signal: AbortSignal.timeout(WIKIPEDIA_FETCH_TIMEOUT_MS),
   });
 
   if (!response.ok) {
