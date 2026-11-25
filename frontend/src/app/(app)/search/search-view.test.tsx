@@ -1,72 +1,39 @@
 // @vitest-environment jsdom
-import * as React from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import "@testing-library/jest-dom/vitest";
+import { cleanup, render, screen } from "@testing-library/react";
 import type { SearchData, SearchMeta } from "@ft/shared";
-import { DEFAULT_ORDER } from "@/lib/search/request-params";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  DEFAULT_ORDER,
+  type SearchCategory,
+} from "@/lib/search/request-params";
 import type { SearchUrlState } from "@/lib/search/url-params";
 import { SearchResultsView } from "./search-view";
 import type { Agent, Book, User } from "@/types";
 
-const { routerPush } = vi.hoisted(() => ({ routerPush: vi.fn() }));
-
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: routerPush }),
+  usePathname: () => "/search",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
-let root: Root | null = null;
-let container: HTMLElement | null = null;
+const book = {
+  id: 42,
+  title: "The King in Yellow",
+  contributors: [{ author: "Robert W. Chambers", agentId: 7 }],
+} as unknown as Book;
 
-const act = React.act;
+const agent = {
+  id: 9,
+  name: "Ambrose Bierce",
+  aliases: ["Sarcastic Ghost"],
+} as unknown as Agent;
 
-function makeBook(overrides: Partial<Book> = {}): Book {
-  return {
-    id: 42,
-    pgId: null,
-    title: "The King in Yellow",
-    alternativeTitles: null,
-    description: "A book of short stories.",
-    langCode: "en",
-    domainId: 1,
-    issuedDate: null,
-    viewCount: 0,
-    downloadCount: 0,
-    pgDownloadCount: 0,
-    localCoverPath: null,
-    externalCoverUrl: null,
-    licenseStatement: "Public domain",
-    ratingTotal: 25,
-    ratingCount: 5,
-    createdAt: new Date(0),
-    updatedAt: null,
-    contributors: [
-      { author: "Robert W. Chambers", role: "author", agentId: 7 },
-    ],
-    genre: ["Fantasy"],
-    domain: "Fiction & Novels",
-    ...overrides,
-  };
-}
-
-function makeAgent(overrides: Partial<Agent> = {}): Agent {
-  return {
-    id: 9,
-    name: "Ambrose Bierce",
-    aliases: ["Sarcastic Ghost"],
-    image: null,
-    bio: null,
-    externalUrls: null,
-    userId: null,
-    pgId: null,
-    birthDate: null,
-    deathDate: null,
-    createdAt: new Date(0),
-    updatedAt: new Date(0),
-    titles: [],
-    booksCover: [],
-    ...overrides,
-  };
-}
+const user = {
+  id: "u1",
+  name: "reader",
+  fullName: "A Reader",
+  role: "user",
+} as unknown as User;
 
 const STATE: SearchUrlState = {
   query: "yellow",
@@ -78,110 +45,118 @@ const STATE: SearchUrlState = {
   langCodeValues: [],
 };
 
-function mount(): HTMLElement {
-  const data: SearchData<Book, Agent, User> = {
-    books: [makeBook()],
-    agents: [makeAgent()],
-    users: [],
-  };
-  const meta: SearchMeta = { books: null, agents: null, users: null };
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  root = createRoot(container);
-  act(() =>
-    root?.render(<SearchResultsView data={data} meta={meta} state={STATE} />),
+const NO_META: SearchMeta = { books: null, agents: null, users: null };
+
+function renderResults(
+  data: Partial<SearchData<Book, Agent, User>>,
+  category: SearchCategory = "All",
+  meta: SearchMeta = NO_META,
+) {
+  render(
+    <SearchResultsView
+      data={{ books: [], agents: [], users: [], ...data }}
+      meta={meta}
+      state={{ ...STATE, category }}
+    />,
   );
-  if (!container) throw new Error("the results are not mounted");
-  return container;
 }
 
-/**
- * One wrapper per row, per width.
- *
- * Both cards are in the DOM on every width; which one is on screen is CSS.
- * Each wrapper therefore has to hold exactly one card, or the width that is
- * not `display:none` would show the reader's row twice over.
- */
-function wrappers(side: "compact" | "full"): HTMLElement[] {
-  const selector =
-    side === "compact"
-      ? 'div[class~="sm:hidden"]'
-      : 'div[class~="hidden"][class~="sm:block"]';
-  return Array.from(document.querySelectorAll<HTMLElement>(selector));
-}
+afterEach(cleanup);
 
-function occurrences(node: ParentNode, needle: string): number {
-  return (node.textContent ?? "").split(needle).length - 1;
-}
+describe("SearchResultsView", () => {
+  it("shows every category's results and links each to its own page", () => {
+    renderResults({ books: [book], agents: [agent], users: [user] });
 
-beforeEach(() => {
-  (
-    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-  ).IS_REACT_ACT_ENVIRONMENT = true;
-});
+    expect(screen.getByRole("heading", { name: "Books" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Authors" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Users" })).toBeInTheDocument();
 
-afterEach(async () => {
-  await act(async () => root?.unmount());
-  container?.remove();
-  root = null;
-  container = null;
-  routerPush.mockReset();
-});
-
-describe("SearchResultsView row widths", () => {
-  it("gives every book and author row a compact and a full card", () => {
-    mount();
-    expect(wrappers("compact")).toHaveLength(2);
-    expect(wrappers("full")).toHaveLength(2);
-    for (const wrapper of [...wrappers("compact"), ...wrappers("full")]) {
-      expect(wrapper.querySelectorAll('[data-slot="card"]')).toHaveLength(1);
-    }
+    expect(
+      screen.getAllByRole("link", { name: "View The King in Yellow" })[0],
+    ).toHaveAttribute("href", "/books/42");
+    expect(
+      screen.getAllByRole("link", { name: "View Ambrose Bierce" })[0],
+    ).toHaveAttribute("href", "/agents/9");
+    expect(screen.getByRole("link", { name: /A Reader/ })).toHaveAttribute(
+      "href",
+      "/users/u1",
+    );
   });
 
-  it("renders the compact card from the API book, not the mapped one", () => {
-    mount();
-    const [bookRow] = wrappers("compact");
-    expect(bookRow.textContent).toContain("The King in Yellow");
-    expect(bookRow.textContent).toContain("Robert W. Chambers");
+  it("shows only the selected category", () => {
+    renderResults({ books: [book], agents: [agent], users: [user] }, "Books");
+
+    expect(screen.getByRole("heading", { name: "Books" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Authors" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Users" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("names an author once in the compact card", () => {
-    mount();
-    const authorRow = wrappers("compact")[1];
-    expect(occurrences(authorRow, "Ambrose Bierce")).toBe(1);
-    expect(occurrences(authorRow, "Sarcastic Ghost")).toBe(1);
+  it("says when the search found nothing", () => {
+    renderResults({});
+
+    expect(screen.getByText("No results for “yellow”.")).toBeInTheDocument();
   });
 
-  it("keeps one stretched card link per wrapper", () => {
-    mount();
-    for (const wrapper of [...wrappers("compact"), ...wrappers("full")]) {
-      // Every card, book or author, stretches exactly one link over itself.
-      // A book also links its contributor, so count the stretched target by
-      // its stacking contract rather than by its `View …` name.
-      expect(
-        wrapper.querySelectorAll('a[class~="absolute"][class~="inset-0"]'),
-      ).toHaveLength(1);
-    }
+  it("badges admins but not other users", () => {
+    renderResults(
+      {
+        users: [
+          user,
+          {
+            ...user,
+            id: "u2",
+            name: "editor",
+            fullName: "An Admin",
+            role: "admin",
+          },
+        ],
+      },
+      "Users",
+    );
+
+    expect(screen.getAllByText("admin")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: /A Reader/ })).toHaveAttribute(
+      "href",
+      "/users/u1",
+    );
+    expect(screen.getByRole("link", { name: /An Admin/ })).toHaveAttribute(
+      "href",
+      "/users/u2",
+    );
   });
 
-  it("points each row at its own entity", () => {
-    mount();
-    const hrefs = (row: HTMLElement) =>
-      Array.from(row.querySelectorAll("a")).map((link) =>
-        link.getAttribute("href"),
-      );
-    const [bookCompact, authorCompact] = wrappers("compact");
-    const [bookFull, authorFull] = wrappers("full");
+  const pagedMeta: SearchMeta = {
+    books: {
+      total: 11,
+      page: 1,
+      pageSize: 10,
+      totalPages: 2,
+      hasNextPage: true,
+      hasPrevPage: false,
+    },
+    agents: null,
+    users: null,
+  };
 
-    for (const bookRow of [bookCompact, bookFull]) {
-      expect(hrefs(bookRow)).toContain("/books/42");
-      expect(hrefs(bookRow)).not.toContain("/agents/9");
-    }
-    for (const authorRow of [authorCompact, authorFull]) {
-      expect(hrefs(authorRow)).toContain("/agents/9");
-      // An agent id is not a book id, so the author row must never reach the
-      // book route the shared card used to build for both kinds.
-      expect(hrefs(authorRow)).not.toContain("/books/9");
-    }
+  it("paginates a single category with more than one page", () => {
+    renderResults({ books: [book] }, "Books", pagedMeta);
+
+    expect(
+      screen.getByRole("navigation", { name: "pagination" }),
+    ).toBeInTheDocument();
+  });
+
+  it("does not paginate the aggregate view", () => {
+    renderResults({ books: [book], agents: [agent] }, "All", pagedMeta);
+
+    expect(
+      screen.queryByRole("navigation", { name: "pagination" }),
+    ).not.toBeInTheDocument();
   });
 });
