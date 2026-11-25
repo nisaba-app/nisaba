@@ -3,7 +3,9 @@
 import type { SearchData, SearchMeta } from "@ft/shared";
 import { ResultCard } from "@/components/Results/result-card";
 import { ResultCardCompact } from "@/components/Results/result-card-compact";
+import { UserResultRow } from "@/components/Results/user-result-row";
 import Pagination from "@/components/Pagination/Pagination";
+import Link from "next/link";
 import {
   CATEGORY_CONFIG,
   ENTITY_CATEGORIES,
@@ -62,32 +64,11 @@ function ItemRow({
       />
     );
   }
-  return <UserRow user={item as User} />;
-}
-
-function UserRow({ user }: { user: User }) {
-  const name = user.fullName || user.name || user.email || "Unknown";
+  const user = item as User;
   return (
-    <div className="flex items-center gap-3 border-b border-border/40 px-2 py-3">
-      {user.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={user.image}
-          alt=""
-          className="h-10 w-10 shrink-0 rounded-full object-cover"
-        />
-      ) : (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm">
-          {name.charAt(0).toUpperCase()}
-        </div>
-      )}
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{name}</p>
-        {user.role ? (
-          <p className="truncate text-xs text-muted-foreground">{user.role}</p>
-        ) : null}
-      </div>
-    </div>
+    <Link href={`/users/${user.id}`} className="flex w-full min-w-0">
+      <UserResultRow user={user} className="border-b border-border/40" />
+    </Link>
   );
 }
 
@@ -106,7 +87,7 @@ function BucketSection({
       <h2 className="mb-3 text-[13px] font-medium uppercase tracking-wide text-[#737373]">
         {getCategoryLabel(category)}
       </h2>
-      <div className="grid grid-cols-2 sm:grid-cols-1 rounded-sm gap-2">
+      <div className="grid grid-cols-2 gap-2 rounded-sm sm:grid-cols-1">
         {items.map((item, idx) => (
           <ItemRow
             key={`${category}:${"id" in item ? String(item.id) : idx}`}

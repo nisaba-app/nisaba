@@ -1,4 +1,4 @@
-import Avatar from "@/components/Avatar/avatar";
+import { UserResultRow } from "@/components/Results/user-result-row";
 import {
   Dialog,
   DialogContent,
@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { FollowUser } from "@/types";
+import Link from "next/link";
 
 export default function FollowListDialog({
   title,
@@ -33,11 +34,16 @@ export default function FollowListDialog({
         {error && <p>{error}</p>}
         {!loading && !error && users.length === 0 && <p>No hay usuarios</p>}
         {!loading && !error && users.length > 0 && (
-          <ScrollArea className="h-25">
-            <ul>
+          <ScrollArea className="h-72">
+            <ul className="space-y-1">
               {users.map((u) => (
-                <li key={u.id} className="flex gap-5 items-center">
-                  <Avatar user={u} link name />
+                <li key={u.id}>
+                  <Link href={`/users/${u.id}`} className="flex min-w-0">
+                    <UserResultRow
+                      user={u}
+                      className="border-b border-border/40"
+                    />
+                  </Link>
                 </li>
               ))}
             </ul>
