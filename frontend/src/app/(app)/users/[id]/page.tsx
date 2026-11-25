@@ -145,7 +145,7 @@ export default async function UserProfile({
         </div>
 
         <div className="min-w-0 flex-1 sm:border-l">
-          <header className="flex flex-col gap-1 border-b px-4 py-5">
+          <header className="flex flex-col items-center gap-1 border-b px-4 py-5 text-center sm:items-start sm:text-left">
             <p className="font-sans text-xs text-foreground/80">
               Community member
             </p>
