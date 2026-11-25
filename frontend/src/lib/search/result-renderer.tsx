@@ -133,7 +133,8 @@ function SearchItem({
 
   return (
     <CommandItem
-      className="p-0 [&>svg:last-child]:hidden"
+      className="p-0"
+      hideCheckIcon
       value={`${info.title} — ${info.subtitle}`}
       onPointerDown={(e) => {
         modifiedClick.current =
@@ -303,9 +304,9 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
       {groups.map(({ key, label, items }) => (
         <GroupToggle key={key} groupKey={key} label={label}>
           <CommandGroup>
-            {items.map((item, idx) => (
-              <Fragment key={`${key}:${"id" in item ? String(item.id) : idx}`}>
-                {idx > 0 ? <CommandSeparator className="bg-border/50" /> : null}
+            {items.map((item, index) => (
+              <Fragment key={`${key}:${item.id}`}>
+                {index > 0 && <CommandSeparator className="bg-border/50" />}
                 <SearchItem
                   item={item}
                   category={key}
