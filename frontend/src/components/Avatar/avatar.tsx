@@ -64,7 +64,7 @@ export default function Avatar({
   className,
 }: {
   user: Partial<User> | null;
-  size?: "default" | "sm" | "lg";
+  size?: "default" | "sm" | "lg" | "xl";
   square?: boolean;
   link?: boolean;
   online?: boolean;
@@ -79,13 +79,13 @@ export default function Avatar({
       <AvatarWithName name={user?.name} disabled={!name} bold={bold}>
         <RootAvatar
           size={size}
-          className={cn(square && "rounded-xs after:rounded-xs", className)}
+          className={cn(square && "rounded-sm after:rounded-sm", className)}
         >
           <AvatarImage
             src={user?.image || undefined}
-            className={square ? "rounded-xs" : ""}
+            className={square ? "rounded-sm" : ""}
           />
-          <AvatarFallback className={square ? "rounded-xs" : ""}>
+          <AvatarFallback className={square ? "rounded-sm" : ""}>
             <span aria-hidden="true">{initialsFrom(user) ?? <Ghost />}</span>
             <span className="sr-only">{displayName}</span>
           </AvatarFallback>

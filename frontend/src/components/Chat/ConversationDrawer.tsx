@@ -62,7 +62,10 @@ export function ConversationDrawer({
               <DrawerTitle className="flex items-center gap-2">
                 Messages
                 {totalUnread > 0 && (
-                  <Badge className="min-w-5 justify-center px-1.5 tabular-nums">
+                  <Badge
+                    className="min-w-5 justify-center px-1.5 tabular-nums"
+                    aria-label={`${totalUnread} unread messages`}
+                  >
                     {totalUnread > 99 ? "99" : totalUnread}
                   </Badge>
                 )}
@@ -107,7 +110,10 @@ export function ConversationDrawer({
                                   {user.name ?? "User"}
                                 </p>
                                 {unread && (
-                                  <Badge className="ml-auto min-w-5 justify-center px-1.5 tabular-nums">
+                                  <Badge
+                                    className="ml-auto min-w-5 justify-center px-1.5 tabular-nums"
+                                    aria-label={`${conversation.unreadCount} unread messages`}
+                                  >
                                     {conversation.unreadCount > 99
                                       ? "99"
                                       : conversation.unreadCount}

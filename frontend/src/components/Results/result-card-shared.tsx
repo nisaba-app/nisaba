@@ -287,15 +287,12 @@ export function CardBadges({
 
   return (
     <div className="flex gap-2 flex-wrap">
-      {langCode && (
-        <span className="inline-flex items-center bg-primary text-primary-foreground text-xs font-medium px-2 py-0.5 rounded-sm h-6 leading-none">
-          {langCode.toUpperCase()}
-        </span>
-      )}
+      {langCode && <Badge size="md">{langCode.toUpperCase()}</Badge>}
       {discussionCount !== undefined && (
         <Badge
           variant={discussionCount === 0 ? "outline" : "default"}
-          className="gap-1.5 rounded-sm h-6 leading-none"
+          size="md"
+          aria-label={`${discussionCount} discussions`}
         >
           <MessageSquare className="size-3" strokeWidth={2.5} />
           <span>{discussionCount}</span>
