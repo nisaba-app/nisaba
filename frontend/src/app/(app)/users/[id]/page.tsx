@@ -78,7 +78,7 @@ function ContentCard({
             {title}
           </h2>
         </div>
-        <Badge variant="secondary" className="h-6 shrink-0 tabular-nums">
+        <Badge variant="secondary" size="md" className="shrink-0 tabular-nums">
           {count}
         </Badge>
       </header>
@@ -148,7 +148,7 @@ export default async function UserProfile({
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 px-6 py-5">
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 py-5 pr-6 pl-4">
           <header className="flex flex-col items-center gap-1 text-center sm:items-start sm:text-left">
             <p className="font-sans text-xs text-foreground/80">
               Community member

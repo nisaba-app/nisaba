@@ -36,40 +36,42 @@ function Stat({
 
   return (
     <Button
-      variant="link"
+      variant="ghost"
       size="sm"
-      className="h-auto justify-start gap-1.5 p-0 text-muted-foreground hover:text-foreground"
+      className="h-auto justify-start bg-primary/5 px-3 py-2 text-muted-foreground hover:bg-muted"
       onClick={onOpen}
       aria-label={`View ${count} ${label}`}
     >
-      <Icon className="size-4 shrink-0" aria-hidden="true" />
-      {users.length > 0 && (
-        <span
-          aria-hidden="true"
-          className="flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background"
-        >
-          {users.slice(0, MAX_AVATARS).map((user) => (
-            <Avatar
-              key={user.id}
-              size="sm"
-              className="rounded-sm after:rounded-sm"
-            >
-              <AvatarImage
-                src={user.image ?? undefined}
-                alt=""
-                className="rounded-sm"
-              />
-              <AvatarFallback className="rounded-sm text-[10px]">
-                {initialsFrom(user)}
-              </AvatarFallback>
-            </Avatar>
-          ))}
-        </span>
-      )}
-      <strong className="font-semibold tabular-nums text-foreground">
-        {count}
-      </strong>
-      <span>{label}</span>
+      <span className="flex h-6 items-center gap-1.5">
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        {users.length > 0 && (
+          <span
+            aria-hidden="true"
+            className="flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background"
+          >
+            {users.slice(0, MAX_AVATARS).map((user) => (
+              <Avatar
+                key={user.id}
+                size="sm"
+                className="rounded-sm after:rounded-sm"
+              >
+                <AvatarImage
+                  src={user.image ?? undefined}
+                  alt=""
+                  className="rounded-sm"
+                />
+                <AvatarFallback className="rounded-sm text-[10px]">
+                  {initialsFrom(user)}
+                </AvatarFallback>
+              </Avatar>
+            ))}
+          </span>
+        )}
+        <strong className="font-semibold tabular-nums text-foreground">
+          {count}
+        </strong>
+        <span>{label}</span>
+      </span>
     </Button>
   );
 }
