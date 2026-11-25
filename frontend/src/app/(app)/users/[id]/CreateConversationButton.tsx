@@ -23,13 +23,13 @@ export default function CreateConversationButton({
 
   return (
     <Button
-      variant="secondary"
+      variant="outline"
       disabled={pending}
       onClick={onClick}
-      className="gap-2"
+      className="h-11 w-full gap-2 sm:h-9 sm:w-auto"
     >
       <MessageCircle />
-      create conversation
+      Message
     </Button>
   );
 }

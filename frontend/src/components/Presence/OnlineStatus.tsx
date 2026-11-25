@@ -1,5 +1,7 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { useOnlinePresence } from "./OnlinePresence";
 
 export default function OnlineStatus({ userId }: { userId: string }) {
@@ -7,12 +9,17 @@ export default function OnlineStatus({ userId }: { userId: string }) {
   const online = onlineUserIds.has(userId);
 
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-      <span
-        aria-hidden="true"
-        className={`size-2 rounded-full ${online ? "bg-green-500" : "bg-muted-foreground/40"}`}
-      />
+    <Badge
+      variant={online ? "constructive" : "secondary"}
+      className={cn(
+        "h-6 gap-1.5",
+        online
+          ? "bg-constructive text-background"
+          : "bg-muted text-muted-foreground",
+      )}
+    >
+      <span aria-hidden="true" className="size-2 rounded-full bg-current" />
       {online ? "Online" : "Offline"}
-    </span>
+    </Badge>
   );
 }
