@@ -7,7 +7,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { Check, X } from "lucide-react";
+import { Check, Shield, X } from "lucide-react";
 import AdminActions from "./admin-actions";
 import {
   Tooltip,
@@ -36,7 +36,12 @@ export default function UserRow({ user }: { user: User }) {
       </TableCell>
       <TableCell className="hidden sm:table-cell text-center">
         {(user.role == "admin" || user.role == "user") && (
-          <Badge variant={user.role}>{user.role}</Badge>
+          <Badge variant={user.role} className="capitalize">
+            {user.role === "admin" ? (
+              <Shield aria-hidden="true" fill="currentColor" />
+            ) : null}
+            {user.role}
+          </Badge>
         )}
       </TableCell>
       <TableCell className="hidden sm:table-cell text-center align-middle">

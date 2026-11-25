@@ -53,7 +53,8 @@ export function CollaboratorRow({
           {role && (
             <Badge
               variant="outline"
-              className="h-6 shrink-0 border-border/60 px-1.5 text-xs font-normal text-muted-foreground"
+              size="md"
+              className="shrink-0 px-1.5 font-normal text-muted-foreground"
             >
               {role}
             </Badge>

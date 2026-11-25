@@ -40,10 +40,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
               <ul className="flex flex-wrap items-center gap-1.5">
                 {aliases.map((alias, index) => (
                   <li key={`${alias}-${index}`}>
-                    <Badge
-                      variant="secondary"
-                      className="h-6 bg-muted text-foreground"
-                    >
+                    <Badge variant="secondary" size="md">
                       {alias}
                     </Badge>
                   </li>
