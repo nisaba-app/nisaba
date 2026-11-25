@@ -1,7 +1,7 @@
 "use client";
 
 import { CommentWithReplies } from "@/types";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import ReplyForm from "@/components/Comments/reply-form";
 import CommentHeader from "./comment-header";
 import EditCommentForm from "./edit-comment-form";
@@ -146,7 +146,9 @@ export default function CommentItem({
         )}
       >
         <TreeLine className="top-0 bottom-1/2 left-4" />
-        <CommentLoadMore comment={comment} />
+        <Suspense>
+          <CommentLoadMore comment={comment} />
+        </Suspense>
       </div>
       <div className="ml-5 sm:ml-10">
         {state.showReplies &&

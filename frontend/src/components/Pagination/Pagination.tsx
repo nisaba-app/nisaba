@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { Suspense, type MouseEvent } from "react";
 import {
   Pagination as RootPagination,
   PaginationContent,
@@ -47,48 +47,50 @@ export default function Pagination({
   const pages = Array.from({ length: end - start + 1 }, (_, i) => start + i);
 
   return (
-    <RootPagination>
-      <PaginationContent>
-        <PaginationItem>
-          <PaginationPrevious {...pageProps(page - 1)} disabled={page <= 1} />
-        </PaginationItem>
-        {ellipsis && !pages.includes(1) && (
+    <Suspense>
+      <RootPagination>
+        <PaginationContent>
           <PaginationItem>
-            <PaginationLink {...pageProps(1)} isActive={page == 1}>
-              1
-            </PaginationLink>
+            <PaginationPrevious {...pageProps(page - 1)} disabled={page <= 1} />
           </PaginationItem>
-        )}
-        {ellipsis && !pages.includes(1) && pages[0] != 2 && (
-          <PaginationEllipsis />
-        )}
-        {pages.map((p) => (
-          <PaginationItem key={p}>
-            <PaginationLink {...pageProps(p)} isActive={page == p}>
-              {p}
-            </PaginationLink>
-          </PaginationItem>
-        ))}
-        {ellipsis &&
-          !pages.includes(totalPages) &&
-          pages.at(-1) != totalPages - 1 && <PaginationEllipsis />}
-        {ellipsis && !pages.includes(totalPages) && (
+          {ellipsis && !pages.includes(1) && (
+            <PaginationItem>
+              <PaginationLink {...pageProps(1)} isActive={page == 1}>
+                1
+              </PaginationLink>
+            </PaginationItem>
+          )}
+          {ellipsis && !pages.includes(1) && pages[0] != 2 && (
+            <PaginationEllipsis />
+          )}
+          {pages.map((p) => (
+            <PaginationItem key={p}>
+              <PaginationLink {...pageProps(p)} isActive={page == p}>
+                {p}
+              </PaginationLink>
+            </PaginationItem>
+          ))}
+          {ellipsis &&
+            !pages.includes(totalPages) &&
+            pages.at(-1) != totalPages - 1 && <PaginationEllipsis />}
+          {ellipsis && !pages.includes(totalPages) && (
+            <PaginationItem>
+              <PaginationLink
+                {...pageProps(totalPages)}
+                isActive={page == totalPages}
+              >
+                {totalPages}
+              </PaginationLink>
+            </PaginationItem>
+          )}
           <PaginationItem>
-            <PaginationLink
-              {...pageProps(totalPages)}
-              isActive={page == totalPages}
-            >
-              {totalPages}
-            </PaginationLink>
+            <PaginationNext
+              {...pageProps(page + 1)}
+              disabled={page == totalPages}
+            />
           </PaginationItem>
-        )}
-        <PaginationItem>
-          <PaginationNext
-            {...pageProps(page + 1)}
-            disabled={page == totalPages}
-          />
-        </PaginationItem>
-      </PaginationContent>
-    </RootPagination>
+        </PaginationContent>
+      </RootPagination>
+    </Suspense>
   );
 }

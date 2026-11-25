@@ -48,6 +48,7 @@ export default function CommentActions({
             onClick={() =>
               setState({ ...state, showReplies: !state.showReplies })
             }
+            aria-label="Show replies"
           >
             <CircleChevronUp
               className={cn(
@@ -67,6 +68,7 @@ export default function CommentActions({
             onClick={() =>
               setState({ ...state, isReplying: !state.isReplying })
             }
+            aria-label="Reply"
           >
             Reply
           </Button>
@@ -80,6 +82,7 @@ export default function CommentActions({
                 onClick={() =>
                   setState({ ...state, isEditing: !state.isEditing })
                 }
+                aria-label="Edit reply"
               >
                 Edit
               </Button>
@@ -87,7 +90,12 @@ export default function CommentActions({
               <AlertDialog>
                 <AlertDialogTrigger
                   render={
-                    <Button variant="ghost" size="sm" disabled={disabled}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={disabled}
+                      aria-label="Delete reply"
+                    >
                       Delete
                     </Button>
                   }

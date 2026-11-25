@@ -13,6 +13,7 @@ import EditOriginalComment from "@/components/Discussions/edit-original-comment"
 import DiscussionHeader from "@/components/Discussions/discussion-header";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
+import { Suspense } from "react";
 
 export function buildTree(
   comments: Comment[],
@@ -98,7 +99,7 @@ export default async function DiscussionPage({
         <OriginalComment discussion={discussion} />
       )}
       <ReplyRootForm discussionId={discussionId} />
-      {at && <CommentBackToThread />}
+      <Suspense>{at && <CommentBackToThread />}</Suspense>
       {replies.length == 0 ? (
         <NoReplies />
       ) : (
