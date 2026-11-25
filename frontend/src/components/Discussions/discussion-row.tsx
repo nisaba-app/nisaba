@@ -13,6 +13,8 @@ export default function DiscussionRow({
   item: DiscussionWithUser;
   showBookTitle?: boolean;
 }) {
+  const commentCount = item.commentCount - 1;
+
   return (
     <Card className="group/row relative rounded-none bg-muted/10 p-4 shadow-none ring-0 transition-colors has-[[data-row-overlay]:hover]:bg-muted/20">
       {/* Row-wide click target — first in tab order */}
@@ -40,13 +42,13 @@ export default function DiscussionRow({
               {item.title}
             </h3>
             <Badge
-              variant="default"
+              variant={commentCount === 0 ? "outline" : "default"}
               className="flex shrink-0 gap-1 rounded-sm"
               data-icon="inline-start"
-              aria-label={`${item.commentCount} comments`}
+              aria-label={`${commentCount} comments`}
             >
               <MessageSquare />
-              {item.commentCount}
+              {commentCount}
             </Badge>
           </div>
           <div className="flex items-center gap-2 text-sm">

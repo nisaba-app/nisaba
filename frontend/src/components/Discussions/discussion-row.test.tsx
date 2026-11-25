@@ -30,3 +30,12 @@ it("renders a discussion row", () => {
     screen.getByRole("link", { name: `View discussion: ${item.title}` }),
   ).toBeTruthy();
 });
+
+it.each([
+  { commentCount: 3, label: "2 comments" },
+  { commentCount: 1, label: "0 comments" },
+])("shows $label", ({ commentCount, label }) => {
+  render(<DiscussionRow item={{ ...item, commentCount }} />);
+
+  expect(screen.getByLabelText(label)).toBeTruthy();
+});

@@ -237,6 +237,14 @@ describe("ResultCard tags", () => {
   });
 });
 
+describe("ResultCard discussion count", () => {
+  it("shows the count", () => {
+    card({ discussionCount: 3 });
+
+    expect(text(query('[data-slot="badge"]'))).toBe("3");
+  });
+});
+
 describe("ResultCard links", () => {
   it("keeps exactly one link to the book, stretched over the card", () => {
     card();

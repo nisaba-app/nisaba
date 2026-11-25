@@ -11,6 +11,7 @@ import { getBookCoverUrl } from "@/lib/search/book-adapter";
 import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
 import type { Agent, Book } from "@/types";
 import { FavouriteButton } from "@/components/Favourites/favourite-button";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -292,10 +293,13 @@ export function CardBadges({
         </span>
       )}
       {discussionCount !== undefined && (
-        <span className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground text-xs font-medium px-2 py-0.5 rounded-sm h-6 leading-none">
+        <Badge
+          variant={discussionCount === 0 ? "outline" : "default"}
+          className="gap-1.5 rounded-sm h-6 leading-none"
+        >
           <MessageSquare className="size-3" strokeWidth={2.5} />
           <span>{discussionCount}</span>
-        </span>
+        </Badge>
       )}
     </div>
   );
