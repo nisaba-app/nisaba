@@ -9,9 +9,11 @@ import type { DiscussionWithUser } from "@/types";
 export default function DiscussionRow({
   item,
   showBookTitle = false,
+  showAvatar = true,
 }: {
   item: DiscussionWithUser;
   showBookTitle?: boolean;
+  showAvatar?: boolean;
 }) {
   const commentCount = item.commentCount - 1;
 
@@ -52,9 +54,15 @@ export default function DiscussionRow({
             </Badge>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <Avatar user={item.user} size="sm" name bold link />
-            <span className="text-muted-foreground">•</span>
-            <span>{formatRelativeDate(item.createdAt)}</span>
+            {showAvatar && (
+              <>
+                <Avatar user={item.user} size="sm" name bold link />
+                <span className="text-muted-foreground">•</span>
+              </>
+            )}
+            <span className="text-xs text-muted-foreground">
+              {formatRelativeDate(item.createdAt)}
+            </span>
           </div>
         </div>
       </CardContent>
