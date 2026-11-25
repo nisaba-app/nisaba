@@ -125,7 +125,12 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
         <RatingIcons rating={rating?.rating ?? null} handleClick={sendRating} />
         {!session && (
           <AuthDialog
-            trigger={<button className="absolute inset-0 bg-transparent" />}
+            trigger={
+              <button
+                className="absolute inset-0 bg-transparent"
+                aria-label="Sign in to rate book"
+              />
+            }
             onSubmitSuccessful={() => {}}
           />
         )}

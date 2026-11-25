@@ -32,12 +32,14 @@ export default async function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       <NavBar />
-      <HomeHero />
-      {books.length > 0 && (
-        <div className="relative -mt-20 md:px-16 lg:px-24 xl:px-32 z-10">
-          <BooksRail books={books} viewMoreHref={VIEW_MORE_HREF} />
-        </div>
-      )}
+      <main>
+        <HomeHero />
+        {books.length > 0 && (
+          <div className="relative -mt-20 md:px-16 lg:px-24 xl:px-32 z-10">
+            <BooksRail books={books} viewMoreHref={VIEW_MORE_HREF} />
+          </div>
+        )}
+      </main>
       <Footer />
     </div>
   );

@@ -59,8 +59,9 @@ export default function PasswordForm() {
     <form id="password-form" onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup className="gap-4">
         <div className="flex sm:flex-row justify-between">
-          <FieldLabel htmlFor="password-placeholder">Password:</FieldLabel>
+          <FieldLabel htmlFor="password-settings">Password:</FieldLabel>
           <Button
+            id="password-settings"
             type="button"
             variant="outline"
             className="shrink w-min"
