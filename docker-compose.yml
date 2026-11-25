@@ -58,6 +58,8 @@ services:
       # - Nginx engine config variables (used by nginx.conf.template)
       NGINX_HTTP_PORT: "${NGINX_HTTP_PORT:?NGINX_HTTP_PORT must be set in .env}"
       NGINX_HTTPS_PORT: "${NGINX_HTTPS_PORT:?NGINX_HTTPS_PORT must be set in .env}"
+      # /usr/local/bin/healthcheck probes SSL_PORT internally.
+      SSL_PORT: "${NGINX_HTTPS_PORT:?NGINX_HTTPS_PORT must be set in .env}"
       # Host-facing port used in the HTTP -> HTTPS redirect (NGINX_HTTPS_PORT is
       # the container-internal port and can differ, e.g. 8443 -> 8433).
       APP_HTTPS_PORT: "${APP_HTTPS_PORT:?APP_HTTPS_PORT must be set in .env}"
