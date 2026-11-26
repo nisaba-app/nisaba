@@ -34,12 +34,12 @@ export default function UserRow({ user }: { user: User }) {
           </ItemContent>
         </Item>
       </TableCell>
-      <TableCell className="text-center">
+      <TableCell className="hidden sm:table-cell text-center">
         {(user.role == "admin" || user.role == "user") && (
           <Badge variant={user.role}>{user.role}</Badge>
         )}
       </TableCell>
-      <TableCell className="text-center align-middle">
+      <TableCell className="hidden sm:table-cell text-center align-middle">
         <div className="flex items-center justify-center">
           {user.emailVerified ? (
             <Check size={16} className="text-constructive" />
@@ -48,7 +48,7 @@ export default function UserRow({ user }: { user: User }) {
           )}
         </div>
       </TableCell>
-      <TableCell className="text-center">
+      <TableCell className="hidden sm:table-cell text-center">
         <>
           {!user.banned && <Badge variant="constructive">active</Badge>}
           {user.banned && (

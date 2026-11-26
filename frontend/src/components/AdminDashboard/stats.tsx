@@ -5,7 +5,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import CreateUsers from "@/components/AdminDashboard/create-users";
 import ErrorMessage from "@/components/Error/error-message";
 import { fetchUsersStats } from "@/lib/fetch";
 
@@ -37,7 +36,7 @@ export default async function Stats() {
   const { total, verified, notVerified, banned } = data;
 
   return (
-    <div className="grid grid-cols-5 gap-4 mb-4">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 mb-4">
       <StatCard description="Users" title={total} />
       <StatCard
         description="Verified"
@@ -54,7 +53,6 @@ export default async function Stats() {
         title={((banned / total) * 100).toFixed(1) + "%"}
         titleColor="text-destructive"
       />
-      <CreateUsers totalUsers={total} />
     </div>
   );
 }

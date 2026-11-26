@@ -1,11 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { MoreHorizontalIcon, SquarePen } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
+import { Check, MoreHorizontalIcon, SquarePen, X } from "lucide-react";
+import { AlertDialog } from "@/components/ui/alert-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UserX, Trash } from "lucide-react";
@@ -17,22 +20,23 @@ import { User } from "@/types";
 import EditUserDialog from "./dialog-edit-user";
 import UnbanMenuItem from "./menu-item-unban";
 import DialogMenuItem from "./menu-item-dialog";
+import { Badge } from "../ui/badge";
 
 export default function AdminActions({ user }: { user: User }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState<"ban" | "delete" | "edit" | null>(null);
 
-  function closeDialog({ refresh = false }: { refresh?: boolean } = {}) {
+  function closeDialog() {
     setOpen(false);
     setDialog(null);
-    if (refresh) router.refresh();
+    router.refresh();
   }
 
   const { id, email, banned } = user;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -42,7 +46,36 @@ export default function AdminActions({ user }: { user: User }) {
             </Button>
           }
         />
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="w-64 sm:w-auto">
+          <DropdownMenuGroup className="sm:hidden">
+            <DropdownMenuLabel className="flex justify-between items-center">
+              <span>Role</span>
+              {(user.role == "admin" || user.role == "user") && (
+                <Badge variant={user.role}>{user.role}</Badge>
+              )}
+            </DropdownMenuLabel>
+            <DropdownMenuLabel className="flex justify-between items-center">
+              <span>Verified</span>
+              {user.emailVerified ? (
+                <Check size={16} className="text-constructive" />
+              ) : (
+                <X size={16} className="text-destructive" />
+              )}
+            </DropdownMenuLabel>
+            <DropdownMenuLabel className="flex justify-between items-center">
+              <span>Status</span>
+              {user.banned ? (
+                <Badge variant="destructive">banned</Badge>
+              ) : (
+                <Badge variant="constructive">active</Badge>
+              )}
+            </DropdownMenuLabel>
+            <DropdownMenuLabel className="flex justify-between items-center">
+              <span>Joined</span>
+              <span>{user.createdAt.toDateString()}</span>
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator className="sm:hidden" />
           <DialogMenuItem onSelect={() => setDialog("edit")}>
             <SquarePen /> Edit user
           </DialogMenuItem>
@@ -63,15 +96,11 @@ export default function AdminActions({ user }: { user: User }) {
           </DialogMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {open && dialog == "delete" && (
-        <DeleteUserDialog id={id} email={email} closeDialog={closeDialog} />
-      )}
-      {open && dialog == "ban" && (
-        <BanUserDialog id={id} email={email} closeDialog={closeDialog} />
-      )}
+      {open && dialog == "delete" && <DeleteUserDialog id={id} email={email} />}
+      {open && dialog == "ban" && <BanUserDialog id={id} email={email} />}
       {open && dialog == "edit" && (
         <EditUserDialog user={user} closeDialog={closeDialog} />
       )}
-    </Dialog>
+    </AlertDialog>
   );
 }

@@ -1,26 +1,21 @@
 import { Button } from "@/components/ui/button";
 import {
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { User } from "@/types";
 
-type DeleteUserDialogProps = Pick<User, "id" | "email"> & {
-  closeDialog: (opts?: { refresh?: boolean }) => void;
-};
-
-export default function DeleteUserDialog({
+export default function DeleteUserAlertDialog({
   id,
   email,
-  closeDialog,
-}: DeleteUserDialogProps) {
+}: Pick<User, "id" | "email">) {
   const router = useRouter();
 
   async function handleDelete(
@@ -29,7 +24,6 @@ export default function DeleteUserDialog({
   ) {
     e.preventDefault();
     const { data, error } = await authClient.admin.removeUser({ userId: id });
-    closeDialog();
     if (error)
       toast.add({
         type: "error",
@@ -47,23 +41,23 @@ export default function DeleteUserDialog({
   }
 
   return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Delete user</DialogTitle>
-        <DialogDescription>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Delete user</AlertDialogTitle>
+        <AlertDialogDescription>
           This action cannot be undone. This will permanently delete{" "}
           <span className="font-bold">{email}</span> account and remove their
           data from our servers.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogFooter>
-        <DialogClose render={<Button type="button">Cancel</Button>} />
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Cancel</AlertDialogCancel>
         <form id="form-delete" onSubmit={(e) => handleDelete(e, id)}>
           <Button form="form-delete" type="submit" variant="destructive">
             Delete user
           </Button>
         </form>
-      </DialogFooter>
-    </DialogContent>
+      </AlertDialogFooter>
+    </AlertDialogContent>
   );
 }

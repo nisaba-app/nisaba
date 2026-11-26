@@ -35,7 +35,7 @@ export default function EditUserForm({
   closeDialog,
 }: {
   user: User;
-  closeDialog: (opts?: { refresh?: boolean }) => void;
+  closeDialog: () => void;
 }) {
   const {
     formState: { errors, dirtyFields, isDirty },
@@ -55,7 +55,7 @@ export default function EditUserForm({
 
   async function onSubmit(formData: FormValues) {
     if (!isDirty && avatar != user.image) {
-      closeDialog({ refresh: true });
+      closeDialog();
       toast.add({
         type: "success",
         title: "Saved",
@@ -79,7 +79,7 @@ export default function EditUserForm({
       data: changedFormData,
     });
     if (data) {
-      closeDialog({ refresh: true });
+      closeDialog();
       toast.add({
         type: "success",
         title: "Saved",

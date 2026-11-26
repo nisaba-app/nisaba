@@ -14,9 +14,15 @@ export default async function UsersTable({ users }: { users: User[] }) {
       <TableHeader>
         <TableRow>
           <TableHead>User</TableHead>
-          <TableHead className="text-center">Role</TableHead>
-          <TableHead className="text-center">Verified</TableHead>
-          <TableHead className="text-center">Status</TableHead>
+          <TableHead className="hidden sm:table-cell text-center">
+            Role
+          </TableHead>
+          <TableHead className="hidden sm:table-cell text-center">
+            Verified
+          </TableHead>
+          <TableHead className="hidden sm:table-cell text-center">
+            Status
+          </TableHead>
           <TableHead className="hidden sm:table-cell">Joined</TableHead>
           <TableHead className="text-right">Actions</TableHead>
         </TableRow>

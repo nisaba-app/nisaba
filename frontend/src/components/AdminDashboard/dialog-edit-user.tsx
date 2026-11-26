@@ -2,18 +2,18 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { User } from "@/types";
 import EditUserForm from "./form-edit-user";
 
 type EditUserDialogProps = {
   user: User;
-  closeDialog: (opts?: { refresh?: boolean }) => void;
+  closeDialog: () => void;
 };
 
 export default function EditUserDialog({
@@ -21,23 +21,17 @@ export default function EditUserDialog({
   closeDialog,
 }: EditUserDialogProps) {
   return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Edit user</DialogTitle>
-      </DialogHeader>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Edit user</AlertDialogTitle>
+      </AlertDialogHeader>
       <EditUserForm user={user} closeDialog={closeDialog} />
-      <DialogFooter>
-        <DialogClose
-          render={
-            <Button variant="outline" type="button">
-              Cancel
-            </Button>
-          }
-        />
+      <AlertDialogFooter>
+        <AlertDialogCancel>Cancel</AlertDialogCancel>
         <Button type="submit" form="edit-user">
           Save changes
         </Button>
-      </DialogFooter>
-    </DialogContent>
+      </AlertDialogFooter>
+    </AlertDialogContent>
   );
 }
