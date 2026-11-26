@@ -13,6 +13,8 @@ import {
 import { SearchResultsView } from "./search-view";
 import type { SearchResponse } from "@/lib/fetch/search";
 import { Metadata } from "next";
+import { ResultSearchControls } from "@/components/search/ResultSearchControls";
+import { ResultsSearchPanel } from "@/components/search/ResultSearchPanel";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -107,27 +109,29 @@ export default async function SearchPage({
           : getCategoryLabel(state.category);
 
   return (
-    <section>
-      <header className="mb-8">
-        <h1 className="font-eb-garamond text-3xl leading-tight font-semibold tracking-tight text-foreground">
-          {title}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          <CategorySummary state={state} />
-        </p>
-      </header>
+    <div className="flex flex-col">
+      <section>
+        <header className="mb-8">
+          <h1 className="font-eb-garamond text-3xl leading-tight font-semibold tracking-tight text-foreground">
+            {title}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            <CategorySummary state={state} />
+          </p>
+        </header>
 
-      {belowMinLength ? (
-        <TooShortNotice query={query} />
-      ) : (
-        <SearchResultsView
-          data={envelope.data}
-          meta={envelope.meta}
-          state={state}
-          favouritedBookIds={favouritedBookIds}
-        />
-      )}
-    </section>
+        {belowMinLength ? (
+          <TooShortNotice query={query} />
+        ) : (
+          <SearchResultsView
+            data={envelope.data}
+            meta={envelope.meta}
+            state={state}
+            favouritedBookIds={favouritedBookIds}
+          />
+        )}
+      </section>
+    </div>
   );
 }
 

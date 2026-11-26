@@ -8,18 +8,25 @@ import {
 } from "@/lib/search/url-params";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { use } from "react";
-import { set } from "zod";
 import { SEARCH_DEBOUNCE_MS } from "./search-store";
-import { keyboard } from "@testing-library/user-event/dist/cjs/keyboard/index.js";
+import { FacetField, FacetName } from "./FacetField";
 
-type FacetKey =
-  "domainValues" | "genreValues" | "topicValues" | "langCodeValues";
+type FacetKey = "domainValues" | "genreValues" | "topicValues";
 
-const FIELDS: ReadonlyArray<{ key: FacetKey; label: string }> = [
-  { key: "domainValues", label: "domain" },
-  { key: "genreValues", label: "genres" },
-  { key: "topicValues", label: "topics" },
-  { key: "langCodeValues", label: "languages" },
+const FIELDS: ReadonlyArray<{
+  key: FacetKey;
+  facet: FacetName;
+  label: string;
+  searchable: boolean;
+}> = [
+  {
+    key: "domainValues",
+    facet: "domains",
+    label: "Domains",
+    searchable: false,
+  },
+  { key: "genreValues", facet: "genres", label: "Genres", searchable: true },
+  { key: "topicValues", facet: "topics", label: "Topics", searchable: true },
 ];
 
 export function ResultSearchControls() {
@@ -49,22 +56,6 @@ export function ResultSearchControls() {
     [router],
   );
 
-  // ---- Texto con debounce ----
-  const [text, setText] = React.useState(state.query);
-  const [lastUrlQuery, setLastUrlQuery] = React.useState(state.query);
-  if (lastUrlQuery !== state.query) {
-    setLastUrlQuery(state.query);
-    setText(state.query);
-  }
-
-  const debouncedText = useDebounce(text.trim(), SEARCH_DEBOUNCE_MS);
-  React.useEffect(() => {
-    // Solo empuja si el usuario escribió algo distinto a lo que ya hay en la URL.
-    if (debouncedText !== stateRef.current.query) {
-      push({ query: debouncedText });
-    }
-  }, [debouncedText, push]);
-
   // ---- Campos visibles ----
   const [added, setAdded] = React.useState<FacetKey[]>([]);
   const visible = FIELDS.filter(
@@ -81,30 +72,26 @@ export function ResultSearchControls() {
   };
 
   return (
-    <section aria-label="Refinar búsqueda" className="flex flex-col gap-3">
-      <input
-        type="search"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Buscar libros, agentes, usuarios…"
-        className="rounded border px-3 py-2"
-      />
-
-      <div className="flex flex-wrap items-center gap-2">
-        {visible.map(({ key, label }) => (
-          <div
-            key={key}
-            className="flex items-center gap-1 rounded border px-2 py-1"
-          >
-            <span className="text-sm font-medium">{label}:</span>
-            <CommaListInput
-              value={state[key]}
-              onCommit={(values) => push({ [key]: values })}
+    <section
+      aria-label="Modify search"
+      className="justify-center items-center flex flex-col gap-3"
+    >
+      <div className="flex flex-wrap items-end gap-2">
+        {visible.map(({ key, facet, label, searchable }) => (
+          <div key={key} className="flex min-w-48 flex-1 items-end gap-1">
+            <FacetField
+              id={`results-filter-${facet}`}
+              facet={facet}
+              label={label}
+              values={state[key]}
+              onChange={(values) => push({ [key]: values })}
+              searchable={searchable}
             />
             <button
               type="button"
-              aria-label={`Quitar filtro ${label}`}
+              aria-label={`Remove filter ${label}`}
               onClick={() => removeField(key)}
+              className="px-2 py-1.5"
             >
               ×
             </button>
@@ -113,13 +100,13 @@ export function ResultSearchControls() {
 
         {available.length > 0 && (
           <select
-            aria-label="Añadir filtro"
+            aria-label="Add Filter"
             value=""
             onChange={(e) => addField(e.target.value as FacetKey)}
-            className="rounded border px-2 py-1 text-sm"
+            className="rounded border px-2 py-1.5 text-sm"
           >
             <option value="" disabled>
-              + Añadir filtro
+              + Add filter
             </option>
             {available.map((f) => (
               <option key={f.key} value={f.key}>
@@ -130,39 +117,5 @@ export function ResultSearchControls() {
         )}
       </div>
     </section>
-  );
-}
-
-function CommaListInput({
-  value,
-  onCommit,
-}: {
-  value: readonly string[];
-  onCommit: (v: string[]) => void;
-}) {
-  const joined = value.join(", ");
-  const [draft, setDraft] = React.useState(joined);
-  const [lastJoined, setLastJoined] = React.useState(joined);
-  if (lastJoined !== joined) {
-    setLastJoined(joined);
-    setDraft(joined);
-  }
-  return (
-    <input
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() =>
-        onCommit(
-          draft
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean),
-        )
-      }
-      onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
-      }}
-      className="w-32 bg-transparent text-sm outline-none"
-    />
   );
 }

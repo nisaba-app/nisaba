@@ -72,7 +72,6 @@ export default async function BookPage({
   const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   return (
     <section className="flex flex-col gap-4 pb-4">
-      <ResultSearchControls></ResultSearchControls>
       <BookDetailWithStickyHeader
         book={book}
         initialFavourited={initialLiked}
