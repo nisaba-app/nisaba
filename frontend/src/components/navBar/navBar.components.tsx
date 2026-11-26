@@ -9,6 +9,7 @@ import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
 import NavAuthControl from "../Auth/NavAuthControl";
 import { useChatDrawer } from "../Chat/ChatDrawer";
 import { authClient } from "@/lib/auth-client";
+import ModeToggle from "../theme/mode-toggle";
 
 function MessagesButton() {
   const { data: session } = authClient.useSession();
@@ -60,6 +61,7 @@ export const NavBarMobile = () => {
                 <Search className="size-4" />
               )}
             </Button>
+            <ModeToggle />
             <MessagesButton />
             <NavAuthControl />
           </div>
@@ -102,6 +104,7 @@ export const NavBarTablet = () => {
                 <Search className="size-4" />
               )}
             </Button>
+            <ModeToggle />
             <MessagesButton />
             <NavAuthControl />
           </div>
@@ -134,6 +137,7 @@ export const NavBarDesktop = () => {
         <BookSearch className="flex min-w-0 flex-1 items-center justify-center" />
       </div>
       <div className="flex min-w-0 items-center justify-end">
+        <ModeToggle />
         <MessagesButton />
         <NavAuthControl />
       </div>
