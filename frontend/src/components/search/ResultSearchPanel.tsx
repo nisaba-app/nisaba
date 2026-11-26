@@ -8,7 +8,7 @@ export function ResultsSearchPanel() {
   const panelId = React.useId();
 
   return (
-    <div className="sticky top-(--header-height) z-40 border-b bg-background">
+    <div className="sticky top-(--header-height) z-40 bg-background">
       <div className="flex justify-center items-center px-2 py-2">
         <button
           type="button"
