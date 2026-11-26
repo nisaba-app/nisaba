@@ -2,13 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
@@ -23,10 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { User } from "@/types";
-
-type BanUserDialogProps = Pick<User, "id" | "email"> & {
-  closeDialog: (opts?: { refresh?: boolean }) => void;
-};
 
 const expirations = [
   { label: "1 day", value: 60 * 60 * 24 },
@@ -45,8 +41,7 @@ function formatBanTime(seconds: number) {
 export default function BanUserDialog({
   id: userId,
   email,
-  closeDialog,
-}: BanUserDialogProps) {
+}: Pick<User, "id" | "email">) {
   const router = useRouter();
 
   async function handleBan(
@@ -59,7 +54,6 @@ export default function BanUserDialog({
       banReason: e.target.banReason.value,
       banExpiresIn: Number(e.target.banExpiresIn.value),
     });
-    closeDialog();
     if (error)
       toast.add({
         type: "error",
@@ -77,14 +71,14 @@ export default function BanUserDialog({
   }
 
   return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Ban user</DialogTitle>
-        <DialogDescription>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Ban user</AlertDialogTitle>
+        <AlertDialogDescription>
           User <span className="font-bold">{email}</span> will be banned for the
           selected expiration time
-        </DialogDescription>
-      </DialogHeader>
+        </AlertDialogDescription>
+      </AlertDialogHeader>
       <form id="form-ban" onSubmit={(e) => handleBan(e, userId)}>
         <FieldGroup>
           <Field>
@@ -115,12 +109,12 @@ export default function BanUserDialog({
           </Field>
         </FieldGroup>
       </form>
-      <DialogFooter>
-        <DialogClose render={<Button type="button">Cancel</Button>} />
+      <AlertDialogFooter>
+        <AlertDialogCancel>Cancel</AlertDialogCancel>
         <Button type="submit" form="form-ban">
           Ban user
         </Button>
-      </DialogFooter>
-    </DialogContent>
+      </AlertDialogFooter>
+    </AlertDialogContent>
   );
 }
