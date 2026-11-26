@@ -11,6 +11,7 @@ import {
   parseDiscussionOrder,
 } from "@/lib/discussions/order";
 import { Metadata } from "next";
+import { ResultSearchControls } from "@/components/search/ResultSearchControls";
 
 export async function generateMetadata({
   params,
@@ -71,6 +72,7 @@ export default async function BookPage({
   const initialLiked = favourites?.some((f) => f.bookId === book.id) ?? false;
   return (
     <section className="flex flex-col gap-4 pb-4">
+      <ResultSearchControls></ResultSearchControls>
       <BookDetailWithStickyHeader
         book={book}
         initialFavourited={initialLiked}
