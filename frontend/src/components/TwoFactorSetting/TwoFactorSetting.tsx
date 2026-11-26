@@ -19,7 +19,7 @@ export default function TwoFactorSettings() {
   async function handleEnable() {
     setError(undefined);
     const { data, error } = await authClient.twoFactor.enable({ password });
-    if (error) return setError(error.message);
+    if (error) return setError(error.message || "Unexpected error");
     if (data.method !== "totp") {
       return setError("The TOTP method is not available");
     }
@@ -31,7 +31,7 @@ export default function TwoFactorSettings() {
   async function handleConfirm() {
     setError(undefined);
     const { error } = await authClient.twoFactor.verifyTotp({ code });
-    if (error) return setError(error.message);
+    if (error) return setError(error.message || "Unexpected error");
     setTotpURI(undefined); // Aquí se activa
     setCode("");
     await authClient.getSession({ query: { disableCookieCache: true } }); // Forzamos refrescar al final porque authClient.useSession() es una caché del cliente.
@@ -40,7 +40,7 @@ export default function TwoFactorSettings() {
   async function handleDisable() {
     setError(undefined);
     const { error } = await authClient.twoFactor.disable({ password });
-    if (error) return setError(error.message);
+    if (error) return setError(error.message || "Unexpected error");
     setPassword("");
     setBackupCodes([]);
     await authClient.getSession({ query: { disableCookieCache: true } });
