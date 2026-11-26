@@ -152,7 +152,7 @@ export function CreateDiscussionDialog({
             )}
           </FieldGroup>
         </form>
-        <DialogFooter>
+        <DialogFooter className="-mx-6 -mb-6">
           <DialogClose
             render={
               <Button variant="outline" type="button">
