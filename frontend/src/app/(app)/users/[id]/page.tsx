@@ -126,9 +126,7 @@ export default async function UserProfile({
     <section className="flex flex-col gap-4 pb-4">
       <Card className="flex flex-col gap-0 overflow-hidden rounded-sm border border-border bg-card p-0 shadow-none ring-0 sm:flex-row">
         <div className="flex w-full items-center justify-center p-4 sm:w-52 sm:shrink-0">
-          <div
-            className={`relative ${!isSelf && session?.user ? "mb-3" : ""}`}
-          >
+          <div className={`relative ${!isSelf && session?.user ? "mb-3" : ""}`}>
             <div className="size-40 overflow-hidden rounded-sm border border-border/60 bg-muted sm:size-44">
               <Avatar className="size-full rounded-sm after:rounded-sm">
                 <AvatarImage

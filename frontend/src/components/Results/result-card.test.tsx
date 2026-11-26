@@ -56,7 +56,9 @@ function makeBook(overrides: Partial<Book> = {}): Book {
     ratingCount: 5,
     createdAt: new Date(0),
     updatedAt: null,
-    contributors: [{ author: "Robert W. Chambers", role: "author", agentId: 7 }],
+    contributors: [
+      { author: "Robert W. Chambers", role: "author", agentId: 7 },
+    ],
     genre: ["Fantasy"],
     domain: "Fiction & Novels",
     ...overrides,
@@ -155,14 +157,15 @@ describe("ResultCard", () => {
     expect(bookLink.getAttribute("href")).toBe("/books/42");
 
     expect(
-      query<HTMLAnchorElement>('a[aria-label="View agent: Robert W. Chambers"]')
-        .getAttribute("href"),
+      query<HTMLAnchorElement>(
+        'a[aria-label="View agent: Robert W. Chambers"]',
+      ).getAttribute("href"),
     ).toBe("/agents/7");
 
     expect(
-      query<HTMLAnchorElement>('a[aria-label="Search genre Fantasy"]').getAttribute(
-        "href",
-      ),
+      query<HTMLAnchorElement>(
+        'a[aria-label="Search genre Fantasy"]',
+      ).getAttribute("href"),
     ).toBe("/search?category=Books&genre=Fantasy");
 
     const download = query<HTMLAnchorElement>('[data-slot="download-button"]');
@@ -189,21 +192,25 @@ describe("ResultCard", () => {
 
     expect(mounted.textContent).toContain("Ambrose Bierce");
     expect(mounted.textContent).toContain("Sarcastic Ghost");
-    expect(mounted.textContent).toContain("An American soldier, poet and satirist.");
+    expect(mounted.textContent).toContain(
+      "An American soldier, poet and satirist.",
+    );
 
     expect(
-      query<HTMLAnchorElement>('a[aria-label="View Ambrose Bierce"]').getAttribute(
-        "href",
-      ),
+      query<HTMLAnchorElement>(
+        'a[aria-label="View Ambrose Bierce"]',
+      ).getAttribute("href"),
     ).toBe("/agents/9");
 
-    expect(
-      query('[data-slot="card-media-placeholder"]').textContent,
-    ).toBe("No portrait");
+    expect(query('[data-slot="card-media-placeholder"]').textContent).toBe(
+      "No portrait",
+    );
     expect(document.querySelector('[data-slot="download-button"]')).toBeNull();
     expect(document.querySelector('[data-slot="card-footer"]')).toBeNull();
     expect(
-      document.querySelector('button[aria-label="Favourite The King in Yellow"]'),
+      document.querySelector(
+        'button[aria-label="Favourite The King in Yellow"]',
+      ),
     ).toBeNull();
   });
 
