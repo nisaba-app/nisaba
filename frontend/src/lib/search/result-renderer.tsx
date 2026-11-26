@@ -29,7 +29,6 @@ import type { ResultSelection, ResultStatus } from "@/lib/search/filter-types";
 import type { SearchArgs } from "@/lib/search/search-args";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 const RESULT_LIST_CLASS =
@@ -100,8 +99,10 @@ function ItemThumbnail({ info }: { info: ItemDisplay }) {
       </span>
     );
   }
+  // Load covers directly, backend redirects and external hosts aren't
+  // reliable with Next's image optimizer.
   return (
-    <Image
+    <img
       src={info.cover}
       alt={info.title}
       className={cn(box, "shrink-0 rounded object-cover")}

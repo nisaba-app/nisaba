@@ -128,6 +128,16 @@ describe("ResultRenderer", () => {
     expect(container.textContent).not.toContain("A Reader");
   });
 
+  it("loads book covers directly from their source URL", () => {
+    const cover = "/api/books/1/cover";
+    const { container } = renderRenderer("Books", {
+      books: [{ ...book, localCoverPath: cover }],
+    });
+
+    const image = container.querySelector('img[alt="Dune"]');
+    expect(image?.getAttribute("src")).toBe(cover);
+  });
+
   it("shows an admin badge only for admin users", () => {
     const { container } = renderRenderer("Users", { users: [user, admin] });
 
