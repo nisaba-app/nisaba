@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import * as React from "react";
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Command } from "../../components/ui/command";
 import type { Agent, Book, User } from "@/types";
@@ -91,6 +91,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   vi.unstubAllGlobals();
 });
 
