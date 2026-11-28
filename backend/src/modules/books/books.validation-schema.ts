@@ -7,6 +7,7 @@
 // -----------------------------------------------------------------------------
 import z from "zod";
 import { QueryParamsSchema } from "../common/zod-schemas";
+import { ImageSourceUrlSchema } from "@/lib/images/image-source";
 // import { createInsertSchema } from "drizzle-zod";
 // import { agents, books } from "../db/schema";
 
@@ -41,6 +42,8 @@ export const BookWithAgentFormSchema = z.object({
   lang_code: z.string().min(1),
   license_statement: z.string().default("unknown"),
   agents: AgentFormSchema.array(),
+  externalCoverUrl: ImageSourceUrlSchema.nullable().optional(),
+  localCoverPath: z.string().startsWith("/").nullable().optional(),
 });
 
 export type BookWithAgentFormSchema = z.infer<typeof BookWithAgentFormSchema>;

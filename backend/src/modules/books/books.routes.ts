@@ -6,7 +6,8 @@
 
 import express, { type Router } from "express";
 import booksController from "./books.controllers";
-import coverController from "./covers/cover.controllers";
+import { booksRepository } from "./books.repository";
+import { createCachedImageHandler } from "@/lib/images/cached-image-handler";
 import importRouter from "./import/import.routes";
 import ratingsRouter from "../ratings/ratings.routes";
 import { nestedRouter as bookDiscussionsRouter } from "../discussions/discussions.routes";
@@ -25,6 +26,14 @@ import { IdParamSchema } from "../common/zod-schemas";
 import { validateSession } from "@/middleware/authorization";
 
 const router: Router = express.Router();
+
+const getBookCover = createCachedImageHandler({
+  kind: "bookCover",
+  findById: (id) => booksRepository.getById(id),
+  getSourceUrl: (book) => book.externalCoverUrl,
+  notFoundCode: "BOOK_NOT_FOUND",
+  missingImageDetails: "This book has no available cover",
+});
 
 // Core CRUD routes (public or session-protected via validateSession below)
 
@@ -48,11 +57,7 @@ router.get(
   booksController.getFilterTopics,
 );
 
-router.get(
-  "/:id/cover",
-  validateParams(IdParamSchema),
-  coverController.getBookCover,
-);
+router.get("/:id/cover", validateParams(IdParamSchema), getBookCover);
 
 router.get("/:id", validateParams(IdParamSchema), booksController.getBook);
 //router.get("/:id/discussion/:discId", validateParams(IdParamSchema), booksController.getBook);
