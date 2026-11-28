@@ -1,20 +1,28 @@
+import { getCachedImageUrl } from "@ft/shared/config";
 import type { Book as DisplayBook } from "@/lib/books";
 import type { Book } from "@/types";
 
 export interface ApiBookCoverSource {
+  id: number;
   localCoverPath?: string | null;
   externalCoverUrl?: string | null;
 }
 
 /**
  * Pick the display cover URL for an API book.
- * Priority is local path -> external fallback URL.
- * Returns undefined when every source URL is missing.
+ * A stored local path wins; an external URL routes through the cached cover
+ * endpoint. Returns undefined when the book has no cover.
  */
 export function getBookCoverUrl(
   source: ApiBookCoverSource | null | undefined,
 ): string | undefined {
-  return source?.localCoverPath ?? source?.externalCoverUrl ?? undefined;
+  if (!source) return undefined;
+  return getCachedImageUrl({
+    kind: "bookCover",
+    id: source.id,
+    sourceUrl: source.externalCoverUrl,
+    localPath: source.localCoverPath,
+  });
 }
 
 /**

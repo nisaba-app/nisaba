@@ -9,6 +9,8 @@ import {
   CommandSeparator,
 } from "../../components/ui/command";
 
+import { getAgentImageUrl } from "@/lib/agents";
+import { useImageWithFallback } from "@/lib/hooks/use-image-with-fallback";
 import { getBookCoverUrl } from "./book-adapter";
 import {
   AGGREGATE_CATEGORY,
@@ -60,7 +62,7 @@ function getItemDisplay(item: Book | Agent | User): ItemDisplay {
     return {
       title: item.name,
       subtitle: item.aliases?.[0] ?? "",
-      cover: item.image ?? "",
+      cover: getAgentImageUrl(item) ?? "",
       kind: "person",
       id: item.id,
     };
@@ -85,8 +87,10 @@ function initialOf(title: string): string {
 }
 
 function ItemThumbnail({ info }: { info: ItemDisplay }) {
+  const { src: cover, onError } = useImageWithFallback(info.cover);
   const box = THUMBNAIL_CLASS[info.kind];
-  if (!info.cover) {
+
+  if (!cover) {
     return (
       <span
         aria-hidden="true"
@@ -103,11 +107,12 @@ function ItemThumbnail({ info }: { info: ItemDisplay }) {
   // reliable with Next's image optimizer.
   return (
     <img
-      src={info.cover}
+      src={cover}
       alt={info.title}
       className={cn(box, "shrink-0 rounded object-cover")}
       width={52}
       height={info.kind === "book" ? 83 : 52}
+      onError={onError}
     />
   );
 }

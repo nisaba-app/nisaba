@@ -11,6 +11,7 @@ import { formatDateUTC } from "@/lib/utils";
 import { CollaboratorsDropdown } from "./collaborators-dropdown";
 import { FavouriteButton } from "../Favourites/favourite-button";
 import { getEpubFormat } from "../Results/result-card-shared";
+import { getBookCoverUrl } from "@/lib/search/book-adapter";
 import UserRatings from "../Ratings/user-ratings";
 import BookRatings from "../Ratings/book-ratings";
 
@@ -61,14 +62,15 @@ export function BookDetail({
   onFavouritedChange?: (value: boolean) => void;
 }) {
   const epub = getEpubFormat(book.formats ?? []);
+  const coverUrl = getBookCoverUrl(book);
 
   return (
     <Card className="flex flex-col p-0 gap-0 overflow-hidden sm:flex-row rounded-sm">
       {/*Cover*/}
       <div className="flex flex-col items-center self-center w-full p-4 gap-2 min-w-40 max-w-56 sm:items-stretch sm:self-auto">
-        {(book.localCoverPath ?? book.externalCoverUrl) && (
+        {coverUrl && (
           <img
-            src={book.localCoverPath ?? book.externalCoverUrl ?? undefined}
+            src={coverUrl}
             alt={book.title}
             className="block h-auto w-full rounded-sm overflow-hidden"
           />
