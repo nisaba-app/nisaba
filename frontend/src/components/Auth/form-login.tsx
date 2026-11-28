@@ -5,7 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import InputEmail from "./input-email";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema as formSchema } from "@/schemas";
 import InputPassword from "./input-password";
@@ -95,13 +95,13 @@ export default function LoginForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <Input
+              <InputEmail
                 {...field}
                 id="login-email"
-                type="email"
                 aria-invalid={fieldState.invalid}
                 placeholder="Email"
                 autoComplete="off"
+                autoFocus
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -127,7 +127,7 @@ export default function LoginForm({
           <FieldError errors={[{ message: errors.root.serverError.message }]} />
         )}
         <Field>
-          <Button type="submit" form="login" disabled={isSubmitting}>
+          <Button type="submit" form="login" size="xl" disabled={isSubmitting}>
             {isSubmitting ? <Spinner /> : "Login"}
           </Button>
         </Field>
