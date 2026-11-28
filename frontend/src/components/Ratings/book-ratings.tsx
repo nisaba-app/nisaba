@@ -24,18 +24,18 @@ export default function BookRatings({
         aria-label={accessibleLabel}
         className="relative max-w-fit"
       >
-        <div aria-hidden="true" className="flex text-gray-400">
+        <div aria-hidden="true" className="flex text-input">
           {Array.from({ length: RATING_SIZE }).map((_, i) => (
-            <Star size={24} key={i} fill="#eee" className="shrink-0" />
+            <Star size={24} key={i} fill="currentColor" className="shrink-0" />
           ))}
         </div>
         <div
           aria-hidden="true"
           style={{ "--rating-width": ratingWidthPcent } as React.CSSProperties}
-          className="flex text-amber-500 absolute top-0 left-0 bottom-0 max-w-(--rating-width) overflow-clip"
+          className="flex text-marine absolute top-0 left-0 bottom-0 max-w-(--rating-width) overflow-clip"
         >
           {Array.from({ length: RATING_SIZE }).map((_, i) => (
-            <Star size={24} key={i} fill="#ffd230" className="shrink-0" />
+            <Star size={24} key={i} fill="currentColor" className="shrink-0" />
           ))}
         </div>
       </div>

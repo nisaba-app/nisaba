@@ -5,7 +5,7 @@ import { Logo } from "../logo/logo";
 import { Button } from "../ui/button";
 import { BookSearch } from "../search/search";
 import { useSearchStore } from "../search/search-store";
-import { NAV_BAR_BASE_CLASS } from "./navBar.styles";
+import { NAV_BAR_ACTIONS_CLASS, NAV_BAR_BASE_CLASS } from "./navBar.styles";
 import NavAuthControl from "../Auth/NavAuthControl";
 import { useChatDrawer } from "../Chat/ChatDrawer";
 import { authClient } from "@/lib/auth-client";
@@ -27,7 +27,7 @@ function MessagesButton() {
     >
       <MessageCircle className="size-4" />
       {totalUnread > 0 && (
-        <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-white">
+        <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-xs leading-none font-semibold text-destructive-foreground">
           {totalUnread > 99 ? "99+" : totalUnread}
         </span>
       )}
@@ -47,7 +47,7 @@ export const NavBarMobile = () => {
         <div className="flex items-center w-full">
           <Logo variant="iconOnly" />
           <div className="flex-1 min-w-0" />
-          <div className="flex items-center float-right gap-2">
+          <div className={NAV_BAR_ACTIONS_CLASS}>
             <Button
               data-search-root=""
               variant="secondary"
@@ -90,7 +90,7 @@ export const NavBarTablet = () => {
         <div className="flex items-center w-full">
           <Logo />
           <div className="flex-1 min-w-0" />
-          <div className="flex items-center float-right gap-2">
+          <div className={NAV_BAR_ACTIONS_CLASS}>
             <Button
               data-search-root=""
               variant="secondary"
@@ -136,7 +136,7 @@ export const NavBarDesktop = () => {
       <div className="flex min-w-0 items-center justify-center">
         <BookSearch className="flex min-w-0 flex-1 items-center justify-center" />
       </div>
-      <div className="flex min-w-0 items-center justify-end">
+      <div className={cn(NAV_BAR_ACTIONS_CLASS, "min-w-0 justify-end")}>
         <ModeToggle />
         <MessagesButton />
         <NavAuthControl />

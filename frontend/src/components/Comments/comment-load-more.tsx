@@ -12,7 +12,7 @@ export default function CommentLoadMore({
   const { href } = useCreateQuery("at", comment.id);
 
   return (
-    <div className="flex items-center gap-1 text-muted-foreground/75 relative z-10">
+    <div className="flex items-center gap-1 text-muted-foreground relative z-10">
       <Link
         href={href}
         className={buttonVariants({ variant: "ghost", size: "icon" })}

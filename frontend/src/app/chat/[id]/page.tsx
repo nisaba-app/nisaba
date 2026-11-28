@@ -427,7 +427,7 @@ export default function ChatConversation() {
           <span className="phone:sr-only">Send</span>
           <kbd
             aria-hidden="true"
-            className="hidden items-center rounded-[calc(var(--radius)-6px)] border border-primary-foreground/25 bg-primary-foreground/10 p-1 leading-none text-primary-foreground/85 desktop:flex"
+            className="hidden items-center rounded-[calc(var(--radius)-6px)] border border-primary-solid-foreground/25 bg-primary-solid-foreground/10 p-1 leading-none text-primary-solid-foreground/85 desktop:flex"
           >
             <CornerDownLeft className="size-3.5" />
           </kbd>

@@ -123,8 +123,9 @@ export function SearchInput(rawProps: SearchInputProps) {
         aria-expanded={filterActive}
         disabled={disabled}
         className={cn(
-          "size-9 shrink-0 p-0 aspect-square rounded-sm",
+          "group size-9 shrink-0 p-0 aspect-square rounded-sm",
           "hover:bg-accent hover:text-accent-foreground",
+          "aria-pressed:bg-filter-indicator aria-pressed:text-filter-indicator-on",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         )}
       >
@@ -134,7 +135,11 @@ export function SearchInput(rawProps: SearchInputProps) {
             <>
               {/* Semantic badge */}
               <span
-                className="absolute -top-1 -right-1 size-2 rounded-full bg-accent"
+                className={cn(
+                  "absolute -top-1 -right-1 size-2 rounded-full",
+                  "bg-filter-indicator group-aria-pressed:bg-filter-indicator-on",
+                  "ring-1 ring-background",
+                )}
                 aria-hidden="true"
               />
               <span className="sr-only">(Active filters applied)</span>
@@ -177,7 +182,7 @@ export function SearchInput(rawProps: SearchInputProps) {
           aria-label="Submit search"
           className={cn(
             "inline-flex size-9 shrink-0 items-center justify-center rounded-sm",
-            "bg-primary text-primary-foreground hover:bg-primary/90",
+            "bg-primary-solid text-primary-solid-foreground hover:bg-primary-solid-hover",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
             "transition-colors active:scale-95 disabled:pointer-events-none disabled:opacity-50",
           )}

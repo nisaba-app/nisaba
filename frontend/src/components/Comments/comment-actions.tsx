@@ -31,7 +31,7 @@ export default function CommentActions({
   return (
     <div className="flex items-center gap-2">
       <div
-        className="min-w-8 min-h-8 text-muted-foreground/75"
+        className="min-w-8 min-h-8 text-muted-foreground"
         onMouseEnter={() => setState({ ...state, isHover: true })}
         onMouseLeave={() => setState({ ...state, isHover: false })}
         onFocus={() => setState({ ...state, isHover: true })}
@@ -60,7 +60,7 @@ export default function CommentActions({
         )}
       </div>
       <div className="w-full">
-        <div className="text-muted-foreground/75">
+        <div className="text-muted-foreground">
           <Button
             disabled={disabled}
             variant="ghost"

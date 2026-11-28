@@ -96,7 +96,7 @@ export function FavouriteButton({
   const stateClass = favourited
     ? labeled
       ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
-      : "bg-primary text-primary-foreground hover:bg-primary/80"
+      : "bg-primary-solid text-primary-solid-foreground hover:bg-primary-solid-hover"
     : labeled
       ? "border border-border bg-background text-foreground hover:bg-muted"
       : "bg-muted text-foreground hover:bg-muted/80";

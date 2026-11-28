@@ -109,10 +109,10 @@ export default async function SearchPage({
   return (
     <section>
       <header className="mb-8">
-        <h1 className="font-['EB_Garamond:600'] text-[36px] leading-[1.15] text-black tracking-tight">
+        <h1 className="font-eb-garamond text-3xl leading-tight font-semibold tracking-tight text-foreground">
           {title}
         </h1>
-        <p className="text-[14px] text-[#737373] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           <CategorySummary state={state} />
         </p>
       </header>
@@ -161,7 +161,7 @@ function CategorySummary({
 
 function TooShortNotice({ query }: { query: string }) {
   return (
-    <p className="text-[#737373]">
+    <p className="text-muted-foreground">
       Keep typing — searches need at least {MIN_QUERY_LENGTH} characters
       {query.length > 0 ? ` (so far: “${query}”)` : ""}.
     </p>

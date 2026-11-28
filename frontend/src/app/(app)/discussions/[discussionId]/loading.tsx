@@ -9,7 +9,7 @@ export default function Loading() {
       <div className="flex items-center gap-2 mb-3 sm:items-stretch sm:self-auto">
         <Skeleton className="aspect-square rounded-full w-8" />
         <Skeleton className="h-8 w-30" />
-        <span className="shimmer-color-gray-500"> • </span>
+        <span className="text-muted-foreground"> • </span>
         <Skeleton className="h-6 w-20 border" />
       </div>
       <div className="flex flex-row justify-between mb-3 sm:items-stretch sm:self-auto">
@@ -32,7 +32,7 @@ export default function Loading() {
                 <Skeleton className="aspect-square rounded-full w-8" />
                 <Skeleton className="h-8 w-30" />
                 <Skeleton className="h-8 w-10" />
-                <span className="shimmer-color-gray-500"> • </span>
+                <span className="text-muted-foreground"> • </span>
                 <Skeleton className="h-6 w-20 border" />
               </div>
               <div className="pl-10">

@@ -71,7 +71,7 @@ export default function Loading() {
         </div>
       </Card>
       <Card className="flex flex-col p-0 sm:flex-row border">
-        <div className="flex flex-col rounded-md grow bg-car">
+        <div className="flex flex-col rounded-md grow bg-card">
           {/* Header*/}
           <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center w-full sm:justify-between">
             <Skeleton className="h-6 w-32" />

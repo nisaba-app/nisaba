@@ -94,7 +94,7 @@ export function FilterFields({
   return (
     <div className={cn("w-full", className)} {...props}>
       <Collapsible className="w-full border rounded-md md:border-none">
-        <CollapsibleTrigger className="w-full rounded-sm bg-background px-2.5 py-1.5 text-sm font-normal whitespace-nowrap select-none outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden">
+        <CollapsibleTrigger className="w-full rounded-sm bg-background px-2.5 py-1.5 text-sm font-normal whitespace-nowrap select-none outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring md:hidden">
           Advanced filters
         </CollapsibleTrigger>
         <CollapsibleContent className="md:max-h-none md:opacity-100 md:overflow-visible md:transition-none">

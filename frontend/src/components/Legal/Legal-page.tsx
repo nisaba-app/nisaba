@@ -24,7 +24,7 @@ export default function LegalPage({
 }: LegalPageProps) {
   return (
     <main>
-      <header className="flex flex-col items-center justify-center min-h-[200px] gap-4 py-10 mb-12 bg-chart-3 w-full text-center">
+      <header className="mb-12 flex min-h-[200px] w-full flex-col items-center justify-center gap-4 bg-muted py-10 text-center text-foreground">
         <h1 className="uppercase font-serif text-4xl font-bold">{title}</h1>
         {intro && <p className="font-serif text-lg leading-relaxed">{intro}</p>}
         {lastUpdated && (

@@ -16,7 +16,7 @@ export function SearchBackdrop() {
       data-search-backdrop=""
       aria-hidden="true"
       onClick={closeSearch}
-      className="fixed inset-0 z-40 bg-black/10 backdrop-blur-sm transition-opacity duration-300 ease-out"
+      className="fixed inset-0 z-40 bg-scrim backdrop-blur-sm transition-opacity duration-300 ease-out"
     />
   );
 }
