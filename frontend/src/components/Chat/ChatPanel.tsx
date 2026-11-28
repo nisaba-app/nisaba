@@ -14,9 +14,11 @@ import {
   CheckCheck,
 } from "lucide-react";
 import { InputGroupTextarea } from "@/components/ui/input-group";
+import Link from "next/link";
 import type { ChatMessage, ServerSocketEvent } from "@ft/shared";
 import { useOnlinePresence } from "@/components/Presence/OnlinePresence";
 import Avatar from "../Avatar/avatar";
+import { ChatHeader } from "./ChatHeader";
 
 type Conversation = {
   id: number;
@@ -324,36 +326,58 @@ export default function ChatPanel({ conversationId, onBack }: ChatPanelProps) {
       : conversation.userImage
     : null;
 
+  const partnerHref = partnerId ? `/users/${partnerId}` : null;
+  const partnerIdentity = (
+    <>
+      <Avatar
+        user={{
+          id: partnerId ?? undefined,
+          name: otherName,
+          image: otherImage,
+        }}
+        size="lg"
+        online
+        className="shrink-0"
+      />
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate text-sm font-semibold">{otherName}</p>
+        <p className="text-xs text-muted-foreground">
+          {partnerOnline ? "online" : "offline"}
+        </p>
+      </div>
+    </>
+  );
+
   return (
     <div className="mx-auto flex h-full min-h-0 w-full flex-col overflow-hidden bg-background">
-      <header className="flex h-16 shrink-0 items-center gap-3 border-b px-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onBack}
-          aria-label="Back"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <Avatar
-          user={{
-            id: partnerId ?? undefined,
-            name: otherName,
-            image: otherImage,
-          }}
-          size="lg"
-          online
-          className="shrink-0"
-          link
-        />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-sm font-semibold">{otherName}</p>
-          <p className="text-xs text-muted-foreground">
-            {partnerOnline ? "online" : "offline"}
-          </p>
-        </div>
-      </header>
+      <ChatHeader
+        action={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onBack}
+            aria-label="Back"
+            className="aspect-square h-full! w-auto! shrink-0 rounded-none p-3 focus-visible:ring-inset focus-visible:ring-offset-0"
+          >
+            <ArrowLeft className="size-5" />
+          </Button>
+        }
+      >
+        {partnerHref ? (
+          <Link
+            href={partnerHref}
+            aria-label={`View ${otherName}'s profile (${partnerOnline ? "online" : "offline"})`}
+            className="flex h-full w-full min-w-0 flex-1 items-center gap-3 rounded-sm px-3 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            {partnerIdentity}
+          </Link>
+        ) : (
+          <div className="flex h-full w-full min-w-0 flex-1 items-center gap-3 px-3">
+            {partnerIdentity}
+          </div>
+        )}
+      </ChatHeader>
 
       <div className="flex-1 space-y-2 overflow-y-auto p-4">
         {loading && (
