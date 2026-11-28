@@ -3,7 +3,7 @@
 import { fetchRating } from "@/lib/fetch/ratings";
 import { createRating, deleteRating, updateRating } from "@/lib/fetch/ratings";
 import { RATING_SIZE } from "@ft/shared";
-import { Star, X } from "lucide-react";
+import { Star, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "../ui/toast";
@@ -23,10 +23,19 @@ function RatingIcon({
   parentHover: boolean;
 } & React.ComponentProps<"button">) {
   return (
-    <button type="button" className="size-6 text-amber-500" {...props}>
+    <button
+      type="button"
+      className="inline-flex size-9 items-center justify-center text-marine touch-manipulation sm:size-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      {...props}
+    >
       <Star
         aria-hidden="true"
-        fill={(fill && !parentHover) || hover ? "#ffd230" : "#fef3c6"}
+        fill="currentColor"
+        className={`size-8 sm:size-6 ${
+          (fill && !parentHover) || hover
+            ? "fill-marine text-marine"
+            : "fill-muted stroke-primary"
+        }`}
       />
     </button>
   );
@@ -35,9 +44,11 @@ function RatingIcon({
 function RatingIcons({
   rating,
   handleClick,
+  isSignedIn,
 }: {
   rating: number | null;
   handleClick: (arg: number) => void;
+  isSignedIn: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   return (
@@ -47,12 +58,17 @@ function RatingIcons({
         return (
           <RatingIcon
             key={i}
-            aria-label={`Rate ${value} out of ${RATING_SIZE} stars`}
-            onClick={() => handleClick(value)}
+            aria-label={
+              isSignedIn
+                ? `Rate ${value} out of ${RATING_SIZE} stars`
+                : `Sign in to rate ${value} out of ${RATING_SIZE} stars`
+            }
+            onClick={() => {
+              setHover(null);
+              handleClick(value);
+            }}
             onMouseEnter={() => setHover(value)}
             onMouseLeave={() => setHover(null)}
-            onFocus={() => setHover(value)}
-            onBlur={() => setHover(null)}
             parentHover={Boolean(hover)}
             hover={hover ? hover > i : false}
             fill={rating ? rating > i : false}
@@ -65,6 +81,7 @@ function RatingIcons({
 
 export default function UserRatings({ bookId }: { bookId: number | string }) {
   const [rating, setRating] = useState<Rating | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
   const { data: session } = authClient.useSession();
   const router = useRouter();
 
@@ -104,6 +121,14 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
     }
   }
 
+  function handleRatingClick(value: number) {
+    if (!session) {
+      setAuthOpen(true);
+      return;
+    }
+    void sendRating(value);
+  }
+
   async function handleDelete() {
     if (!rating) return;
     const { data, error } = await deleteRating(bookId, rating.id);
@@ -121,16 +146,16 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
 
   return (
     <div className="flex flex-col items-center justify-center gap-1.5">
-      <div className="relative">
-        <RatingIcons rating={rating?.rating ?? null} handleClick={sendRating} />
+      <div>
+        <RatingIcons
+          rating={rating?.rating ?? null}
+          handleClick={handleRatingClick}
+          isSignedIn={Boolean(session)}
+        />
         {!session && (
           <AuthDialog
-            trigger={
-              <button
-                className="absolute inset-0 bg-transparent"
-                aria-label="Sign in to rate book"
-              />
-            }
+            open={authOpen}
+            onOpenChange={(open) => setAuthOpen(open)}
             onSubmitSuccessful={() => {}}
           />
         )}
@@ -145,7 +170,7 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
             onClick={handleDelete}
             aria-label="Remove rating"
           >
-            <X aria-hidden="true" />
+            <Trash2 aria-hidden="true" />
           </Button>
         </span>
       )}
