@@ -1,9 +1,10 @@
 "use client";
 import { Badge } from "../ui/badge";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "../ui/drawer";
+import { Drawer, DrawerContent, DrawerTitle } from "../ui/drawer";
 import type { ConversationWithPartner } from "@/types";
 import { Button } from "../ui/button";
 import ChatPanel from "./ChatPanel";
+import { ChatHeader } from "./ChatHeader";
 import Avatar from "../Avatar/avatar";
 import { cn } from "@/lib/utils";
 
@@ -55,22 +56,22 @@ export function ConversationDrawer({
       onOpenChange={onOpenChange}
       swipeDirection="left"
     >
-      <DrawerContent className="p-0">
+      <DrawerContent className="p-0 shadow-sm">
         {activeId === null ? (
           <>
-            <DrawerHeader className="pr-12">
-              <DrawerTitle className="flex items-center gap-2">
-                Messages
-                {totalUnread > 0 && (
-                  <Badge
-                    className="min-w-5 justify-center px-1.5 tabular-nums"
-                    aria-label={`${totalUnread} unread messages`}
-                  >
-                    {totalUnread > 99 ? "99" : totalUnread}
-                  </Badge>
-                )}
+            <ChatHeader contentClassName="gap-2 px-3">
+              <DrawerTitle className="min-w-0 flex-1 truncate font-eb-garamond text-xl font-medium tracking-normal">
+                Conversations
               </DrawerTitle>
-            </DrawerHeader>
+              {totalUnread > 0 && (
+                <Badge
+                  className="min-w-5 shrink-0 justify-center px-1.5 tabular-nums"
+                  aria-label={`${totalUnread} unread messages`}
+                >
+                  {totalUnread > 99 ? "99" : totalUnread}
+                </Badge>
+              )}
+            </ChatHeader>
 
             <div className="flex-1 overflow-y-auto">
               {conversations.length === 0 ? (
@@ -78,7 +79,7 @@ export function ConversationDrawer({
                   No conversations yet.
                 </p>
               ) : (
-                <ul className="py-1">
+                <ul className="divide-y divide-border/40">
                   {conversations.map((conversation) => {
                     const user = getOtherUser(conversation, myId);
                     const isActive = conversation.id === activeId;

@@ -49,7 +49,8 @@ export function BookDetail({
               className="w-full gap-2"
             >
               <ArrowDownToLine data-icon="inline-start" />
-              Download <span className="text-primary-solid-foreground">.epub</span>
+              Download{" "}
+              <span className="text-primary-solid-foreground">.epub</span>
             </Button>
           ) : (
             <Button
@@ -60,7 +61,8 @@ export function BookDetail({
               title="EPUB not available"
             >
               <ArrowDownToLine data-icon="inline-start" />
-              Download <span className="text-primary-solid-foreground">.epub</span>
+              Download{" "}
+              <span className="text-primary-solid-foreground">.epub</span>
             </Button>
           )}
           <FavouriteButton
