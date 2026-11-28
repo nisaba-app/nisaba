@@ -1,3 +1,7 @@
+"use client";
+
+import { useImageWithFallback } from "@/lib/hooks/use-image-with-fallback";
+
 export function ImagePlaceholder({ text }: { text: string }) {
   return (
     <div className="flex size-full items-center justify-center rounded-full bg-muted p-4 text-center text-sm text-muted-foreground">
@@ -6,22 +10,27 @@ export function ImagePlaceholder({ text }: { text: string }) {
   );
 }
 
-export default async function AuthorImage({
+export default function AuthorImage({
   image,
   name,
 }: {
-  image: string | null;
+  image?: string | null;
   name?: string;
 }) {
-  if (!image) return <ImagePlaceholder text="Image is not available" />;
+  const { src, onError } = useImageWithFallback(image);
+
+  if (!src) {
+    return <ImagePlaceholder text="Image is not available" />;
+  }
 
   return (
     <img
-      src={image}
+      src={src}
       alt={name ? `${name} portrait` : "Author portrait"}
       width={200}
       height={200}
       className="size-full rounded-full object-cover"
+      onError={onError}
     />
   );
 }
