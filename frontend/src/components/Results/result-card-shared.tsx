@@ -110,8 +110,7 @@ export function toAuthorResultModel(agent: Agent): AuthorResultModel {
     subtitle: agent.aliases?.[0] ?? undefined,
     href: `/agents/${agent.id}`,
     imageUrl: agent.image ?? undefined,
-    // The bio is the only prose an agent carries today, and it stands in for
-    // the description slot a real author description would fill later.
+    // Agent bios are seeded into the database and used as card descriptions.
     description: agent.bio ?? undefined,
     mediaRatio: "square",
   };
