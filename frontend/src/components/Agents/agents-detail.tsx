@@ -51,7 +51,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
         </header>
 
         <section className="border-b px-4 py-5">
-          <AgentBiography externalUrls={agent.externalUrls} bio={agent.bio} />
+          <AgentBiography bio={agent.bio} />
         </section>
 
         {externalUrls.length > 0 && (

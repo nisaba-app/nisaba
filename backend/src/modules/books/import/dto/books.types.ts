@@ -13,6 +13,7 @@ export interface BookAgent {
   death_date?: number;
   external_urls?: string[];
   image?: string;
+  bio?: string;
 }
 
 export interface BookFormat {

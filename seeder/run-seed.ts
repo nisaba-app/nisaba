@@ -11,7 +11,7 @@
 //   LOCAL_ARCHIVE        - path to a local rdf-files.tar.bz2 archive to use instead of downloading from remote. When set, the parser uses the local archive file as a positional argument rather than downloading from a mirror.
 //   INCLUDE_LICENSED     - "true" to include non-public-domain ebooks
 //   CONTINUE_ON_ERROR    - "true" to continue after a failed chunk
-//   USE_WIKI_IMAGES      - "true" to pass --wiki-images to parser
+//   USE_WIKIPEDIA        - "true" to pass --wikipedia to parser (agent image and bio)
 //
 // Invoked by: make seed, which runs it as a one-off job and removes the
 // container once this run finishes.
@@ -61,7 +61,7 @@ interface ParserOptions {
   mirror: string;
   localArchive: string | null;
   includeLicensed: boolean;
-  useWikiImages: boolean;
+  useWikipedia: boolean;
 }
 
 async function runParser(
@@ -98,7 +98,7 @@ async function runParser(
   if (options.maxResults)
     args.push("--max-results", String(options.maxResults));
   if (options.includeLicensed) args.push("--include-licensed");
-  if (options.useWikiImages) args.push("--wiki-images");
+  if (options.useWikipedia) args.push("--wikipedia");
 
   console.log(`[seeder] launching gutenberg_parser ${args.join(" ")}`);
 
@@ -252,7 +252,7 @@ async function main() {
   const localArchive = process.env.LOCAL_ARCHIVE || null;
   const includeLicensed = getEnvBool("INCLUDE_LICENSED", false);
   const continueOnError = getEnvBool("CONTINUE_ON_ERROR", false);
-  const useWikiImages = getEnvBool("USE_WIKI_IMAGES", false);
+  const useWikipedia = getEnvBool("USE_WIKIPEDIA", false);
 
   if (!apiKey) {
     console.error("[seeder] SEED_API_KEY_FILE is required");
@@ -269,7 +269,7 @@ async function main() {
       mirror,
       localArchive,
       includeLicensed,
-      useWikiImages,
+      useWikipedia,
     });
     await uploadChunks(tmpDir, backendUrl, apiKey, continueOnError);
   } catch (err) {

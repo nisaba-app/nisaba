@@ -11,9 +11,9 @@
 // Notes:
 //   - Pure: no database handle and no side effects, so it is unit-testable
 //     without a live connection.
-//   - `image` is optional in the parser payload (omitted when the Wikipedia
-//     lookup misses), so an update keeps the stored portrait instead of
-//     erasing it.
+//   - `image` and `bio` are optional in the parser payload (omitted when the
+//     Wikipedia lookup misses), so an update keeps the stored values instead
+//     of erasing them.
 // -----------------------------------------------------------------------------
 import { agents } from "@ft/shared/schema";
 import type { BookAgent } from "../dto/books.types";
@@ -22,7 +22,7 @@ type AgentRow = typeof agents.$inferInsert;
 
 export function mapAgentToRow(
   agent: BookAgent,
-  current?: Pick<AgentRow, "image"> | null,
+  current?: Pick<AgentRow, "image" | "bio"> | null,
 ): AgentRow {
   return {
     name: agent.name,
@@ -31,5 +31,6 @@ export function mapAgentToRow(
     birthDate: agent.birth_date,
     deathDate: agent.death_date,
     image: agent.image ?? current?.image ?? null,
+    bio: agent.bio ?? current?.bio ?? null,
   };
 }

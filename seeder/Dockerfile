@@ -7,7 +7,7 @@
 # container once the run finishes
 # -----------------------------------------------------------------------------
 
-ARG GUTENBERG_PARSER_VERSION=1.5.5
+ARG GUTENBERG_PARSER_VERSION=1.6.0
 ARG GUTENBERG_PARSER_ARCH=x86_64-unknown-linux-gnu
 
 # Fetch and extract gutenberg parser binary

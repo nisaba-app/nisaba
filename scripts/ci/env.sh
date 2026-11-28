@@ -151,7 +151,7 @@ emit MIRROR pglaf
 emit LOCAL_ARCHIVE /data/rdf-files.tar.bz2
 emit INCLUDE_LICENSED false
 emit CONTINUE_ON_ERROR false
-emit USE_WIKI_IMAGES false
+emit USE_WIKIPEDIA false
 
 emit NEXT_TELEMETRY_DISABLED 1
 emit NPM_CONFIG_FUND false

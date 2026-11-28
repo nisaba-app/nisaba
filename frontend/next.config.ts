@@ -17,11 +17,6 @@ const nextConfig: NextConfig = {
         hostname: "gutenberg.pglaf.org",
         pathname: "/cache/epub/**",
       },
-      {
-        protocol: "https",
-        hostname: "thumb.wikimedia.org",
-        pathname: "/wikipedia/commons/**",
-      },
     ],
   },
   async redirects() {
