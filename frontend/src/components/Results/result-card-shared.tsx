@@ -7,6 +7,8 @@ import {
   MessageSquare,
   SquareArrowOutUpRight,
 } from "lucide-react";
+import { getAgentImageUrl } from "@/lib/agents";
+import { useImageWithFallback } from "@/lib/hooks/use-image-with-fallback";
 import { getBookCoverUrl } from "@/lib/search/book-adapter";
 import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
 import type { Agent, Book } from "@/types";
@@ -109,7 +111,7 @@ export function toAuthorResultModel(agent: Agent): AuthorResultModel {
     title: agent.name,
     subtitle: agent.aliases?.[0] ?? undefined,
     href: `/agents/${agent.id}`,
-    imageUrl: agent.image ?? undefined,
+    imageUrl: getAgentImageUrl(agent),
     // Agent bios are seeded into the database and used as card descriptions.
     description: agent.bio ?? undefined,
     mediaRatio: "square",
@@ -178,20 +180,22 @@ export function CardMedia({
   /** The card's own box sizing; the ratio comes from the model. */
   className?: string;
 }) {
+  const { src: mediaUrl, onError } = useImageWithFallback(imageUrl);
   const shape = cn(
     "shrink-0 overflow-hidden rounded-sm relative pointer-events-none",
     MEDIA_RATIO_CLASS[ratio],
     className,
   );
 
-  if (imageUrl) {
+  if (mediaUrl) {
     return (
       <div className={shape} data-slot="card-media">
         <img
-          src={imageUrl}
+          src={mediaUrl}
           alt={alt}
           className="size-full object-cover"
           loading="lazy"
+          onError={onError}
         />
       </div>
     );

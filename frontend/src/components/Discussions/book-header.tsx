@@ -1,13 +1,14 @@
 import { Book } from "@ft/shared";
 import Link from "next/link";
 import { H1 } from "../Headings/headings";
+import { getBookCoverUrl } from "@/lib/search/book-adapter";
 
 export default function BookHeader({ book }: { book: Book }) {
   return (
     <Link href={"/books/" + book.id}>
       <div className="dark relative h-32 w-full overflow-hidden mb-4">
         <img
-          src={book.localCoverPath ?? book.externalCoverUrl ?? undefined}
+          src={getBookCoverUrl(book)}
           alt={book.title}
           className="absolute inset-0 h-full w-full object-cover object-center -z-10"
         />

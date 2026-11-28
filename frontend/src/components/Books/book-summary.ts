@@ -26,6 +26,6 @@ export function toFavouriteSummary(entry: FavouriteEntry): BookSummary {
     id: entry.bookId,
     title: entry.title,
     author: entry.authors?.[0],
-    coverUrl: getBookCoverUrl(entry),
+    coverUrl: getBookCoverUrl({ ...entry, id: entry.bookId }),
   };
 }
