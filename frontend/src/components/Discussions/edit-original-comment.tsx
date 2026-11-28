@@ -48,7 +48,7 @@ export default function EditOriginalComment({
           {discussion.comments.length - 1 > 1 ? "replies" : "reply"}
         </span>
         <Button
-          className="text-muted-foreground/75"
+          className="text-muted-foreground"
           variant="ghost"
           size="sm"
           aria-label="Edit comment"
@@ -63,7 +63,7 @@ export default function EditOriginalComment({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-muted-foreground/75"
+                className="text-muted-foreground"
                 aria-label="Delete comment"
               >
                 Delete

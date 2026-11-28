@@ -48,7 +48,7 @@ export default function TwoFactorSettings() {
 
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       {/* Estado: desactivado y sin configuración en curso */}
       {!enabled && !totpURI && (

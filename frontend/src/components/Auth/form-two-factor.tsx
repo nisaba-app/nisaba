@@ -72,7 +72,7 @@ export default function TwoFactorForm({ onSubmitSuccessful }: AuthFormProps) {
           Trust this device for 30 days
         </label>
       </div>
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={loading || !code.trim()}>
         {loading ? <Spinner /> : "Verify"}
       </Button>

@@ -10,7 +10,7 @@ export default function CommentBackToThread() {
   const { href } = useCreateQuery("at");
 
   return (
-    <div className="flex items-center gap-1 text-muted-foreground/75 relative z-10">
+    <div className="flex items-center gap-1 text-muted-foreground relative z-10">
       <TreeLine className="top-6 -bottom-4 left-4" />
       <Link
         href={href}

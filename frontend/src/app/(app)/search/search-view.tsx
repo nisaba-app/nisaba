@@ -84,7 +84,7 @@ function BucketSection({
   if (items.length === 0) return null;
   return (
     <section className="mb-10">
-      <h2 className="mb-3 text-[13px] font-medium uppercase tracking-wide text-[#737373]">
+      <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {getCategoryLabel(category)}
       </h2>
       <div className="grid grid-cols-2 gap-2 rounded-sm sm:grid-cols-1">
@@ -127,7 +127,7 @@ export function SearchResultsView({
 
   if (total === 0) {
     return (
-      <p className="text-[#737373]">
+      <p className="text-muted-foreground">
         No results{state.query ? ` for “${state.query}”` : ""}.
       </p>
     );
