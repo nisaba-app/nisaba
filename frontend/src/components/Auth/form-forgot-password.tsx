@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import InputEmail from "./input-email";
 import { authClient } from "@/lib/auth-client";
 import { forgotPasswordSchema as formSchema } from "@/schemas";
 import { Button } from "../ui/button";
@@ -51,10 +51,9 @@ export default function ForgotPasswordForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <Input
+              <InputEmail
                 {...field}
                 id="forgot-password-email"
-                type="email"
                 aria-invalid={fieldState.invalid}
                 placeholder="Email"
                 autoComplete="off"

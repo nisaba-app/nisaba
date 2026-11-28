@@ -5,7 +5,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "../ui/input-group";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, LockKeyholeIcon } from "lucide-react";
 
 export default function InputPassword({
   ...props
@@ -14,11 +14,15 @@ export default function InputPassword({
 
   return (
     <InputGroup>
+      <InputGroupAddon align="inline-start">
+        <LockKeyholeIcon aria-hidden="true" />
+      </InputGroupAddon>
       <InputGroupInput type={showPassword ? "text" : "password"} {...props} />
       <InputGroupAddon align="inline-end">
         <InputGroupButton
           size="icon-xs"
           onClick={() => setShowPassword(!showPassword)}
+          aria-label={showPassword ? "Hide password" : "Show password"}
         >
           {showPassword ? <EyeOffIcon /> : <EyeIcon />}
         </InputGroupButton>

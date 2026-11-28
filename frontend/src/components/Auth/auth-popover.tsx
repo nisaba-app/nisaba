@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { User } from "lucide-react";
 import { authForms, FormState } from "./auth-forms";
+import AuthModeSwitch, { getAuthMode } from "./auth-mode-switch";
 import { Spinner } from "../ui/spinner";
 import { cn } from "cn";
 
@@ -17,6 +18,8 @@ export default function AuthPopover({ isPending }: { isPending: boolean }) {
   const [form, setForm] = useState<FormState>("login");
   const [prop, setProp] = useState<string>("");
   const Form = authForms[form].form;
+  const footer = authForms[form].footer;
+  const authMode = getAuthMode(form);
 
   return (
     <Popover onOpenChangeComplete={() => setForm("login")}>
@@ -43,16 +46,17 @@ export default function AuthPopover({ isPending }: { isPending: boolean }) {
           </Button>
         }
       />
-      <PopoverContent align="center">
+      <PopoverContent align="center" className="w-80">
         <PopoverHeader>
           <PopoverTitle>{authForms[form].title}</PopoverTitle>
           <PopoverDescription>{authForms[form].description}</PopoverDescription>
         </PopoverHeader>
+        {authMode && <AuthModeSwitch mode={authMode} onModeChange={setForm} />}
         <Form setForm={setForm} setProp={setProp} prop={prop} />
-        {authForms[form].footer && (
-          <footer className="flex flex-col items-center">
-            <p>{authForms[form].footer.title}</p>
-            {authForms[form].footer.buttons.map((b) => (
+        {footer && (
+          <footer className="flex flex-col items-center gap-1">
+            {footer.title && <p>{footer.title}</p>}
+            {footer.buttons.map((b) => (
               <Button
                 key={b.label}
                 type="button"

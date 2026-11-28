@@ -8,6 +8,7 @@ import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { registerSchema as formSchema } from "@/schemas";
+import InputEmail from "./input-email";
 import InputPassword from "./input-password";
 import { AuthFormProps } from "./auth-forms";
 
@@ -83,10 +84,9 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <Input
+              <InputEmail
                 {...field}
                 id="register-email"
-                type="email"
                 aria-invalid={fieldState.invalid}
                 placeholder="Email"
                 autoComplete="off"
@@ -118,6 +118,7 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
           <Button
             type="submit"
             form="register"
+            size="xl"
             disabled={isSubmitting || isSubmitSuccessful}
           >
             Create account

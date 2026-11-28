@@ -25,7 +25,7 @@ type AuthData = {
   description?: string;
   form: React.ComponentType<AuthFormProps>;
   footer?: {
-    title: string;
+    title?: string;
     buttons: { label: string; show: FormState }[];
   };
 };
@@ -35,20 +35,12 @@ export const authForms: Record<FormState, AuthData> = {
     title: `Sign in to ${process.env.NEXT_PUBLIC_PAGE_TITLE}`,
     form: LoginForm,
     footer: {
-      title: `New to ${process.env.NEXT_PUBLIC_PAGE_TITLE}?`,
-      buttons: [
-        { label: "Create an account", show: "register" },
-        { label: "Forgot password?", show: "forgot-password" },
-      ],
+      buttons: [{ label: "Forgot password?", show: "forgot-password" }],
     },
   },
   register: {
     title: "Register",
     form: RegisterForm,
-    footer: {
-      title: "Already have an account?",
-      buttons: [{ label: "Sign in", show: "login" }],
-    },
   },
   "post-register": {
     title: "Registration complete",
