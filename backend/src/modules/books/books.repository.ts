@@ -20,6 +20,7 @@ import { db } from "../../database/db";
 import { books } from "@ft/shared/schema";
 import type { booksInsert, booksSelect } from "@ft/shared/schema";
 import { eq, sql } from "drizzle-orm";
+import { removeCachedImage } from "@/lib/images/cached-image-paths";
 
 export const booksRepository = {
   async getById(id: number): Promise<booksSelect | undefined> {
@@ -50,6 +51,7 @@ export const booksRepository = {
 
   async delete(id: number): Promise<booksSelect | undefined> {
     const [row] = await db.delete(books).where(eq(books.id, id)).returning();
+    if (row) await removeCachedImage("bookCover", id);
     return row;
   },
 

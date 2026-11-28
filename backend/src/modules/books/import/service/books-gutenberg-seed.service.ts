@@ -32,7 +32,7 @@ import {
 } from "@ft/shared/schema";
 import type { Book, BookAgent, UpsertResult } from "../dto/books.types";
 import { mapAgentToRow } from "./agent-mapper";
-import { buildBookCoverPath } from "../../covers/cover-path";
+import { buildCachedImageApiPath } from "@ft/shared/config";
 
 function validateBook(book: Book): string | null {
   if (!book.title?.trim()) return "title is required";
@@ -156,7 +156,9 @@ export async function upsertBooks(
         if (book.external_cover_url?.trim()) {
           await tx
             .update(books)
-            .set({ localCoverPath: buildBookCoverPath(bookId) })
+            .set({
+              localCoverPath: buildCachedImageApiPath("bookCover", bookId),
+            })
             .where(eq(books.id, bookId));
         }
 
