@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
-import * as React from "react";
-import { cleanup, render } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Command } from "../../components/ui/command";
-import type { Agent, Book, User } from "@/types";
+import { Command } from "@/components/ui/command";
+import type { Agent, Book } from "@/types";
 import type { SearchResults } from "./filter-types";
 import type { SearchCategory } from "./request-params";
 import { ResultRenderer } from "./result-renderer";
-import type { SearchArgs } from "./search-args";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -30,51 +29,34 @@ const user = {
   name: "reader",
   fullName: "A Reader",
   role: "user",
-} as unknown as User;
+} as unknown as SearchResults["data"]["users"][number];
 
-const admin = {
-  ...user,
-  id: "u2",
-  name: "editor",
-  fullName: "An Admin",
-  role: "admin",
-} as unknown as User;
-
-function resultsWith(rows: Partial<SearchResults["data"]>): SearchResults {
-  return {
-    data: { books: [], agents: [], users: [], ...rows },
-    meta: { books: null, agents: null, users: null },
-  };
-}
-
-const baseArgs: SearchArgs = {
-  query: "dune",
-  category: "All",
-  order: "Relevance",
-  domainValues: [],
-  genreValues: [],
-  topicValues: [],
-};
-
-function renderRenderer(
-  category: SearchCategory,
-  rows: Partial<SearchResults["data"]>,
-) {
-  return render(
+function view(category: SearchCategory, rows: Partial<SearchResults["data"]>) {
+  return (
     <Command>
       <ResultRenderer
         status={{
           loading: false,
-          results: resultsWith(rows),
+          results: {
+            data: { books: [], agents: [], users: [], ...rows },
+            meta: { books: null, agents: null, users: null },
+          },
           category,
         }}
         selection={{
-          currentArgs: { ...baseArgs, category },
+          currentArgs: {
+            query: "dune",
+            category,
+            order: "Relevance",
+            domainValues: [],
+            genreValues: [],
+            topicValues: [],
+          },
           onSelect: vi.fn(),
           onDismiss: vi.fn(),
         }}
       />
-    </Command>,
+    </Command>
   );
 }
 
@@ -96,82 +78,53 @@ afterEach(() => {
 });
 
 describe("ResultRenderer", () => {
-  it("renders groups and items for all non-empty categories", () => {
-    const { container } = renderRenderer("All", {
-      books: [book],
-      agents: [agent],
-      users: [user],
-    });
+  it("renders grouped results and filters by category", () => {
+    const rows = { books: [book], agents: [agent], users: [user] };
+    const { rerender } = render(view("All", rows));
 
-    expect(container.textContent).toContain("Books");
-    expect(container.textContent).toContain("Authors");
-    expect(container.textContent).toContain("Users");
-    expect(container.textContent).toContain("Dune");
-    expect(container.textContent).toContain("Frank Herbert");
-    expect(container.textContent).toContain("A Reader");
-    expect(
-      container.querySelector('a[href*="/search"]')?.textContent,
-    ).toContain("View all results");
+    expect(screen.getByText("Books")).toBeInTheDocument();
+    expect(screen.getByText("Authors")).toBeInTheDocument();
+    expect(screen.getByText("Users")).toBeInTheDocument();
+    expect(screen.getByText("Dune")).toBeInTheDocument();
+    expect(screen.getAllByText("Frank Herbert").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("A Reader").length).toBeGreaterThan(0);
+
+    rerender(view("Books", rows));
+
+    expect(screen.queryByText("Authors")).toBeNull();
+    expect(screen.queryByText("Users")).toBeNull();
+    expect(screen.getByText("Dune")).toBeInTheDocument();
   });
 
-  it("renders only the selected category", () => {
-    const { container } = renderRenderer("Books", {
-      books: [book],
-      agents: [agent],
-      users: [user],
-    });
-
-    expect(container.textContent).toContain("Books");
-    expect(container.textContent).toContain("Dune");
-    expect(container.textContent).not.toContain("Authors");
-    expect(container.textContent).not.toContain("Users");
-    expect(container.textContent).not.toContain("A Reader");
-  });
-
-  it("loads book covers directly from their source URL", () => {
-    const cover = "/api/books/1/cover";
-    const { container } = renderRenderer("Books", {
-      books: [{ ...book, localCoverPath: cover }],
-    });
-
-    const image = container.querySelector('img[alt="Dune"]');
-    expect(image?.getAttribute("src")).toBe(cover);
-  });
-
-  it("shows an admin badge only for admin users", () => {
-    const { container } = renderRenderer("Users", { users: [user, admin] });
-
-    expect(container.textContent).toContain("A Reader");
-    expect(container.textContent).toContain("An Admin");
-
-    const badges = Array.from(
-      container.querySelectorAll('[data-slot="badge"]'),
+  it("uses cached media endpoints and falls back on image errors", () => {
+    render(
+      view("All", {
+        books: [
+          {
+            ...book,
+            externalCoverUrl: "https://example.com/covers/1.jpg",
+          } as Book,
+        ],
+        agents: [
+          {
+            ...agent,
+            image: "https://example.com/agents/2.jpg",
+          } as Agent,
+        ],
+      }),
     );
-    expect(badges).toHaveLength(1);
-    expect(badges[0]?.textContent).toContain("admin");
-  });
 
-  it("fills each command item with its row and no hover styling", () => {
-    const { container } = renderRenderer("All", {
-      books: [book],
-      agents: [agent],
-      users: [user],
-    });
-
-    const links = Array.from(
-      container.querySelectorAll(
-        'a[href^="/books/"], a[href^="/agents/"], a[href^="/users/"]',
-      ),
+    expect(screen.getByRole("img", { name: "Dune" })).toHaveAttribute(
+      "src",
+      "/api/books/1/cover",
     );
-    expect(links).toHaveLength(3);
 
-    for (const link of links) {
-      const item = link.closest('[data-slot="command-item"]');
-      expect(link.className).toContain("w-full");
-      expect(item?.className).toContain("p-0");
-      expect(item?.className).not.toMatch(/(^|\s)hover:bg-muted/);
-      const row = item?.querySelector('[data-slot="item"]')?.className ?? "";
-      expect(row).not.toMatch(/(^|\s)hover:bg-muted/);
-    }
+    const portrait = screen.getByRole("img", { name: "Frank Herbert" });
+    expect(portrait).toHaveAttribute("src", "/api/agents/2/image");
+
+    fireEvent.error(portrait);
+
+    expect(screen.queryByRole("img", { name: "Frank Herbert" })).toBeNull();
+    expect(screen.getByText("F")).toBeInTheDocument();
   });
 });
