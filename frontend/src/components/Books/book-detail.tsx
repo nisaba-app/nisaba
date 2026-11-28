@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { Book } from "@/types";
 import { Button } from "../ui/button";
 import Link from "next/link";
-import { ArrowDownToLine, ChevronDown } from "lucide-react";
+import { ArrowDownToLine } from "lucide-react";
 import { buildFacetHref, type UrlFacetParam } from "@/lib/search/url-params";
 import { formatDateUTC } from "@/lib/utils";
 import { CollaboratorsDropdown } from "./collaborators-dropdown";
@@ -14,41 +14,6 @@ import { getEpubFormat } from "../Results/result-card-shared";
 import { getBookCoverUrl } from "@/lib/search/book-adapter";
 import UserRatings from "../Ratings/user-ratings";
 import BookRatings from "../Ratings/book-ratings";
-
-function Description({ description }: { description: string | null }) {
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <div className="flex flex-col px-4 py-5 gap-5 border-b">
-      <div className="relative">
-        <div
-          className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${expanded ? "max-h-[2000px]" : "max-h-20"}`}
-        >
-          <p
-            className={`w-full min-w-0 text-balance first-letter:float-left first-letter:font-eb-garamond first-letter:mr-1 first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.75]`}
-          >
-            {description}
-          </p>
-        </div>
-        <div
-          className={`absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-card to-transparent pointer-events-none transition-opacity duration-300 ease-in-out ${expanded ? "opacity-0" : "opacity-100"}`}
-        />
-      </div>
-
-      <Button
-        variant="link"
-        size="xs"
-        className="w-fit self-start p-0 h-auto text-sm gap-1 transition-colors duration-200"
-        onClick={() => setExpanded(!expanded)}
-        aria-expanded={expanded}
-      >
-        {expanded ? "Show less" : "Read More"}
-        <ChevronDown
-          className={`size-3 transition-transform duration-300 ease-in-out ${expanded ? "rotate-180" : ""}`}
-        />
-      </Button>
-    </div>
-  );
-}
 
 export function BookDetail({
   book,
@@ -67,7 +32,7 @@ export function BookDetail({
   return (
     <Card className="flex flex-col p-0 gap-0 overflow-hidden sm:flex-row rounded-sm">
       {/*Cover*/}
-      <div className="flex flex-col items-center self-center w-full p-4 gap-2 min-w-40 max-w-56 sm:items-stretch sm:self-auto">
+      <div className="flex flex-col items-center self-center w-full p-4 gap-4 min-w-40 max-w-56 sm:items-stretch sm:self-auto">
         {coverUrl && (
           <img
             src={coverUrl}
@@ -75,40 +40,42 @@ export function BookDetail({
             className="block h-auto w-full rounded-sm overflow-hidden"
           />
         )}
-        {epub ? (
-          <Button
-            size="xl"
-            nativeButton={false}
-            render={<a href={epub.fileUrl} download />}
-            className="w-full gap-2"
-          >
-            <ArrowDownToLine data-icon="inline-start" />
-            Download <span className="text-background/50">.epub</span>
-          </Button>
-        ) : (
-          <Button
-            size="xl"
-            variant="default"
-            className="w-full gap-2"
-            disabled
-            title="EPUB not available"
-          >
-            <ArrowDownToLine data-icon="inline-start" />
-            Download <span className="text-background/50">.epub</span>
-          </Button>
-        )}
-        <FavouriteButton
-          bookId={book.id}
-          name={book.title}
-          initialFavourited={initialFavourited}
-          favourited={favourited}
-          onFavouritedChange={onFavouritedChange}
-          labeled
-        />
+        <div className="flex flex-col gap-2">
+          {epub ? (
+            <Button
+              size="xl"
+              nativeButton={false}
+              render={<a href={epub.fileUrl} download />}
+              className="w-full gap-2"
+            >
+              <ArrowDownToLine data-icon="inline-start" />
+              Download <span className="text-primary-solid-foreground">.epub</span>
+            </Button>
+          ) : (
+            <Button
+              size="xl"
+              variant="default"
+              className="w-full gap-2"
+              disabled
+              title="EPUB not available"
+            >
+              <ArrowDownToLine data-icon="inline-start" />
+              Download <span className="text-primary-solid-foreground">.epub</span>
+            </Button>
+          )}
+          <FavouriteButton
+            bookId={book.id}
+            name={book.title}
+            initialFavourited={initialFavourited}
+            favourited={favourited}
+            onFavouritedChange={onFavouritedChange}
+            labeled
+          />
+        </div>
         <UserRatings bookId={book.id} />
       </div>
       {/*Details*/}
-      <div className="flex-1 min-w-0 sm:border-l">
+      <div className="flex-1 min-w-0 border-t sm:border-t-0 sm:border-l">
         <div className="flex p-4 gap-2 flex-col ">
           <h6 className=" font-sans text-foreground/80 text-xs pt-1 pb-3">
             Last edited: {formatDateUTC(book.createdAt)}
@@ -123,7 +90,11 @@ export function BookDetail({
           <div className="h-0"></div>
           <CollaboratorsDropdown contributors={book.contributors} />
         </div>
-        <Description description={book.description} />
+        <ExpandableText className="px-4 py-5 border-b">
+          <p className="w-full min-w-0 text-balance first-letter:float-left first-letter:font-eb-garamond first-letter:mr-1 first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.75]">
+            {book.description}
+          </p>
+        </ExpandableText>
         <div className="flex flex-col px-4 py-5">
           <div className="flex gap-1.5 flex-wrap ">
             {[
