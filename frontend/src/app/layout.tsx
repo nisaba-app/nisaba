@@ -11,7 +11,7 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 // Self-hosted so the container does not need outbound access to Google Fonts.
 const inter = localFont({
   src: "../../public/fonts/inter-latin.woff2",
-  variable: "--font-sans",
+  variable: "--font-inter",
   weight: "100 900",
   display: "swap",
 });
