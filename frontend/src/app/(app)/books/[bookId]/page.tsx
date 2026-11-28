@@ -2,6 +2,7 @@ import { fetchBook, fetchDiscussions } from "@/lib/fetch";
 import { BookDiscussions } from "@/components/Books/book-discussions";
 import ErrorMessage from "@/components/Error/error-message";
 import { BookDetailWithStickyHeader } from "@/components/Books/book-sticky-header";
+import { DiscussionJumpButton } from "@/components/Books/discussion-jump-button";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { getServerSession } from "@/lib/auth-client-server";
 import { headers } from "next/headers";
@@ -75,16 +76,24 @@ export default async function BookPage({
         initialFavourited={initialLiked}
       />
       {metadisc && (
-        <div className="flex flex-col border rounded-md bg-card">
-          <BookDiscussions
-            items={discussionItems}
-            bookId={bookId}
-            order={order}
-            searchQuery={discussionQuery}
-            page={metadisc.page}
-            totalPages={metadisc.totalPages}
-          />
-        </div>
+        <>
+          <section
+            id="book-discussions"
+            aria-label="Discussions"
+            tabIndex={-1}
+            className="flex scroll-mt-36 flex-col rounded-md border bg-card focus:outline-none"
+          >
+            <BookDiscussions
+              items={discussionItems}
+              bookId={bookId}
+              order={order}
+              searchQuery={discussionQuery}
+              page={metadisc.page}
+              totalPages={metadisc.totalPages}
+            />
+          </section>
+          <DiscussionJumpButton targetId="book-discussions" />
+        </>
       )}
     </section>
   );
