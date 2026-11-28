@@ -46,8 +46,9 @@ server {
     return 200 "OK";
   }
 
-  # Covers do not change, cached for a year
-  location /images/covers/ {
+  # Cached external images (book covers and agent portraits) never change.
+  # The regex takes precedence over the shorter prefix location below.
+  location ~ ^/images/(covers/books|agents)/ {
     root /srv/public;
     add_header Cache-Control "public, max-age=31536000, immutable" always;
   }
