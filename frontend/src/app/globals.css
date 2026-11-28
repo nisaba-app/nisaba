@@ -16,91 +16,158 @@
   --nav-side: 12rem;
 }
 
-/* Color para los iconos del footer */
 .icon-footer {
-  filter: invert(100%);
+  filter: none;
   transition: filter 0.3s ease;
 }
 
 .dark .icon-footer {
-  filter: none;
+  filter: invert(100%);
 }
 
 :root {
   /* Shared inset from the viewport edges for the navbar and footer. */
   --page-edge-gap: calc(var(--spacing) * 2);
+  color-scheme: light;
 
-  /* Core Palette Anchors */
+  /* Core palette anchors. Vermilion is restored; existing semantic names are
+     intentionally kept so components and utilities do not need to change. */
   --paper: oklch(0.962 0.0115 84.58); /* #F6F2EA Uncoated Paper */
   --ink: oklch(0.1965 0.0026 67.68); /* #161514 Archival Ink */
-  --vermilion: oklch(
-    0.5623 0.1778 30.96
-  ); /* #C83E2B Editor's Vermilion (UI/borders/rings) */
+  --marine: oklch(0.5623 0.1778 30.96); /* Editor's Vermilion */
+  --marine-strong: oklch(0.528 0.174 30.96); /* AA-safe filled vermilion */
+  --navy: var(--marine-strong); /* Legacy alias; now vermilion */
+  --gold: oklch(0.5623 0.1778 30.96); /* Secondary warm accent */
+  --gold-soft: oklch(0.938 0.022 38); /* Soft vermilion cream */
 
-  /* Semantic Surfaces & Ink */
+  /* Surfaces: warm paper elevations. */
+  --surface-raised: oklch(0.982 0.007 84.58);
+  --surface-sunken: oklch(0.922 0.014 82);
+  --surface-accent: oklch(0.938 0.022 38); /* Soft vermilion wash */
+
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: oklch(0.982 0.007 84.58);
-  --card-foreground: var(--ink);
-  --popover: oklch(0.982 0.007 84.58);
-  --popover-foreground: var(--ink);
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
 
-  /* Actions */
-  --primary: var(--ink);
+  /* Text/link accent. Hover shades move toward the active foreground. */
+  --primary: var(--marine-strong);
   --primary-foreground: var(--paper);
-  --secondary: oklch(0.922 0.014 82);
-  --secondary-foreground: var(--ink);
-  --muted: oklch(0.922 0.014 82);
+  --primary-hover: color-mix(in oklch, var(--primary), var(--foreground) 10%);
+
+  /* Solid filled controls. Kept identical across themes: the intense red and
+     light text pair meets AA, so dark mode does not need a softened fill. */
+  --primary-solid: var(--marine-strong);
+  --primary-solid-foreground: var(--paper);
+  --primary-solid-hover: color-mix(
+    in oklch,
+    var(--primary-solid),
+    var(--ink) 10%
+  );
+
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--foreground);
+  --secondary-hover: color-mix(
+    in oklch,
+    var(--secondary),
+    var(--foreground) 5%
+  );
+  --muted: var(--surface-sunken);
   --muted-foreground: oklch(0.455 0.008 75);
-  --accent: oklch(0.922 0.014 82);
-  --accent-foreground: var(--ink);
+  --muted-hover: color-mix(in oklch, var(--muted), var(--foreground) 5%);
+  --accent: var(--surface-accent);
+  --accent-foreground: var(--foreground);
+  --accent-hover: color-mix(in oklch, var(--accent), var(--foreground) 8%);
 
-  /* Editorial Margin-Note Highlights */
-  --highlight: oklch(
-    0.528 0.174 30.96
-  ); /* AA-safe Vermilion for text & filled badges */
-  --highlight-foreground: var(--paper);
-  --highlight-subtle: oklch(0.938 0.022 38); /* Soft margin-note wash */
+  /* Search filter badge. The light token is darker than the filled action
+     colour so the dot reads on the paper search bar; the inverse keeps it
+     readable when the toggle itself is filled. */
+  --filter-indicator: oklch(0.49 0.17 31.5);
+  --filter-indicator-on: var(--paper);
 
-  /* Semantic Status (kept hue-distinct from Vermilion highlights) */
-  --constructive: oklch(0.44 0.105 150);
+  /* Accents and cumulative washes. */
+  --highlight: var(--primary);
+  --highlight-subtle: var(--surface-accent);
+  /* Hero-light / Hero-dark reference palette from Paper. */
+  --hero-accent: #bb3422; /* Editor's vermilion */
+  --hero-foreground: #4a3733; /* warm brown ink */
+  --hero-kicker: var(--hero-accent);
+  --hero-ring: #d8d8d8;
+  --hero-primary-foreground: #f6f2ea;
+  --hero-secondary: #4a3733;
+  --hero-secondary-foreground: #ffffff;
+  /* Centre Y shifts with the radius so the ellipse bottom stays at 98.18%. */
+  --hero-fusion: radial-gradient(
+    ellipse 70% 75% at 50% 23.18% in oklab,
+    #ffffff00 59.51%,
+    var(--background) 100%
+  );
+  --hero-vignette: radial-gradient(
+    ellipse 46.205% 79.21% at 50% 52.97% in oklab,
+    #ffffff00 21.87%,
+    #ffffff 100%
+  );
+  --hero-wash: linear-gradient(in oklab 180deg, #ffffffcc, #ffffffcc);
+  --bubble-tint: color-mix(in oklch, var(--primary) 12%, var(--background));
+  --bubble-tint-hover: color-mix(
+    in oklch,
+    var(--primary) 20%,
+    var(--background)
+  );
+
+  /* Semantic status. Tinted surfaces keep the hue; text stays legible. */
+  --constructive: oklch(0.46 0.105 135); /* Olive green, not teal */
   --constructive-foreground: var(--paper);
+  --constructive-tint: color-mix(
+    in oklch,
+    var(--constructive) 10%,
+    var(--card)
+  );
+  --constructive-tint-hover: color-mix(
+    in oklch,
+    var(--constructive) 20%,
+    var(--card)
+  );
   --destructive: oklch(0.49 0.185 24);
   --destructive-foreground: var(--paper);
+  --destructive-tint: color-mix(in oklch, var(--destructive) 10%, var(--card));
+  --destructive-tint-hover: color-mix(
+    in oklch,
+    var(--destructive) 20%,
+    var(--card)
+  );
 
-  /* Controls & Rules */
+  /* Controls & rules. The control fill is a surface, never the border color. */
   --border: oklch(0.855 0.016 82);
   --input: oklch(0.58 0.012 78); /* >= 3:1 control border contrast */
-  --ring: var(--vermilion);
+  --control: var(--background);
+  --ring: var(--marine);
+  --scrim: color-mix(in oklch, var(--ink) 10%, transparent);
 
   /* Editorial Data Visualization */
-  --chart-1: var(--vermilion);
+  --chart-1: var(--marine);
   --chart-2: var(--ink);
   --chart-3: oklch(0.56 0.08 75);
-  --chart-4: oklch(0.48 0.06 195);
+  --chart-4: var(--constructive);
   --chart-5: oklch(0.7 0.03 82);
 
   /* Sidebar */
   --sidebar: oklch(0.935 0.014 83);
   --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--ink);
-  --sidebar-primary-foreground: var(--paper);
-  --sidebar-accent: oklch(0.895 0.017 82);
-  --sidebar-accent-foreground: var(--ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: oklch(0.855 0.016 82);
-  --sidebar-ring: var(--vermilion);
+  --sidebar-ring: var(--marine);
 
   /* Typography, Radii & Warm Ink Shadows */
-  --font-sans: Inter, system-ui, sans-serif;
-  --font-serif: "EB Garamond", Georgia, serif;
+  --font-sans: var(--font-inter, Inter), Inter, system-ui, sans-serif;
+  --font-serif: var(--font-eb-garamond, "EB Garamond"), Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --radius: 0.5rem;
-  --shadow-x: 0px;
-  --shadow-y: 3px;
-  --shadow-blur: 8px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.08;
-  --shadow-color: #161514;
   --shadow-2xs: 0px 3px 8px 0px hsl(30 5% 8% / 0.04);
   --shadow-xs: 0px 3px 8px 0px hsl(30 5% 8% / 0.04);
   --shadow-sm:
@@ -120,51 +187,109 @@
 }
 
 .dark {
-  --vermilion: oklch(0.685 0.17 31.5);
+  color-scheme: dark;
+  /* The text accent is softened for contrast on dark surfaces; the solid
+     control fill stays the same intense vermilion used in the light theme. */
+  --marine: oklch(0.685 0.17 31.5); /* Soft Vermilion */
+  --marine-strong: oklch(0.528 0.174 30.96); /* AA-safe filled vermilion */
+  --navy: var(--marine-strong); /* Legacy alias; now vermilion */
+  --gold: var(--marine);
+  --gold-soft: var(--paper);
+
+  --surface-raised: oklch(0.238 0.0045 70);
+  --surface-sunken: oklch(0.285 0.007 74);
+  --surface-accent: oklch(0.255 0.032 32);
 
   --background: var(--ink);
   --foreground: var(--paper);
-  --card: oklch(0.238 0.0045 70);
-  --card-foreground: var(--paper);
-  --popover: oklch(0.238 0.0045 70);
-  --popover-foreground: var(--paper);
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
 
-  --primary: var(--paper);
+  --primary: var(--marine);
   --primary-foreground: var(--ink);
-  --secondary: oklch(0.285 0.007 74);
-  --secondary-foreground: var(--paper);
-  --muted: oklch(0.285 0.007 74);
+  --primary-solid: var(--marine-strong);
+  --primary-solid-foreground: var(--paper);
+  --primary-solid-hover: color-mix(
+    in oklch,
+    var(--primary-solid),
+    var(--ink) 10%
+  );
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--foreground);
+  --secondary-hover: color-mix(
+    in oklch,
+    var(--secondary),
+    var(--foreground) 5%
+  );
+  --muted: var(--surface-sunken);
   --muted-foreground: oklch(0.765 0.014 82);
-  --accent: oklch(0.285 0.007 74);
-  --accent-foreground: var(--paper);
+  --muted-hover: color-mix(in oklch, var(--muted), var(--foreground) 5%);
+  --accent: var(--surface-accent);
+  --accent-foreground: var(--foreground);
+  --accent-hover: color-mix(in oklch, var(--accent), var(--foreground) 8%);
 
-  --highlight: var(--vermilion);
-  --highlight-foreground: var(--ink);
-  --highlight-subtle: oklch(0.255 0.032 32);
+  /* The soft vermilion already meets contrast on the dark search bar. */
+  --filter-indicator: var(--marine);
+  --filter-indicator-on: var(--ink);
 
-  --constructive: oklch(0.72 0.13 150);
+  --highlight: var(--primary);
+  --highlight-subtle: var(--surface-accent);
+
+  /* Hero-dark: keep the vermilion accent, lift the small kicker for legibility. */
+  --hero-foreground: #f9f9f9;
+  --hero-kicker: var(--marine);
+  --hero-ring: #262626;
+  --hero-secondary: #ffffff;
+  --hero-secondary-foreground: #292929;
+  --hero-fusion: radial-gradient(
+    ellipse 70% 75% at 50% 23.18% in oklab,
+    #00000000 59.51%,
+    var(--background) 100%
+  );
+  --hero-vignette: radial-gradient(
+    ellipse 43.345% 74.31% at 50% 52.97% in oklab,
+    #00000000 14.95%,
+    #000000 100%
+  );
+  --hero-wash: linear-gradient(in oklab 180deg, #000000cc, #000000cc);
+  --bubble-tint: color-mix(in oklch, var(--primary) 18%, var(--card));
+  --bubble-tint-hover: color-mix(in oklch, var(--primary) 28%, var(--card));
+
+  --constructive: oklch(0.8 0.12 130); /* Soft olive for dark surfaces */
   --constructive-foreground: var(--ink);
+  --constructive-tint: oklch(0.31 0.035 130);
+  --constructive-tint-hover: oklch(0.35 0.045 130);
   --destructive: oklch(0.67 0.185 24);
   --destructive-foreground: var(--ink);
+  --destructive-tint: color-mix(in oklch, var(--destructive) 20%, var(--card));
+  --destructive-tint-hover: color-mix(
+    in oklch,
+    var(--destructive) 30%,
+    var(--card)
+  );
 
   --border: oklch(0.335 0.008 74);
   --input: oklch(0.55 0.01 78);
-  --ring: var(--vermilion);
+  --control: var(--background);
+  --ring: var(--marine);
+  --scrim: color-mix(in oklch, var(--ink) 45%, transparent);
 
-  --chart-1: var(--vermilion);
+  --chart-1: var(--marine);
   --chart-2: var(--paper);
   --chart-3: oklch(0.74 0.11 75);
-  --chart-4: oklch(0.68 0.08 195);
+  --chart-4: var(--constructive);
   --chart-5: oklch(0.5 0.02 78);
 
   --sidebar: oklch(0.172 0.0025 68);
   --sidebar-foreground: var(--paper);
-  --sidebar-primary: var(--paper);
-  --sidebar-primary-foreground: var(--ink);
-  --sidebar-accent: oklch(0.265 0.0065 72);
-  --sidebar-accent-foreground: var(--paper);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: oklch(0.315 0.0075 74);
-  --sidebar-ring: var(--vermilion);
+  --sidebar-ring: var(--marine);
 }
 
 @theme inline {
@@ -176,23 +301,53 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-solid: var(--primary-solid);
+  --color-primary-solid-foreground: var(--primary-solid-foreground);
+  --color-primary-solid-hover: var(--primary-solid-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-muted-hover: var(--muted-hover);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: var(--accent-hover);
+  --color-filter-indicator: var(--filter-indicator);
+  --color-filter-indicator-on: var(--filter-indicator-on);
   --color-highlight: var(--highlight);
-  --color-highlight-foreground: var(--highlight-foreground);
   --color-highlight-subtle: var(--highlight-subtle);
-  --color-vermilion: var(--vermilion);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-accent: var(--surface-accent);
+  --color-marine: var(--marine);
+  --color-marine-strong: var(--marine-strong);
+  --color-navy: var(--navy);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-hero-accent: var(--hero-accent);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-kicker: var(--hero-kicker);
+  --color-hero-ring: var(--hero-ring);
+  --color-hero-primary-foreground: var(--hero-primary-foreground);
+  --color-hero-secondary: var(--hero-secondary);
+  --color-hero-secondary-foreground: var(--hero-secondary-foreground);
+  --color-bubble-tint: var(--bubble-tint);
+  --color-bubble-tint-hover: var(--bubble-tint-hover);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-tint: var(--destructive-tint);
+  --color-destructive-tint-hover: var(--destructive-tint-hover);
   --color-constructive: var(--constructive);
   --color-constructive-foreground: var(--constructive-foreground);
+  --color-constructive-tint: var(--constructive-tint);
+  --color-constructive-tint-hover: var(--constructive-tint-hover);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-control: var(--control);
   --color-ring: var(--ring);
+  --color-scrim: var(--scrim);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -236,15 +391,39 @@
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
 
-@utility typeset {
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.7;
+/* Decorative photograph: slow, subtle breathing zoom around its focal point. */
+@keyframes hero-zoom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@utility hero-photo {
+  background-color: var(--hero-accent);
+  background-image: url("/hero-books.avif");
+  background-position: 50% 42%;
+  background-size: cover;
+  animation: hero-zoom 18s ease-in-out infinite;
+  transform-origin: 50% 42%;
+  will-change: transform;
+}
+
+/* Paper hero treatment: a bottom fade to the page background, an 80% light/dark
+   veil over the photograph, and a radial vignette that opens at the copy.
+   Layer order matches the updated Hero-light component. */
+@utility hero-backdrop {
+  background-image: var(--hero-fusion), var(--hero-vignette), var(--hero-wash);
+  background-position: center, center, center;
+  background-size: cover;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
 
   body {
@@ -258,12 +437,40 @@
 
   .typeset {
     font-family: var(--font-serif);
+    font-size: 1rem;
     letter-spacing: var(--tracking-normal);
-    line-height: 1.2;
+    line-height: 1.6;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
 
-  * {
-    outline: dashed 1px rgba(255, 0, 0, 0);
+  .border-border,
+  .border-input {
+    border-color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  .dark {
+    --border: var(--input);
+    --muted-foreground: var(--foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

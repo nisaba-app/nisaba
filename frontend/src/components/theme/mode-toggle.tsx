@@ -5,15 +5,16 @@ import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
 export default function ModeToggle() {
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   function toggleTheme() {
-    theme == "light" ? setTheme("dark") : setTheme("light");
+    setTheme(isDark ? "light" : "dark");
   }
 
   return (
     <Button variant="secondary" size="icon-xl" onClick={toggleTheme}>
-      {theme == "light" ? <Sun /> : <Moon />}
+      {isDark ? <Moon /> : <Sun />}
       <span className="sr-only">Toggle theme</span>
     </Button>
   );
