@@ -24,6 +24,7 @@ import { agents } from "@ft/shared/schema";
 import type { agentInsert, agentSelect } from "@ft/shared/schema";
 import { eq, sql } from "drizzle-orm";
 import type { SearchParams } from "@/database/queries/search-engine";
+import { removeCachedImage } from "@/lib/images/cached-image-paths";
 
 type Tx = PgTransaction<any, any, any>;
 
@@ -47,6 +48,7 @@ export const agentsRepository = {
 
   async delete(id: number): Promise<agentSelect | undefined> {
     const [row] = await db.delete(agents).where(eq(agents.id, id)).returning();
+    if (row) await removeCachedImage("agentImage", id);
     return row;
   },
 

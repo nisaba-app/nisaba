@@ -7,10 +7,12 @@
 // -----------------------------------------------------------------------------
 import * as z from "zod";
 import { QueryParamsSchema } from "../common/zod-schemas";
+import { ImageSourceUrlSchema } from "@/lib/images/image-source";
 
 // Base schema for agents
 const AgentSchema = z.strictObject({
   name: z.string(),
+  image: ImageSourceUrlSchema.nullable().optional(),
   aliases: z.string().array(),
   bio: z.string(),
   externalUrls: z.string().array(),

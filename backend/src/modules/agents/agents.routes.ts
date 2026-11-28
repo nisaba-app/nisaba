@@ -6,6 +6,8 @@
 // -----------------------------------------------------------------------------
 import express, { type Router } from "express";
 import agentsControllers from "./agents.controllers";
+import { agentsRepository } from "./agents.repository";
+import { createCachedImageHandler } from "@/lib/images/cached-image-handler";
 import {
   validateBody,
   validateParams,
@@ -19,6 +21,16 @@ import {
 import { IdParamSchema } from "../common/zod-schemas";
 
 const router: Router = express.Router();
+
+const getAgentImage = createCachedImageHandler({
+  kind: "agentImage",
+  findById: (id) => agentsRepository.getById(id),
+  getSourceUrl: (agent) => agent.image,
+  notFoundCode: "AGENT_NOT_FOUND",
+  missingImageDetails: "This agent has no available image",
+});
+
+router.get("/:id/image", validateParams(IdParamSchema), getAgentImage);
 
 router.get(
   "/:id",

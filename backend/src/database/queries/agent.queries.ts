@@ -11,6 +11,7 @@ import {
   topics,
   type Agent,
 } from "@ft/shared/schema";
+import { getCachedImageUrl } from "@ft/shared/config";
 import { type EntityDefinition } from "./hydrance";
 import {
   type SearchableField,
@@ -208,7 +209,13 @@ export async function searchAgents(params: SearchParams) {
     booksCover: agent.booksCover?.map((book) => ({
       id: book.id,
       title: book.title,
-      cover: book.localCoverPath ?? book.externalCoverUrl ?? "",
+      cover:
+        getCachedImageUrl({
+          kind: "bookCover",
+          id: book.id,
+          sourceUrl: book.externalCoverUrl,
+          localPath: book.localCoverPath,
+        }) ?? "",
     })),
   }));
   return { ...result, data } as typeof result;

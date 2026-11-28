@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { getAgentImageUrl } from "@/lib/agents";
 import { formatDateUTC } from "@/lib/utils";
 import type { Agent } from "@/types";
 import AuthorImage from "./author-image";
@@ -21,7 +22,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
       {/* Portrait rail */}
       <div className="flex w-full min-w-40 max-w-56 flex-col items-center gap-3 self-center p-4 sm:self-start">
         <div className="aspect-square w-full overflow-hidden rounded-full border border-border/60 bg-muted">
-          <AuthorImage image={agent.image} name={agent.name} />
+          <AuthorImage image={getAgentImageUrl(agent)} name={agent.name} />
         </div>
       </div>
 
