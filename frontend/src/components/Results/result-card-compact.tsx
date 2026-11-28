@@ -73,10 +73,10 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-ring opacity-0 peer-focus:opacity-100 transition-opacity z-10" />
-
-        {/* Underlying clickable card target — painted last so the z-10 controls stack above it */}
+        {/* Underlying clickable card target — painted first so the z-10 controls stack above it */}
         <CardOverlayLink href={model.href} title={model.title} />
+
+        <div className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-ring opacity-0 peer-focus:opacity-100 transition-opacity z-10" />
       </Card>
     </article>
   );

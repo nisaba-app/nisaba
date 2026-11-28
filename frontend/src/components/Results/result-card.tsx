@@ -25,13 +25,19 @@ export interface ResultCardProps {
   initialFavourited?: boolean;
 }
 
+const downloadCountFormatter = new Intl.NumberFormat("en-US");
+
+function formatDownloadCount(count: number): string {
+  return `${downloadCountFormatter.format(count)} ${count === 1 ? "download" : "downloads"}`;
+}
+
 /**
  * The wide result card, one for books and one for authors.
  *
  * The two kinds share everything but the media box and the footer: an author
- * has no cover to substitute a portrait for, no domain to show and nothing to
- * download. Those two slots are the only places this card asks what it is
- * holding; the rest is driven by the model.
+ * has no cover to substitute a portrait for, no download count to show and
+ * nothing to download. Those two slots are the only places this card asks what
+ * it is holding; the rest is driven by the model.
  */
 export function ResultCard({
   item,
@@ -122,18 +128,18 @@ export function ResultCard({
             )}
           </CardContent>
 
-          {/* Footer: Domain & EPUB download — books only */}
+          {/* Footer: download count & EPUB download — books only */}
           {model.kind === "book" && (
             <CardFooter className="flex items-end justify-between gap-4 p-0 pt-1 mt-auto">
-              {model.domain ? (
-                <span className="text-xs text-muted-foreground truncate max-w-xs">
-                  {model.domain}
-                </span>
-              ) : (
-                <span />
-              )}
+              <span className="text-xs text-muted-foreground truncate max-w-xs">
+                {formatDownloadCount(model.downloadCount)}
+              </span>
 
-              <DownloadButton title={model.title} formats={model.formats} />
+              <DownloadButton
+                title={model.title}
+                formats={model.formats}
+                size="lg"
+              />
             </CardFooter>
           )}
         </div>

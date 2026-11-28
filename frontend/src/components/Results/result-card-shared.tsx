@@ -62,7 +62,8 @@ export type ResultCardRatio = "portrait" | "square";
 export interface BookResultModel extends ResultCardBase {
   kind: "book";
   mediaRatio: "portrait";
-  domain?: string;
+  /** The populated download metric shown in the desktop card footer. */
+  downloadCount: number;
   formats: BookFormat[];
 }
 
@@ -99,7 +100,7 @@ export function toBookResultModel(book: Book): BookResultModel {
     langCode: book.langCode ?? undefined,
     discussionCount: book.discussionCount,
     tags: buildBookTags(book),
-    domain: book.domain ?? undefined,
+    downloadCount: book.pgDownloadCount,
     formats: book.formats ?? [],
   };
 }
@@ -382,12 +383,15 @@ export function DownloadButton({
   formats,
   compact = false,
   fullWidth = false,
+  size = "sm",
   className,
 }: {
   title: string;
   formats: BookFormat[];
   compact?: boolean;
   fullWidth?: boolean;
+  /** Ignored when `compact`: the narrow card always uses the icon button. */
+  size?: "sm" | "default" | "lg" | "xl";
   className?: string;
 }) {
   const epub = getEpubFormat(formats);
@@ -404,7 +408,7 @@ export function DownloadButton({
     return (
       <Button
         type="button"
-        size={compact ? "icon" : "sm"}
+        size={compact ? "icon" : size}
         disabled
         data-slot="download-button"
         aria-label={label}
@@ -419,7 +423,7 @@ export function DownloadButton({
 
   return (
     <Button
-      size={compact ? "icon" : "sm"}
+      size={compact ? "icon" : size}
       nativeButton={false}
       data-slot="download-button"
       render={
