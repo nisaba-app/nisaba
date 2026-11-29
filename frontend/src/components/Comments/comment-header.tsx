@@ -2,11 +2,11 @@ import { Comment, CommentWithReplies } from "@/types";
 import DateWithTooltip from "../Date/date";
 import Avatar from "../Avatar/avatar";
 
-export default function CommentHeader({
-  comment,
-}: {
+export default function CommentHeader(props: {
   comment: Comment | CommentWithReplies;
+  isOriginalPoster?: boolean;
 }) {
+  const { comment } = props;
   const visible = comment.status === "visible";
   const { user } = comment;
   return (
