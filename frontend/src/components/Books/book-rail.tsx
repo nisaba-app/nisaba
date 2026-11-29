@@ -15,6 +15,7 @@ import { BookRailItem, type BookRailItemProps } from "./book-rail-item";
 export interface BooksRailProps {
   books: Book[];
   title?: string;
+  description?: string;
   viewMoreHref?: string;
   className?: string;
   itemProps?: Omit<BookRailItemProps, "book">;
@@ -42,6 +43,7 @@ function ProgressBar() {
 export function BooksRail({
   books,
   title = "Most Popular Books",
+  description,
   viewMoreHref,
   className,
   itemProps,
@@ -63,9 +65,14 @@ export function BooksRail({
       )}
     >
       <header className="flex items-center justify-between gap-3 border-b px-4 py-4">
-        <h2 className="font-eb-garamond text-2xl font-medium tracking-normal text-foreground">
-          {title}
-        </h2>
+        <div className="min-w-0">
+          <h2 className="font-eb-garamond text-2xl font-medium tracking-normal text-foreground">
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          )}
+        </div>
 
         {viewMoreHref ? (
           <Button

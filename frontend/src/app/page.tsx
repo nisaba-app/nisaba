@@ -36,7 +36,11 @@ export default async function Home() {
         <HomeHero />
         {books.length > 0 && (
           <div className="relative -mt-20 md:px-16 lg:px-24 xl:px-32 z-10">
-            <BooksRail books={books} viewMoreHref={VIEW_MORE_HREF} />
+            <BooksRail
+              books={books}
+              description="Discover the books readers download most often."
+              viewMoreHref={VIEW_MORE_HREF}
+            />
           </div>
         )}
       </main>
