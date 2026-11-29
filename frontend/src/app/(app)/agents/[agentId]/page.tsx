@@ -3,6 +3,7 @@ import { fetchAgent } from "@/lib/fetch";
 import { AgentDetail } from "@/components/Agents/agents-detail";
 import ErrorMessage from "@/components/Error/error-message";
 import { BooksRail } from "@/components/Books/book-rail";
+import { JumpToSectionButton } from "@/components/Navigation/jump-to-section-button";
 import { buildSearchHref } from "@/lib/search/url-params";
 import { Metadata } from "next";
 
@@ -52,16 +53,33 @@ export default async function AgentPage({
   return (
     <section className="flex flex-col gap-4">
       <AgentDetail agent={data} />
-      <BooksRail
-        books={books}
-        title="Author of"
-        viewMoreHref={viewAllBooksHref}
-        itemProps={{
-          layout: "stacked",
-          showTitle: true,
-          showCover: true,
-        }}
-      />
+      {books.length > 0 && (
+        <>
+          <section
+            id="agent-books"
+            aria-label="Author of"
+            tabIndex={-1}
+            className="scroll-mt-36 focus:outline-none"
+          >
+            <BooksRail
+              books={books}
+              title="Author of"
+              description={`Books written by ${data.name}.`}
+              viewMoreHref={viewAllBooksHref}
+              itemProps={{
+                layout: "stacked",
+                showTitle: true,
+                showCover: true,
+              }}
+            />
+          </section>
+          <JumpToSectionButton
+            targetId="agent-books"
+            label="Books"
+            icon="books"
+          />
+        </>
+      )}
     </section>
   );
 }
