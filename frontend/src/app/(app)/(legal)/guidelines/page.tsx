@@ -65,35 +65,45 @@ export default function GuidelinesPage() {
       lastUpdated="November 15, 2016"
       sections={sections}
     >
-      <section aria-labelledby="harassment">
-        <h2 id="harassment" className="font-serif text-2xl font-bold">
-          Zero tolerance for harassment
-        </h2>
-        <p className="mt-3 mb-6 font-serif leading-relaxed">
-          You can respectfully question ideas, but never attack a person.
-          Inappropriate, rude, or aggressive content will be removed
-          immediately, as will misinformation or harmful content. If you see
-          something that violates these rules, report it. Serious offenders may
-          be banned from the platform.
-        </p>
+      <section
+        aria-labelledby="harassment"
+        className="overflow-hidden rounded-md border border-border bg-card"
+      >
+        <header className="border-b border-border bg-muted/30 px-4 py-4 sm:px-6">
+          <h2
+            id="harassment"
+            className="m-0 font-eb-garamond text-2xl font-medium leading-snug tracking-normal text-foreground"
+          >
+            Zero tolerance for harassment
+          </h2>
+        </header>
+        <div className="px-4 py-5 sm:px-6">
+          <div className="space-y-4 text-[0.9375rem] leading-7 text-foreground">
+            <p>
+              You can respectfully question ideas, but never attack a person.
+              Inappropriate, rude, or aggressive content will be removed
+              immediately, as will misinformation or harmful content. If you see
+              something that violates these rules, report it. Serious offenders
+              may be banned from the platform.
+            </p>
 
-        <h3 className="mt-8 font-serif text-lg font-bold">
-          Our anti-bullying policy, in detail
-        </h3>
-        <p className="mt-2 font-serif leading-relaxed">
-          Posts, comments, and direct or group messages:
-        </p>
+            <h3 className="font-eb-garamond text-lg font-medium leading-snug">
+              Our anti-bullying policy, in detail
+            </h3>
+            <p>Posts, comments, and direct or group messages:</p>
 
-        <ul className="mt-4 flex list-disc flex-col gap-3 pl-6 font-serif leading-relaxed">
-          {harassmentRules.map((rule) => (
-            <li key={rule}>{rule}</li>
-          ))}
-        </ul>
+            <ul className="ml-5 list-disc space-y-2 marker:text-muted-foreground">
+              {harassmentRules.map((rule) => (
+                <li key={rule}>{rule}</li>
+              ))}
+            </ul>
 
-        <p className="mt-4 font-serif leading-relaxed">
-          Failure to comply may result in the removal of the content and, in
-          serious cases, the revocation of the account.
-        </p>
+            <p>
+              Failure to comply may result in the removal of the content and, in
+              serious cases, the revocation of the account.
+            </p>
+          </div>
+        </div>
       </section>
     </LegalPage>
   );
