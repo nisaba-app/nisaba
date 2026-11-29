@@ -35,13 +35,18 @@ function MessagesButton() {
   );
 }
 
-export const NavBarMobile = () => {
+export const NavBarMobile = ({
+  animateEntrance = false,
+}: {
+  animateEntrance?: boolean;
+}) => {
   const { searchVisible, toggleSearch } = useSearchStore();
   return (
     <nav
+      aria-label="Primary"
       data-variant="mobile"
       data-viewport="phone"
-      className={cn(NAV_BAR_BASE_CLASS)}
+      className={cn(NAV_BAR_BASE_CLASS, animateEntrance && "navbar-enter")}
     >
       <div className="flex flex-col w-full">
         <div className="flex items-center w-full">
@@ -78,13 +83,18 @@ export const NavBarMobile = () => {
 
 NavBarMobile.displayName = "NavBarMobile";
 
-export const NavBarTablet = () => {
+export const NavBarTablet = ({
+  animateEntrance = false,
+}: {
+  animateEntrance?: boolean;
+}) => {
   const { searchVisible, toggleSearch } = useSearchStore();
   return (
     <nav
+      aria-label="Primary"
       data-variant="tablet"
       data-viewport="tablet"
-      className={cn(NAV_BAR_BASE_CLASS)}
+      className={cn(NAV_BAR_BASE_CLASS, animateEntrance && "navbar-enter")}
     >
       <div className="flex flex-col w-full">
         <div className="flex items-center w-full">
@@ -120,13 +130,19 @@ export const NavBarTablet = () => {
 };
 NavBarTablet.displayName = "NavBarTablet";
 
-export const NavBarDesktop = () => {
+export const NavBarDesktop = ({
+  animateEntrance = false,
+}: {
+  animateEntrance?: boolean;
+}) => {
   return (
     <nav
+      aria-label="Primary"
       data-variant="desktop"
       data-viewport="desktop"
       className={cn(
         NAV_BAR_BASE_CLASS,
+        animateEntrance && "navbar-enter",
         "grid grid-cols-[minmax(0,var(--nav-side))_auto_minmax(0,var(--nav-side))] justify-normal",
       )}
     >

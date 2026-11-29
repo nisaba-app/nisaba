@@ -31,11 +31,11 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <NavBar />
+      <NavBar animateEntrance />
       <main>
         <HomeHero />
         {books.length > 0 && (
-          <div className="relative -mt-20 md:px-16 lg:px-24 xl:px-32 z-10">
+          <div className="rail-enter relative -mt-20 md:px-16 lg:px-24 xl:px-32 z-10">
             <BooksRail
               books={books}
               description="Discover the books readers download most often."

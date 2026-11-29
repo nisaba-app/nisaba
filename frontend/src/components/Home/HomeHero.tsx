@@ -35,10 +35,18 @@ export default function HomeHero() {
   const [deleting, setDeleting] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  // Trigger staggered entry animations.
+  // Wait for a painted frame at the initial hidden state before flipping to
+  // the visible state; otherwise fast hydration can skip the transitions.
   useEffect(() => {
-    const timer = setTimeout(() => setLoaded(true), 80);
-    return () => clearTimeout(timer);
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => setLoaded(true));
+    });
+
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
   }, []);
 
   // Typewriter effect. The SSR output keeps the designed "Poetry" word.
@@ -79,24 +87,23 @@ export default function HomeHero() {
   });
 
   const fadeIn =
-    "transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100";
+    "transition-all duration-[400ms] ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100";
 
   return (
     <section className="relative isolate flex min-h-[90svh] w-full flex-col items-center justify-center gap-10 overflow-hidden px-6 text-center md:gap-16">
+      {/* Fade the photo and its darkening veil as one layer so the background
+          never flashes bright before the backdrop catches up. */}
       <div
-        className={`hero-photo absolute inset-0 -z-30 transition-opacity delay-500 duration-1000 ease-out motion-reduce:animate-none motion-reduce:transition-none motion-reduce:opacity-100 ${
+        className={`absolute inset-0 -z-30 transition-opacity duration-500 ease-out motion-reduce:transition-none motion-reduce:opacity-100 ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
         aria-hidden="true"
-      />
+      >
+        <div className="hero-photo absolute inset-0 motion-reduce:animate-none" />
+        <div className="hero-backdrop absolute inset-0" />
+      </div>
       <div
-        className={`hero-backdrop absolute inset-0 -z-20 transition-opacity duration-700 ease-out motion-reduce:transition-none motion-reduce:opacity-100 ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
-        aria-hidden="true"
-      />
-      <div
-        className={`pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[clamp(260px,31.15vw,598px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-hero-ring transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[600ms] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:scale-100 ${
+        className={`pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[clamp(260px,31.15vw,598px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-hero-ring transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[300ms] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:scale-100 ${
           loaded ? "scale-100 opacity-100" : "scale-[0.78] opacity-0"
         }`}
         aria-hidden="true"
@@ -104,7 +111,7 @@ export default function HomeHero() {
 
       <div className="relative z-10 mx-auto w-full max-w-[1200px]">
         <p
-          className={`mb-[30px] font-sans text-xs font-medium uppercase tracking-[0.3em] text-hero-kicker ${fadeIn} delay-[900ms] ${
+          className={`mb-[30px] font-sans text-xs font-medium uppercase tracking-[0.3em] text-hero-kicker ${fadeIn} delay-[300ms] ${
             loaded ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
           }`}
         >
@@ -112,7 +119,7 @@ export default function HomeHero() {
         </p>
 
         <h1
-          className={`font-eb-garamond text-[clamp(3rem,8vw,7.5rem)] font-medium leading-[0.95] tracking-[-0.03em] text-hero-foreground ${fadeIn} delay-[1100ms] ${
+          className={`font-eb-garamond text-[clamp(3rem,8vw,7.5rem)] font-medium leading-[0.95] tracking-[-0.03em] text-hero-foreground ${fadeIn} delay-[500ms] ${
             loaded ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
           }`}
         >
@@ -138,7 +145,7 @@ export default function HomeHero() {
       </div>
 
       <div
-        className={`relative z-10 flex flex-col items-center justify-center gap-4 sm:flex-row ${fadeIn} delay-[1300ms] ${
+        className={`relative z-10 flex flex-col items-center justify-center gap-4 sm:flex-row ${fadeIn} delay-[700ms] ${
           loaded ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
         }`}
       >
