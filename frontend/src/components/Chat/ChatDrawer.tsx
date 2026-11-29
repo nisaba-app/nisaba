@@ -44,6 +44,7 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
   const { data: session, isPending } = authClient.useSession();
   const myId = session?.user?.id;
   const { socket } = useOnlinePresence();
+  const pathname = usePathname();
 
   const [conversations, setConversations] = useState<ConversationWithPartner[]>(
     [],
@@ -51,7 +52,28 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
   const activeIdRef = useRef<number | null>(null);
-  activeIdRef.current = activeId;
+  const conversationRef = useRef(conversations);
+
+  const [lastPathname, setLastPathname] = useState(pathname);
+  const [lastUserId, setLastUserId] = useState(myId);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setDrawerOpen(false);
+    setActiveId(null);
+  }
+  if (!isPending && myId !== lastUserId) {
+    setLastUserId(myId);
+    if (!myId) setConversations([]);
+  }
+
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
+
+  useEffect(() => {
+    conversationRef.current = conversations;
+  }, [conversations]);
+
   const loadConversations = useCallback(async () => {
     const res = await apiFetch<ConversationWithPartner[]>("conversations", {
       options: { credentials: "include" },
@@ -69,23 +91,9 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (isPending) return;
-    if (!myId) {
-      setConversations([]);
-      return;
-    }
+    if (isPending || !myId) return;
     void loadConversations();
   }, [isPending, myId, loadConversations]);
-
-  useEffect(() => {
-    if (activeId === null) return;
-    setConversations((prev) =>
-      prev.map((c) => (c.id === activeId ? { ...c, unreadCount: 0 } : c)),
-    );
-  }, [activeId]);
-
-  const conversationRef = useRef(conversations);
-  conversationRef.current = conversations;
 
   useEffect(() => {
     if (!socket || !myId) return;
@@ -189,11 +197,7 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const backToList = useCallback(() => setActiveId(null), []);
-  const pathname = usePathname();
-  useEffect(() => {
-    setDrawerOpen(false);
-    setActiveId(null);
-  }, [pathname]);
+
   return (
     <ChatDrawerContext.Provider
       value={{
