@@ -80,10 +80,7 @@ export default function CommentItem({
             className={cn("top-1 bottom-0 left-4", state.isHover && "bg-ring")}
           />
         )}
-        <CommentHeader
-          comment={comment}
-          isOriginalPoster={isOriginalPoster}
-        />
+        <CommentHeader comment={comment} isOriginalPoster={isOriginalPoster} />
       </div>
       <div className="relative">
         {hasReplies && (
