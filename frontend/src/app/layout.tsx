@@ -40,6 +40,11 @@ export const metadata: Metadata = {
   },
   description:
     "A social network where readers connect, discover books, share reviews and join the conversation.",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({
