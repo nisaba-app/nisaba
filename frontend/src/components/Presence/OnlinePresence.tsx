@@ -20,22 +20,21 @@ const OnlinePresenceContext = createContext<OnlinePresenceValue>({
   onlineUserIds: new Set(),
 });
 
+const EMPTY_ONLINE_USER_IDS: ReadonlySet<string> = new Set();
+
 export function OnlinePresence({ children }: { children: ReactNode }) {
   const { data: session, isPending } = authClient.useSession();
   const userId = session?.user?.id;
-  const [socket, setSocket] = useState<WebSocket | null>(null);
-  const [onlineUserIds, setOnlineUserIds] = useState<Set<string>>(new Set());
+  const [socketState, setSocket] = useState<WebSocket | null>(null);
+  const [onlineIdsState, setOnlineUserIds] = useState<ReadonlySet<string>>(
+    EMPTY_ONLINE_USER_IDS,
+  );
+  const socket = userId ? socketState : null;
+  const onlineUserIds = userId ? onlineIdsState : EMPTY_ONLINE_USER_IDS;
 
   useEffect(() => {
-    if (isPending) return;
+    if (isPending || !userId) return;
 
-    if (!userId) {
-      setSocket(null);
-      setOnlineUserIds(new Set());
-      return;
-    }
-
-    setOnlineUserIds(new Set());
     let disposed = false;
     let activeSocket: WebSocket | null = null;
     let reconnectTimer: number | undefined;
@@ -45,6 +44,7 @@ export function OnlinePresence({ children }: { children: ReactNode }) {
       const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
       activeSocket = ws;
+      setOnlineUserIds(EMPTY_ONLINE_USER_IDS);
       setSocket(ws);
 
       const handleMessage = (message: MessageEvent<string>) => {
@@ -69,7 +69,7 @@ export function OnlinePresence({ children }: { children: ReactNode }) {
       const handleClose = () => {
         if (disposed) return;
         setSocket((current) => (current === ws ? null : current));
-        setOnlineUserIds(new Set());
+        setOnlineUserIds(EMPTY_ONLINE_USER_IDS);
         if (!disposed) reconnectTimer = window.setTimeout(connect, 2000);
       };
 

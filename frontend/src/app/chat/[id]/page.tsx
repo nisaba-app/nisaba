@@ -51,9 +51,17 @@ export default function ChatConversation() {
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [conversation, setConversation] = useState<Conversation | null>(null);
-  const [subscribed, setSubscribed] = useState(false);
-  const [otherLastRead, setOtherLastRead] = useState(0);
+  const subscribedRef = useRef(false);
+  const [liveOtherLastRead, setLiveOtherLastRead] = useState(0);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+
+  const conversationCursor =
+    conversation && myId
+      ? conversation.userId === myId
+        ? conversation.partnerLastReadMessageId
+        : conversation.userLastReadMessageId
+      : 0;
+  const otherLastRead = Math.max(conversationCursor, liveOtherLastRead);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -72,15 +80,6 @@ export default function ChatConversation() {
       cancelled = true;
     };
   }, [conversationId]);
-
-  useEffect(() => {
-    if (!conversation || !myId) return;
-    const cursor =
-      conversation.userId === myId
-        ? conversation.partnerLastReadMessageId
-        : conversation.userLastReadMessageId;
-    setOtherLastRead((prev) => Math.max(prev, cursor));
-  }, [conversation, myId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -124,15 +123,16 @@ export default function ChatConversation() {
 
   useEffect(() => {
     if (!socket || !conversationId || loading || errorCode) {
-      setSubscribed(false);
+      subscribedRef.current = false;
       return;
     }
     const parsedConversationId = Number(conversationId);
     if (!Number.isInteger(parsedConversationId) || parsedConversationId < 1) {
+      subscribedRef.current = false;
       return;
     }
 
-    setSubscribed(false);
+    subscribedRef.current = false;
     const subscribe = () => {
       if (socket.readyState !== WebSocket.OPEN) return;
       socket.send(
@@ -143,7 +143,9 @@ export default function ChatConversation() {
       );
     };
     const onOpen = () => subscribe();
-    const onClose = () => setSubscribed(false);
+    const onClose = () => {
+      subscribedRef.current = false;
+    };
     const onMessage = (event: MessageEvent<string>) => {
       try {
         const payload = JSON.parse(event.data) as ServerSocketEvent;
@@ -151,7 +153,7 @@ export default function ChatConversation() {
           payload.type === "chat:subscribed" &&
           payload.conversationId === parsedConversationId
         ) {
-          setSubscribed(true);
+          subscribedRef.current = true;
         } else if (
           payload.type === "chat:message" &&
           payload.data.conversationId === parsedConversationId
@@ -177,7 +179,9 @@ export default function ChatConversation() {
           payload.conversationId === parsedConversationId &&
           payload.userId !== myId
         ) {
-          setOtherLastRead((prev) => Math.max(prev, payload.lastReadMessageId));
+          setLiveOtherLastRead((prev) =>
+            Math.max(prev, payload.lastReadMessageId),
+          );
         }
       } catch {
         // Ignore messages with an unexpected format
@@ -278,7 +282,7 @@ export default function ChatConversation() {
 
     const parsedConversationId = Number(conversationId);
     if (socket?.readyState === WebSocket.OPEN) {
-      if (!subscribed || !Number.isInteger(parsedConversationId)) {
+      if (!subscribedRef.current || !Number.isInteger(parsedConversationId)) {
         setError("Connecting to the chat. Please try again in a moment.");
         return;
       }
