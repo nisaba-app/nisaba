@@ -25,6 +25,7 @@ export default function SessionRow({
   current: boolean;
 }) {
   const router = useRouter();
+  const device = parseUserAgent(session.userAgent);
 
   async function handleTerminateSession(token: string) {
     await authClient.revokeSession({ token });
@@ -34,16 +35,18 @@ export default function SessionRow({
   return (
     <TableRow>
       <TableCell>
-        <span>{parseUserAgent(session.userAgent)}</span>{" "}
-        {current && <Badge>current</Badge>}
+        <span>{device}</span> {current && <Badge>Current</Badge>}
       </TableCell>
       <TableCell>{session.createdAt.toDateString()}</TableCell>
       <TableCell>
         {current ? (
           <SignOutButton />
         ) : (
-          <Button onClick={() => handleTerminateSession(session.token)}>
-            terminate
+          <Button
+            onClick={() => handleTerminateSession(session.token)}
+            aria-label={`Revoke session on ${device}`}
+          >
+            Revoke
           </Button>
         )}
       </TableCell>

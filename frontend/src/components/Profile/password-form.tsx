@@ -58,88 +58,84 @@ export default function PasswordForm() {
   return (
     <form id="password-form" onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup className="gap-4">
-        <div className="flex sm:flex-row justify-between">
-          <FieldLabel htmlFor="password-settings">Password:</FieldLabel>
+        <div className="flex justify-end">
           <Button
-            id="password-settings"
             type="button"
             variant="outline"
             className="shrink w-min"
+            aria-expanded={isEditing}
+            aria-controls="password-fields"
             onClick={() => setIsEditing(!isEditing)}
           >
-            <span>Change password </span>
+            <span>Change password</span>
             {isEditing ? <ChevronUp /> : <ChevronDown />}
           </Button>
         </div>
 
-        {isEditing && (
-          <>
-            <Controller
-              name="currentPassword"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field
-                  data-invalid={fieldState.invalid}
-                  className="flex sm:flex-row"
-                >
-                  <FieldLabel htmlFor={"password-" + "currentPassword"}>
-                    Current password:
-                  </FieldLabel>
-                  <div className="flex flex-col gap-2">
-                    <InputPassword
-                      {...field}
-                      id={"password-" + "currentPassword"}
-                      aria-invalid={fieldState.invalid}
-                      placeholder="Enter your current password"
-                      autoComplete="off"
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </div>
-                </Field>
-              )}
+        <div id="password-fields" hidden={!isEditing} className="space-y-4">
+          <Controller
+            name="currentPassword"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field
+                data-invalid={fieldState.invalid}
+                className="flex sm:flex-row"
+              >
+                <FieldLabel htmlFor="password-currentPassword">
+                  Current password:
+                </FieldLabel>
+                <div className="flex flex-col gap-2">
+                  <InputPassword
+                    {...field}
+                    id="password-currentPassword"
+                    aria-invalid={fieldState.invalid}
+                    placeholder="Enter your current password"
+                    autoComplete="current-password"
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </div>
+              </Field>
+            )}
+          />
+          <Controller
+            name="newPassword"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field
+                data-invalid={fieldState.invalid}
+                className="flex sm:flex-row"
+              >
+                <FieldLabel htmlFor="password-newPassword">
+                  New password:
+                </FieldLabel>
+                <div className="flex flex-col gap-2">
+                  <InputPassword
+                    {...field}
+                    id="password-newPassword"
+                    aria-invalid={fieldState.invalid}
+                    placeholder="Enter your new password"
+                    autoComplete="new-password"
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </div>
+              </Field>
+            )}
+          />
+          {errors?.root?.serverError?.message && (
+            <FieldError
+              errors={[{ message: errors?.root?.serverError?.message }]}
             />
-            <Controller
-              name="newPassword"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field
-                  data-invalid={fieldState.invalid}
-                  className="flex sm:flex-row"
-                >
-                  <FieldLabel htmlFor={"password-" + "newPassword"}>
-                    New password:
-                  </FieldLabel>
-                  <div className="flex flex-col gap-2">
-                    <InputPassword
-                      {...field}
-                      id={"password-" + "newPassword"}
-                      aria-invalid={fieldState.invalid}
-                      placeholder="Enter your new password"
-                      autoComplete="off"
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                    {errors?.root?.serverError.message && (
-                      <FieldError
-                        errors={[{ message: errors.root.serverError.message }]}
-                      />
-                    )}
-                  </div>
-                </Field>
-              )}
-            />
-          </>
-        )}
-        {isEditing && (
+          )}
           <Field orientation="horizontal" className="justify-end">
             <Button type="submit" form="password-form" disabled={isSubmitting}>
               {isSubmitting ? "Saving..." : "Save changes"}
             </Button>
           </Field>
-        )}
+        </div>
       </FieldGroup>
     </form>
   );

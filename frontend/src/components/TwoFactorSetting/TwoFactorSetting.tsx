@@ -56,6 +56,8 @@ export default function TwoFactorSettings() {
           <Input
             type="password"
             placeholder="Your password"
+            aria-label="Your password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -108,6 +110,8 @@ export default function TwoFactorSettings() {
           <Input
             type="password"
             placeholder="Your password"
+            aria-label="Your password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />

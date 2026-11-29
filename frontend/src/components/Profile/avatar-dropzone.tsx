@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { deleteAvatar, uploadAvatar } from "@/lib/fetch";
 import { User } from "@/types";
 import { Ban, ImagePlus, Trash, Upload } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { FileRejection, useDropzone } from "react-dropzone";
 import { Spinner } from "../ui/spinner";
 import { authClient } from "@/lib/auth-client";
@@ -32,6 +32,7 @@ function IconWrapper({
 }
 
 export default function AvatarDropzone({ user }: { user: User }) {
+  const helpId = useId();
   const { refetch: refetchSession } = authClient.useSession();
   const [image, setImage] = useState<User["image"]>(user.image);
   const [error, setError] = useState<string | null>(null);
@@ -97,48 +98,67 @@ export default function AvatarDropzone({ user }: { user: User }) {
             className="rounded-full"
             variant="destructive"
             size="icon"
+            aria-label="Remove avatar"
             disabled={!image}
           >
             <Trash />
           </Button>
         )}
-        <div className="size-40 relative overflow-clip rounded-sm">
-          <div className="size-40" {...getRootProps()}>
-            <input {...getInputProps()} name="avatar" />
+        <div
+          {...getRootProps({
+            className: cn(
+              "size-40 relative overflow-clip rounded-sm",
+              "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
+              "focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+            ),
+            role: "button",
+            tabIndex: 0,
+            "aria-label": `Change avatar for ${user.name}`,
+            "aria-describedby": helpId,
+            "aria-disabled": isLoading,
+          })}
+        >
+          <input {...getInputProps()} name="avatar" />
 
-            {image ? (
-              <img
-                src={image}
-                alt={user.name}
-                className="size-full object-fill"
-              />
-            ) : (
-              <IconWrapper>
-                <ImagePlus size="100%" />
-              </IconWrapper>
-            )}
+          {image ? (
+            <img
+              src={image}
+              alt={`${user.name}'s avatar`}
+              className="size-full object-fill"
+            />
+          ) : (
+            <IconWrapper>
+              <ImagePlus size="100%" />
+            </IconWrapper>
+          )}
 
-            {isDragActive && !isDragReject && (
-              <IconWrapper className="bg-muted/50 border-2 border-dashed border-foreground backdrop-blur-sm">
-                <Upload size="100%" />
-              </IconWrapper>
-            )}
+          {isDragActive && !isDragReject && (
+            <IconWrapper className="bg-muted/50 border-2 border-dashed border-foreground backdrop-blur-sm">
+              <Upload size="100%" />
+            </IconWrapper>
+          )}
 
-            {isDragReject && (
-              <IconWrapper className="bg-muted/50 text-destructive backdrop-blur-sm">
-                <Ban size="100%" />
-              </IconWrapper>
-            )}
+          {isDragReject && (
+            <IconWrapper className="bg-muted/50 text-destructive backdrop-blur-sm">
+              <Ban size="100%" />
+            </IconWrapper>
+          )}
 
-            {isLoading && (
-              <IconWrapper>
-                <Spinner className="size-full" />
-              </IconWrapper>
-            )}
-          </div>
+          {isLoading && (
+            <IconWrapper>
+              <Spinner className="size-full" />
+            </IconWrapper>
+          )}
         </div>
       </div>
-      {error && <p className="text-destructive">{error}</p>}
+      <p id={helpId} className="mt-2 text-xs text-muted-foreground">
+        Drop an image here, or click to browse.
+      </p>
+      {error && (
+        <p className="mt-2 text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

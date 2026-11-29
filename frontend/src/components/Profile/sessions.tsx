@@ -23,7 +23,7 @@ export default async function Sessions() {
     );
 
   return (
-    <Table>
+    <Table aria-label="Active sessions">
       <TableHeader>
         <TableRow>
           <TableHead>Device</TableHead>

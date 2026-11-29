@@ -69,7 +69,6 @@ export default function EmailForm({ email }: Pick<User, "email">) {
               <FieldLabel htmlFor="new-email">Email:</FieldLabel>
               <div className="flex flex-col gap-2">
                 <InputEditable
-                  {...field}
                   id="new-email"
                   type="email"
                   aria-invalid={fieldState.invalid}
@@ -88,8 +87,10 @@ export default function EmailForm({ email }: Pick<User, "email">) {
             </Field>
           )}
         />
-        {errors?.root?.serverError.message && (
-          <FieldError errors={[{ message: errors.root.serverError.message }]} />
+        {errors?.root?.serverError?.message && (
+          <FieldError
+            errors={[{ message: errors?.root?.serverError?.message }]}
+          />
         )}
       </FieldGroup>
     </form>

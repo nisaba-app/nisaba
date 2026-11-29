@@ -113,8 +113,10 @@ export default function ProfileForm({ user }: { user: User }) {
             </Field>
           )}
         />
-        {errors?.root?.serverError.message && (
-          <FieldError errors={[{ message: errors.root.serverError.message }]} />
+        {errors?.root?.serverError?.message && (
+          <FieldError
+            errors={[{ message: errors?.root?.serverError?.message }]}
+          />
         )}
       </FieldGroup>
     </form>

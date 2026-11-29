@@ -32,42 +32,37 @@ export default function DeleteUserButton() {
     }
   }
   return (
-    <div>
-      <p className="text-sm text-muted-foreground">
-        This will permanently delete your account, comments, discussions and
-        messages. This action is irreversible.
-      </p>
-      <AlertDialog>
-        <AlertDialogTrigger
-          render={
-            <Button
-              variant="destructive"
-              className="mt-2 w-fit border border-destructive"
-            >
-              Delete your account
-            </Button>
-          }
-        />
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete account</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete your account, comments, discussions
-              and messages. This action is irreversible. Are your sure?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel type="button">Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              type="button"
-              variant="destructive"
-              onClick={handleDelete}
-            >
-              Delete account
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+    <AlertDialog>
+      <AlertDialogTrigger
+        render={
+          <Button
+            variant="destructive"
+            className="w-fit border border-destructive"
+            aria-describedby="delete-description"
+          >
+            Delete your account
+          </Button>
+        }
+      />
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete account</AlertDialogTitle>
+          <AlertDialogDescription>
+            This will permanently delete your account, comments, discussions and
+            messages. This action is irreversible. Are you sure?
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel type="button">Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            type="button"
+            variant="destructive"
+            onClick={handleDelete}
+          >
+            Delete account
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
