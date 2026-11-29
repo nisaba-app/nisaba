@@ -1,11 +1,11 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import Image from "next/image";
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 export const logoVariants = cva(
-  "inline-flex items-center justify-center py-2 px-2 gap-3 text-primary font-medium h-8",
+  "inline-flex items-center justify-center py-1 px-2 gap-3 text-primary font-medium h-10",
   {
     variants: {
       variant: {
@@ -37,7 +37,18 @@ export const Logo = React.forwardRef<HTMLDivElement, LogoProps>(
     },
     ref,
   ) => {
-    const icon = <BookOpen className="size-6" aria-label="Logo icon" />;
+    const icon = (
+      <Image
+        src="/logo.png"
+        alt=""
+        aria-hidden
+        width={301}
+        height={337}
+        className="h-9 w-auto"
+        priority
+        unoptimized
+      />
+    );
 
     const type = (
       <span className="font-sans text-base font-semibold text-primary leading-none">

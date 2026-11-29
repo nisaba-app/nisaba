@@ -18,6 +18,7 @@ export default function Footer() {
                 height={80}
                 alt={`${process.env.NEXT_PUBLIC_PAGE_TITLE} logo`}
                 className="w-28 object-contain"
+                unoptimized
               />
             </Link>
 
