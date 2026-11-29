@@ -4,7 +4,7 @@ import { useImageWithFallback } from "@/lib/hooks/use-image-with-fallback";
 
 export function ImagePlaceholder({ text }: { text: string }) {
   return (
-    <div className="flex size-full items-center justify-center rounded-full bg-muted p-4 text-center text-sm text-muted-foreground">
+    <div className="flex size-full items-center justify-center rounded-sm bg-muted p-4 text-center text-sm text-muted-foreground">
       {text}
     </div>
   );
@@ -29,7 +29,7 @@ export default function AuthorImage({
       alt={name ? `${name} portrait` : "Author portrait"}
       width={200}
       height={200}
-      className="size-full rounded-full object-cover"
+      className="size-full rounded-sm object-cover"
       onError={onError}
     />
   );

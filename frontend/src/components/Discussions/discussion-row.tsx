@@ -56,7 +56,7 @@ export default function DiscussionRow({
           <div className="flex items-center gap-2 text-sm">
             {showAvatar && (
               <>
-                <Avatar user={item.user} size="sm" name bold link />
+                <Avatar user={item.user} size="sm" name link />
                 <span className="text-muted-foreground">•</span>
               </>
             )}

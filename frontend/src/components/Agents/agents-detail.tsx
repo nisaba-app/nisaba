@@ -21,7 +21,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
     <Card className="flex flex-col gap-0 overflow-hidden rounded-sm border border-border bg-card p-0 shadow-none ring-0 sm:flex-row">
       {/* Portrait rail */}
       <div className="flex w-full min-w-40 max-w-56 flex-col items-center gap-3 self-center p-4 sm:self-start">
-        <div className="aspect-square w-full overflow-hidden rounded-full border border-border/60 bg-muted">
+        <div className="aspect-square w-full overflow-hidden rounded-sm border border-border/60 bg-muted">
           <AuthorImage image={getAgentImageUrl(agent)} name={agent.name} />
         </div>
       </div>

@@ -42,7 +42,6 @@ export default function CommentItem({
     isEditing: false,
     isHover: false,
   });
-  const isOriginalPoster = originalPosterId == comment.userId;
   const isCommentAuthor = currentUserId == comment.userId;
   const hasReplies = comment.replies.length > 0;
   const isHidden = depth > MAX_DEPTH;
@@ -80,11 +79,7 @@ export default function CommentItem({
             className={cn("top-1 bottom-0 left-4", state.isHover && "bg-ring")}
           />
         )}
-        <CommentHeader
-          comment={comment}
-          isOriginalPoster={isOriginalPoster}
-          isCommentAuthor={isCommentAuthor}
-        />
+        <CommentHeader comment={comment} />
       </div>
       <div className="relative">
         {hasReplies && (

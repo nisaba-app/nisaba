@@ -1,4 +1,4 @@
-import { User } from "@ft/shared";
+import type { ReactNode } from "react";
 import {
   Avatar as RootAvatar,
   AvatarImage,
@@ -7,90 +7,137 @@ import {
 import { Ghost } from "lucide-react";
 import Link from "next/link";
 import OnlineBadge from "./online-badge";
+import { getAgentImageUrl } from "@/lib/agents";
 import { cn } from "@/lib/utils";
+import type { Agent, User } from "@/types";
 
-function initialsFrom(user: Partial<User> | null): string | null {
-  if (!user) return null;
-  const source = user.fullName?.trim() || user.name?.trim() || user.email || "";
-  const parts = source.split(/\s+/).filter(Boolean);
-  const initials = parts
+type AvatarProps = {
+  size?: "default" | "sm" | "lg" | "xl";
+  link?: boolean;
+  online?: boolean;
+  name?: boolean;
+  className?: string;
+} & (
+  | { user: Partial<User> | null; agent?: never }
+  | { agent: Partial<Agent> | null; user?: never }
+);
+
+function initialsFrom(source: string): string {
+  const words = source.trim().match(/\S+/g) ?? [];
+  return words
     .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
+    .map((word) => word.charAt(0).toUpperCase())
     .join("");
-  return initials || source.charAt(0).toUpperCase() || null;
 }
 
-function LinkedAvatar({
-  id,
-  disabled,
-  children,
+function getIdentity(
+  user: Partial<User> | null | undefined,
+  agent: Partial<Agent> | null | undefined,
+) {
+  if (agent) {
+    const id = agent.id;
+    const label = agent.name;
+    return {
+      displayName: label,
+      accessibleName: label,
+      initialsSource: label || "",
+      imageSrc:
+        id != null ? getAgentImageUrl({ id, image: agent.image }) : undefined,
+      href: id != null ? `/agents/${id}` : undefined,
+      onlineId: undefined,
+    };
+  }
+
+  const accessibleName = user?.fullName?.trim() || user?.name || undefined;
+  return {
+    displayName: user?.name,
+    accessibleName,
+    initialsSource: accessibleName || user?.email || "",
+    imageSrc: user?.image || undefined,
+    href: user?.id ? `/users/${user.id}` : undefined,
+    onlineId: user?.id,
+  };
+}
+
+function AvatarPortrait({
+  identity,
+  size,
+  online,
+  className,
 }: {
-  id?: string | null;
-  disabled: boolean;
-  children: React.ReactNode;
+  identity: ReturnType<typeof getIdentity>;
+  size: AvatarProps["size"];
+  online: boolean;
+  className?: string;
 }) {
-  if (!id || disabled) return children;
-  return <Link href={`/users/${id}`}>{children}</Link>;
+  const { accessibleName, imageSrc, initialsSource, onlineId } = identity;
+  return (
+    <RootAvatar
+      size={size}
+      className={cn("rounded-sm after:rounded-sm", className)}
+    >
+      <AvatarImage
+        src={imageSrc}
+        alt={accessibleName ?? undefined}
+        className="rounded-sm"
+      />
+      <AvatarFallback className="rounded-sm">
+        <span aria-hidden="true">
+          {initialsFrom(initialsSource) || <Ghost />}
+        </span>
+        {accessibleName && <span className="sr-only">{accessibleName}</span>}
+      </AvatarFallback>
+      {online && <OnlineBadge id={onlineId} />}
+    </RootAvatar>
+  );
 }
 
 function AvatarWithName({
   name,
-  disabled,
-  bold,
   children,
 }: {
   name?: string | null;
-  disabled: boolean;
-  bold: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  if (!name || disabled) return children;
+  if (!name) return children;
   return (
-    <div className={cn("flex gap-2 items-center", bold && "font-bold")}>
+    <div className="flex items-center gap-2 font-bold">
       {children}
-      <span>{name || "Unknown user"}</span>
+      <span>{name}</span>
     </div>
   );
 }
 
+function LinkedAvatar({
+  href,
+  children,
+}: {
+  href?: string;
+  children: ReactNode;
+}) {
+  if (!href) return children;
+  return <Link href={href}>{children}</Link>;
+}
+
 export default function Avatar({
   user,
+  agent,
   size = "default",
-  square = true,
   link = false,
   online = false,
   name = false,
-  bold = false,
   className,
-}: {
-  user: Partial<User> | null;
-  size?: "default" | "sm" | "lg" | "xl";
-  square?: boolean;
-  link?: boolean;
-  online?: boolean;
-  name?: boolean;
-  bold?: boolean;
-  className?: string;
-}) {
-  const displayName = user?.fullName?.trim() || user?.name;
-
+}: AvatarProps) {
+  const identity = getIdentity(user, agent);
   return (
-    <LinkedAvatar id={user?.id} disabled={!link}>
-      <AvatarWithName name={user?.name} disabled={!name} bold={bold}>
-        <RootAvatar
+    <LinkedAvatar href={link ? identity.href : undefined}>
+      <AvatarWithName name={name ? identity.displayName : undefined}>
+        <AvatarPortrait
+          identity={identity}
           size={size}
-          className={cn(square && "rounded-sm after:rounded-sm", className)}
-        >
-          <AvatarImage
-            src={user?.image || undefined}
-            className={square ? "rounded-sm" : ""}
-          />
-          <AvatarFallback className={square ? "rounded-sm" : ""}>
-            <span aria-hidden="true">{initialsFrom(user) ?? <Ghost />}</span>
-            <span className="sr-only">{displayName}</span>
-          </AvatarFallback>
-          {online && <OnlineBadge id={user?.id} />}
-        </RootAvatar>
+          online={online}
+          className={className}
+        />
       </AvatarWithName>
     </LinkedAvatar>
   );
