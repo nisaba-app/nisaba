@@ -184,6 +184,7 @@ export const BookEntity: EntityDefinition<Book> = {
         { columns: ["role"] }, // -> "role": "author"
         { path: ["agent"], columns: ["name"], as: "author" }, // -> "author": "Beaumont, Francis"
         { path: ["agent"], columns: ["id"], as: "agentId" }, // -> "agentId": 42
+        { path: ["agent"], columns: ["image"], as: "authorImage" }, // -> "authorImage": "https://..."
       ],
     },
     {

@@ -44,6 +44,7 @@ export type BookContributor = {
   author: string;
   role: string;
   agentId?: number;
+  authorImage?: string | null;
 };
 
 export type Book = BasicBook & {
