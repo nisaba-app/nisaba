@@ -412,6 +412,38 @@
   will-change: transform;
 }
 
+/* Navbar: settle into its normal position on entry. */
+@keyframes navbar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility navbar-enter {
+  animation: navbar-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+
+/* Books rail: rise into place as the hero copy settles. */
+@keyframes rail-enter {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@utility rail-enter {
+  animation: rail-enter 800ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+}
+
 /* Paper hero treatment: a bottom fade to the page background, an 80% light/dark
    veil over the photograph, and a radial vignette that opens at the copy.
    Layer order matches the updated Hero-light component. */
@@ -471,6 +503,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .navbar-enter,
+  .rail-enter {
+    animation: none;
   }
 }
 
