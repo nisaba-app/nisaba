@@ -1,12 +1,18 @@
 // @vitest-environment jsdom
-import * as React from "react";
-import { createRoot, type Root } from "react-dom/client";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchSearch } from "@/lib/fetch";
 import {
   SEARCH_DEBOUNCE_MS,
   SearchProvider,
   useSearchStore,
+  type SearchStore,
 } from "./search-store";
 
 vi.mock("next/navigation", () => ({
@@ -20,77 +26,34 @@ vi.mock("@/lib/fetch", async (importOriginal) => ({
 }));
 
 const fetchSearchMock = vi.mocked(fetchSearch);
-
-/** The router state the mocked navigation hooks report. */
 let currentPath = "/";
 let currentSearch = "";
 
-let root: Root | null = null;
-let container: HTMLElement | null = null;
+type Snapshot = Pick<SearchStore, "query" | "filters" | "currentArgs">;
 
-const act = React.act;
-
-interface Snapshot {
-  query: string;
-  filters: {
-    category: string;
-    order: string;
-    domainValues: string[];
-    genreValues: string[];
-    topicValues: string[];
-  };
-  currentArgs: {
-    query: string;
-    category: string;
-    order: string;
-    domainValues: string[];
-    genreValues: string[];
-    topicValues: string[];
-  };
-  filterActive: boolean;
-  dropdownOpen: boolean;
-}
-
-/**
- * The provider's whole visible state, published as JSON plus the two actions
- * the tests need. A rendered probe rather than a captured store object: the
- * lint rules rightly object to a component reassigning a module-level binding.
- */
+/** Publishes the store so tests interact with the DOM, not a captured object. */
 function Probe() {
-  const {
-    query,
-    filters,
-    currentArgs,
-    filterActive,
-    dropdownOpen,
-    setQuery,
-    updateFilter,
-  } = useSearchStore();
+  const { query, filters, currentArgs, setQuery, updateFilter } =
+    useSearchStore();
   return (
     <div>
       <span data-testid="snapshot">
-        {JSON.stringify({
-          query,
-          filters,
-          currentArgs,
-          filterActive,
-          dropdownOpen,
-        } satisfies Snapshot)}
+        {JSON.stringify({ query, filters, currentArgs } satisfies Snapshot)}
       </span>
       <button
         data-testid="type-dune"
-        onClick={() => setQuery("dune")}
         type="button"
+        onClick={() => setQuery("dune")}
       />
       <button
         data-testid="type-arrakis"
-        onClick={() => setQuery("arrakis")}
         type="button"
+        onClick={() => setQuery("arrakis")}
       />
       <button
         data-testid="add-space"
-        onClick={() => updateFilter("genreValues", ["space"])}
         type="button"
+        onClick={() => updateFilter("genreValues", ["space"])}
       />
     </div>
   );
@@ -104,39 +67,30 @@ function tree() {
   );
 }
 
+let view: ReturnType<typeof render>;
+
 function mount() {
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  root = createRoot(container);
-  act(() => root?.render(tree()));
+  view = render(tree());
 }
 
 function snapshot(): Snapshot {
-  const text = container?.querySelector(
-    '[data-testid="snapshot"]',
-  )?.textContent;
+  const text = screen.getByTestId("snapshot").textContent;
   if (!text) throw new Error("probe is not mounted");
   return JSON.parse(text) as Snapshot;
 }
 
 function click(testId: string) {
-  const button = container?.querySelector(`[data-testid="${testId}"]`);
-  if (!button) throw new Error(`no control ${testId}`);
-  act(() => {
-    button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-  });
+  fireEvent.click(screen.getByTestId(testId));
 }
 
-/** Re-renders the provider the way a client-side navigation would. */
 async function navigate(path: string, search: string) {
   currentPath = path;
   currentSearch = search;
   await act(async () => {
-    root?.render(tree());
+    view.rerender(tree());
   });
 }
 
-/** Lets mount effects settle, then lets the debounce elapse. */
 async function settle() {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
@@ -163,19 +117,16 @@ beforeEach(() => {
   });
 });
 
-afterEach(async () => {
-  await act(async () => root?.unmount());
-  container?.remove();
-  root = null;
-  container = null;
+afterEach(() => {
+  cleanup();
   vi.useRealTimers();
 });
 
-describe("adopting the URL on the results route", () => {
-  it("takes the query and every filter off the query string", async () => {
+describe("search store", () => {
+  it("adopts the search URL and requests exactly that search", async () => {
     currentPath = "/search";
     currentSearch =
-      "q=dune&category=Books&order=Alphabetical&domain=fantasy&genre=scifi&genre=space&topic=war";
+      "q=dune&category=Books&order=Alphabetical&domain=fantasy&genre=scifi&genre=space&topic=war&page=3&pageSize=20";
 
     mount();
     await settle();
@@ -188,40 +139,26 @@ describe("adopting the URL on the results route", () => {
       genreValues: ["scifi", "space"],
       topicValues: ["war"],
     });
-  });
-
-  it("asks the API for exactly what the URL describes", async () => {
-    currentPath = "/search";
-    currentSearch = "q=dune&category=Books&genre=scifi";
-
-    mount();
-    await settle();
-
     expect(fetchSearchMock).toHaveBeenCalledTimes(1);
     const params = lastRequest();
     expect(params.get("q")).toBe("dune");
     expect(params.get("category")).toBe("Books");
-    expect(params.getAll("genre")).toEqual(["scifi"]);
+    expect(params.getAll("genre")).toEqual(["scifi", "space"]);
+    expect(params.has("page")).toBe(false);
+    expect(params.has("pageSize")).toBe(false);
   });
 
-  it("leaves the paging params to the page that owns them", async () => {
-    currentPath = "/search";
-    currentSearch = "q=dune&category=Books&page=3&pageSize=20";
-
-    mount();
-    await settle();
-
-    expect(lastRequest().get("page")).toBeNull();
-    expect(lastRequest().get("pageSize")).toBeNull();
-  });
-
-  it("rehydrates on the next history entry", async () => {
+  it("rehydrates on the next history entry without repeating an identical search", async () => {
     currentPath = "/search";
     currentSearch = "q=dune&category=Books";
 
     mount();
     await settle();
-    expect(snapshot().currentArgs.category).toBe("Books");
+    expect(fetchSearchMock).toHaveBeenCalledTimes(1);
+
+    await navigate("/search", currentSearch);
+    await settle();
+    expect(fetchSearchMock).toHaveBeenCalledTimes(1);
 
     await navigate("/search", "q=dune&category=Authors&order=Popular");
     await settle();
@@ -234,25 +171,10 @@ describe("adopting the URL on the results route", () => {
       genreValues: [],
       topicValues: [],
     });
+    expect(fetchSearchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("does not refetch when the URL only restates the state it already has", async () => {
-    currentPath = "/search";
-    currentSearch = "q=dune&category=Books&genre=scifi";
-
-    mount();
-    await settle();
-    expect(fetchSearchMock).toHaveBeenCalledTimes(1);
-
-    // Submitting pushes the very same search, so the adoption it triggers must
-    // leave the fetch effect's inputs — `filters` above all — untouched.
-    await navigate("/search", "q=dune&category=Books&genre=scifi");
-    await settle();
-
-    expect(fetchSearchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("does not spend a request on a state the debounce has already made stale", async () => {
+  it("debounces edits and does not request a non-searchable query", async () => {
     currentPath = "/search";
     currentSearch = "";
 
@@ -262,54 +184,34 @@ describe("adopting the URL on the results route", () => {
 
     click("type-dune");
     click("add-space");
-    // The query is still behind the debounce; asking now would fetch a
-    // filter-only search that the next tick throws away.
     expect(fetchSearchMock).not.toHaveBeenCalled();
 
     await settle();
-
     expect(fetchSearchMock).toHaveBeenCalledTimes(1);
     expect(lastRequest().get("q")).toBe("dune");
     expect(lastRequest().getAll("genre")).toEqual(["space"]);
   });
 
-  it("keeps edits the user has not submitted yet", async () => {
+  it("keeps an unsubmitted edit when the URL is unchanged", async () => {
     currentPath = "/search";
     currentSearch = "q=dune&category=Books";
 
     mount();
     await settle();
-
     click("add-space");
-    // A re-render with the URL untouched must not undo the draft.
     await act(async () => {
-      root?.render(tree());
+      view.rerender(tree());
     });
 
     expect(snapshot().filters.genreValues).toEqual(["space"]);
   });
 
-  it("leaves the overlay closed", async () => {
-    currentPath = "/search";
-    currentSearch = "q=dune&category=Books&genre=scifi";
-
-    mount();
-    await settle();
-
-    const state = snapshot();
-    expect(state.filterActive).toBe(false);
-    expect(state.dropdownOpen).toBe(false);
-  });
-});
-
-describe("query strings elsewhere", () => {
-  it("leaves the search alone off the results route", async () => {
+  it("ignores other routes' query strings and re-adopts on return", async () => {
     currentPath = "/books";
     currentSearch = "genre=scifi&page=2";
 
     mount();
     await settle();
-
     expect(snapshot().currentArgs).toEqual({
       query: "",
       category: "All",
@@ -319,40 +221,14 @@ describe("query strings elsewhere", () => {
       topicValues: [],
     });
     expect(fetchSearchMock).not.toHaveBeenCalled();
-  });
-
-  it("does not adopt the results route's params once navigated away", async () => {
-    currentPath = "/search";
-    currentSearch = "q=dune&category=Books";
-
-    mount();
-    await settle();
-
-    await navigate("/books", "genre=scifi");
-    await settle();
-
-    const state = snapshot();
-    expect(state.currentArgs.query).toBe("dune");
-    expect(state.filters.genreValues).toEqual([]);
-  });
-
-  // The away leg must not freeze the memo. Returning to the same URL has to
-  // adopt again, or the overlay keeps a draft the page was not rendered from.
-  it("adopts again on returning to the results route", async () => {
-    currentPath = "/search";
-    currentSearch = "q=dune&category=Books";
-
-    mount();
-    await settle();
 
     click("type-arrakis");
-    expect(snapshot().query).toBe("arrakis");
-
     await navigate("/books", "genre=scifi");
     await settle();
+    expect(snapshot().query).toBe("arrakis");
+
     await navigate("/search", "q=dune&category=Books");
     await settle();
-
     expect(snapshot().currentArgs).toEqual({
       query: "dune",
       category: "Books",

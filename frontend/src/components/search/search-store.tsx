@@ -2,12 +2,17 @@
 
 import * as React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { fetchSearch } from "@/lib/fetch";
+import { useDebounce } from "@/lib/hooks/use-debounce";
+import type { SearchResults } from "@/lib/search/filter-types";
 import {
   filtersFromUrlState,
   hasActiveFilters,
   isSearchableQuery,
   normalizeQuery,
   sameFilters,
+  type SearchArgs,
+  type SearchFilters,
 } from "@/lib/search/search-args";
 import {
   AGGREGATE_CATEGORY,
@@ -19,29 +24,14 @@ import {
   parseSearchParams,
   SEARCH_ROUTE,
 } from "@/lib/search/url-params";
-import { useDebounce } from "@/lib/hooks/use-debounce";
-import { fetchSearch } from "@/lib/fetch";
-import type { SearchResults } from "@/lib/search/filter-types";
-import type { SearchArgs, SearchFilters } from "@/lib/search/search-args";
 
 export const SEARCH_DEBOUNCE_MS = 350;
 
-/**
- * Marks every element that counts as "inside the search UI".
- *
- * Portalled popups cannot be reached this way. The order-by select already
- * stops `mousedown` on its popup, keeping the press inside.
- */
 export const SEARCH_ROOT_SELECTOR = "[data-search-root]";
-
 export const SEARCH_INPUT_SELECTOR = "[data-search-input]";
-
 export const SEARCH_BACKDROP_SELECTOR = "[data-search-backdrop]";
 
-/**
- * A "put the cursor in the navbar search" request.
- * The search is a shared navbar affordance, so any surface may ask for it.
- */
+/** A request from any surface to put the cursor in the navbar search. */
 export const SEARCH_FOCUS_EVENT = "transcendence:search-focus";
 
 export interface SearchFocusDetail {
@@ -57,12 +47,21 @@ export function requestSearchFocus(category?: SearchCategory): void {
   );
 }
 
-const EMPTY_META = { books: null, agents: null, users: null } as const;
+const EMPTY_RESULTS: SearchResults = {
+  data: { books: [], agents: [], users: [] },
+  meta: { books: null, agents: null, users: null },
+};
 
-const EMPTY_RESULTS: SearchResults = Object.freeze({
-  data: Object.freeze({ books: [], agents: [], users: [] }),
-  meta: EMPTY_META,
-}) as SearchResults;
+const DEFAULT_FILTERS: SearchFilters = {
+  category: AGGREGATE_CATEGORY,
+  order: ORDER_RELEVANCE,
+  domainValues: [],
+  genreValues: [],
+  topicValues: [],
+};
+
+/** The dropdown is dismissed, showing results, or showing filters. */
+type Panel = "closed" | "results" | "filters";
 
 export interface SearchStore {
   query: string;
@@ -88,86 +87,90 @@ export interface SearchStore {
 
 const SearchStoreContext = React.createContext<SearchStore | null>(null);
 
-/**
- * Owns the search state machine for the whole navbar.
- */
+/** Focus the first input that is actually on screen, such as the visible navbar. */
+function focusVisibleInput(): boolean {
+  const input = Array.from(
+    document.querySelectorAll<HTMLInputElement>(SEARCH_INPUT_SELECTOR),
+  ).find((candidate) => candidate.getClientRects().length > 0);
+  input?.focus();
+  return input !== undefined;
+}
+
+/** Owns the search state machine for the whole navbar. */
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const requestIdRef = React.useRef(0);
-  const [focusRequest, setFocusRequest] = React.useState(0);
+  // The query string already adopted, and whether a focus request still needs
+  // an input. Both refs are reset off `/search` / on a successful focus.
+  const adoptedUrlRef = React.useRef<string | null>(null);
   const focusPendingRef = React.useRef(false);
 
-  // The query string this store has already taken over. `null` until the first
-  // adoption, so the initial one always happens.
-  const adoptedUrlRef = React.useRef<string | null>(null);
-
-  const [filters, setFilters] = React.useState<SearchFilters>(() => ({
-    // The default the URL parser yields for an absent `category`. A user
-    // already browsing results is corrected by the adoption below, which reads
-    // the category off the URL they actually arrived on.
-    category: AGGREGATE_CATEGORY,
-    domainValues: [],
-    genreValues: [],
-    topicValues: [],
-    order: ORDER_RELEVANCE,
-  }));
-
   const [query, setQueryState] = React.useState("");
+  const [filters, setFilters] = React.useState<SearchFilters>(DEFAULT_FILTERS);
+  const [panel, setPanel] = React.useState<Panel>("closed");
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [routePath, setRoutePath] = React.useState(pathname);
   const [settled, setSettled] = React.useState<{
     key: string;
     data: SearchResults;
   } | null>(null);
-  const [filterActive, setFilterActive] = React.useState(false);
-  const [manualClose, setManualClose] = React.useState(true);
 
-  // Phone/tablet search behind a toggle button.
-  const [searchOpen, setSearchOpen] = React.useState(false);
-  const [autoExpanded, setAutoExpanded] = React.useState(false);
-
-  const trimmedQuery = React.useMemo(() => normalizeQuery(query), [query]);
+  const trimmedQuery = normalizeQuery(query);
   const debouncedQuery = useDebounce(trimmedQuery, SEARCH_DEBOUNCE_MS);
-
-  const currentArgs = React.useMemo<SearchArgs>(
-    () => ({ ...filters, query: trimmedQuery }),
-    [trimmedQuery, filters],
-  );
-
-  const activeFilters = React.useMemo(
-    () => hasActiveFilters(currentArgs),
-    [currentArgs],
-  );
-
+  const currentArgs: SearchArgs = { ...filters, query: trimmedQuery };
+  const activeFilters = hasActiveFilters(currentArgs);
   const showList = isSearchableQuery(trimmedQuery) || activeFilters;
-  const dropdownOpen = !manualClose && (filterActive || showList);
 
-  const filterKey = `${filters.domainValues.join(",")}|${filters.genreValues.join(",")}|${filters.topicValues.join(",")}|${filters.order}`;
-  const requestKey = `${debouncedQuery}|${filters.category}|${filterKey}`;
-  const settledIsCurrent = settled !== null && settled.key === requestKey;
+  const filterActive = panel === "filters";
+  const dropdownOpen = panel !== "closed" && (filterActive || showList);
+  const searchVisible = searchOpen || dropdownOpen;
+
+  // A response is only shown for the query it was requested with.
+  const requestKey = `${debouncedQuery}|${filters.category}|${filters.order}|${filters.domainValues}|${filters.genreValues}|${filters.topicValues}`;
+  const resolved = settled?.key === requestKey;
   const loading =
-    (isSearchableQuery(debouncedQuery) || activeFilters) && !settledIsCurrent;
-  const results = settledIsCurrent ? settled.data : EMPTY_RESULTS;
-
+    (isSearchableQuery(debouncedQuery) || activeFilters) && !resolved;
+  const results = resolved ? settled.data : EMPTY_RESULTS;
   const totalResults =
     results.data.books.length +
     results.data.agents.length +
     results.data.users.length;
 
-  const updateFilter = React.useCallback(
-    <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => {
-      setManualClose(false);
-      setFilters((prev) => ({ ...prev, [key]: value }));
-    },
-    [],
-  );
+  const revealPanel = () =>
+    setPanel((current) => (current === "closed" ? "results" : current));
 
-  const setQuery = React.useCallback((q: string) => {
-    setManualClose(false);
-    setQueryState(q);
+  const setQuery = (next: string) => {
+    revealPanel();
+    setQueryState(next);
+  };
+
+  const updateFilter = <K extends keyof SearchFilters>(
+    key: K,
+    value: SearchFilters[K],
+  ) => {
+    revealPanel();
+    setFilters((previous) => ({ ...previous, [key]: value }));
+  };
+
+  const openFilterPanel = (active: boolean) =>
+    setPanel(active ? "filters" : "results");
+
+  // Stable because the outside-click listener below depends on it.
+  const closeSearch = React.useCallback(() => {
+    setPanel("closed");
+    setSearchOpen(false);
   }, []);
 
+  const toggleSearch = () => {
+    if (searchOpen || dropdownOpen) closeSearch();
+    else {
+      setSearchOpen(true);
+      revealPanel();
+    }
+  };
+
   /**
-   * Takes the search state off the URL, so a refresh — or the back button —
-   * lands in the navbar search that produced the page instead of an empty one.
+   * Takes search state off the URL so a refresh or the back button lands in
+   * the search that produced the page instead of an empty one.
    */
   const adoptUrlState = React.useCallback(
     (urlKey: string) => {
@@ -180,211 +183,99 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
 
       const urlState = parseSearchParams(new URLSearchParams(urlKey));
       setQueryState(urlState.query);
-      setFilters((prev) => {
+      // Keep object identity when nothing changed: the fetch effect depends on it.
+      setFilters((previous) => {
         const next = filtersFromUrlState(urlState);
-        // `filters` is a dependency of the fetch effect below, so an equal
-        // state must keep its identity or the results are fetched again.
-        return sameFilters(prev, next) ? prev : next;
+        return sameFilters(previous, next) ? previous : next;
       });
     },
     [pathname],
   );
 
-  const dismiss = React.useCallback(() => {
-    setFilterActive(false);
-    setManualClose(true);
-  }, []);
-
-  const collapsePanel = React.useCallback(() => {
-    setSearchOpen(false);
-    setAutoExpanded(false);
-  }, []);
-
-  const openFilterPanel = React.useCallback((active: boolean) => {
-    setManualClose(false);
-    setFilterActive(active);
-  }, []);
-
-  const closeSearch = React.useCallback(() => {
-    dismiss();
-    collapsePanel();
-  }, [dismiss, collapsePanel]);
-
-  // Outside clicks are resolved once here rather than per `BookSearch`.
+  // Dismissal and focus requests are global to the navbar. The backdrop closes
+  // itself on click, so presses inside it must not reach this listener.
   React.useEffect(() => {
-    function listener(event: MouseEvent) {
+    const onMouseDown = (event: MouseEvent) => {
       const target = event.target as Element | null;
       if (target?.closest?.(SEARCH_ROOT_SELECTOR)) return;
-      // The backdrop dismisses itself on click, not on press.
       if (target?.closest?.(SEARCH_BACKDROP_SELECTOR)) return;
       closeSearch();
-    }
-    document.addEventListener("mousedown", listener);
-    return () => document.removeEventListener("mousedown", listener);
+    };
+    const onFocusRequest = (event: Event) => {
+      const { category } =
+        (event as CustomEvent<SearchFocusDetail>).detail ?? {};
+      setPanel("filters");
+      if (category) setFilters((previous) => ({ ...previous, category }));
+      // On phone/tablet the input is mounted by the render above.
+      focusPendingRef.current = !focusVisibleInput();
+    };
+
+    document.addEventListener("mousedown", onMouseDown);
+    window.addEventListener(SEARCH_FOCUS_EVENT, onFocusRequest);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener(SEARCH_FOCUS_EVENT, onFocusRequest);
+    };
   }, [closeSearch]);
 
-  // Result clicks land inside the search root, so outside-click detection
-  // cannot dismiss them. Close on route change instead; the render-time update
-  // also covers back/forward, where the pathname returns to a value already
-  // seen. The query itself is preserved.
-  const [routePath, setRoutePath] = React.useState(pathname);
-  if (routePath !== pathname) {
-    setRoutePath(pathname);
-    setManualClose(true);
-    setFilterActive(false);
-  }
-
-  if (dropdownOpen && !searchOpen && !autoExpanded) {
-    setAutoExpanded(true);
-  } else if (!dropdownOpen && autoExpanded) {
-    setAutoExpanded(false);
-  }
-
-  const toggleSearch = React.useCallback(() => {
-    if (searchOpen || autoExpanded) {
-      // Clear the auto-expansion too, or the still-active session re-opens
-      // the panel on the next render.
-      setSearchOpen(false);
-      setAutoExpanded(false);
-      setFilterActive(false);
-      setManualClose(true);
-    } else {
-      setSearchOpen(true);
-      setManualClose(false);
-    }
-  }, [searchOpen, autoExpanded]);
-
-  const searchVisible = searchOpen || autoExpanded;
-
-  const focusVisibleInput = React.useCallback(() => {
-    for (const input of document.querySelectorAll<HTMLInputElement>(
-      SEARCH_INPUT_SELECTOR,
-    )) {
-      if (input.getClientRects().length === 0) continue;
-      input.focus();
-      return true;
-    }
-    return false;
-  }, []);
-
+  // Retry until an input is visible, including renders from a pending request.
   React.useEffect(() => {
-    function onFocusRequest(event: Event) {
-      const category = (event as CustomEvent<SearchFocusDetail>).detail
-        ?.category;
-      focusPendingRef.current = true;
-      setFocusRequest((count) => count + 1);
-      setManualClose(false);
-      setFilterActive(true);
-      if (category) {
-        setFilters((prev) => ({ ...prev, category }));
-      }
+    if (focusPendingRef.current && focusVisibleInput()) {
+      focusPendingRef.current = false;
     }
-
-    window.addEventListener(SEARCH_FOCUS_EVENT, onFocusRequest);
-    return () => window.removeEventListener(SEARCH_FOCUS_EVENT, onFocusRequest);
-  }, []);
-
-  React.useEffect(() => {
-    if (!focusPendingRef.current) return;
-    if (!focusVisibleInput()) return;
-    focusPendingRef.current = false;
-  }, [focusRequest, focusVisibleInput, searchVisible]);
+  });
 
   React.useEffect(() => {
     if (debouncedQuery !== trimmedQuery) return;
     if (!isSearchableQuery(debouncedQuery) && !activeFilters) return;
 
     const controller = new AbortController();
-    const currentRequestId = ++requestIdRef.current;
-
+    const settle = (data: SearchResults) => {
+      if (!controller.signal.aborted) setSettled({ key: requestKey, data });
+    };
     const params = buildSearchParams({
+      ...filters,
       query: debouncedQuery,
-      category: filters.category,
-      order: filters.order,
-      domainValues: filters.domainValues,
-      genreValues: filters.genreValues,
-      topicValues: filters.topicValues,
       langCodeValues: [],
     });
 
     fetchSearch(params, { signal: controller.signal })
-      .then((response) => {
-        if (
-          currentRequestId === requestIdRef.current &&
-          !controller.signal.aborted
-        ) {
-          setSettled({ key: requestKey, data: response ?? EMPTY_RESULTS });
-        }
-      })
-      .catch((error: unknown) => {
-        if (
-          currentRequestId !== requestIdRef.current ||
-          controller.signal.aborted
-        ) {
-          return;
-        }
+      .then((response) => settle(response ?? EMPTY_RESULTS))
+      .catch(() => settle(EMPTY_RESULTS)); // A real failure ends loading too.
 
-        const isAbort =
-          error instanceof Error
-            ? error.name === "AbortError"
-            : (error as { name?: unknown })?.name === "AbortError";
-
-        // An abort means a newer request owns the view; leave `settled` stale.
-        // A real failure settles empty so the loading state ends.
-        if (!isAbort) {
-          setSettled({ key: requestKey, data: EMPTY_RESULTS });
-        }
-      });
-
-    return () => {
-      controller.abort();
-    };
+    return () => controller.abort();
   }, [debouncedQuery, trimmedQuery, filters, requestKey, activeFilters]);
 
-  const store = React.useMemo<SearchStore>(
-    () => ({
-      query,
-      setQuery,
-      filters,
-      updateFilter,
-      filterActive,
-      openFilterPanel,
-      dropdownOpen,
-      showList,
-      activeFilters,
-      loading,
-      results,
-      currentArgs,
-      totalResults,
-      searchVisible,
-      toggleSearch,
-      closeSearch,
-    }),
-    [
-      query,
-      setQuery,
-      filters,
-      updateFilter,
-      filterActive,
-      openFilterPanel,
-      dropdownOpen,
-      showList,
-      activeFilters,
-      loading,
-      results,
-      currentArgs,
-      totalResults,
-      searchVisible,
-      toggleSearch,
-      closeSearch,
-    ],
-  );
+  // Close on route changes, including back/forward to a pathname seen before.
+  // The query itself is preserved.
+  if (routePath !== pathname) {
+    setRoutePath(pathname);
+    setPanel("closed");
+  }
+
+  const store: SearchStore = {
+    query,
+    setQuery,
+    filters,
+    updateFilter,
+    filterActive,
+    openFilterPanel,
+    dropdownOpen,
+    showList,
+    activeFilters,
+    loading,
+    results,
+    currentArgs,
+    totalResults,
+    searchVisible,
+    toggleSearch,
+    closeSearch,
+  };
 
   return (
     <SearchStoreContext.Provider value={store}>
-      {/* `useSearchParams` opts its subtree out of prerendering, so it is
-          confined to a component that renders nothing. The boundary keeps that
-          opt-out from reaching the navbar's own markup. */}
+      {/* `useSearchParams` opts its subtree out of prerendering, so it stays in
+          a component that renders nothing. */}
       <React.Suspense fallback={null}>
         <SearchUrlBridge onUrlChange={adoptUrlState} />
       </React.Suspense>
@@ -393,9 +284,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/**
- * Reports the current query string to the store, on mount and on every change.
- */
+/** Reports the current query string to the store, on mount and on change. */
 function SearchUrlBridge({
   onUrlChange,
 }: {
