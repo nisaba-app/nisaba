@@ -30,12 +30,18 @@ export function CollaboratorRow({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-2 p-4 bg-muted/40 transition-colors hover:bg-muted/40 rounded-sm",
+        "flex items-center justify-between gap-2 p-2 bg-muted/40 transition-colors hover:bg-muted/40 rounded-sm",
         className,
       )}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <Avatar user={{ name }} size="sm" />
+        <Avatar
+          agent={{
+            id: contributor.agentId,
+            name,
+            image: contributor.authorImage,
+          }}
+        />
         <div className="flex min-w-0 items-center gap-1.5">
           {name &&
             (contributor.agentId ? (
