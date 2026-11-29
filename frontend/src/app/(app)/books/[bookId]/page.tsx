@@ -2,7 +2,7 @@ import { fetchBook, fetchDiscussions } from "@/lib/fetch";
 import { BookDiscussions } from "@/components/Books/book-discussions";
 import ErrorMessage from "@/components/Error/error-message";
 import { BookDetailWithStickyHeader } from "@/components/Books/book-sticky-header";
-import { DiscussionJumpButton } from "@/components/Books/discussion-jump-button";
+import { JumpToSectionButton } from "@/components/Navigation/jump-to-section-button";
 import { fetchFavourites } from "@/lib/fetch/favourite";
 import { getServerSession } from "@/lib/auth-client-server";
 import { headers } from "next/headers";
@@ -92,7 +92,11 @@ export default async function BookPage({
               totalPages={metadisc.totalPages}
             />
           </section>
-          <DiscussionJumpButton targetId="book-discussions" />
+          <JumpToSectionButton
+            targetId="book-discussions"
+            label="Discussions"
+            icon="discussions"
+          />
         </>
       )}
     </section>
