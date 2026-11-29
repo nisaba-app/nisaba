@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
   InputGroup,
@@ -24,10 +24,13 @@ export default function InputEditable<T extends FieldValues>({
   isSubmitSuccessful: boolean;
 } & Omit<React.ComponentProps<"input">, "name">) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const settledSuccess = isSubmitSuccessful && !isSubmitting;
+  const [handledSuccess, setHandledSuccess] = useState(settledSuccess);
 
-  useEffect(() => {
-    if (!isSubmitting && isSubmitSuccessful) setIsEditing(false);
-  }, [isSubmitSuccessful, isSubmitting]);
+  if (settledSuccess !== handledSuccess) {
+    setHandledSuccess(settledSuccess);
+    if (settledSuccess) setIsEditing(false);
+  }
 
   return (
     <ButtonGroup className="w-full">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Heart, HeartMinus, HeartPlus } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { toast } from "@/components/ui/toast";
@@ -32,14 +32,14 @@ export function FavouriteButton({
 
   const [internalFavourited, setInternalFavourited] =
     useState(initialFavourited);
+  const [syncedInitial, setSyncedInitial] = useState(initialFavourited);
   const [hovered, setHovered] = useState(false);
   const [pending, setPending] = useState(false);
 
-  useEffect(() => {
-    if (!isControlled) {
-      setInternalFavourited(initialFavourited);
-    }
-  }, [isControlled, initialFavourited]);
+  if (!isControlled && initialFavourited !== syncedInitial) {
+    setSyncedInitial(initialFavourited);
+    setInternalFavourited(initialFavourited);
+  }
 
   const favourited = isControlled ? controlledFavourited : internalFavourited;
   const disabled = pending || sessionPending;
