@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import Link from "next/link";
 import { afterEach, describe, expect, it } from "vitest";
 import { UserResultRow } from "./user-result-row";
 import type { User } from "@/types";
@@ -49,9 +50,9 @@ describe("UserResultRow", () => {
 
   it("renders a caller-supplied link around the row", () => {
     render(
-      <a href="/users/u1">
+      <Link href="/users/u1">
         <UserResultRow user={user} />
-      </a>,
+      </Link>,
     );
 
     const link = screen.getByRole("link", { name: /A Reader/ });
