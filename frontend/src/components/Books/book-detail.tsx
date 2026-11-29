@@ -12,6 +12,7 @@ import { CollaboratorsDropdown } from "./collaborators-dropdown";
 import { FavouriteButton } from "../Favourites/favourite-button";
 import { getEpubFormat } from "../Results/result-card-shared";
 import { getBookCoverUrl } from "@/lib/search/book-adapter";
+import { useImageWithFallback } from "@/lib/hooks/use-image-with-fallback";
 import UserRatings from "../Ratings/user-ratings";
 import BookRatings from "../Ratings/book-ratings";
 
@@ -27,18 +28,31 @@ export function BookDetail({
   onFavouritedChange?: (value: boolean) => void;
 }) {
   const epub = getEpubFormat(book.formats ?? []);
-  const coverUrl = getBookCoverUrl(book);
+  const { src: coverUrl, onError: onCoverError } = useImageWithFallback(
+    getBookCoverUrl(book),
+  );
 
   return (
     <Card className="flex flex-col p-0 gap-0 overflow-hidden sm:flex-row rounded-sm">
       {/*Cover*/}
       <div className="flex flex-col items-center self-center w-full p-4 gap-4 min-w-40 max-w-56 sm:items-stretch sm:self-auto">
-        {coverUrl && (
+        {coverUrl ? (
           <img
             src={coverUrl}
             alt={book.title}
             className="block h-auto w-full rounded-sm overflow-hidden"
+            onError={onCoverError}
           />
+        ) : (
+          <div
+            className="flex aspect-[2/3] w-full items-center justify-center rounded-sm bg-linear-to-br from-muted to-muted-foreground/20"
+            data-slot="card-media-placeholder"
+            data-testid="book-cover-fallback"
+          >
+            <span className="px-2 text-center font-sans text-xs font-medium text-muted-foreground">
+              Not available
+            </span>
+          </div>
         )}
         <div className="flex flex-col gap-2">
           {epub ? (
