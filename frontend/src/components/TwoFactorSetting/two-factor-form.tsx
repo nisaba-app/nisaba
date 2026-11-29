@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { FieldGroup, FieldLabel } from "@/components/ui/field";
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import TwoFactorSettings from "./TwoFactorSetting";
@@ -13,24 +12,30 @@ export default function TwoFactorForm() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   return (
-    <FieldGroup className="gap-4">
-      <div className="flex sm:flex-row justify-between">
-        <FieldLabel htmlFor="two-factor-settings">
-          Two-factor authentication:
-        </FieldLabel>
+    <div className="flex flex-col items-end gap-4">
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-muted-foreground">
+          {enabled ? "Enabled" : "Off"}
+        </span>
         <Button
-          id="two-factor-settings"
           type="button"
           variant="outline"
           className="shrink w-min"
+          aria-label={`Manage two-factor authentication, currently ${
+            enabled ? "enabled" : "off"
+          }`}
+          aria-expanded={isOpen}
+          aria-controls="two-factor-panel"
           onClick={() => setIsOpen(!isOpen)}
         >
-          <span>{enabled ? "Disable" : "Enable"}</span>
+          <span>Manage</span>
           {isOpen ? <ChevronUp /> : <ChevronDown />}
         </Button>
       </div>
 
-      {isOpen && <TwoFactorSettings />}
-    </FieldGroup>
+      <div id="two-factor-panel" hidden={!isOpen} className="w-full max-w-sm">
+        <TwoFactorSettings />
+      </div>
+    </div>
   );
 }

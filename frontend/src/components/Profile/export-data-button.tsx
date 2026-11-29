@@ -1,19 +1,14 @@
 import Link from "next/link";
-import { Button, buttonVariants } from "../ui/button";
+import { buttonVariants } from "../ui/button";
 
 export default function ExportDataButton() {
   return (
-    <div>
-      <p className="text-sm text-muted-foreground mb-2">
-        Download a copy of your data (profile, comments, discussions,
-        favourites, messages sent and sessions) in a JSON format
-      </p>
-      <Link
-        href="/api/me/export"
-        className={buttonVariants({ variant: "default" })}
-      >
-        Download my data
-      </Link>
-    </div>
+    <Link
+      href="/api/me/export"
+      className={buttonVariants({ variant: "default" })}
+      aria-describedby="export-description"
+    >
+      Download my data
+    </Link>
   );
 }
