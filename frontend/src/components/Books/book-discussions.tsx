@@ -166,8 +166,8 @@ export function BookDiscussions({
 
   return (
     <div className="flex flex-col gap-0">
-      <header className="flex flex-row flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-4 phone:flex-col phone:gap-3">
-        <div className="flex items-center gap-2 min-w-0">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-4 py-4 phone:grid-cols-1 phone:gap-y-3">
+        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 phone:justify-center">
           <MessagesSquare
             className="size-5 shrink-0 text-muted-foreground"
             aria-hidden="true"
@@ -176,7 +176,13 @@ export function BookDiscussions({
             Discussions
           </h2>
         </div>
-        <CreateDiscussionDialog onSubmit={handleCreateDiscussion} />
+        <p className="col-start-1 row-start-2 text-sm text-muted-foreground phone:text-center">
+          Share your thoughts and join the conversation about this book.
+        </p>
+        <CreateDiscussionDialog
+          className="col-start-2 row-start-1 justify-self-end phone:col-start-1 phone:row-start-3"
+          onSubmit={handleCreateDiscussion}
+        />
       </header>
       <Separator />
       <div className="flex flex-col gap-2 px-4 pt-4 pb-4 tablet:flex-row desktop:flex-row tablet:items-center desktop:items-center tablet:justify-between desktop:justify-between tablet:gap-2 desktop:gap-2">
