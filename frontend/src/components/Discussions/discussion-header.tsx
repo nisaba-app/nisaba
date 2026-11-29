@@ -24,7 +24,7 @@ export default function DiscussionHeader({
   const { user } = comment;
   return (
     <div className="flex items-center gap-2">
-      <Avatar user={user} link online name bold />
+      <Avatar user={user} link online name />
       <p className="text-sm text-muted-foreground">
         <span> • </span>
         <DateWithTooltip date={comment?.createdAt} relative />
