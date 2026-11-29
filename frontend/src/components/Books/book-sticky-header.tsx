@@ -119,7 +119,6 @@ export function BookDetailWithStickyHeader({
 }) {
   const detailRef = React.useRef<HTMLDivElement>(null);
   const [favourited, setFavourited] = React.useState(initialFavourited);
-  const [visible, setVisible] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
   const [shown, setShown] = React.useState(false);
 
@@ -127,29 +126,43 @@ export function BookDetailWithStickyHeader({
     const el = detailRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
 
+    let wasVisible = false;
+    let showFrame: number | undefined;
+    let hideTimeout: number | undefined;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
         const scrolledPast =
           !entry.isIntersecting && entry.boundingClientRect.top < 0;
-        setVisible(scrolledPast);
+        if (scrolledPast === wasVisible) return;
+        wasVisible = scrolledPast;
+
+        if (scrolledPast) {
+          if (hideTimeout !== undefined) {
+            window.clearTimeout(hideTimeout);
+            hideTimeout = undefined;
+          }
+          setMounted(true);
+          showFrame = requestAnimationFrame(() => setShown(true));
+        } else {
+          if (showFrame !== undefined) {
+            cancelAnimationFrame(showFrame);
+            showFrame = undefined;
+          }
+          setShown(false);
+          hideTimeout = window.setTimeout(() => setMounted(false), 300);
+        }
       },
       { threshold: 0 },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (showFrame !== undefined) cancelAnimationFrame(showFrame);
+      if (hideTimeout !== undefined) window.clearTimeout(hideTimeout);
+    };
   }, []);
-
-  React.useEffect(() => {
-    if (visible) {
-      setMounted(true);
-      const frame = requestAnimationFrame(() => setShown(true));
-      return () => cancelAnimationFrame(frame);
-    }
-    setShown(false);
-    const timeout = window.setTimeout(() => setMounted(false), 300);
-    return () => window.clearTimeout(timeout);
-  }, [visible]);
 
   return (
     <>
