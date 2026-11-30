@@ -2,13 +2,14 @@
 
 import { DiscussionWithComments } from "@/types";
 import { H1 } from "../Headings/headings";
-import { MessageCircle } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
 import { AlertDialog, AlertDialogTrigger } from "../ui/alert-dialog";
 import EditCommentForm from "../Comments/edit-comment-form";
 import EditTitleForm from "./edit-title-form";
 import DeleteCommentDialog from "../Comments/delete-comment-dialog";
+import { Badge } from "../ui/badge";
 
 export default function EditOriginalComment({
   discussion,
@@ -16,6 +17,8 @@ export default function EditOriginalComment({
   discussion: DiscussionWithComments;
 }) {
   const [isEditing, setIsEditing] = useState(false);
+
+  const replyCount = discussion.comments.length - 1;
 
   return (
     <div className="space-y-4">
@@ -42,11 +45,16 @@ export default function EditOriginalComment({
           </p>
         )}
       </div>
-      <div className="flex gap-2">
-        <span className="inline-flex gap-1 text-xs items-center bg-accent px-2 py-1 rounded-xl">
-          <MessageCircle size="20" /> {discussion.comments.length - 1}{" "}
-          {discussion.comments.length - 1 > 1 ? "replies" : "reply"}
-        </span>
+      <div className="flex gap-2 items-center">
+        <Badge
+          variant={replyCount === 0 ? "outline" : "default"}
+          className="flex shrink-0 gap-1 rounded-sm"
+          data-icon="inline-start"
+          aria-label={`${replyCount} comments`}
+        >
+          <MessageSquare />
+          {replyCount} {replyCount == 1 ? "reply" : "replies"}
+        </Badge>
         <Button
           className="text-muted-foreground"
           variant="ghost"
