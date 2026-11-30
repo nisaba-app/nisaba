@@ -16,6 +16,11 @@ SERVICE =
 DETACH =
 COMPOSE_PROJECT_NAME = ft_transcendence
 
+# Database backup/restore (see scripts/make/db-*.sh).
+BACKUP_DIR = database_backup
+DB_SERVICE = database
+BACKUP =
+
 ARGS = ENV='$(ENV)' SECRETS='$(SECRETS)' INFISICAL_AUTH='$(INFISICAL_AUTH)' DETACH='$(DETACH)' COMPOSE_PROJECT_NAME='$(COMPOSE_PROJECT_NAME)'
 
 all: help
@@ -47,6 +52,18 @@ clean: FORCE
 fclean: FORCE
 	$(ARGS) sh scripts/make/fclean.sh
 
+backup: FORCE
+	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/db-backup.sh
+
+restore: FORCE
+	$(ARGS) DB_SERVICE='$(DB_SERVICE)' sh scripts/make/db-restore.sh '$(BACKUP)'
+
+restore-latest: FORCE
+	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/db-restore-latest.sh
+
+backups: FORCE
+	@ls -1 '$(BACKUP_DIR)'/*.sql 2>/dev/null || printf 'no backups in %s\n' '$(BACKUP_DIR)'
+
 help: FORCE
 	@printf '%s\n' \
 		'Usage: make <target> [ENV=dev|prod] [SECRETS=infisical|env] [SERVICE="svc ..."]' \
@@ -60,6 +77,10 @@ help: FORCE
 		'  env       create .env from .env.example if missing' \
 		'  clean     stop selected env, remove its volumes and host artifacts' \
 		'  fclean    deep cleanup: dev + prod stacks, images, all project volumes' \
+		'  backup         write a timestamped SQL dump to $(BACKUP_DIR)' \
+		'  backups        list available backups' \
+		'  restore        clear restore from a backup: make restore BACKUP=<file.sql>' \
+		'  restore-latest clear restore from the newest backup in $(BACKUP_DIR)' \
 		'  help      show this message' \
 		'' \
 		'  ENV=prod uses docker-compose.yml only; ENV=dev also merges docker-compose.dev.yml.' \

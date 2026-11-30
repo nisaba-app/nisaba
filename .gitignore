@@ -36,4 +36,8 @@ pnpm-debug.log*
 .DS_Store
 *.pem
 
+# database backups (keep generated dumps out of git; backups are large & secret)
+database_backup/*.sql
+database_backup/.*.tmp
+
 local-archives/**

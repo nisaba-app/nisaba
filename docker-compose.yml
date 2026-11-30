@@ -153,6 +153,7 @@ services:
       POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}"
       POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?POSTGRES_USER_FILE must be set in .env}"
       POSTGRES_DB_FILE: "${POSTGRES_DB_FILE:?POSTGRES_DB_FILE must be set in .env}"
+      POSTGRES_PORT: "${POSTGRES_PORT:-5432}"
 
     ## Healthcheck & Logging
     healthcheck:
