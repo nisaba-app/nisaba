@@ -213,11 +213,6 @@ services:
         uid: "1000"
         gid: "0"
         mode: 0440
-      - source: seed_api_key
-        target: ${SEED_API_KEY_FILE}
-        uid: "1000"
-        gid: "0"
-        mode: 0440
       - source: better_auth_secret
         target: ${BETTER_AUTH_SECRET_FILE}
         uid: "1000"
@@ -257,7 +252,6 @@ services:
       POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?POSTGRES_USER_FILE must be set in .env}"
       POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}"
       BETTER_AUTH_SECRET_FILE: "${BETTER_AUTH_SECRET_FILE:?BETTER_AUTH_SECRET_FILE must be set in .env}"
-      SEED_API_KEY_FILE: "${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}"
       GOOGLE_CLIENT_SECRET_FILE: "${GOOGLE_CLIENT_SECRET_FILE:?GOOGLE_CLIENT_SECRET_FILE must be set in .env}"
       FORTYTWO_CLIENT_SECRET_FILE: "${FORTYTWO_CLIENT_SECRET_FILE:?FORTYTWO_CLIENT_SECRET_FILE must be set in .env}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID must be set in .env}"
@@ -332,50 +326,3 @@ services:
       timeout: 5s
       retries: 5
       start_period: 5s
-
-  seeder:
-    # --------------------------------------------------------
-    ## Identity and build
-    build:
-      context: ./seeder
-    platform: linux/amd64
-    profiles: [seed]
-    # --------------------------------------------------------
-    ## Lifecycle & Execution
-    restart: "no"
-    depends_on:
-      backend:
-        condition: service_healthy
-    # --------------------------------------------------------
-    ## Security & Privilege Boundaries
-    user: "0:0"
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    # --------------------------------------------------------
-    ## Networking
-    networks:
-      - egress_net
-    # --------------------------------------------------------
-    ## Storage, Configs & Secrets
-    volumes:
-      - ./local-archives:/data
-    secrets:
-      - source: seed_api_key
-        target: ${SEED_API_KEY_FILE}
-        uid: "1000"
-        gid: "0"
-        mode: 0440
-    # --------------------------------------------------------
-    ## Environment
-    environment:
-      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
-      SEED_API_KEY_FILE: "${SEED_API_KEY_FILE:?SEED_API_KEY_FILE must be set in .env}"
-      CHUNK_SIZE: "${CHUNK_SIZE:-}"
-      MAX_RESULTS: "${MAX_RESULTS:-}"
-      MIRROR: "${MIRROR:-}"
-      LOCAL_ARCHIVE: "${LOCAL_ARCHIVE:-}"
-      INCLUDE_LICENSED: "${INCLUDE_LICENSED:-}"
-      CONTINUE_ON_ERROR: "${CONTINUE_ON_ERROR:-}"
-      USE_WIKIPEDIA: "${USE_WIKIPEDIA:-}"

@@ -7,7 +7,7 @@ cd "$repo_root"
 
 [ -f .env ] || cp .env.example .env
 
-for name in postgres_password admin_password seed_api_key; do
+for name in postgres_password admin_password; do
   if [ ! -s "secrets/$name.sec" ]; then
     echo "[devcontainer] secrets/$name.sec is missing: run 'make secrets' first." >&2
     exit 1

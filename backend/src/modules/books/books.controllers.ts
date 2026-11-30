@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------
 // Book API controllers.
 // All handlers delegate to the book repository for CRUD operations.
-// importPGBooks is handled by the import sub-module.
 // -----------------------------------------------------------------------------
 
 import type { Request, Response } from "express";

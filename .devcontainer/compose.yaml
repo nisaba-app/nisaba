@@ -38,7 +38,6 @@ services:
     secrets:
       - postgres_password
       - admin_password
-      - seed_api_key
 
     depends_on:
       db:
@@ -71,8 +70,6 @@ secrets:
     file: ../secrets/postgres_password.sec
   admin_password:
     file: ../secrets/admin_password.sec
-  seed_api_key:
-    file: ../secrets/seed_api_key.sec
 
 volumes:
   npm_cache:

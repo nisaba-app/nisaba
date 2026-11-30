@@ -78,7 +78,6 @@ ADMIN_FULLNAME="CI Admin"
 ADMIN_EMAIL=admin@example.test
 ADMIN_PASSWORD=ci_admin_password
 ADMIN_ROLE=admin
-SEED_API_KEY=ci-seed-api-key
 
 write_secret postgres_db "$POSTGRES_DB"
 write_secret postgres_user "$POSTGRES_USER"
@@ -88,7 +87,6 @@ write_secret google_client_secret "$GOOGLE_CLIENT_SECRET"
 write_secret fortytwo_client_secret "$FORTYTWO_CLIENT_SECRET"
 write_secret gmail_app_password "$GMAIL_APP_PASSWORD"
 write_secret admin_password "$ADMIN_PASSWORD"
-write_secret seed_api_key "$SEED_API_KEY"
 
 # Non-secret settings required by docker-compose.yml and its includes.
 APP_HTTP_PORT=${APP_HTTP_PORT:-8080}
@@ -145,14 +143,6 @@ emit MODSEC_AUDIT_LOG_FORMAT JSON
 emit MODSEC_AUDIT_LOG_TYPE Serial
 emit MODSEC_AUDIT_LOG_PARTS ABIJDEFHZ
 
-emit CHUNK_SIZE 500
-emit MAX_RESULTS 3000
-emit MIRROR pglaf
-emit LOCAL_ARCHIVE /data/rdf-files.tar.bz2
-emit INCLUDE_LICENSED false
-emit CONTINUE_ON_ERROR false
-emit USE_WIKIPEDIA false
-
 emit NEXT_TELEMETRY_DISABLED 1
 emit NPM_CONFIG_FUND false
 emit NPM_CONFIG_UPDATE_NOTIFIER false
@@ -174,7 +164,6 @@ emit ADMIN_FULLNAME "$ADMIN_FULLNAME"
 emit ADMIN_EMAIL "$ADMIN_EMAIL"
 emit ADMIN_PASSWORD "$ADMIN_PASSWORD"
 emit ADMIN_ROLE "$ADMIN_ROLE"
-emit SEED_API_KEY "$SEED_API_KEY"
 
 emit POSTGRES_DB_FILE "$SECRETS_DIR/postgres_db"
 emit POSTGRES_USER_FILE "$SECRETS_DIR/postgres_user"
@@ -184,7 +173,6 @@ emit GOOGLE_CLIENT_SECRET_FILE "$SECRETS_DIR/google_client_secret"
 emit FORTYTWO_CLIENT_SECRET_FILE "$SECRETS_DIR/fortytwo_client_secret"
 emit GMAIL_APP_PASSWORD_FILE "$SECRETS_DIR/gmail_app_password"
 emit ADMIN_PASSWORD_FILE "$SECRETS_DIR/admin_password"
-emit SEED_API_KEY_FILE "$SECRETS_DIR/seed_api_key"
 
 if [ "$GENERATE_TLS" = "1" ]; then
 	command -v openssl >/dev/null 2>&1 || {

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Thin passthrough for the everyday compose verbs.
 #
-# Usage: sh scripts/make/compose.sh <up|seed|down|restart|rebuild|logs|shell> [service...]
+# Usage: sh scripts/make/compose.sh <up|down|restart|rebuild|logs|shell> [service...]
 set -eu
 
 . ./scripts/make/lib.sh
@@ -13,7 +13,7 @@ verb=$1
 shift
 
 case "$verb" in
-	up | seed | down | restart | rebuild | logs | shell) ;;
+	up | down | restart | rebuild | logs | shell) ;;
 	*) die "unknown compose verb: '$verb'" ;;
 esac
 
@@ -28,11 +28,6 @@ case "$verb" in
 		# $detach is deliberately unquoted: empty means "no flag".
 		# shellcheck disable=SC2086
 		sh scripts/make/run.sh up --build $detach "$@"
-		;;
-
-	seed)
-		[ "$#" -eq 0 ] || die "seed takes no service arguments"
-		sh scripts/make/run.sh run --rm --build seeder
 		;;
 
 	rebuild)

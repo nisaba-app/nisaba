@@ -23,9 +23,6 @@ all: help
 up: FORCE
 	$(ARGS) sh scripts/make/compose.sh up $(SERVICE)
 
-seed: FORCE
-	$(ARGS) sh scripts/make/compose.sh seed
-
 down: FORCE
 	$(ARGS) sh scripts/make/compose.sh down $(SERVICE)
 
@@ -54,8 +51,7 @@ help: FORCE
 	@printf '%s\n' \
 		'Usage: make <target> [ENV=dev|prod] [SECRETS=infisical|env] [SERVICE="svc ..."]' \
 		'' \
-		'  up        build and start (seeder is excluded)' \
-		'  seed      run the seeder once, starting its dependencies as needed' \
+		'  up        build and start' \
 		'  down      stop and remove containers (volumes kept)' \
 		'  restart   restart services' \
 		'  rebuild   rebuild and recreate services' \

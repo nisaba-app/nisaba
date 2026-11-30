@@ -1,14 +1,12 @@
 // -----------------------------------------------------------------------------
 // Book API routes.
-// POST /import is handled by the import sub-module (mounted via compose).
-// Other routes are public CRUD endpoints.
+// Public CRUD endpoints; POST, DELETE and PATCH require session validation.
 // -----------------------------------------------------------------------------
 
 import express, { type Router } from "express";
 import booksController from "./books.controllers";
 import { booksRepository } from "./books.repository";
 import { createCachedImageHandler } from "@/lib/images/cached-image-handler";
-import importRouter from "./import/import.routes";
 import ratingsRouter from "../ratings/ratings.routes";
 import { nestedRouter as bookDiscussionsRouter } from "../discussions/discussions.routes";
 import {
@@ -64,7 +62,6 @@ router.get("/:id", validateParams(IdParamSchema), booksController.getBook);
 
 router.use("/:id/discussions", bookDiscussionsRouter);
 router.use("/:id/ratings", ratingsRouter);
-router.use("/import", importRouter);
 
 // POST, DELETE and PATCH methods require session validation
 router.use(validateSession);

@@ -28,11 +28,10 @@ GOOGLE_CLIENT_SECRET_FILE=/run/secrets/google_client_secret
 FORTYTWO_CLIENT_SECRET_FILE=/run/secrets/fortytwo_client_secret
 GMAIL_APP_PASSWORD_FILE=/run/secrets/gmail_app_password
 ADMIN_PASSWORD_FILE=/run/secrets/admin_password
-SEED_API_KEY_FILE=/run/secrets/seed_api_key
 export POSTGRES_DB_FILE POSTGRES_USER_FILE POSTGRES_PASSWORD_FILE
 export BETTER_AUTH_SECRET_FILE GOOGLE_CLIENT_SECRET_FILE
 export FORTYTWO_CLIENT_SECRET_FILE GMAIL_APP_PASSWORD_FILE
-export ADMIN_PASSWORD_FILE SEED_API_KEY_FILE
+export ADMIN_PASSWORD_FILE
 
 dump_diagnostics() {
 	printf '%s\n' '::group::Compose diagnostics'
