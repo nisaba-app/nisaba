@@ -19,18 +19,7 @@ import type { ChatMessage, ServerSocketEvent } from "@ft/shared";
 import { useOnlinePresence } from "@/components/Presence/OnlinePresence";
 import Avatar from "../Avatar/avatar";
 import { ChatHeader } from "./ChatHeader";
-
-type Conversation = {
-  id: number;
-  userId: string;
-  partnerId: string;
-  userName: string | null;
-  userImage: string | null;
-  partnerName: string | null;
-  partnerImage: string | null;
-  userLastReadMessageId: number;
-  partnerLastReadMessageId: number;
-};
+import { Conversation } from "@/types";
 
 type ChatPanelProps = {
   conversationId: number;
