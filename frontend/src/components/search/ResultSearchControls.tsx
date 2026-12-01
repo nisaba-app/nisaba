@@ -76,34 +76,26 @@ export function ResultSearchControls() {
       aria-label="Modify search"
       className="justify-center items-center flex flex-col gap-3"
     >
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-wrap items-start gap-4">
         {visible.map(({ key, facet, label, searchable }) => (
-          <div key={key} className="flex min-w-48 flex-1 items-end gap-1">
-            <FacetField
-              id={`results-filter-${facet}`}
-              facet={facet}
-              label={label}
-              values={state[key]}
-              onChange={(values) => push({ [key]: values })}
-              searchable={searchable}
-            />
-            <button
-              type="button"
-              aria-label={`Remove filter ${label}`}
-              onClick={() => removeField(key)}
-              className="px-2 py-1.5"
-            >
-              ×
-            </button>
-          </div>
+          <FacetField
+            key={key}
+            id={`results-filter-${facet}`}
+            facet={facet}
+            label={label}
+            values={state[key]}
+            onChange={(values) => push({ [key]: values })}
+            onRemoveField={() => removeField(key)}
+            searchable={searchable}
+          />
         ))}
 
         {available.length > 0 && (
           <select
-            aria-label="Add Filter"
+            aria-label="Add filter"
             value=""
             onChange={(e) => addField(e.target.value as FacetKey)}
-            className="rounded border px-2 py-1.5 text-sm"
+            className="self-end rounded border px-2 py-1.5 text-sm"
           >
             <option value="" disabled>
               + Add filter
