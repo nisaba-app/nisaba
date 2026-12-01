@@ -2,13 +2,15 @@
 
 import React from "react";
 import { ResultSearchControls } from "./ResultSearchControls";
+import { usePathname } from "next/navigation";
+import { SEARCH_ROUTE } from "@/lib/search/url-params";
 
 export function ResultsSearchPanel() {
   const [open, setOpen] = React.useState(false);
   const panelId = React.useId();
 
   return (
-    <div className="sticky top-(--header-height) z-40 bg-background">
+    <div data-search-root="" className="top-16 z-40 bg-white">
       <div className="flex justify-center items-center px-2 py-2">
         <button
           type="button"
