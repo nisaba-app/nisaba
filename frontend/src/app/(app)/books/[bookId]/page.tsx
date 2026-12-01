@@ -11,7 +11,6 @@ import {
   parseDiscussionOrder,
 } from "@/lib/discussions/order";
 import { Metadata } from "next";
-import { ResultSearchControls } from "@/components/search/ResultSearchControls";
 
 export async function generateMetadata({
   params,

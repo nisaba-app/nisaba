@@ -13,8 +13,6 @@ import {
 import { SearchResultsView } from "./search-view";
 import type { SearchResponse } from "@/lib/fetch/search";
 import { Metadata } from "next";
-import { ResultSearchControls } from "@/components/search/ResultSearchControls";
-import { ResultsSearchPanel } from "@/components/search/ResultSearchPanel";
 
 export const metadata: Metadata = {
   title: "Search",

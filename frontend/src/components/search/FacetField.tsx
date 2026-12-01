@@ -26,6 +26,9 @@ export function FacetField({
   onRemoveField,
   searchable,
 }: FacetFieldProps) {
+  const uid = React.useId();
+  const inputId = `${id}-${uid}`;
+
   const [query, setQuery] = React.useState("");
   const debouncedQuery = useDebounce(query, 300);
   const { options: loaded } = useFilterOptions(
@@ -50,7 +53,7 @@ export function FacetField({
 
   return (
     <div className="min-w-48 flex-1">
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+      <label htmlFor={inputId} className="mb-1 block text-sm font-medium">
         {label}
       </label>
 
@@ -58,7 +61,7 @@ export function FacetField({
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <Combobox
-            id={id}
+            id={inputId}
             options={options}
             value={[]}
             onValueChange={handleSelect}
