@@ -92,7 +92,7 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url, token }, request) => {
-      void sendEmail(emailVerificationTemplate(user.email, url));
+      void sendEmail(emailVerificationTemplate(user.email, url, user.name));
     },
   },
   socialProviders: {
