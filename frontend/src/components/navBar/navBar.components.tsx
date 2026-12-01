@@ -147,7 +147,6 @@ export const NavBarDesktop = ({
 }) => {
   const some = { searchPanel: false };
   const pathName = usePathname();
-  const searchPanel: boolean = false;
 
   if (pathName.startsWith(SEARCH_ROUTE)) {
     some.searchPanel = true;

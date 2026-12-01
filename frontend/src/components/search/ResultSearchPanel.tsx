@@ -10,7 +10,7 @@ export function ResultsSearchPanel() {
   const panelId = React.useId();
 
   return (
-    <div data-search-root="" className="top-16 z-40 bg-white">
+    <div data-search-root="" className="top-16 z-40 bg-card">
       <div className="flex justify-center items-center px-2 py-2">
         <button
           type="button"
