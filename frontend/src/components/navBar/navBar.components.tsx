@@ -145,11 +145,12 @@ export const NavBarDesktop = ({
 }: {
   animateEntrance?: boolean;
 }) => {
+  const some = { searchPanel: false };
   const pathName = usePathname();
-  let searchPanel: boolean = false;
+  const searchPanel: boolean = false;
 
   if (pathName.startsWith(SEARCH_ROUTE)) {
-    searchPanel = true;
+    some.searchPanel = true;
   }
 
   return (
@@ -174,7 +175,7 @@ export const NavBarDesktop = ({
         <MessagesButton />
         <NavAuthControl />
       </div>
-      {searchPanel ? (
+      {some.searchPanel ? (
         <div className="flex flex-col w-full col-start-2">
           <React.Suspense fallback={null}>
             <ResultsSearchPanel />
