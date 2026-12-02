@@ -54,6 +54,7 @@ export function BookStickyHeader({
                 className="tablet:size-10 desktop:size-11"
               />
               <DownloadButton
+                bookId={summary.id}
                 title={summary.title}
                 formats={summary.formats ?? []}
                 compact

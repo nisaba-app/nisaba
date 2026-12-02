@@ -1,5 +1,5 @@
 import { Book } from "@/types";
-import { apiFetch } from "./fetch";
+import { apiFetch, apiPostFetch } from "./fetch";
 
 // POR HACER:
 // La función fetchBook devuelve un array. Debería devolver un elemento o un error 404 si no hay ninguno
@@ -23,4 +23,12 @@ export async function fetchBooks(
     query,
     options: init?.signal ? { signal: init.signal } : undefined,
   });
+}
+
+// Register one download of a book (EPUB); returns the new download count.
+export async function registerBookDownload(id: number) {
+  return await apiPostFetch<{ pgDownloadCount: number }>(
+    `books/${id}/downloads`,
+    undefined,
+  );
 }

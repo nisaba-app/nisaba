@@ -15,6 +15,7 @@ import type { Agent, Book } from "@/types";
 import { FavouriteButton } from "@/components/Favourites/favourite-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { registerBookDownload } from "@/lib/fetch/books";
 import { cn } from "@/lib/utils";
 
 // --- Types & Data Helpers ---
@@ -379,13 +380,16 @@ export function getEpubFormat(formats: BookFormat[]): BookFormat | undefined {
 }
 
 export function DownloadButton({
+  bookId,
   title,
   formats,
   compact = false,
   fullWidth = false,
   size = "sm",
   className,
+  onDownloaded,
 }: {
+  bookId: number;
   title: string;
   formats: BookFormat[];
   compact?: boolean;
@@ -393,6 +397,8 @@ export function DownloadButton({
   /** Ignored when `compact`: the narrow card always uses the icon button. */
   size?: "sm" | "default" | "lg" | "xl";
   className?: string;
+  /** Called with the new download count after the server registers +1. */
+  onDownloaded?: (downloadCount: number) => void;
 }) {
   const epub = getEpubFormat(formats);
   const label = `Download ${title} as EPUB`;
@@ -403,6 +409,12 @@ export function DownloadButton({
       {!compact && <span>Download</span>}
     </>
   );
+
+  // Count the download without blocking the browser's own file download.
+  const trackDownload = async () => {
+    const result = await registerBookDownload(bookId);
+    if (result.success) onDownloaded?.(result.data.pgDownloadCount);
+  };
 
   if (!epub) {
     return (
@@ -433,7 +445,10 @@ export function DownloadButton({
           data-slot="download-button"
           aria-label={label}
           title={compact ? label : undefined}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            void trackDownload();
+          }}
         />
       }
       className={buttonClassName}

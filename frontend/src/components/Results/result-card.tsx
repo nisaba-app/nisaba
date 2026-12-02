@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
@@ -46,6 +47,16 @@ export function ResultCard({
 }: ResultCardProps) {
   const model = getResultCardModel(item);
   const isAuthor = model.kind === "author";
+
+  // Local copy so the footer count ticks up right after a download.
+  const initialDownloadCount = model.kind === "book" ? model.downloadCount : 0;
+  const [downloadCount, setDownloadCount] = React.useState(initialDownloadCount);
+  const [syncedDownloadCount, setSyncedDownloadCount] =
+    React.useState(initialDownloadCount);
+  if (syncedDownloadCount !== initialDownloadCount) {
+    setSyncedDownloadCount(initialDownloadCount);
+    setDownloadCount(initialDownloadCount);
+  }
 
   return (
     <article className={cn("w-full", className)}>
@@ -132,13 +143,15 @@ export function ResultCard({
           {model.kind === "book" && (
             <CardFooter className="flex items-end justify-between gap-4 p-0 pt-1 mt-auto">
               <span className="text-xs text-muted-foreground truncate max-w-xs">
-                {formatDownloadCount(model.downloadCount)}
+                {formatDownloadCount(downloadCount)}
               </span>
 
               <DownloadButton
+                bookId={model.id}
                 title={model.title}
                 formats={model.formats}
                 size="lg"
+                onDownloaded={setDownloadCount}
               />
             </CardFooter>
           )}

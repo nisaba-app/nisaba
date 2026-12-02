@@ -120,6 +120,19 @@ async function deleteBook(req: Request, res: Response) {
   }
 }
 
+async function registerDownload(req: Request, res: Response) {
+  const id = Number(req.params.id);
+  const updated = await booksRepository.incrementPgDownloadCount(id);
+  if (updated) {
+    res.sendSuccess({
+      data: { pgDownloadCount: updated.pgDownloadCount },
+      status: 200,
+    });
+  } else {
+    res.sendError({ code: "BOOK_NOT_FOUND" });
+  }
+}
+
 async function updateBook(req: Request, res: Response) {
   const id = Number(req.params.id);
   const body = req.body;
@@ -218,6 +231,7 @@ export default {
   getBook,
   createBook,
   deleteBook,
+  registerDownload,
   updateBook,
   getFilterDomains,
   getFilterGenres,

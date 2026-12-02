@@ -63,6 +63,12 @@ router.get("/:id", validateParams(IdParamSchema), booksController.getBook);
 router.use("/:id/discussions", bookDiscussionsRouter);
 router.use("/:id/ratings", ratingsRouter);
 
+router.post(
+  "/:id/downloads",
+  validateParams(IdParamSchema),
+  booksController.registerDownload,
+);
+
 // POST, DELETE and PATCH methods require session validation
 router.use(validateSession);
 
