@@ -8,6 +8,7 @@ import { toBookSummary } from "./book-summary";
 import { FavouriteButton } from "../Favourites/favourite-button";
 import { DownloadButton } from "../Results/result-card-shared";
 import { cn } from "@/lib/utils";
+import { useVisibleNavBottom } from "@/lib/hooks/use-visible-nav-bottom";
 
 interface BookStickyHeaderProps {
   book: Book;
@@ -16,42 +17,6 @@ interface BookStickyHeaderProps {
   inert?: boolean;
   ariaHidden?: boolean;
   className?: string;
-}
-
-function useVisibleNavBottom(fallback: string) {
-  const [top, setTop] = React.useState<string | number>(fallback);
-
-  React.useEffect(() => {
-    const navs = Array.from(
-      document.querySelectorAll<HTMLElement>("nav[data-variant]"),
-    );
-
-    function update() {
-      const visible = navs.find((nav) => {
-        const rect = nav.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0;
-      });
-      setTop(visible ? visible.getBoundingClientRect().bottom : fallback);
-    }
-
-    update();
-    window.addEventListener("resize", update);
-    const observers =
-      typeof ResizeObserver === "undefined"
-        ? []
-        : navs.map((nav) => {
-            const observer = new ResizeObserver(update);
-            observer.observe(nav);
-            return observer;
-          });
-
-    return () => {
-      window.removeEventListener("resize", update);
-      observers.forEach((observer) => observer.disconnect());
-    };
-  }, [fallback]);
-
-  return top;
 }
 
 export function BookStickyHeader({
