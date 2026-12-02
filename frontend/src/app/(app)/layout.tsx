@@ -1,7 +1,6 @@
 import Footer from "@/components/Footer/footer";
 import { NavBar } from "@/components/navBar/navBar";
 import BackNavigation from "@/components/Navigation/back-navigation";
-import { ResultsSearchPanel } from "@/components/search/ResultSearchPanel";
 import { Metadata } from "next";
 import React from "react";
 
@@ -23,9 +22,6 @@ export default function Layout({
     <div className="min-h-screen flex flex-col">
       <NavBar />
       <main className="shrink-0 grow w-full">
-        <React.Suspense fallback={null}>
-          <ResultsSearchPanel />
-        </React.Suspense>
         <div className="pt-(--header-height) pb-10 w-full max-w-6xl mx-auto px-6 phone:px-2 flex flex-col gap-3">
           <div className="hidden md:block">
             <BackNavigation />

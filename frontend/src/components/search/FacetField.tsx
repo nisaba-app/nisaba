@@ -38,68 +38,44 @@ export function FacetField({
 
   // No se ofrece lo que ya está seleccionado.
   const options = React.useMemo(
-    () => loaded.filter((o) => !values.includes(o)),
+    () => loaded.filter((option) => !values.includes(option)),
     [loaded, values],
   );
 
-  const handleSelect = (picked: string[]) => {
+  const handleChange = (next: string[]) => {
     setQuery("");
-    if (picked.length === 0) return;
-    onChange(Array.from(new Set([...values, ...picked])));
+    onChange(next);
   };
 
-  const removeValue = (value: string) =>
-    onChange(values.filter((v) => v !== value));
-
   return (
-    <div className="min-w-48 flex-1">
+    <div className="min-w-0 flex-1 desktop:min-w-48">
       <label htmlFor={inputId} className="mb-1 block text-sm font-medium">
         {label}
       </label>
 
-      {/* Caja de búsqueda con el botón de cerrar fuera de ella */}
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <Combobox
             id={inputId}
             options={options}
-            value={[]}
-            onValueChange={handleSelect}
-            placeholder={`Search ${label.toLowerCase()}...`}
+            value={values}
+            onValueChange={handleChange}
+            placeholder={
+              values.length > 0 ? "" : `Search ${label.toLowerCase()}...`
+            }
             onInputChange={searchable ? setQuery : undefined}
+            showRemove
           />
         </div>
         <button
           type="button"
           aria-label={`Remove ${label} filter`}
           onClick={onRemoveField}
-          className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           ×
         </button>
       </div>
-
-      {/* Chips colocados fuera de la caja */}
-      {values.length > 0 && (
-        <ul
-          className="mt-2 flex flex-wrap gap-1.5"
-          aria-label={`Selected ${label}`}
-        >
-          {values.map((value) => (
-            <li key={value}>
-              <button
-                type="button"
-                aria-label={`Remove ${value}`}
-                title="Click to remove"
-                onClick={() => removeValue(value)}
-                className="rounded-full border bg-muted px-2.5 py-0.5 text-sm transition-colors hover:bg-muted/70"
-              >
-                {value}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

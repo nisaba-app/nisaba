@@ -144,7 +144,6 @@ export function BookSearch({
   return (
     <div
       data-search-root=""
-      data-selection-visible={browsing || undefined}
       className={cn("min-w-0 w-full", fullWidth && "relative", className)}
     >
       <div
@@ -155,6 +154,7 @@ export function BookSearch({
       >
         <Command
           label="Search books"
+          data-selection-visible={browsing || undefined}
           className={cn(
             "relative p-0 w-full h-fit gap-1 overflow-visible rounded-sm",
             !fullWidth && "max-w-200",

@@ -520,7 +520,7 @@
  * Deliberately outside any layer so it outranks the utilities cmdk's items
  * select themselves with.
  */
-[data-search-root]:not([data-selection-visible]) [cmdk-item][data-selected] {
+[cmdk-root]:not([data-selection-visible]) [cmdk-item][data-selected] {
   background-color: transparent;
   color: inherit;
 }
