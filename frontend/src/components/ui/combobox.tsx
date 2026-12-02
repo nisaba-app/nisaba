@@ -224,7 +224,7 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        "flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:bg-control dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
+        "flex min-h-9 flex-wrap items-center gap-1.5 overflow-hidden rounded-md border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:bg-control dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         className,
       )}
       {...props}
@@ -236,15 +236,20 @@ function ComboboxChip({
   className,
   children,
   showRemove = false,
+  removeLabel,
   ...props
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean;
+  removeLabel?: string;
 }) {
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground cursor-pointer hover:bg-destructive hover:text-destructive-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
+        "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
+        showRemove
+          ? "hover:bg-muted/70"
+          : "cursor-pointer hover:bg-destructive hover:text-destructive-foreground",
         className,
       )}
       {...props}
@@ -253,8 +258,9 @@ function ComboboxChip({
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
-          className="-ml-1 opacity-50 hover:opacity-100"
+          className="-ml-1 text-muted-foreground hover:bg-background hover:text-foreground"
           data-slot="combobox-chip-remove"
+          aria-label={removeLabel ?? "Remove"}
         >
           <XIcon className="pointer-events-none" />
         </ComboboxPrimitive.ChipRemove>
@@ -287,6 +293,8 @@ export interface ComboboxProps {
   placeholder?: string;
   onInputChange?: (value: string) => void;
   id?: string;
+  className?: string;
+  showRemove?: boolean;
 }
 
 export function Combobox({
@@ -296,6 +304,8 @@ export function Combobox({
   placeholder = "Select...",
   onInputChange,
   id,
+  className,
+  showRemove = false,
 }: ComboboxProps) {
   const anchorRef = useComboboxAnchor();
   return (
@@ -303,24 +313,27 @@ export function Combobox({
       multiple
       value={value}
       onValueChange={(v) => onValueChange(v as string[])}
+      onInputValueChange={(inputValue) => onInputChange?.(inputValue)}
     >
-      <div ref={anchorRef}>
+      <div ref={anchorRef} className={className}>
         <ComboboxChips>
-          {value.map((v) => (
-            <ComboboxChip
-              key={v}
-              onClick={() => onValueChange(value.filter((val) => val !== v))}
-            >
-              {v}
-            </ComboboxChip>
-          ))}
-          <ComboboxChipsInput
-            id={id}
-            placeholder={placeholder}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              onInputChange?.(e.target.value)
-            }
-          />
+          {showRemove
+            ? value.map((v) => (
+                <ComboboxChip key={v} showRemove removeLabel={`Remove ${v}`}>
+                  {v}
+                </ComboboxChip>
+              ))
+            : value.map((v) => (
+                <ComboboxChip
+                  key={v}
+                  onClick={() =>
+                    onValueChange(value.filter((val) => val !== v))
+                  }
+                >
+                  {v}
+                </ComboboxChip>
+              ))}
+          <ComboboxChipsInput id={id} placeholder={placeholder} />
         </ComboboxChips>
       </div>
       <ComboboxContent anchor={anchorRef}>
