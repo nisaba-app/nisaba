@@ -54,7 +54,7 @@ FROM base AS prod
 ENV NODE_ENV=production
 
 RUN mkdir -p /srv/public && chown node:node /srv/public
-USER node
+
 WORKDIR /workspace/backend
 
 COPY --chown=node:node --from=prod-deps /workspace/node_modules /workspace/node_modules
@@ -64,6 +64,8 @@ COPY --chown=node:node --from=builder /workspace/packages /workspace/packages
 COPY --chown=node:node --from=builder /workspace/backend ./
 
 RUN chmod +x entrypoint.sh
+
+USER node
 
 ENTRYPOINT ["./entrypoint.sh"]
 CMD ["npx", "tsx", "./src/modules/main.ts"]
