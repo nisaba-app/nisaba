@@ -69,9 +69,7 @@ export const booksRepository = {
     return row;
   },
 
-  async incrementPgDownloadCount(
-    id: number,
-  ): Promise<booksSelect | undefined> {
+  async incrementPgDownloadCount(id: number): Promise<booksSelect | undefined> {
     const [row] = await db
       .update(books)
       .set({ pgDownloadCount: sql`${books.pgDownloadCount} + 1` })

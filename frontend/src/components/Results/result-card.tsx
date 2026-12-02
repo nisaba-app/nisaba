@@ -50,7 +50,8 @@ export function ResultCard({
 
   // Local copy so the footer count ticks up right after a download.
   const initialDownloadCount = model.kind === "book" ? model.downloadCount : 0;
-  const [downloadCount, setDownloadCount] = React.useState(initialDownloadCount);
+  const [downloadCount, setDownloadCount] =
+    React.useState(initialDownloadCount);
   const [syncedDownloadCount, setSyncedDownloadCount] =
     React.useState(initialDownloadCount);
   if (syncedDownloadCount !== initialDownloadCount) {
