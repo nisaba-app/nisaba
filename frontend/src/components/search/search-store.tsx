@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { fetchSearch } from "@/lib/fetch";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import type { SearchResults } from "@/lib/search/filter-types";
@@ -20,16 +20,19 @@ import {
   type SearchCategory,
 } from "@/lib/search/request-params";
 import {
+  buildSearchHref,
   buildSearchParams,
   parseSearchParams,
   SEARCH_ROUTE,
+  type SearchUrlState,
 } from "@/lib/search/url-params";
 
 export const SEARCH_DEBOUNCE_MS = 350;
 
-export const SEARCH_ROOT_SELECTOR = "[data-search-root]";
 export const SEARCH_INPUT_SELECTOR = "[data-search-input]";
 export const SEARCH_BACKDROP_SELECTOR = "[data-search-backdrop]";
+export const SEARCH_ROOT_SELECTOR = "[data-search-root]";
+export const SEARCH_PORTAL_SELECTOR = "[data-base-ui-portal]";
 
 /** A request from any surface to put the cursor in the navbar search. */
 export const SEARCH_FOCUS_EVENT = "transcendence:search-focus";
@@ -99,9 +102,9 @@ function focusVisibleInput(): boolean {
 /** Owns the search state machine for the whole navbar. */
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // The query string already adopted, and whether a focus request still needs
-  // an input. Both refs are reset off `/search` / on a successful focus.
+  const router = useRouter();
   const adoptedUrlRef = React.useRef<string | null>(null);
+  const urlStateRef = React.useRef<SearchUrlState | null>(null);
   const focusPendingRef = React.useRef(false);
 
   const [query, setQueryState] = React.useState("");
@@ -143,12 +146,29 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     setQueryState(next);
   };
 
+  const keepUrlInStep = <K extends keyof SearchFilters>(
+    key: K,
+    value: SearchFilters[K],
+  ) => {
+    const urlState = urlStateRef.current;
+    if (!urlState || !pathname.startsWith(SEARCH_ROUTE)) return;
+    // Changing a criterion invalidates the current page.
+    const next: SearchUrlState = {
+      ...urlState,
+      ...filters,
+      [key]: value,
+      page: undefined,
+    };
+    router.replace(buildSearchHref(next), { scroll: false });
+  };
+
   const updateFilter = <K extends keyof SearchFilters>(
     key: K,
     value: SearchFilters[K],
   ) => {
     revealPanel();
     setFilters((previous) => ({ ...previous, [key]: value }));
+    keepUrlInStep(key, value);
   };
 
   const openFilterPanel = (active: boolean) =>
@@ -176,12 +196,14 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     (urlKey: string) => {
       if (!pathname.startsWith(SEARCH_ROUTE)) {
         adoptedUrlRef.current = null;
+        urlStateRef.current = null;
         return;
       }
       if (adoptedUrlRef.current === urlKey) return;
       adoptedUrlRef.current = urlKey;
 
       const urlState = parseSearchParams(new URLSearchParams(urlKey));
+      urlStateRef.current = urlState;
       setQueryState(urlState.query);
       // Keep object identity when nothing changed: the fetch effect depends on it.
       setFilters((previous) => {
@@ -192,13 +214,17 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     [pathname],
   );
 
-  // Dismissal and focus requests are global to the navbar. The backdrop closes
-  // itself on click, so presses inside it must not reach this listener.
+  // Dismissal and focus requests are global to the navbar.
   React.useEffect(() => {
     const onMouseDown = (event: MouseEvent) => {
       const target = event.target as Element | null;
-      if (target?.closest?.(SEARCH_ROOT_SELECTOR)) return;
-      if (target?.closest?.(SEARCH_BACKDROP_SELECTOR)) return;
+      if (
+        target?.closest?.(SEARCH_ROOT_SELECTOR) ||
+        target?.closest?.(SEARCH_BACKDROP_SELECTOR) ||
+        target?.closest?.(SEARCH_PORTAL_SELECTOR)
+      ) {
+        return;
+      }
       closeSearch();
     };
     const onFocusRequest = (event: Event) => {

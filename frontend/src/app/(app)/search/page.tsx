@@ -11,6 +11,7 @@ import {
   parseSearchParams,
 } from "@/lib/search/url-params";
 import { SearchResultsView } from "./search-view";
+import { SearchFilterBar } from "@/components/search/SearchFilterBar";
 import type { SearchResponse } from "@/lib/fetch/search";
 import { Metadata } from "next";
 
@@ -117,6 +118,8 @@ export default async function SearchPage({
             <CategorySummary state={state} />
           </p>
         </header>
+
+        <SearchFilterBar state={state} className="mb-6" />
 
         {belowMinLength ? (
           <TooShortNotice query={query} />

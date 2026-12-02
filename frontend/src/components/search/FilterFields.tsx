@@ -109,11 +109,14 @@ export function FilterFields({
                 </label>
                 <Combobox
                   id={field.id}
-                  options={field.options}
+                  options={field.options.filter(
+                    (option) => !field.group.values.includes(option),
+                  )}
                   value={field.group.values}
                   onValueChange={field.group.onChange}
                   placeholder={field.placeholder}
                   onInputChange={field.onInputChange}
+                  showRemove
                 />
               </div>
             ))}

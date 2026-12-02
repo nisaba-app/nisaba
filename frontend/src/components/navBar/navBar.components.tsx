@@ -10,10 +10,6 @@ import NavAuthControl from "../Auth/NavAuthControl";
 import { useChatDrawer } from "../Chat/ChatDrawer";
 import { authClient } from "@/lib/auth-client";
 import ModeToggle from "../theme/mode-toggle";
-import { ResultsSearchPanel } from "../search/ResultSearchPanel";
-import React from "react";
-import { usePathname } from "next/navigation";
-import { SEARCH_ROUTE } from "@/lib/search/url-params";
 
 function MessagesButton() {
   const { data: session } = authClient.useSession();
@@ -80,9 +76,6 @@ export const NavBarMobile = ({
             <BookSearch className="w-full" fullWidth />
           </div>
         )}
-        <React.Suspense fallback={null}>
-          <ResultsSearchPanel />
-        </React.Suspense>
       </div>
     </nav>
   );
@@ -131,9 +124,6 @@ export const NavBarTablet = ({
             <BookSearch className="w-full" fullWidth />
           </div>
         )}
-        <React.Suspense fallback={null}>
-          <ResultsSearchPanel />
-        </React.Suspense>
       </div>
     </nav>
   );
@@ -145,13 +135,6 @@ export const NavBarDesktop = ({
 }: {
   animateEntrance?: boolean;
 }) => {
-  const some = { searchPanel: false };
-  const pathName = usePathname();
-
-  if (pathName.startsWith(SEARCH_ROUTE)) {
-    some.searchPanel = true;
-  }
-
   return (
     <nav
       aria-label="Primary"
@@ -174,13 +157,6 @@ export const NavBarDesktop = ({
         <MessagesButton />
         <NavAuthControl />
       </div>
-      {some.searchPanel ? (
-        <div className="flex flex-col w-full col-start-2">
-          <React.Suspense fallback={null}>
-            <ResultsSearchPanel />
-          </React.Suspense>
-        </div>
-      ) : null}
     </nav>
   );
 };

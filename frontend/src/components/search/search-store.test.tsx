@@ -17,6 +17,7 @@ import {
 
 vi.mock("next/navigation", () => ({
   usePathname: () => currentPath,
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(currentSearch),
 }));
 
