@@ -42,8 +42,8 @@ export const Logo = React.forwardRef<HTMLDivElement, LogoProps>(
         src="/logo.png"
         alt=""
         aria-hidden
-        width={301}
-        height={337}
+        width={363}
+        height={482}
         className="h-9 w-auto"
         priority
         unoptimized
