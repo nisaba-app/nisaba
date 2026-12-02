@@ -65,6 +65,7 @@ export function ResultCardCompact({ item, className }: ResultCardCompactProps) {
         {!isAuthor && (
           <div className="absolute bottom-3 inset-x-3">
             <DownloadButton
+              bookId={model.id}
               title={model.title}
               formats={model.formats}
               compact
