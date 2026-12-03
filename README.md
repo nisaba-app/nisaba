@@ -1,6 +1,48 @@
 *This project has been created as part of the 42 curriculum by aldiaz-u, danielji, dbarba-v, and mparra-s*
 
-# ft_transcendence
+<h1>
+  Nisaba
+</h1>
+
+<p align="center">
+  <img src="resources/readme/hero.png" alt="Nisaba hero banner" width="100%" />
+</p>
+
+
+<p align="center">
+  <em>A social network where readers connect, discover books, share reviews, and join the conversation.</em>
+</p>
+
+<p align="center"><strong>Built by</strong></p>
+
+<table align="center">
+	<tr>
+		<td align="center">
+			<a href="https://github.com/Adiazufano">
+				<img src="https://github.com/Adiazufano.png" width="80" style="border-radius:10%"><br/>
+				<sub><b>Adiazufano</b></sub>
+			</a>
+		</td>
+		<td align="center">
+			<a href="https://github.com/djimenezweb">
+				<img src="https://github.com/djimenezweb.png" width="80" style="border-radius:10%"><br/>
+				<sub><b>djimenezweb</b></sub>
+			</a>
+		</td>
+		<td align="center">
+			<a href="https://github.com/Mparra-s">
+				<img src="https://github.com/Mparra-s.png" width="80" style="border-radius:10%"><br/>
+				<sub><b>Mparra-s</b></sub>
+			</a>
+		</td>
+		<td align="center">
+			<a href="https://github.com/d3bvstack">
+				<img src="https://github.com/d3bvstack.png" width="80" style="border-radius:10%"><br/>
+				<sub><b>d3bvstack</b></sub>
+			</a>
+		</td>
+	</tr>
+</table>
 
 ## Description
 
@@ -54,34 +96,69 @@ Your team must assign the following roles (one person can have multiple roles if
 
 ## Technical Stack
 
-We favored technologies that at least part of the team already knew, that have large communities and good documentation, and that everyone could learn quickly. We use [**TypeScript**](https://www.typescriptlang.org/) across the whole project, so every member works in a single language on both frontend and backend.
+We favored technologies that at least part of the team already knew, that have large communities and good documentation, and that everyone could learn quickly. [**TypeScript**](https://www.typescriptlang.org/) runs across the project, so every member works with a shared language on both frontend and backend.
 
-### Backend
+### 1. Edge: NGINX and the WAF
 
-Our backend is written in [**TypeScript**](https://www.typescriptlang.org/) on [**Node.js**](https://nodejs.org/), using [**Express v5**](https://expressjs.com/) as the HTTP framework. [**Better Auth**](https://better-auth.com/) handles authentication, server-side sessions and roles, [**Drizzle ORM**](https://orm.drizzle.team/) manages database access, and [**Zod v4**](https://zod.dev/) validates incoming requests.
+All public traffic enters through [**NGINX**](https://nginx.org/), which terminates TLS, redirects HTTP to HTTPS, and applies [**ModSecurity**](https://modsecurity.org/) with the [**OWASP Core Rule Set**](https://owasp.org/www-project-modsecurity-core-rule-set/).
 
-- Using TypeScript on both backend and frontend lets us share concepts, validation schemas and types, so any member can work on either side without switching languages.
-- Static typing catches errors at compile time instead of at runtime, and combined with Zod validation and Drizzle's typed queries it keeps data consistent through every layer of the application.
-- Express doesn't impose a heavy structure, which let us design our own architecture (routes → controllers → repositories) and keep each responsibility clearly separated.
-- Authentication, validation and database access are covered by a mature and well-documented ecosystem.
+- `/ws` bypasses the WAF; targeted exclusions prevent false positives on text, search, uploads, and Next.js assets.
+- NGINX is the only service exposed to the host; the others use private Docker networks, and secrets are mounted as files.
+- The container runs as `101:101`, drops all capabilities, and enables `no-new-privileges`.
+- [**Docker Compose**](https://docs.docker.com/compose/) wires the services together; the Makefile wraps common commands.
 
-### Database
+| Path | Destination |
+| --- | --- |
+| `/` | Next.js frontend |
+| `/api`, `/api/` | Express backend |
+| `/ws` | Express backend (WebSocket, 1-hour timeout, WAF off) |
+| `/images/...` | NGINX, from the read-only public volume |
+| `/healthz` | NGINX (`200 OK`) |
+| HTTP | `301` redirect to HTTPS |
 
-Our data is stored in [**PostgreSQL**](https://www.postgresql.org/), running in its own container, and accessed from the backend through Drizzle ORM, which defines the schema in TypeScript and gives us fully typed queries that stay close to SQL.
+### 2. Frontend: Next.js renders and fetches
 
-- Transactions, foreign keys and constraints keep the data consistent, which matters for an application built around many related entities (users, books, agents, comments).
-- Advanced data types such as `JSONB`, arrays and enums, along with powerful querying (full-text search, window functions, CTEs), give us room to add features without changing database system.
-- It is open source, widely adopted and well documented, and it integrates smoothly with Drizzle and Better Auth.
+Our frontend is built with [**Next.js**](https://nextjs.org/) on top of [**React**](https://react.dev/), styled with [**Tailwind CSS**](https://tailwindcss.com/), and uses [**shadcn/ui**](https://ui.shadcn.com/) on [**Base UI**](https://base-ui.com/) primitives, [**React Hook Form**](https://react-hook-form.com/) with [**Zod**](https://zod.dev/) for typed forms, and [**Lucide**](https://lucide.dev/) for icons.
 
-### Frontend
+- The App Router renders with React Server Components; server-side fetches put data in the first HTML.
+- Server code calls Express directly over `BACKEND_CONTAINER_URL`; browser code uses relative URLs through NGINX.
+- Next.js provides routing, layouts, SSR, and SEO metadata.
+- Tailwind emits only the CSS in use; shadcn/ui gives accessible components we can customize.
+- React Hook Form and Zod keep forms typed and share validation with the backend.
 
-Our frontend is built with [**Next.js**](https://nextjs.org/) on top of [**React**](https://react.dev/), styled with [**Tailwind CSS**](https://tailwindcss.com/) and uses [**shadcn/ui**](https://ui.shadcn.com/) for the interface components, [**React Hook Form**](https://react-hook-form.com/) with [**Zod**](https://zod.dev/) for typed form handling and validation, and [**Lucide**](https://lucide.dev/) for icons.
+### 3. Backend: Express, auth, and the module pipeline
 
-- React and Next.js are among the most widely used frontend technologies today [(source)](https://www.statista.com/statistics/1124699/worldwide-developer-survey-most-used-frameworks-web/) [(source)](https://www.wmtips.com/technologies/frontend-frameworks/), which means abundant documentation, tutorials, community answers and available libraries.
-- Next.js gives us routing, layouts and a sensible project structure out of the box, so we didn't have to assemble these ourselves. It supports server-side rendering (SSR) as well as static generation. This improves perceived load times and makes pages easier for search engines to crawl and index, which helps SEO.
-- Tailwind CSS works well with Next.js and React's component model, and it generates only the CSS actually used, which keeps bundles small.
-- shadcn/ui provides accessible, well-designed components that we can fully customize.
-- React Hook Form + Zod give us typed, declarative form validation, using the same validation library as the backend.
+Our backend is written in TypeScript on [**Node.js**](https://nodejs.org/), using [**Express 5**](https://expressjs.com/). [**Better Auth**](https://better-auth.com/) handles authentication, sessions, and roles; [**Drizzle ORM**](https://orm.drizzle.team/) handles database access; and [**Zod**](https://zod.dev/) validates requests.
+
+- Middleware runs CORS, health checks, logging, Better Auth, JSON parsing, routes, then the error handler.
+- Better Auth provides email/password, Google and 42 OAuth, email verification, password reset, and TOTP 2FA.
+- `isAuthorized` checks role permissions and ownership; `adminOnly` guards admin routes.
+- Modules follow routes → controllers → repositories, with services for multi-repository transactions.
+- Zod validates input, responses use a uniform `{ success, data, meta, error }` envelope, and Multer, Sharp, and Nodemailer cover uploads and email.
+
+### 4. Database: Drizzle ORM and PostgreSQL
+
+Our data is stored in [**PostgreSQL**](https://www.postgresql.org/), running in its own container, and accessed through [**Drizzle ORM**](https://orm.drizzle.team/), which defines the schema in TypeScript and gives us typed queries close to SQL.
+
+- The schema lives in `@ft/shared/schema`; type-only imports keep Drizzle out of the browser bundle.
+- Search combines filters, sorting, pagination, and [`pg_trgm`](https://www.postgresql.org/docs/current/pgtrgm.html) fuzzy matching over titles and agent names.
+- PostgreSQL enforces relationships with foreign keys and keeps multi-table writes consistent with transactions.
+- Arrays cover aliases and external URLs; the database is open source, well documented, and integrates with Drizzle and Better Auth.
+
+### 5. Real-time: WebSocket
+
+Chat upgrades to a WebSocket at `/ws` in the same Node.js process as the API, so both share sessions, validation, and database code.
+
+- NGINX bypasses the WAF for `/ws` and keeps the connection open for up to an hour.
+- The backend validates the Better Auth session during the upgrade and rejects unauthenticated sockets.
+- Zod-validated events are persisted and broadcast to both participants; presence comes from the open sockets.
+
+### 6. Images: the edge shortcut
+
+Book covers and author portraits are downloaded on first request, converted to JPEG with Sharp, and written to the shared public volume.
+
+- The API redirects to `/images/...`; NGINX serves covers and portraits with a one-year immutable cache.
+- Repeat requests never touch Express, and after the first fetch, page loads no longer wait on a third-party image host.
 
 ## Database Schema
 
@@ -122,18 +199,47 @@ Our frontend is built with [**Next.js**](https://nextjs.org/) on top of [**React
 *Detailed breakdown of what each team member contributed. Specific features, modules, or components implemented by each person. Any challenges faced and how they were overcome.*
 
 ### danielji
+
+#### <img src="resources/readme/lock.svg" width="22" height="22" alt="" /> Authentication & Authorization
 - Role-based authentication and authorization with Better Auth
 - OAuth login with Google and 42
-- Express middleware, schema validation and permission system
+
+#### <img src="resources/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
+- Express middleware, schema validation, and permission system
 - Express response helpers and typed frontend fetch functions
 - Image upload with Multer and Sharp
 - Email sending with Nodemailer
-- Auth forms
-- Form validation with React Hook Form
 - Zod schemas
+
+#### <img src="resources/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
+- Auth forms and React Hook Form validation
 - Custom reusable React components
 - Admin dashboard
 - User account page
 - Discussion page with recursive replies
 - Ratings system
 - Theme selector
+
+### dbarba-v
+
+#### <img src="resources/readme/server.svg" width="22" height="22" alt="" /> Infrastructure & Delivery
+- Monorepo workspace, multi-stage Docker builds, and a hardened Compose stack with PostgreSQL, isolated networks, secrets, healthchecks, and dev/prod overrides
+- Make/POSIX + Infisical tooling for stack lifecycle, PostgreSQL backup/restore, and secret injection
+- GitHub Actions CI for formatting, typechecking, builds, tests, and full-stack smoke validation
+
+#### <img src="resources/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
+- App shell, responsive navigation, auth flows, search and discovery, account settings, and admin/legal pages
+- Books, authors, and discussions: detail pages, carousels, sticky headers, collaborators, favourites, and cached imagery
+- Home hero, profiles, chat, and a design system with semantic tokens, a paper/ink palette, accessibility utilities, and self-hosted fonts
+
+#### <img src="resources/readme/shield.svg" width="22" height="22" alt="" /> Security & Edge
+- NGINX + ModSecurity/OWASP CRS with templated TLS, HTTP-to-HTTPS, and tuned application exclusions
+- Hardened containers and centralized, secret-first configuration
+
+#### <img src="resources/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
+- PostgreSQL + Drizzle migrations, and shared types via `@ft/shared`
+- Books, agents, users, discussions, and comments modules with repositories, services, Zod validation, authorization, pagination, soft deletion, and moderation
+- Better Auth with role-based access, seeding scripts, and ban/soft-delete triggers, covered by Vitest + PGlite tests
+
+#### <img src="resources/readme/flask-conical.svg" width="22" height="22" alt="" /> Quality & Documentation
+- Frontend Vitest, Prettier/ESLint, typecheck fixes, GitHub templates, environment/CI docs, and module-level backend documentation
