@@ -278,15 +278,12 @@ export default function ChatPanel({ conversationId, onBack }: ChatPanelProps) {
     }
 
     try {
-      const res = await fetch(
-        `http://localhost:3001/api/conversations/${conversationId}/messages`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
-        },
-      );
+      const res = await fetch(`/api/conversations/${conversationId}/messages`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
       const body = await res.json();
       if (body?.success && body.data) {
         setMessages((prev) => [...prev, body.data as ChatMessage]);
