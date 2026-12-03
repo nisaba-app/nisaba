@@ -72,6 +72,8 @@ remove_host_artifacts() {
 remove_project_volumes() {
 	set -- frontend_next frontend_root_node_modules frontend_node_modules \
 		backend_root_node_modules backend_node_modules \
+		dev_root_node_modules dev_backend_node_modules \
+		dev_frontend_node_modules dev_shared_node_modules dev_frontend_next \
 		public database_data database_backups
 	for name do
 		volume="${COMPOSE_PROJECT_NAME}_${name}"

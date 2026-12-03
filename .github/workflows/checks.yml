@@ -41,6 +41,21 @@ jobs:
       - name: Build frontend
         run: npm run build:frontend
 
+  devcontainer:
+    name: devcontainer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check bootstrap script
+        run: bash -n .devcontainer/initialize.sh
+
+      - name: Validate devcontainer config
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('.devcontainer/devcontainer.json', 'utf8'))"
+
   test:
     name: test
     runs-on: ubuntu-latest

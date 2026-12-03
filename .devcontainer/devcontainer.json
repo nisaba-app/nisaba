@@ -1,36 +1,28 @@
 {
-  "name": "ft_transcendence",
-  "dockerComposeFile": ["compose.yaml"],
+  "name": "ft_transcendence (main stack)",
+  "dockerComposeFile": ["../docker-compose.yml", "../docker-compose.dev.yml"],
   "service": "dev",
-  "runServices": ["dev", "db"],
   "workspaceFolder": "/workspace",
+  "runServices": ["database", "backend", "frontend", "nginx-waf"],
   "shutdownAction": "stopCompose",
 
   "initializeCommand": [
     "bash",
     "${localWorkspaceFolder}/.devcontainer/initialize.sh"
   ],
-  "postCreateCommand": "npm ci",
-  "postStartCommand": [
-    "bash",
-    "${containerWorkspaceFolder}/.devcontainer/post-start.sh"
-  ],
+  "postCreateCommand": "git config --global --add safe.directory /workspace && npm ci --no-audit --no-fund",
 
   "remoteUser": "root",
   "updateRemoteUserUID": false,
 
-  "forwardPorts": [3000, 3001, 3002],
+  "forwardPorts": [8080, 8443],
   "portsAttributes": {
-    "3000": {
-      "label": "Frontend (Next.js)",
+    "8443": {
+      "label": "App (nginx, HTTPS)",
       "onAutoForward": "notify"
     },
-    "3001": {
-      "label": "Backend (Express)",
-      "onAutoForward": "notify"
-    },
-    "3002": {
-      "label": "Drizzle Studio",
+    "8080": {
+      "label": "App (nginx, HTTP redirect)",
       "onAutoForward": "silent"
     }
   },

@@ -45,9 +45,57 @@ services:
       - backend_root_node_modules:/workspace/node_modules
       - backend_node_modules:/workspace/backend/node_modules
 
+  # Idle workspace container, started only when explicitly targeted.
+  dev:
+    build:
+      context: .
+      dockerfile: ./.devcontainer/Dockerfile
+    platform: linux/amd64
+    entrypoint: []
+    command: ["sleep", "infinity"]
+    working_dir: /workspace
+    env_file:
+      - .env
+    volumes:
+      - .:/workspace:z
+      - dev_root_node_modules:/workspace/node_modules
+      - dev_backend_node_modules:/workspace/backend/node_modules
+      - dev_frontend_node_modules:/workspace/frontend/node_modules
+      - dev_shared_node_modules:/workspace/packages/shared/node_modules
+      - dev_frontend_next:/workspace/frontend/.next
+    secrets:
+      - source: database_password
+        target: /run/secrets/postgres_password
+      - source: database_user
+        target: /run/secrets/postgres_user
+      - source: database_name
+        target: /run/secrets/postgres_db
+      - source: better_auth_secret
+        target: /run/secrets/better_auth_secret
+      - source: google_client_secret
+        target: /run/secrets/google_client_secret
+      - source: fortytwo_client_secret
+        target: /run/secrets/ft_client_secret
+      - source: gmail_app_password
+        target: /run/secrets/gmail_app_password
+      - source: admin_password
+        target: /run/secrets/admin_password
+    networks:
+      - proxy_net
+      - data_net
+      - egress_net
+    depends_on:
+      database:
+        condition: service_healthy
+
 volumes:
   frontend_next:
   frontend_root_node_modules:
   frontend_node_modules:
   backend_root_node_modules:
   backend_node_modules:
+  dev_root_node_modules:
+  dev_backend_node_modules:
+  dev_frontend_node_modules:
+  dev_shared_node_modules:
+  dev_frontend_next:
