@@ -215,50 +215,36 @@ Book covers and author portraits are downloaded on first request, converted to J
 </table>
 
 #### <img src="resources/readme/lock.svg" width="22" height="22" alt="" /> Authentication & Authorization
-- Set up Better Auth with email/password authentication.
-- Added email verification and password reset flows.
-- Implemented Google and 42 OAuth login.
-- Built role-based access control with permissions and ownership checks.
-- Integrated the admin plugin and session-validation middleware.
-- Built auth UI for login, registration, and password reset.
-- Added Zod auth schemas and improved 2FA forms.
+- Better Auth core: email/password login, email verification, password reset.
+- OAuth: Google and 42 providers.
+- Access control: roles, permissions, ownership checks, admin plugin, session-validation middleware.
+- Auth frontend and validation: login, registration, and password reset forms; Zod schemas; 2FA forms.
 
 #### <img src="resources/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
-- Built the initial Express + TypeScript backend structure.
-- Set up Drizzle ORM, Zod validation, typed responses, and centralized error codes.
-- Implemented Books and Agents APIs with validation, controllers, routes, filtering, sorting, and pagination.
-- Implemented authenticated discussion creation.
-- Added comment data handling, edit/delete flows, and hide flows.
-- Delivered the ratings module end-to-end: schema, migration, repository, routes, controllers, and UI.
-- Implemented avatar uploads with Multer and Sharp.
-- Added unique avatar filenames and permission-aware deletion.
-- Set up transactional email with Nodemailer and Better Auth.
-- Created email verification and password reset templates, plus an Ethereal test transport.
-- Added initial database tests for schema relations and cascade deletes.
+- Backend foundation: Express + TypeScript structure, Drizzle ORM setup, Zod validation, typed responses, centralized error codes.
+- Books and Agents APIs: routes, controllers, validation, filtering, sorting, pagination.
+- Discussions and comments: authenticated discussion creation, comment handling, edit/delete and hide flows.
+- Ratings module: schema, migration, repository, routes, controllers, and UI.
+- Uploads: avatar handling with Multer and Sharp, unique filenames, permission-aware deletion.
+- Email: Nodemailer with Better Auth, verification and password reset templates, Ethereal test transport.
+- Database tests: schema relations and cascade deletes.
 
 #### <img src="resources/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
-- Built the Next.js App Router foundation with TypeScript, Tailwind CSS, and shadcn/ui.
-- Implemented the admin dashboard with user statistics and a paginated user table.
-- Added admin create/edit flows, ban/unban dialogs, and delete dialogs.
-- Built the account page with editable profile fields and an avatar dropzone.
-- Added account email/password forms and a 2FA setup form.
-- Built the discussion detail page and threaded comment UI.
-- Added recursive replies, inline edit/delete, original-poster badges, load-more, and mobile layout.
-- Wired book and user rating components to typed API helpers.
-- Created reusable UI components: pagination, headings, date tooltips, error/loading states, avatars, and skeletons.
-- Added custom hooks for shared frontend behavior.
-- Implemented light/dark theme switching and a fixed-header layout.
-- Improved accessibility and SEO with metadata, `robots.txt`, sitemap, and Suspense boundaries.
+- App Router foundation: Next.js, TypeScript, Tailwind CSS, shadcn/ui.
+- Admin dashboard: user statistics, paginated user table, create/edit flows, ban/unban and delete dialogs.
+- Account page: editable profile fields, avatar dropzone, email/password forms, 2FA setup form.
+- Discussions: detail page, threaded comments with recursive replies, inline edit/delete, original-poster badges, load-more, mobile layout.
+- Ratings: book and user rating components wired to typed API helpers.
+- Shared UI: pagination, headings, date tooltips, error/loading states, avatars, skeletons; custom hooks.
+- Layout and theme: light/dark switching, fixed header.
+- Accessibility and SEO: metadata, `robots.txt`, sitemap, Suspense boundaries.
 
 #### <img src="resources/readme/server.svg" width="22" height="22" alt="" /> Infrastructure & Delivery
-- Built the initial NGINX container with TLS and HTTP-to-HTTPS redirect.
-- Configured reverse proxy routing for the frontend, API, and WebSocket.
-- Added NGINX serving for uploaded images.
-- Wired Docker Compose environment variables for OAuth, mail, uploads, and build-time public values.
-- Configured Prettier and ESLint.
-- Added shared response types and error codes in `@ft/shared`.
+- NGINX: initial container with TLS, HTTP-to-HTTPS redirect, reverse proxy for frontend/API/WebSocket, image serving.
+- Docker Compose: environment wiring for OAuth, mail, uploads, build-time public values.
+- Tooling: Prettier and ESLint configuration.
+- Shared code: response types and error codes in `@ft/shared`.
 
-<br />
 <br />
 
 <table>
@@ -276,41 +262,33 @@ Book covers and author portraits are downloaded on first request, converted to J
 </table>
 
 #### <img src="resources/readme/server.svg" width="22" height="22" alt="" /> Infrastructure & Delivery
-- Set up the npm workspace monorepo.
-- Created multi-stage Docker builds.
-- Built a hardened Docker Compose stack with PostgreSQL, isolated networks, secrets, healthchecks, and dev/prod overrides.
-- Added Make/POSIX tooling for stack lifecycle management.
-- Integrated Infisical for secret injection.
-- Added PostgreSQL backup and restore tooling.
-- Built GitHub Actions CI for formatting, typechecking, builds, tests, and full-stack smoke validation.
+- Monorepo: npm workspaces.
+- Docker: multi-stage builds; hardened Compose stack with PostgreSQL, isolated networks, secrets, healthchecks, dev/prod overrides.
+- Operations tooling: Make/POSIX stack lifecycle, Infisical secret injection, PostgreSQL backup and restore.
+- CI: GitHub Actions for formatting, typechecking, builds, tests, full-stack smoke validation.
 
 #### <img src="resources/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
-- Built the app shell, responsive navigation, and auth/session integration.
-- Implemented search and discovery for books, authors, and discussions.
-- Added search filters, sorting, pagination, and URL-synced facets.
-- Built book, author, and discussion detail pages.
-- Added carousels, sticky headers, collaborators, favourites, and cached imagery.
-- Organized account settings and refined admin and legal pages.
-- Built the home hero, profiles, and chat UI.
-- Created the design system with semantic tokens, a paper/ink palette, accessibility utilities, and self-hosted fonts.
+- App shell: responsive navigation, auth/session integration.
+- Search and discovery: books, authors, discussions; filters, sorting, pagination, URL-synced facets.
+- Detail pages: books, authors, discussions; carousels, sticky headers, collaborators, favourites, cached imagery.
+- Account settings, admin pages, legal pages.
+- Home hero, profiles, chat UI.
+- Design system: semantic tokens, paper/ink palette, accessibility utilities, self-hosted fonts.
 
 #### <img src="resources/readme/shield.svg" width="22" height="22" alt="" /> Security & Edge
-- Configured NGINX with ModSecurity and OWASP CRS.
-- Added templated TLS, HTTP-to-HTTPS redirect, and tuned application exclusions.
-- Hardened containers and centralized secret-first configuration.
+- NGINX: ModSecurity + OWASP CRS, templated TLS, HTTP-to-HTTPS redirect, tuned application exclusions.
+- Hardening: container settings and centralized secret-first configuration.
 
 #### <img src="resources/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
-- Defined the data model: entities, relations, foreign keys, cascading deletes, and search indexes.
-- Created PostgreSQL migrations and shared schema/types in `@ft/shared`.
-- Built repository layers for books, agents, users, discussions, and comments.
-- Implemented the books and search service layer.
-- Added Zod validation, authorization, soft deletion, and moderation across the API.
-- Hardened auth and data handling with shared role/permission definitions.
-- Added file-based auth secrets, allowed origins, seeding scripts, and ban/soft-delete triggers.
-- Wrote Vitest + PGlite integration tests across backend modules.
+- Data model: entities, relations, foreign keys, cascading deletes, search indexes.
+- Schema and migrations: PostgreSQL migrations, shared schema/types in `@ft/shared`.
+- Repositories: books, agents, users, discussions, comments.
+- Services: books and search layer.
+- API-wide concerns: Zod validation, authorization, soft deletion, moderation, shared role/permission definitions.
+- Auth and data plumbing: file-based auth secrets, allowed origins, seeding scripts, ban and soft-delete triggers.
+- Testing: Vitest + PGlite integration tests across backend modules.
 
 #### <img src="resources/readme/flask-conical.svg" width="22" height="22" alt="" /> Quality & Documentation
-- Set up the frontend Vitest harness and frontend format scripts.
-- Fixed typecheck issues.
-- Added GitHub templates and environment/CI documentation.
-- Wrote module-level backend documentation.
+- Frontend Vitest harness and format scripts.
+- Typecheck fixes.
+- GitHub templates, environment/CI documentation, module-level backend documentation.
