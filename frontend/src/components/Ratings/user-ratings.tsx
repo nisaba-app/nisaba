@@ -81,11 +81,15 @@ function RatingIcons({
 
 export default function UserRatings({ bookId }: { bookId: number | string }) {
   const [rating, setRating] = useState<Rating | null>(null);
+  const [pending, setPending] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const router = useRouter();
+  const userId = session?.user?.id;
 
   useEffect(() => {
+    let ignore = false;
+
     async function startFetching() {
       setRating(null);
       const { data } = await fetchRating(bookId);
@@ -94,14 +98,16 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
       }
     }
 
-    let ignore = false;
-    if (session) startFetching();
+    // Re-run once the async session resolves, otherwise a refresh loses the rating.
+    if (userId) void startFetching();
+
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [bookId, userId]);
 
   async function sendRating(value: number) {
+    setPending(true);
     const { data, error } = rating
       ? await updateRating(bookId, rating.id, {
           rating: value,
@@ -109,6 +115,7 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
       : await createRating(bookId, {
           rating: value,
         });
+    setPending(false);
     if (data) {
       setRating(data);
       router.refresh();
@@ -122,6 +129,8 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
   }
 
   function handleRatingClick(value: number) {
+    // Wait for the session lookup before deciding if the user is signed in.
+    if (sessionPending || pending) return;
     if (!session) {
       setAuthOpen(true);
       return;

@@ -62,7 +62,7 @@ export const ratingsRepository = {
       .where(eq(ratings.id, id))
       .returning();
     if (row) {
-      updateAverageRating(row.bookId);
+      await updateAverageRating(row.bookId);
     }
     return row;
   },
