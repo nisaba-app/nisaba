@@ -91,7 +91,7 @@ export function BookDetail({
         <UserRatings bookId={book.id} />
       </div>
       {/*Details*/}
-      <div className="flex-1 min-w-0 border-t sm:border-t-0 sm:border-l">
+      <div className="flex flex-1 flex-col min-w-0 border-t sm:border-t-0 sm:border-l">
         <div className="flex p-4 gap-2 flex-col ">
           <h6 className=" font-sans text-foreground/80 text-xs pt-1 pb-3">
             Last edited: {formatDateUTC(book.createdAt)}
@@ -138,7 +138,7 @@ export function BookDetail({
           </div>
         </div>
         {/* Document Metadata — adapted from Figma node 97:468 */}
-        <div className="flex flex-row border-t">
+        <div className="mt-auto flex flex-row border-t">
           <div className="flex-1 bg-muted/30 p-4 flex flex-col gap-2 items-start">
             <p className="text-sm text-muted-foreground font-sans">
               Issued Date
