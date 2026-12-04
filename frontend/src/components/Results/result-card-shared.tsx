@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import {
+  Check,
   Download,
   Link2,
   MessageSquare,
@@ -142,13 +144,14 @@ export function buildBookTags(book: Book): ResultCardTag[] {
   ];
 }
 
-export async function copyPathToClipboard(path: string): Promise<void> {
+export async function copyPathToClipboard(path: string): Promise<boolean> {
   const absoluteUrl =
     typeof window !== "undefined" ? `${window.location.origin}${path}` : path;
   try {
     await navigator.clipboard.writeText(absoluteUrl);
+    return true;
   } catch {
-    // Clipboard write failures gracefully suppressed
+    return false;
   }
 }
 
@@ -308,19 +311,39 @@ export function CardBadges({
 }
 
 function CopyLinkButton({ href }: { href: string }) {
+  const [copied, setCopied] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
   return (
     <button
-      onClick={(e) => {
+      onClick={async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        void copyPathToClipboard(href);
+        const ok = await copyPathToClipboard(href);
+        if (!ok) return;
+        setCopied(true);
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        timeoutRef.current = setTimeout(() => setCopied(false), 2000);
       }}
       className="inline-flex size-9 items-center justify-center rounded-sm bg-muted text-foreground hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-      aria-label="Copy link"
-      title="Copy link"
+      aria-label={copied ? "Link copied" : "Copy link"}
+      title={copied ? "Link copied" : "Copy link"}
       type="button"
     >
-      <Link2 className="size-5 text-foreground" strokeWidth={2} />
+      {copied ? (
+        <Check className="size-5 text-foreground" strokeWidth={2} aria-hidden="true" />
+      ) : (
+        <Link2 className="size-5 text-foreground" strokeWidth={2} aria-hidden="true" />
+      )}
+      <span className="sr-only" aria-live="polite">
+        {copied ? "Link copied" : ""}
+      </span>
     </button>
   );
 }
