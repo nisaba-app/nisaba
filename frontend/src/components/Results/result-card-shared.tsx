@@ -337,9 +337,17 @@ function CopyLinkButton({ href }: { href: string }) {
       type="button"
     >
       {copied ? (
-        <Check className="size-5 text-foreground" strokeWidth={2} aria-hidden="true" />
+        <Check
+          className="size-5 text-foreground"
+          strokeWidth={2}
+          aria-hidden="true"
+        />
       ) : (
-        <Link2 className="size-5 text-foreground" strokeWidth={2} aria-hidden="true" />
+        <Link2
+          className="size-5 text-foreground"
+          strokeWidth={2}
+          aria-hidden="true"
+        />
       )}
       <span className="sr-only" aria-live="polite">
         {copied ? "Link copied" : ""}
