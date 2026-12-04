@@ -14,6 +14,14 @@ async function insertRating(req: Request, res: Response) {
   if (!req.session) return res.sendError({ code: "AUTHENTICATION_REQUIRED" });
   const userId = req.session.user.id;
   const bookId = Number(req.params.id);
+  // Treat a repeat POST as an update so one user cannot create duplicate ratings.
+  const existing = await ratingsRepository.getRating(userId, bookId);
+  if (existing) {
+    const data = await ratingsRepository.update(existing.id, {
+      rating: req.body.rating,
+    });
+    return res.sendSuccess({ data });
+  }
   const data = await ratingsRepository.insert({
     userId,
     bookId,
