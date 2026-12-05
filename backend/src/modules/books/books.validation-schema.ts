@@ -50,6 +50,7 @@ export type BookWithAgentFormSchema = z.infer<typeof BookWithAgentFormSchema>;
 
 export const FilterQueryParamsSchema = QueryParamsSchema.extend({
   q: z.string().optional(),
+  ids: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
 export type FilterQueryParamsSchema = z.infer<typeof FilterQueryParamsSchema>;

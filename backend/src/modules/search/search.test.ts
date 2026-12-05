@@ -229,15 +229,49 @@ describe("normalizeSearchParams", () => {
       q: "dune",
       genre: ["scifi"],
       domain: "fiction",
-      topic: "space",
       category: "Books",
     });
     expect(request.q).toBe("dune");
     expect(request.genre).toEqual(["scifi"]);
     expect(request.domain).toEqual(["fiction"]);
-    expect(request.topic).toEqual(["space"]);
     expect(legacyUsed).toEqual([]);
   });
+
+  it("treats numeric topic values as IDs", () => {
+    const { request, legacyUsed } = normalizeSearchParams({
+      topic: ["22", "843"],
+    });
+    expect(request.topicId).toEqual([22, 843]);
+    expect(request.topic).toEqual([]);
+    expect(legacyUsed).toEqual([]);
+  });
+
+  it("keeps non-numeric topic values as legacy names", () => {
+    const { request, legacyUsed } = normalizeSearchParams({
+      topic: ["History"],
+    });
+    expect(request.topicId).toEqual([]);
+    expect(request.topic).toEqual(["History"]);
+    expect(legacyUsed).toContain("topic(name)");
+  });
+
+  it("splits mixed topic IDs and legacy names without dropping either", () => {
+    const { request, legacyUsed } = normalizeSearchParams({
+      topic: ["22", "History"],
+    });
+    expect(request.topicId).toEqual([22]);
+    expect(request.topic).toEqual(["History"]);
+    expect(legacyUsed).toContain("topic(name)");
+  });
+
+  it.each(["0", "-3", "1.5", "abc", "2147483648"])(
+    "leaves the non-ID topic value %s in the legacy name facet",
+    (value) => {
+      const { request } = normalizeSearchParams({ topic: [value] });
+      expect(request.topicId).toEqual([]);
+      expect(request.topic).toEqual([value]);
+    },
+  );
 
   it.each([
     ["title", "title"],
@@ -358,6 +392,27 @@ describe("buildEntityQuery", () => {
     });
   });
 
+  it("maps numeric topic IDs onto each entity's topicIds field", () => {
+    const { request } = normalizeSearchParams({ topic: ["22", "843"] });
+    expect(buildEntityQuery("Books", request).filters).toEqual({
+      topicIds: [22, 843],
+    });
+    expect(buildEntityQuery("Authors", request).filters).toEqual({
+      topicIds: [22, 843],
+    });
+    expect(buildEntityQuery("Users", request).filters).toEqual({});
+  });
+
+  it("keeps the legacy topic name mapping while the window is open", () => {
+    const { request } = normalizeSearchParams({ topic: "History" });
+    expect(buildEntityQuery("Books", request).filters).toEqual({
+      topics: ["History"],
+    });
+    expect(buildEntityQuery("Authors", request).filters).toEqual({
+      topic: ["History"],
+    });
+  });
+
   it("omits facets an entity does not support", () => {
     const { request } = normalizeSearchParams({
       domain: "fiction",
@@ -391,7 +446,7 @@ describe("buildEntityQuery", () => {
     for (const category of ENTITY_CATEGORIES) {
       const map = CATEGORY_FIELD_MAP[category];
       const allowed = new Set(
-        [map.term, map.domain, map.genre, map.topic].filter(
+        [map.term, map.domain, map.genre, map.topic, map.topicId].filter(
           (key): key is string => key !== null,
         ),
       );

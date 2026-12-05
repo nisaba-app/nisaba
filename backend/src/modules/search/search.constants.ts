@@ -55,6 +55,7 @@ export const CATEGORY_FIELD_MAP: Record<
     readonly domain: string | null;
     readonly genre: string | null;
     readonly topic: string | null;
+    readonly topicId: string | null;
     readonly langCode: string | null;
     readonly author: string | null;
   }
@@ -64,6 +65,7 @@ export const CATEGORY_FIELD_MAP: Record<
     domain: "domains",
     genre: "genres",
     topic: "topics",
+    topicId: "topicIds",
     langCode: "langCode",
     author: "agents",
   },
@@ -72,6 +74,7 @@ export const CATEGORY_FIELD_MAP: Record<
     domain: "domain",
     genre: "genres",
     topic: "topic",
+    topicId: "topicIds",
     langCode: null,
     author: null,
   },
@@ -80,6 +83,7 @@ export const CATEGORY_FIELD_MAP: Record<
     domain: null,
     genre: null,
     topic: null,
+    topicId: null,
     langCode: null,
     author: null,
   },

@@ -1,14 +1,17 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { fetchSearch } from "@/lib/fetch";
+import { apiFetch, fetchSearch } from "@/lib/fetch";
 import { getServerSession } from "@/lib/auth-client-server";
 import { fetchFavourites } from "@/lib/fetch/favourite";
+import type { FilterOption } from "@/lib/search/filter-options";
+import { resolveOptionLabels } from "@/lib/search/option-labels";
 import { MIN_QUERY_LENGTH, normalizeQuery } from "@/lib/search/search-args";
 import { getCategoryLabel } from "@/lib/search/request-params";
 import {
   buildSearchParams,
   hasSearchIntent,
   parseSearchParams,
+  topicIdValues,
 } from "@/lib/search/url-params";
 import { SearchResultsView } from "./search-view";
 import { SearchFilterBar } from "@/components/Search/search-filter-bar";
@@ -72,15 +75,29 @@ export default async function SearchPage({
 
   const query = normalizeQuery(state.query);
   const belowMinLength = query.length > 0 && query.length < MIN_QUERY_LENGTH;
+  const topicIds = topicIdValues(state.topicValues);
 
-  const [{ data: session }, response] = await Promise.all([
+  const topicQuery = new URLSearchParams();
+  topicIds.forEach((id) => topicQuery.append("ids", id));
+
+  const [{ data: session }, response, topicLabelsResponse] = await Promise.all([
     getServerSession(await headers()),
     belowMinLength
       ? Promise.resolve(null)
       : fetchSearch(
           buildSearchParams({ ...state, query, pageSize: RESULTS_PAGE_SIZE }),
         ),
+    topicIds.length > 0
+      ? apiFetch<FilterOption[]>("books/filters/topics", { query: topicQuery })
+      : Promise.resolve(null),
   ]);
+
+  // IDs restored from the URL need their labels for the summary; legacy names
+  // have nothing to look up and fall through to the raw value.
+  const topicLabels =
+    topicLabelsResponse?.success && Array.isArray(topicLabelsResponse.data)
+      ? topicLabelsResponse.data
+      : [];
 
   const { data: favourites } =
     !belowMinLength && session?.user
@@ -115,7 +132,7 @@ export default async function SearchPage({
             {title}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            <CategorySummary state={state} />
+            <CategorySummary state={state} topicLabels={topicLabels} />
           </p>
         </header>
 
@@ -138,8 +155,10 @@ export default async function SearchPage({
 
 function CategorySummary({
   state,
+  topicLabels,
 }: {
   state: ReturnType<typeof parseSearchParams>;
+  topicLabels: FilterOption[];
 }) {
   const parts: string[] = [];
 
@@ -156,7 +175,9 @@ function CategorySummary({
     parts.push(`· ${state.genreValues.join(", ")}`);
   }
   if (state.topicValues.length > 0) {
-    parts.push(`· ${state.topicValues.join(", ")}`);
+    parts.push(
+      `· ${resolveOptionLabels(state.topicValues, topicLabels).join(", ")}`,
+    );
   }
 
   return parts.length > 0
