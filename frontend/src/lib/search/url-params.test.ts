@@ -121,7 +121,6 @@ describe("topicIdValues", () => {
   });
 });
 
-
 describe("buildSearchParams", () => {
   it("omits defaults so the URL stays readable", () => {
     expect(buildSearchParams(state()).toString()).toBe("");
