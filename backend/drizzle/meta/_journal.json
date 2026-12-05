@@ -29,6 +29,13 @@
       "when": 1794873312768,
       "tag": "0003_user_ban_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796473528000,
+      "tag": "0004_books_topics_topic_id_index",
+      "breakpoints": true
     }
   ]
 }

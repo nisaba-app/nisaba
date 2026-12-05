@@ -55,6 +55,7 @@ export interface NormalizedSearchRequest {
   domain: string[];
   genre: string[];
   topic: string[];
+  topicId: number[];
   langCode: string[];
   author: string[];
   favouritedBookId?: number;
@@ -72,6 +73,11 @@ function toValues(value: string | string[] | undefined): string[] {
   if (value === undefined) return [];
   const list = Array.isArray(value) ? value : [value];
   return list.filter((entry) => entry !== undefined && entry !== "");
+}
+
+const MAX_INT32 = 2147483647;
+export function isTopicId(value: string): boolean {
+  return /^[1-9]\d*$/.test(value) && Number(value) <= MAX_INT32;
 }
 
 /**
@@ -118,6 +124,18 @@ export function normalizeSearchParams(
     facets[key] = aliased;
   }
 
+  // Topic URLs carry numeric IDs (canonical). Legacy name values are still
+  // accepted for old links. Split per value; never drop either bucket silently.
+  const topicIds: number[] = [];
+  const topicNames: string[] = [];
+  for (const value of facets.topic) {
+    if (isTopicId(value)) topicIds.push(Number(value));
+    else topicNames.push(value);
+  }
+  if (topicNames.length > 0) {
+    legacyUsed.push("topic(name)");
+  }
+
   let order = raw.order;
   if (order === undefined) {
     // Only the one sort that had a user-facing meaning is translated. Any
@@ -148,7 +166,8 @@ export function normalizeSearchParams(
       order: order ?? DEFAULT_ORDER,
       domain: facets.domain,
       genre: facets.genre,
-      topic: facets.topic,
+      topic: topicNames,
+      topicId: topicIds,
       langCode: facets.langCode,
       author: facets.author,
       favouritedBookId: raw.favouritedBookId
@@ -179,11 +198,19 @@ export function buildEntityQuery(
   }
 
   for (const facet of FACET_KEYS) {
+    if (facet === "topic") continue;
     const target = map[facet];
     const values = request[facet];
     if (target !== null && values.length > 0) {
       filters[target] = values;
     }
+  }
+
+  // Numeric topic IDs are canonical; legacy names remain a fallback.
+  if (request.topicId.length > 0) {
+    if (map.topicId !== null) filters[map.topicId] = request.topicId;
+  } else if (map.topic !== null && request.topic.length > 0) {
+    filters[map.topic] = request.topic;
   }
 
   const aggregate = request.category === AGGREGATE_CATEGORY;

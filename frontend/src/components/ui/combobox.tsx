@@ -286,10 +286,18 @@ function useComboboxAnchor() {
   return React.useRef<HTMLDivElement | null>(null);
 }
 
+export interface ComboboxOption {
+  value: string;
+  label: string;
+  /** Secondary context shown alongside the label (e.g. a topic's parent). */
+  parentLabel?: string;
+}
+
 export interface ComboboxProps {
-  options: string[];
+  options: ComboboxOption[];
   value: string[];
   onValueChange: (value: string[]) => void;
+  selectedLabels?: ComboboxOption[];
   placeholder?: string;
   onInputChange?: (value: string) => void;
   id?: string;
@@ -301,6 +309,7 @@ export function Combobox({
   options,
   value,
   onValueChange,
+  selectedLabels,
   placeholder = "Select...",
   onInputChange,
   id,
@@ -308,29 +317,68 @@ export function Combobox({
   showRemove = false,
 }: ComboboxProps) {
   const anchorRef = useComboboxAnchor();
+
+  const selectedOptions = React.useMemo(
+    () =>
+      value.map(
+        (v) =>
+          selectedLabels?.find((option) => option.value === v) ??
+          options.find((option) => option.value === v) ?? {
+            value: v,
+            label: v,
+          },
+      ),
+    [options, selectedLabels, value],
+  );
+
+  const handleValueChange = (next: ComboboxOption[]) => {
+    onValueChange(next.map((option) => option.value));
+  };
+
   return (
     <ComboboxRoot
       multiple
-      value={value}
-      onValueChange={(v) => onValueChange(v as string[])}
+      value={selectedOptions}
+      onValueChange={handleValueChange}
+      itemToStringLabel={(option) =>
+        option.parentLabel
+          ? `${option.label} (${option.parentLabel})`
+          : option.label
+      }
+      itemToStringValue={(option) => option.value}
+      isItemEqualToValue={(a, b) => a.value === b.value}
       onInputValueChange={(inputValue) => onInputChange?.(inputValue)}
     >
       <div ref={anchorRef} className={className}>
         <ComboboxChips>
           {showRemove
-            ? value.map((v) => (
-                <ComboboxChip key={v} showRemove removeLabel={`Remove ${v}`}>
-                  {v}
+            ? selectedOptions.map((option) => (
+                <ComboboxChip
+                  key={option.value}
+                  showRemove
+                  removeLabel={`Remove ${option.label}`}
+                >
+                  <span className="truncate">{option.label}</span>
+                  {option.parentLabel ? (
+                    <span className="truncate opacity-60">
+                      {option.parentLabel}
+                    </span>
+                  ) : null}
                 </ComboboxChip>
               ))
-            : value.map((v) => (
+            : selectedOptions.map((option) => (
                 <ComboboxChip
-                  key={v}
+                  key={option.value}
                   onClick={() =>
-                    onValueChange(value.filter((val) => val !== v))
+                    onValueChange(value.filter((val) => val !== option.value))
                   }
                 >
-                  {v}
+                  <span className="truncate">{option.label}</span>
+                  {option.parentLabel ? (
+                    <span className="truncate opacity-60">
+                      {option.parentLabel}
+                    </span>
+                  ) : null}
                 </ComboboxChip>
               ))}
           <ComboboxChipsInput id={id} placeholder={placeholder} />
@@ -338,9 +386,17 @@ export function Combobox({
       </div>
       <ComboboxContent anchor={anchorRef}>
         <ComboboxList>
-          {options.map((opt, i) => (
-            <ComboboxItem key={`${opt}-${i}`} value={opt}>
-              {opt}
+          {options.map((option) => (
+            <ComboboxItem
+              key={`${option.value}:${option.label}`}
+              value={option}
+            >
+              <span className="min-w-0 truncate">{option.label}</span>
+              {option.parentLabel ? (
+                <span className="min-w-0 truncate opacity-60">
+                  {option.parentLabel}
+                </span>
+              ) : null}
             </ComboboxItem>
           ))}
         </ComboboxList>

@@ -6,6 +6,7 @@ import {
   hasSearchIntent,
   parseSearchParams,
   SEARCH_ROUTE,
+  topicIdValues,
   type SearchUrlState,
 } from "./url-params";
 
@@ -87,7 +88,39 @@ describe("parseSearchParams", () => {
   it("reads the Popular order", () => {
     expect(parseSearchParams(params("order=Popular")).order).toBe("Popular");
   });
+
+  it("keeps canonical topic IDs", () => {
+    expect(parseSearchParams(params("topic=22&topic=843")).topicValues).toEqual(
+      ["22", "843"],
+    );
+  });
+
+  it("keeps legacy topic names unchanged", () => {
+    expect(parseSearchParams(params("topic=History")).topicValues).toEqual([
+      "History",
+    ]);
+  });
+
+  it("keeps mixed topic names and IDs as given (no silent drop)", () => {
+    expect(
+      parseSearchParams(params("topic=History&topic=22")).topicValues,
+    ).toEqual(["History", "22"]);
+  });
 });
+
+describe("topicIdValues", () => {
+  it("keeps only canonical numeric topic IDs", () => {
+    expect(topicIdValues(["22", "History", "843", "0", "-3", "abc"])).toEqual([
+      "22",
+      "843",
+    ]);
+  });
+
+  it("returns an empty list when no IDs are present", () => {
+    expect(topicIdValues(["History", "War"])).toEqual([]);
+  });
+});
+
 
 describe("buildSearchParams", () => {
   it("omits defaults so the URL stays readable", () => {
@@ -177,6 +210,12 @@ describe("buildFacetHref", () => {
     );
   });
 
+  it("browses books by a topic ID", () => {
+    expect(buildFacetHref("topic", "22")).toBe(
+      "/search?category=Books&topic=22",
+    );
+  });
+
   it("encodes spaces and ampersands", () => {
     expect(buildFacetHref("genre", "Science Fiction & Fantasy")).toBe(
       "/search?category=Books&genre=Science+Fiction+%26+Fantasy",
@@ -226,6 +265,8 @@ describe("round trip", () => {
     ["alphabetical order", { query: "dune", order: "Alphabetical" }],
     ["popular order", { category: "Books", order: "Popular" }],
     ["a single facet", { query: "dune", domainValues: ["fiction"] }],
+    ["topic IDs", { topicValues: ["22", "843"] }],
+    ["a legacy topic name", { topicValues: ["History"] }],
     [
       "repeated facets",
       {

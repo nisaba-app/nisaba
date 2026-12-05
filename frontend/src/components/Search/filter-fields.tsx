@@ -5,9 +5,14 @@ import {
   CollapsibleTrigger,
   CollapsibleContent,
 } from "@/components/ui/collapsible";
-import { useFilterOptions } from "@/lib/search/filter-options";
+import {
+  useFilterOptionLabels,
+  useFilterOptions,
+  type FilterOption,
+} from "@/lib/search/filter-options";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import type { FacetGroup } from "@/lib/search/request-params";
+import { topicIdValues } from "@/lib/search/url-params";
 import type { FilterFieldGroup } from "@/lib/search/filter-types";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +48,10 @@ export function FilterFields({
     debouncedTopicQuery,
   );
 
+  // Selected topics are IDs; resolve their labels for the chips.
+  const topicIds = topicIdValues(topicsGroup.values);
+  const { labels: topicLabels } = useFilterOptionLabels("topics", topicIds);
+
   const handleGenreChange = (values: string[]) => {
     setGenreQuery("");
     genresGroup.onChange(values);
@@ -57,7 +66,8 @@ export function FilterFields({
     name: FacetGroup;
     label: string;
     placeholder: string;
-    options: string[];
+    options: FilterOption[];
+    selectedLabels?: FilterOption[];
     group: FilterFieldGroup;
     onInputChange: ((v: string) => void) | undefined;
     id: string;
@@ -85,6 +95,7 @@ export function FilterFields({
       label: "Topics",
       placeholder: "Select topics...",
       options: topicOptions,
+      selectedLabels: topicLabels,
       group: { values: topicsGroup.values, onChange: handleTopicChange },
       onInputChange: (v: string) => setTopicQuery(v),
       id: "filter-topics",
@@ -110,9 +121,10 @@ export function FilterFields({
                 <Combobox
                   id={field.id}
                   options={field.options.filter(
-                    (option) => !field.group.values.includes(option),
+                    (option) => !field.group.values.includes(option.value),
                   )}
                   value={field.group.values}
+                  selectedLabels={field.selectedLabels}
                   onValueChange={field.group.onChange}
                   placeholder={field.placeholder}
                   onInputChange={field.onInputChange}

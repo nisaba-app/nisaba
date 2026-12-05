@@ -1,7 +1,11 @@
 "use client";
 
 import { useDebounce } from "@/lib/hooks/use-debounce";
-import { useFilterOptions } from "@/lib/search/filter-options";
+import {
+  useFilterOptionLabels,
+  useFilterOptions,
+} from "@/lib/search/filter-options";
+import { topicIdValues } from "@/lib/search/url-params";
 import React from "react";
 import { Combobox } from "../ui/combobox";
 
@@ -36,9 +40,14 @@ export function FacetField({
     searchable ? debouncedQuery : undefined,
   );
 
+  // Topic chips hold IDs, so their labels are looked up separately; for other
+  // facets there are no IDs and the hook no-ops.
+  const topicIds = facet === "topics" ? topicIdValues(values) : [];
+  const { labels: topicLabels } = useFilterOptionLabels("topics", topicIds);
+
   // No se ofrece lo que ya está seleccionado.
   const options = React.useMemo(
-    () => loaded.filter((option) => !values.includes(option)),
+    () => loaded.filter((option) => !values.includes(option.value)),
     [loaded, values],
   );
 
@@ -59,6 +68,7 @@ export function FacetField({
             id={inputId}
             options={options}
             value={values}
+            selectedLabels={topicLabels}
             onValueChange={handleChange}
             placeholder={
               values.length > 0 ? "" : `Search ${label.toLowerCase()}...`

@@ -58,6 +58,15 @@ function toStringArray(params: URLSearchParams, key: string): string[] {
   return params.getAll(key).filter((value) => value !== "");
 }
 
+function isTopicId(value: string): boolean {
+  return /^[1-9]\d*$/.test(value) && Number(value) <= 2147483647;
+}
+
+/** Picks the canonical numeric topic IDs out of a facet value list. */
+export function topicIdValues(values: string[]): string[] {
+  return values.filter(isTopicId);
+}
+
 function toPositiveInt(value: string | null): number | undefined {
   if (value === null || value === "") return undefined;
   const parsed = Number(value);
@@ -99,7 +108,8 @@ export function parseSearchParams(params: URLSearchParams): SearchUrlState {
  *
  * Defaults are omitted so `/search` stays readable and shareable. Facet
  * values are written as repeated params (`?genre=a&genre=b`), which is what
- * the backend accepts.
+ * the backend accepts. Canonical `topic` values are topic IDs; legacy names
+ * are tolerated on read, never rewritten here.
  *
  * `category: "All"` is written explicitly only when it is not the default, and
  * is omitted entirely by callers that want the bare aggregate form.

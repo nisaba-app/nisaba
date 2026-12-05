@@ -162,6 +162,20 @@ const agentSearchFields: Record<string, SearchableField> = {
     column: topics.name,
     operator: "ilike",
   },
+
+  topicIds: {
+    type: "relation",
+    path: [
+      {
+        table: booksContributions,
+        on: [agents.id, booksContributions.agentId],
+      },
+      { table: books, on: [booksContributions.bookId, books.id] },
+      { table: booksTopics, on: [books.id, booksTopics.bookId] },
+    ],
+    column: booksTopics.topicId,
+    operator: "eq",
+  },
 };
 
 export const AgentsEntity: EntityDefinition<Agent> = {

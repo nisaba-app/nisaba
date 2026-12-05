@@ -107,6 +107,13 @@ const bookSearchFields: Record<string, SearchableField> = {
     operator: "ilike",
   },
 
+  topicIds: {
+    type: "relation",
+    path: [{ table: booksTopics, on: [books.id, booksTopics.bookId] }],
+    column: booksTopics.topicId,
+    operator: "eq",
+  },
+
   role: {
     type: "relation",
     path: [

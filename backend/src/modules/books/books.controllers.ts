@@ -5,7 +5,8 @@
 
 import type { Request, Response } from "express";
 import { db } from "@/database/db";
-import { ilike, asc, eq } from "drizzle-orm";
+import { ilike, asc, desc, eq, count, inArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import {
   genres,
   topics,
@@ -18,6 +19,7 @@ import { booksService } from "./books.service";
 import { searchBooks } from "@/database/queries/book.queries";
 import { FavouritesRepository } from "../favourites/favourites.repository";
 import { getValidatedQuery } from "@/middleware/validate";
+import { isTopicId } from "../search/search.service";
 import {
   BookQueryParamsSchema,
   FilterQueryParamsSchema,
@@ -153,77 +155,106 @@ async function updateBook(req: Request, res: Response) {
   }
 }
 
-function sanitizeString(input: string | undefined): string {
-  if (!input) return "";
-  return input.replaceAll("'", "''").replaceAll("\n", "");
-}
-
 async function getFilterDomains(req: Request, res: Response) {
   const rows = await db
     .select({ name: domains.name })
     .from(domains)
     .orderBy(asc(domains.name));
-  res.sendSuccess({ data: rows.map((r) => r.name) });
+  res.sendSuccess({
+    data: rows.map((r) => ({ value: r.name, label: r.name })),
+  });
 }
 
 async function getFilterGenres(req: Request, res: Response) {
   const { q } = getValidatedQuery<FilterQueryParamsSchema>(res);
-  const query = sanitizeString(q);
   const rows = await db
     .select({
-      id: genres.id,
       name: genres.name,
-      bookId: booksGenres.bookId,
+      count: count(booksGenres.bookId),
     })
     .from(genres)
     .leftJoin(booksGenres, eq(genres.id, booksGenres.genreId))
     .where(q ? ilike(genres.name, `%${q}%`) : undefined)
-    .orderBy(asc(genres.name));
+    .groupBy(genres.id, genres.name)
+    .orderBy(desc(count(booksGenres.bookId)), asc(genres.name))
+    .limit(20);
 
-  const grouped = new Map<number, { name: string; count: number }>();
-  for (const row of rows) {
-    const id = row.id!;
-    const name = row.name!;
-    if (!grouped.has(id)) grouped.set(id, { name, count: 0 });
-    if (row.bookId != null) grouped.get(id)!.count++;
+  res.sendSuccess({
+    data: rows.map((r) => ({ value: r.name, label: r.name })),
+  });
+}
+
+const MAX_TOPIC_IDS = 100;
+
+function parseTopicIds(value: string | string[]): number[] {
+  const entries = Array.isArray(value) ? value : [value];
+  const ids: number[] = [];
+
+  for (const entry of entries) {
+    if (!isTopicId(entry)) continue;
+    const id = Number(entry);
+    if (ids.includes(id)) continue;
+    ids.push(id);
+    if (ids.length === MAX_TOPIC_IDS) break;
   }
 
-  let sorted = Array.from(grouped.values()).sort((a, b) => {
-    if (b.count !== a.count) return b.count - a.count;
-    return a.name.localeCompare(b.name);
-  });
-  if (!q) sorted = sorted.slice(0, 10);
-  res.sendSuccess({ data: sorted.map((r) => r.name) });
+  return ids;
 }
 
 async function getFilterTopics(req: Request, res: Response) {
-  const { q } = getValidatedQuery<FilterQueryParamsSchema>(res);
-  const query = sanitizeString(q);
+  const { q, ids } = getValidatedQuery<FilterQueryParamsSchema>(res);
+  const parentTopics = alias(topics, "parent_topics");
+
+  if (ids !== undefined) {
+    const topicIds = parseTopicIds(ids);
+    if (topicIds.length === 0) {
+      res.sendSuccess({ data: [] });
+      return;
+    }
+
+    const rows = await db
+      .select({
+        id: topics.id,
+        name: topics.name,
+        parentName: parentTopics.name,
+      })
+      .from(topics)
+      .leftJoin(parentTopics, eq(parentTopics.id, topics.parentId))
+      .where(inArray(topics.id, topicIds))
+      .orderBy(asc(topics.name));
+
+    res.sendSuccess({
+      data: rows.map((r) => ({
+        value: String(r.id),
+        label: r.name,
+        ...(r.parentName ? { parentLabel: r.parentName } : {}),
+      })),
+    });
+    return;
+  }
+
   const rows = await db
     .select({
       id: topics.id,
       name: topics.name,
-      bookId: booksTopics.bookId,
+      parentName: parentTopics.name,
+      count: count(booksTopics.bookId),
     })
     .from(topics)
-    .leftJoin(booksTopics, eq(topics.id, booksTopics.topicId))
+    .leftJoin(parentTopics, eq(parentTopics.id, topics.parentId))
+    .leftJoin(booksTopics, eq(booksTopics.topicId, topics.id))
     .where(q ? ilike(topics.name, `%${q}%`) : undefined)
-    .orderBy(asc(topics.name));
+    .groupBy(topics.id, topics.name, parentTopics.name)
+    .orderBy(desc(count(booksTopics.bookId)), asc(topics.name))
+    .limit(20);
 
-  const grouped = new Map<number, { name: string; count: number }>();
-  for (const row of rows) {
-    const id = row.id!;
-    const name = row.name!;
-    if (!grouped.has(id)) grouped.set(id, { name, count: 0 });
-    if (row.bookId != null) grouped.get(id)!.count++;
-  }
-
-  let sorted = Array.from(grouped.values()).sort((a, b) => {
-    if (b.count !== a.count) return b.count - a.count;
-    return a.name.localeCompare(b.name);
+  res.sendSuccess({
+    data: rows.map((r) => ({
+      value: String(r.id),
+      label: r.name,
+      ...(r.parentName ? { parentLabel: r.parentName } : {}),
+    })),
   });
-  if (!q) sorted = sorted.slice(0, 10);
-  res.sendSuccess({ data: sorted.map((r) => r.name) });
 }
 
 export default {
