@@ -12,22 +12,12 @@
 //   - getById(id)              → fetch by primary key, return row
 //   - upsertById(values)       → insert or update by primary key, return row
 //
-// Entity-specific methods (relations):
-//   - getByBookId(params)      → fetch discussions for a book
+// Read models/search/listing live in database/queries/discussion.queries.ts.
 // -----------------------------------------------------------------------------
-import {
-  searchEntities,
-  type SearchParams,
-} from "@/database/queries/search-engine";
 import { db } from "../../database/db";
 import { comments, discussions } from "@ft/shared/schema";
-import type {
-  Discussion,
-  discussionInsert,
-  discussionSelect,
-} from "@ft/shared/schema";
+import type { discussionInsert, discussionSelect } from "@ft/shared/schema";
 import { eq } from "drizzle-orm";
-import { DiscussionEntity } from "@/database/queries/discussion.queries";
 
 export interface DiscussionInsertNested {
   title: string;
@@ -114,13 +104,5 @@ export const discussionsRepository = {
       })
       .returning();
     return row;
-  },
-
-  async getByBookId(params: SearchParams) {
-    return searchEntities<Discussion>(DiscussionEntity, params);
-  },
-
-  async getAllDiscussions(params: SearchParams) {
-    return searchEntities<Discussion>(DiscussionEntity, params);
   },
 };

@@ -10,7 +10,6 @@
     "start": "tsx ./src/modules/main.ts",
     "seed:users": "tsx scripts/seed-users.ts",
     "seed:admin": "tsx scripts/seed-admin.ts",
-    "build:migrations": "./scripts/build-migrations.sh",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio --host 0.0.0.0 --port 3002 --verbose",

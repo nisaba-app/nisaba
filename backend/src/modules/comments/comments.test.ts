@@ -12,7 +12,10 @@
 // Repository methods tested:
 //  - insert(values), update(id, values), delete(id), getById(id)
 //  - upsertById(values)
-//  - getByUserId(userId), getByDiscussionId(discussionId), getByParentId(parentId)
+//  - getByParentId(parentId)
+//
+// Query-object reads tested:
+//  - searchComments({ filters: { userId } }), searchComments({ filters: { discussionId } })
 //
 // Notes:
 //  - Happy paths, missing-id undefined returns, and constraint failures covered.
@@ -21,6 +24,7 @@ import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { commentsRepository } from "./comments.repository";
 import { discussionsRepository } from "../discussions/discussions.repository";
 import { booksRepository } from "../books/books.repository";
+import { searchComments } from "@/database/queries/comment.queries";
 import { db } from "../../database/db";
 import { sql } from "drizzle-orm";
 import { users } from "@ft/shared/schema";
@@ -165,8 +169,8 @@ describe("upsertById(values)", () => {
   });
 });
 
-// getByUserId
-describe("getByUserId(userId)", () => {
+// searchComments (filter: userId)
+describe("searchComments({ filters: { userId } })", () => {
   it("returns comments for a user", async () => {
     // Insert a minimal user to satisfy the FK.
     await db.insert(users).values({
@@ -180,31 +184,41 @@ describe("getByUserId(userId)", () => {
     } as any);
 
     await seedComment({ userId: "user-1" });
-    const list = await commentsRepository.getByUserId("user-1");
-    expect(Array.isArray(list)).toBe(true);
-    expect(list.length).toBeGreaterThanOrEqual(1);
+    const { data } = await searchComments({
+      filters: { userId: "user-1" },
+      pagination: { page: 1, pageSize: 10 },
+    });
+    expect(Array.isArray(data)).toBe(true);
+    expect(data.length).toBeGreaterThanOrEqual(1);
   });
 
   it("returns empty array for missing user", async () => {
-    const list = await commentsRepository.getByUserId("no-user");
-    expect(list).toEqual([]);
+    const { data } = await searchComments({
+      filters: { userId: "no-user" },
+      pagination: { page: 1, pageSize: 10 },
+    });
+    expect(data).toEqual([]);
   });
 });
 
-// getByDiscussionId
-describe("getByDiscussionId(discussionId)", () => {
+// searchComments (filter: discussionId)
+describe("searchComments({ filters: { discussionId } })", () => {
   it("returns comments for a discussion", async () => {
     const comment = await seedComment({ content: "Disc comment" });
-    const list = await commentsRepository.getByDiscussionId(
-      comment!.discussionId!,
-    );
-    expect(Array.isArray(list)).toBe(true);
-    expect(list.length).toBeGreaterThanOrEqual(1);
+    const { data } = await searchComments({
+      filters: { discussionId: comment!.discussionId! },
+      pagination: { page: 1, pageSize: 10 },
+    });
+    expect(Array.isArray(data)).toBe(true);
+    expect(data.length).toBeGreaterThanOrEqual(1);
   });
 
   it("returns empty array for missing discussion", async () => {
-    const list = await commentsRepository.getByDiscussionId(99999);
-    expect(list).toEqual([]);
+    const { data } = await searchComments({
+      filters: { discussionId: 99999 },
+      pagination: { page: 1, pageSize: 10 },
+    });
+    expect(data).toEqual([]);
   });
 });
 
