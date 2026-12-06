@@ -3,7 +3,8 @@
 //
 // Module: backend/src/modules/books
 // Description: Unit-test suite for booksRepository. Covers CRUD, lookup,
-// upsert, nested creation, list, and constraint failures using Vitest.
+// upsert, nested creation, and constraint failures using Vitest. The list
+// read model is exercised through the canonical query object.
 //
 // Setup:
 //  - beforeEach truncates books and related nested tables (formats,
@@ -13,13 +14,14 @@
 //
 // Repository methods tested:
 //  - insert(values), update(id, values), delete(id), getById(id)
-//  - getByPgId(pgId), list()
+//  - getByPgId(pgId)
 //  - upsertById(values), upsertByPgId(values)
 //  - createBookWithNested(data)
 // -----------------------------------------------------------------------------
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { booksRepository } from "./books.repository";
 import { booksService } from "./books.service";
+import { searchBooks } from "@/database/queries/book.queries";
 import { db } from "../../database/db";
 import { sql } from "drizzle-orm";
 
@@ -132,16 +134,21 @@ describe("getByPgId(pgId)", () => {
   });
 });
 
-// list
-describe("list()", () => {
+// list read model
+describe("searchBooks()", () => {
   // 1
-  it("returns an array of books", async () => {
+  it("returns an array of books via the canonical read-model path", async () => {
     await seedBook({ title: "A" });
     await seedBook({ title: "B" });
-    const list = await booksRepository.list();
+    const { data } = await searchBooks({
+      filters: {},
+      pagination: { page: 1, pageSize: 10 },
+    });
 
-    expect(Array.isArray(list)).toBe(true);
-    expect(list.length).toBeGreaterThanOrEqual(2);
+    expect(Array.isArray(data)).toBe(true);
+    expect(data.length).toBeGreaterThanOrEqual(2);
+    expect(data.some((book) => book.title === "A")).toBe(true);
+    expect(data.some((book) => book.title === "B")).toBe(true);
   });
 });
 

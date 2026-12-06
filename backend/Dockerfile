@@ -21,7 +21,7 @@ FROM deps AS development
 ENV NODE_ENV=development
 
 COPY --link . /workspace/
-RUN chmod +x /workspace/backend/entrypoint.sh /workspace/backend/scripts/build-migrations.sh
+RUN chmod +x /workspace/backend/entrypoint.sh
 
 WORKDIR /workspace/backend
 ENTRYPOINT ["./entrypoint.sh"]
@@ -34,10 +34,8 @@ ENV NODE_ENV=production
 ENV DB_DRIVER=pglite
 
 COPY --link . /workspace/
-RUN chmod +x /workspace/backend/scripts/build-migrations.sh
 
 WORKDIR /workspace/backend
-RUN npm run build:migrations --workspace @ft/backend
 RUN npm run build --workspace @ft/backend
 
 # Production dependencies stage

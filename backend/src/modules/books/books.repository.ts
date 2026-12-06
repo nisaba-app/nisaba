@@ -15,6 +15,8 @@
 // Entity-specific methods (Project Gutenberg unique key):
 //   - getByPgId(pgId)          → fetch by pg_id, return row
 //   - upsertByPgId(values)     → insert or update by pg_id, return row
+//
+// Read models/search/listing live in database/queries/book.queries.ts.
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import { books } from "@ft/shared/schema";
@@ -85,10 +87,6 @@ export const booksRepository = {
       .where(eq(books.pgId, pgId))
       .limit(1);
     return row;
-  },
-
-  async list(): Promise<booksSelect[]> {
-    return db.select().from(books);
   },
 
   async upsertByPgId(values: booksInsert): Promise<booksSelect | undefined> {

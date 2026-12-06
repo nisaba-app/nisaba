@@ -20,10 +20,11 @@
 //   - showByUserId(userId)     → restore hidden comments for user
 //   - deleteByUserId(userId)   → soft delete all comments for user
 //
-// Entity-specific methods (relations and hierarchy):
-//   - getByUserId(userId)             → fetch comments by user
-//   - getByDiscussionId(discussionId) → fetch comments for a discussion
-//   - getByParentId(parentId)         → fetch replies to a comment
+// Hierarchy:
+//   - getByParentId(parentId)  → fetch replies to a comment
+//
+// Read models (search/filter/pagination) live in
+// database/queries/comment.queries.ts (searchComments).
 // -----------------------------------------------------------------------------
 import { db } from "../../database/db";
 import { comments } from "@ft/shared/schema";
@@ -134,17 +135,6 @@ export const commentsRepository = {
       })
       .returning();
     return row;
-  },
-
-  async getByUserId(userId: string): Promise<commentSelect[]> {
-    return db.select().from(comments).where(eq(comments.userId, userId));
-  },
-
-  async getByDiscussionId(discussionId: number): Promise<commentSelect[]> {
-    return db
-      .select()
-      .from(comments)
-      .where(eq(comments.discussionId, discussionId));
   },
 
   async getByParentId(parentId: number): Promise<commentSelect[]> {
