@@ -1,10 +1,10 @@
-# README Assets
+# README asset attribution
 
-Images used in the project README.
+Images used in the root `README.md`.
 
 ## Banner
 
-- `hero.png` — hero banner at the top of `README.md`.
+- `hero.png` — hero banner at the top of the root `README.md`.
 
 ## Icons
 

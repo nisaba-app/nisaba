@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <img src="resources/readme/hero.png" alt="Nisaba hero banner" width="100%" />
+  <img src="docs/assets/readme/hero.png" alt="Nisaba hero banner" width="100%" />
 </p>
 
 
@@ -73,6 +73,15 @@
 ## Resources
 
 *Classic references related to the topic (documentation, articles, tutorials, etc.), as well as a description of how AI was used —specifying for which tasks and which parts of the project.*
+
+## Documentation
+
+- [42 README requirements](docs/requirements.md)
+- [Local CI validation with `act`](docs/ci.md)
+- [Data access convention](docs/architecture/data-access.md)
+- [Data migrations](docs/architecture/data-migrations.md)
+- [Curated references](docs/references.md)
+- [README assets and icon licenses](docs/assets/readme/attribution.md)
 
 ## Team Information
 
@@ -181,8 +190,8 @@ Book covers and author portraits are downloaded on first request, converted to J
 ## Database Schema
 
 <p align="center">
-  <a href="resources/readme/schema@2x.webp">
-    <img src="resources/readme/schema_callout.avif" alt="Database schema — open the full-size interactive map" width="100%" />
+  <a href="docs/assets/readme/schema@2x.webp">
+    <img src="docs/assets/readme/schema_callout.avif" alt="Database schema — open the full-size interactive map" width="100%" />
   </a>
 </p>
 
@@ -232,13 +241,13 @@ Book covers and author portraits are downloaded on first request, converted to J
 	</tr>
 </table>
 
-#### <img src="resources/readme/lock.svg" width="22" height="22" alt="" /> Authentication & Authorization
+#### <img src="docs/assets/readme/lock.svg" width="22" height="22" alt="" /> Authentication & Authorization
 - Better Auth core: email/password login, email verification, password reset.
 - OAuth: Google and 42 providers.
 - Access control: roles, permissions, ownership checks, admin plugin, session-validation middleware.
 - Auth frontend and validation: login, registration, and password reset forms; Zod schemas; 2FA forms.
 
-#### <img src="resources/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
+#### <img src="docs/assets/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
 - Backend foundation: Express + TypeScript structure, Drizzle ORM setup, Zod validation, typed responses, centralized error codes.
 - Books and Agents APIs: routes, controllers, validation, filtering, sorting, pagination.
 - Discussions and comments: authenticated discussion creation, comment handling, edit/delete and hide flows.
@@ -247,7 +256,7 @@ Book covers and author portraits are downloaded on first request, converted to J
 - Email: Nodemailer with Better Auth, verification and password reset templates, Ethereal test transport.
 - Database tests: schema relations and cascade deletes.
 
-#### <img src="resources/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
+#### <img src="docs/assets/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
 - App Router foundation: Next.js, TypeScript, Tailwind CSS, shadcn/ui.
 - Admin dashboard: user statistics, paginated user table, create/edit flows, ban/unban and delete dialogs.
 - Account page: editable profile fields, avatar dropzone, email/password forms, 2FA setup form.
@@ -257,7 +266,7 @@ Book covers and author portraits are downloaded on first request, converted to J
 - Layout and theme: light/dark switching, fixed header.
 - Accessibility and SEO: metadata, `robots.txt`, sitemap, Suspense boundaries.
 
-#### <img src="resources/readme/server.svg" width="22" height="22" alt="" /> Infrastructure & Delivery
+#### <img src="docs/assets/readme/server.svg" width="22" height="22" alt="" /> Infrastructure & Delivery
 - NGINX: initial container with TLS, HTTP-to-HTTPS redirect, reverse proxy for frontend/API/WebSocket, image serving.
 - Docker Compose: environment wiring for OAuth, mail, uploads, build-time public values.
 - Tooling: Prettier and ESLint configuration.
@@ -279,13 +288,13 @@ Book covers and author portraits are downloaded on first request, converted to J
 	</tr>
 </table>
 
-#### <img src="resources/readme/server.svg" width="22" height="22" alt="" /> Infrastructure & Delivery
+#### <img src="docs/assets/readme/server.svg" width="22" height="22" alt="" /> Infrastructure & Delivery
 - Monorepo: npm workspaces.
 - Docker: multi-stage builds; hardened Compose stack with PostgreSQL, isolated networks, secrets, healthchecks, dev/prod overrides.
 - Operations tooling: Make/POSIX stack lifecycle, Infisical secret injection, PostgreSQL backup and restore.
 - CI: GitHub Actions for formatting, typechecking, builds, tests, full-stack smoke validation.
 
-#### <img src="resources/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
+#### <img src="docs/assets/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
 - App shell: responsive navigation, auth/session integration.
 - Search and discovery: books, authors, discussions; filters, sorting, pagination, URL-synced facets.
 - Detail pages: books, authors, discussions; carousels, sticky headers, collaborators, favourites, cached imagery.
@@ -293,11 +302,11 @@ Book covers and author portraits are downloaded on first request, converted to J
 - Home hero, profiles, chat UI.
 - Design system: semantic tokens, paper/ink palette, accessibility utilities, self-hosted fonts.
 
-#### <img src="resources/readme/shield.svg" width="22" height="22" alt="" /> Security & Edge
+#### <img src="docs/assets/readme/shield.svg" width="22" height="22" alt="" /> Security & Edge
 - NGINX: ModSecurity + OWASP CRS, templated TLS, HTTP-to-HTTPS redirect, tuned application exclusions.
 - Hardening: container settings and centralized secret-first configuration.
 
-#### <img src="resources/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
+#### <img src="docs/assets/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
 - Data model: entities, relations, foreign keys, cascading deletes, search indexes.
 - Schema and migrations: PostgreSQL migrations, shared schema/types in `@ft/shared`.
 - Repositories: books, agents, users, discussions, comments.
@@ -306,7 +315,7 @@ Book covers and author portraits are downloaded on first request, converted to J
 - Auth and data plumbing: file-based auth secrets, allowed origins, seeding scripts, ban and soft-delete triggers.
 - Testing: Vitest + PGlite integration tests across backend modules.
 
-#### <img src="resources/readme/flask-conical.svg" width="22" height="22" alt="" /> Quality & Documentation
+#### <img src="docs/assets/readme/flask-conical.svg" width="22" height="22" alt="" /> Quality & Documentation
 - Frontend Vitest harness and format scripts.
 - Typecheck fixes.
 - GitHub templates, environment/CI documentation, module-level backend documentation.
