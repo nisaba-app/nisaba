@@ -41,9 +41,9 @@ import { auth } from "../lib/auth";
 import { errorHandler } from "../middleware/error-handler";
 import bookRoutes from "./books/books.routes";
 import chatRoutes from "./chat/chat.routes";
-import userRoutes from "./users/user.routes";
+import userScopedRoutes from "./users/user-scoped.routes";
 import agentRoutes from "./agents/agents.routes";
-import usersRoutes from "./users/users.routes";
+import usersCollectionRoutes from "./users/users-collection.routes";
 import uploadRoutes from "./upload/upload.routes";
 import privacyRoutes from "./privacy/privacy.routes";
 import followersRoutes from "./followers/followers.routes";
@@ -82,7 +82,7 @@ app.use(express.json({ limit: "200mb" }));
 app.use("/api/search", searchRoutes);
 app.use("/api/books", bookRoutes);
 app.use("/api/agents", agentRoutes);
-app.use("/api/users", usersRoutes);
+app.use("/api/users", usersCollectionRoutes); // collection: GET /, GET /stats
 app.use("/api/upload", uploadRoutes);
 app.use("/api/favourites", favouritesRoutes);
 
@@ -92,7 +92,7 @@ app.use("/api/discussions", discussionResourceRouter);
 app.use("/api/comments", commentResourceRouter);
 
 app.use("/api/conversations", chatRoutes);
-app.use("/api/users", userRoutes);
+app.use("/api/users", userScopedRoutes); // per-user: GET /:id, GET /:userId/*
 app.use("/api/followers", followersRoutes);
 // Base Diagnostics
 app.get("/", (req: Request, res: Response) => {

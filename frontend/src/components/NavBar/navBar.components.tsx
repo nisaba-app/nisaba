@@ -1,15 +1,15 @@
 "use client";
 import { MessageCircle, Search, X } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { Logo } from "../logo/logo";
+import { Logo } from "../Logo/logo";
 import { Button } from "../ui/button";
-import { BookSearch } from "../search/search";
-import { useSearchStore } from "../search/search-store";
+import { BookSearch } from "../Search/search";
+import { useSearchStore } from "../Search/search-store";
 import { NAV_BAR_ACTIONS_CLASS, NAV_BAR_BASE_CLASS } from "./navBar.styles";
 import NavAuthControl from "../Auth/NavAuthControl";
 import { useChatDrawer } from "../Chat/ChatDrawer";
 import { authClient } from "@/lib/auth-client";
-import ModeToggle from "../theme/mode-toggle";
+import ModeToggle from "../Theme/mode-toggle";
 
 function MessagesButton() {
   const { data: session } = authClient.useSession();

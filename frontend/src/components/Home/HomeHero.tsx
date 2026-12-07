@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { requestSearchFocus } from "@/components/search/search-store";
+import { requestSearchFocus } from "@/components/Search/search-store";
 import { buildSearchHref, type SearchUrlState } from "@/lib/search/url-params";
 
 const HERO_WORDS = {
