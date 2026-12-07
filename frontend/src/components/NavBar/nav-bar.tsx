@@ -1,5 +1,9 @@
 "use client";
-import { NavBarMobile, NavBarTablet, NavBarDesktop } from "./nav-bar-components";
+import {
+  NavBarMobile,
+  NavBarTablet,
+  NavBarDesktop,
+} from "./nav-bar-components";
 import { SearchProvider } from "../Search/search-store";
 import { SearchBackdrop } from "../Search/search-backdrop";
 
