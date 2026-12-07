@@ -1,6 +1,6 @@
-import { CategoryToggle } from "./CategoryToggle";
-import { OrderSelect } from "./OrderSelect";
-import { FilterFields } from "./FilterFields";
+import { CategoryToggle } from "./category-toggle";
+import { OrderSelect } from "./order-select";
+import { FilterFields } from "./filter-fields";
 import { supportsFacets } from "@/lib/search/request-params";
 import type { FilterHandlers } from "@/lib/search/filter-types";
 import type { SearchFilters } from "@/lib/search/search-args";

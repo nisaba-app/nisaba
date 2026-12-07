@@ -3,8 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Command, CommandList } from "@/components/ui/command";
-import { SearchInput } from "./SearchInput";
-import { FilterPanel } from "./FilterPanel";
+import { SearchInput } from "./search-input";
+import { FilterPanel } from "./filter-panel";
 import { ResultRenderer } from "@/lib/search/result-renderer";
 import { isSearchableQuery } from "@/lib/search/search-args";
 import { useSearchStore } from "./search-store";

@@ -1,7 +1,7 @@
 import { BooksRail } from "@/components/Books/book-rail";
 import Footer from "@/components/Footer/footer";
 import HomeHero from "@/components/Home/HomeHero";
-import { NavBar } from "@/components/NavBar/navBar";
+import { NavBar } from "@/components/NavBar/nav-bar";
 import { fetchBooks } from "@/lib/fetch";
 import { mapApiBookToBook } from "@/lib/search/book-adapter";
 import { buildSearchHref } from "@/lib/search/url-params";
