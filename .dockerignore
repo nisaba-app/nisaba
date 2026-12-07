@@ -16,6 +16,7 @@ node_modules
 **/out
 **/*.tsbuildinfo
 **/.pglite
+database_backup
 
 # VCS / tooling metadata
 .git
@@ -36,7 +37,7 @@ secrets
 
 # docs / scaffolding not needed to build
 openwiki
-resources
+docs
 **/*.md
 
 # logs
