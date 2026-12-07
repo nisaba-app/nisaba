@@ -6,7 +6,7 @@ import { Button } from "../ui/button";
 import { BookSearch } from "../Search/search";
 import { useSearchStore } from "../Search/search-store";
 import { NAV_BAR_ACTIONS_CLASS, NAV_BAR_BASE_CLASS } from "./nav-bar-styles";
-import NavAuthControl from "../Auth/NavAuthControl";
+import NavAuthControl from "../Auth/nav-auth-control";
 import { useChatDrawer } from "../Chat/ChatDrawer";
 import { authClient } from "@/lib/auth-client";
 import ModeToggle from "../Theme/mode-toggle";

@@ -2,7 +2,7 @@ import { authClientServer, getServerSession } from "@/lib/auth-client-server";
 import { redirect } from "next/navigation";
 import UsersTable from "@/components/AdminDashboard/users-table";
 import { headers } from "next/headers";
-import Pagination from "@/components/Pagination/Pagination";
+import Pagination from "@/components/Pagination/pagination";
 import { User } from "@/types";
 import ErrorMessage from "@/components/Error/error-message";
 import Stats from "@/components/AdminDashboard/stats";

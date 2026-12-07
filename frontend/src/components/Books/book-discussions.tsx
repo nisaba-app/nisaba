@@ -27,7 +27,7 @@ import { CreateDiscussionDialog } from "./create-discussion-dialog";
 import { fetchDiscussions, createDiscussion } from "@/lib/fetch/discussions";
 import type { CreateDiscussion } from "@/schemas";
 import type { DiscussionWithUser } from "@/types";
-import Pagination from "@/components/Pagination/Pagination";
+import Pagination from "@/components/Pagination/pagination";
 import DiscussionRow from "@/components/Discussions/discussion-row";
 
 const SEARCH_DEBOUNCE_MS = 300;

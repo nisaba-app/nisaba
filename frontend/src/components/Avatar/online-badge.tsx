@@ -1,7 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
-import { useOnlinePresence } from "../Presence/OnlinePresence";
+import { useOnlinePresence } from "../Presence/online-presence";
 import { AvatarBadge } from "../ui/avatar";
 
 export default function OnlineBadge({

@@ -14,7 +14,7 @@ import {
 import { usePathname } from "next/navigation";
 
 import { ConversationDrawer } from "./ConversationDrawer";
-import { useOnlinePresence } from "../Presence/OnlinePresence";
+import { useOnlinePresence } from "../Presence/online-presence";
 import { authClient } from "@/lib/auth-client";
 import type { ServerSocketEvent } from "@ft/shared";
 import type { ConversationWithPartner } from "@/types";

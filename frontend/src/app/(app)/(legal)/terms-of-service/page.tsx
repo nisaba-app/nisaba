@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, {
   type LegalSectionData,
-} from "@/components/Legal/Legal-page";
+} from "@/components/Legal/legal-page";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
