@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
 import { OnlinePresence } from "@/components/Presence/OnlinePresence";
 import { ChatDrawerProvider } from "@/components/Chat/ChatDrawer";
-import { ThemeProvider } from "@/components/theme/theme-provider";
+import { ThemeProvider } from "@/components/Theme/theme-provider";
 
 // Self-hosted so the container does not need outbound access to Google Fonts.
 const inter = localFont({

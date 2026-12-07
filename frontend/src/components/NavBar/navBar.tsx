@@ -1,7 +1,7 @@
 "use client";
 import { NavBarMobile, NavBarTablet, NavBarDesktop } from "./navBar.components";
-import { SearchProvider } from "../search/search-store";
-import { SearchBackdrop } from "../search/SearchBackdrop";
+import { SearchProvider } from "../Search/search-store";
+import { SearchBackdrop } from "../Search/SearchBackdrop";
 
 export interface NavBarProps {
   animateEntrance?: boolean;
