@@ -21,7 +21,7 @@ import {
   listFollowing,
 } from "@/lib/fetch/followers";
 import FollowSection from "./FollowSection";
-import OnlineStatus from "@/components/Presence/OnlineStatus";
+import OnlineStatus from "@/components/Presence/online-status";
 import DiscussionRow from "@/components/Discussions/discussion-row";
 import { BookSummaryRow } from "@/components/Books/book-summary-row";
 import { toFavouriteSummary } from "@/components/Books/book-summary";

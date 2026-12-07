@@ -4,7 +4,7 @@ import type { SearchData, SearchMeta } from "@ft/shared";
 import { ResultCard } from "@/components/Results/result-card";
 import { ResultCardCompact } from "@/components/Results/result-card-compact";
 import { UserResultRow } from "@/components/Results/user-result-row";
-import Pagination from "@/components/Pagination/Pagination";
+import Pagination from "@/components/Pagination/pagination";
 import Link from "next/link";
 import {
   CATEGORY_CONFIG,

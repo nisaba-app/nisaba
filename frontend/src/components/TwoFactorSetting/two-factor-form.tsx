@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import TwoFactorSettings from "./TwoFactorSetting";
+import TwoFactorSettings from "./two-factor-setting";
 import { authClient } from "@/lib/auth-client";
 
 export default function TwoFactorForm() {

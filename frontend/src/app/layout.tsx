@@ -4,7 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
-import { OnlinePresence } from "@/components/Presence/OnlinePresence";
+import { OnlinePresence } from "@/components/Presence/online-presence";
 import { ChatDrawerProvider } from "@/components/Chat/ChatDrawer";
 import { ThemeProvider } from "@/components/Theme/theme-provider";
 

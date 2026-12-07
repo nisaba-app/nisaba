@@ -16,7 +16,7 @@ import {
 import { InputGroupTextarea } from "@/components/ui/input-group";
 import Link from "next/link";
 import type { ChatMessage, ServerSocketEvent } from "@ft/shared";
-import { useOnlinePresence } from "@/components/Presence/OnlinePresence";
+import { useOnlinePresence } from "@/components/Presence/online-presence";
 import Avatar from "../Avatar/avatar";
 import { ChatHeader } from "./ChatHeader";
 import { Conversation } from "@/types";

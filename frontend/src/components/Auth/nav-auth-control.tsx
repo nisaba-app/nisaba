@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import AuthPopover from "../Auth/auth-popover";
 import { toast } from "../ui/toast";
-import UserAvatar from "./UserAvatar";
+import UserAvatar from "./user-avatar";
 import { authClient } from "@/lib/auth-client";
 
 const SESSION_ERROR_TOAST_ID = "session-error";

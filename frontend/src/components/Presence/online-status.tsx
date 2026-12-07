@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { useOnlinePresence } from "./OnlinePresence";
+import { useOnlinePresence } from "./online-presence";
 
 export default function OnlineStatus({ userId }: { userId: string }) {
   const { onlineUserIds } = useOnlinePresence();
