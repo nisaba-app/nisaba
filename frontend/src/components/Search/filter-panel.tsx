@@ -1,4 +1,4 @@
-import { FilterControls } from "./FilterControls";
+import { FilterControls } from "./filter-controls";
 import { ResultRenderer } from "@/lib/search/result-renderer";
 import type { SearchFilters } from "@/lib/search/search-args";
 import type {

@@ -11,7 +11,7 @@ import {
   parseSearchParams,
 } from "@/lib/search/url-params";
 import { SearchResultsView } from "./search-view";
-import { SearchFilterBar } from "@/components/Search/SearchFilterBar";
+import { SearchFilterBar } from "@/components/Search/search-filter-bar";
 import type { SearchResponse } from "@/lib/fetch/search";
 import { Metadata } from "next";
 

@@ -1,5 +1,5 @@
 import Footer from "@/components/Footer/footer";
-import { NavBar } from "@/components/NavBar/navBar";
+import { NavBar } from "@/components/NavBar/nav-bar";
 import BackNavigation from "@/components/Navigation/back-navigation";
 import { Metadata } from "next";
 import React from "react";

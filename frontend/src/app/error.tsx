@@ -1,6 +1,6 @@
 "use client";
 
-import { NavBar } from "@/components/NavBar/navBar";
+import { NavBar } from "@/components/NavBar/nav-bar";
 import { TriangleAlert } from "lucide-react";
 import {
   Item,

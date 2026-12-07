@@ -16,7 +16,7 @@ import {
 import { useVisibleNavBottom } from "@/lib/hooks/use-visible-nav-bottom";
 import { buildSearchHref, type SearchUrlState } from "@/lib/search/url-params";
 import { cn } from "@/lib/utils";
-import { FacetField, type FacetName } from "./FacetField";
+import { FacetField, type FacetName } from "./facet-field";
 
 type FacetKey = "domainValues" | "genreValues" | "topicValues";
 

@@ -1,4 +1,4 @@
-import { NavBar } from "@/components/NavBar/navBar";
+import { NavBar } from "@/components/NavBar/nav-bar";
 
 import { FileQuestionMark } from "lucide-react";
 import {
