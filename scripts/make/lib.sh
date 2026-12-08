@@ -9,6 +9,9 @@ ENV=${ENV:-dev}
 SECRETS=${SECRETS:-infisical}
 COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-ft_transcendence}
 INFISICAL_AUTH=${INFISICAL_AUTH:-auto}
+# Optional compose --env-file, used by `make demo` to keep its generated
+# example environment separate from a developer's .env.
+COMPOSE_ENV_FILE=${COMPOSE_ENV_FILE:-}
 
 die() {
 	printf '[make] ERROR: %s\n' "$*" >&2
@@ -46,6 +49,9 @@ validate_config() {
 # Run docker compose with the file set selected by ENV: dev merges base and
 # overlay, prod uses the base file only. No other script knows about layering.
 compose() {
+	if [ -n "$COMPOSE_ENV_FILE" ]; then
+		set -- --env-file "$COMPOSE_ENV_FILE" "$@"
+	fi
 	if [ "$ENV" = dev ]; then
 		COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" docker compose \
 			-f docker-compose.yml -f docker-compose.dev.yml "$@"
