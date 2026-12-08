@@ -31,8 +31,8 @@ services:
       - public_edge_net
       - proxy_net
     ports:
-      - "0.0.0.0:${APP_HTTP_PORT:?APP_HTTP_PORT not set}:${NGINX_HTTP_PORT:?NGINX_HTTP_PORT not set}"
-      - "0.0.0.0:${APP_HTTPS_PORT:?APP_HTTPS_PORT not set}:${NGINX_HTTPS_PORT:?NGINX_HTTPS_PORT not set}"
+      - "0.0.0.0:${APP_HTTP_PORT:-8080}:${NGINX_HTTP_PORT:-8080}"
+      - "0.0.0.0:${APP_HTTPS_PORT:-8443}:${NGINX_HTTPS_PORT:-8443}"
     # --------------------------------------------------------
     ## Storage, Configs & Secrets
     volumes:
@@ -54,16 +54,16 @@ services:
     # --------------------------------------------------------
     ## Environment
     environment:
-      FRONTEND_CONTAINER_URL: "${FRONTEND_CONTAINER_URL:?FRONTEND_CONTAINER_URL must be set in .env}"
+      FRONTEND_CONTAINER_URL: "${FRONTEND_CONTAINER_URL:-http://frontend:3000}"
       # - Nginx engine config variables (used by nginx.conf.template)
-      NGINX_HTTP_PORT: "${NGINX_HTTP_PORT:?NGINX_HTTP_PORT must be set in .env}"
-      NGINX_HTTPS_PORT: "${NGINX_HTTPS_PORT:?NGINX_HTTPS_PORT must be set in .env}"
+      NGINX_HTTP_PORT: "${NGINX_HTTP_PORT:-8080}"
+      NGINX_HTTPS_PORT: "${NGINX_HTTPS_PORT:-8443}"
       # /usr/local/bin/healthcheck probes SSL_PORT internally.
-      SSL_PORT: "${NGINX_HTTPS_PORT:?NGINX_HTTPS_PORT must be set in .env}"
+      SSL_PORT: "${NGINX_HTTPS_PORT:-8443}"
       # Host-facing port used in the HTTP -> HTTPS redirect (NGINX_HTTPS_PORT is
       # the container-internal port and can differ, e.g. 8443 -> 8433).
-      APP_HTTPS_PORT: "${APP_HTTPS_PORT:?APP_HTTPS_PORT must be set in .env}"
-      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
+      APP_HTTPS_PORT: "${APP_HTTPS_PORT:-8443}"
+      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:-http://backend:3001}"
       NGINX_WORKER_PROCESSES: "${NGINX_WORKER_PROCESSES:-auto}"
       WORKER_CONNECTIONS: "${WORKER_CONNECTIONS:-1024}"
       CLIENT_BODY_TIMEOUT: "${CLIENT_BODY_TIMEOUT:-10}"
@@ -74,7 +74,7 @@ services:
       # REAL_IP_HEADER: "${REAL_IP_HEADER:-X-Forwarded-For}" # Only needed if NGINX is behind a reverse proxy, e.g. Cloudflare
       # SET_REAL_IP_FROM: "${SET_REAL_IP_FROM:-173.245.48.0/20}" # Only needed if NGINX is behind a reverse proxy, e.g. Cloudflare
       # - ModSecurity engine config variables (used by modsecurity.conf.template)
-      MODSEC_RULE_ENGINE: "${MODSEC_RULE_ENGINE:?MODSEC_RULE_ENGINE must be set in .env}"
+      MODSEC_RULE_ENGINE: "${MODSEC_RULE_ENGINE:-DetectionOnly}"
       BLOCKING_PARANOIA: "${BLOCKING_PARANOIA:-1}"
       ANOMALY_INBOUND: "${ANOMALY_INBOUND:-5}"
       ANOMALY_OUTBOUND: "${ANOMALY_OUTBOUND:-4}"
@@ -133,26 +133,26 @@ services:
     # configs:
     secrets:
       - source: database_password
-        target: ${POSTGRES_PASSWORD_FILE}
+        target: ${POSTGRES_PASSWORD_FILE:-/run/secrets/database_password}
         uid: "70"
         gid: "0"
         mode: 0440
       - source: database_user
-        target: ${POSTGRES_USER_FILE}
+        target: ${POSTGRES_USER_FILE:-/run/secrets/database_user}
         uid: "70"
         gid: "0"
         mode: 0440
       - source: database_name
-        target: ${POSTGRES_DB_FILE}
+        target: ${POSTGRES_DB_FILE:-/run/secrets/database_name}
         uid: "70"
         gid: "0"
         mode: 0440
     # --------------------------------------------------------
     ## Environment
     environment:
-      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}"
-      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?POSTGRES_USER_FILE must be set in .env}"
-      POSTGRES_DB_FILE: "${POSTGRES_DB_FILE:?POSTGRES_DB_FILE must be set in .env}"
+      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:-/run/secrets/database_password}"
+      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:-/run/secrets/database_user}"
+      POSTGRES_DB_FILE: "${POSTGRES_DB_FILE:-/run/secrets/database_name}"
       POSTGRES_PORT: "${POSTGRES_PORT:-5432}"
 
     ## Healthcheck & Logging
@@ -200,42 +200,42 @@ services:
       - public:/srv/public
     secrets:
       - source: database_password
-        target: ${POSTGRES_PASSWORD_FILE}
+        target: ${POSTGRES_PASSWORD_FILE:-/run/secrets/database_password}
         uid: "1000"
         gid: "0"
         mode: 0440
       - source: database_user
-        target: ${POSTGRES_USER_FILE}
+        target: ${POSTGRES_USER_FILE:-/run/secrets/database_user}
         uid: "1000"
         gid: "0"
         mode: 0440
       - source: database_name
-        target: ${POSTGRES_DB_FILE}
+        target: ${POSTGRES_DB_FILE:-/run/secrets/database_name}
         uid: "1000"
         gid: "0"
         mode: 0440
       - source: better_auth_secret
-        target: ${BETTER_AUTH_SECRET_FILE}
+        target: ${BETTER_AUTH_SECRET_FILE:-/run/secrets/better_auth_secret}
         uid: "1000"
         gid: "0"
         mode: 0440
       - source: google_client_secret
-        target: ${GOOGLE_CLIENT_SECRET_FILE}
+        target: ${GOOGLE_CLIENT_SECRET_FILE:-/run/secrets/google_client_secret}
         uid: "1000"
         gid: "0"
         mode: 0440
       - source: fortytwo_client_secret
-        target: ${FORTYTWO_CLIENT_SECRET_FILE}
+        target: ${FORTYTWO_CLIENT_SECRET_FILE:-/run/secrets/fortytwo_client_secret}
         uid: "1000"
         gid: "0"
         mode: 0440
       - source: gmail_app_password
-        target: ${GMAIL_APP_PASSWORD_FILE}
+        target: ${GMAIL_APP_PASSWORD_FILE:-/run/secrets/gmail_app_password}
         uid: "1000"
         gid: "0"
         mode: 0440
       - source: admin_password
-        target: ${ADMIN_PASSWORD_FILE}
+        target: ${ADMIN_PASSWORD_FILE:-/run/secrets/admin_password}
         uid: "1000"
         gid: "0"
         mode: 0440
@@ -244,22 +244,22 @@ services:
     environment:
       APP_URL: "${APP_URL:?APP_URL must be set in .env}"
       APP_ALLOWED_ORIGINS: "${APP_ALLOWED_ORIGINS:-}"
-      PAGE_TITLE: "${PAGE_TITLE:?PAGE_TITLE must be set in .env}"
-      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
-      BACKEND_PORT: "${BACKEND_PORT:?BACKEND_PORT must be set in .env}"
-      BETTER_AUTH_URL: "${BETTER_AUTH_URL:?BETTER_AUTH_URL must be set in .env}"
-      POSTGRES_CONTAINER_URL: "${POSTGRES_CONTAINER_URL:?POSTGRES_CONTAINER_URL must be set in .env}"
-      POSTGRES_DB_FILE: "${POSTGRES_DB_FILE:?POSTGRES_DB_FILE must be set in .env}"
-      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?POSTGRES_USER_FILE must be set in .env}"
-      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD_FILE must be set in .env}"
-      BETTER_AUTH_SECRET_FILE: "${BETTER_AUTH_SECRET_FILE:?BETTER_AUTH_SECRET_FILE must be set in .env}"
-      GOOGLE_CLIENT_SECRET_FILE: "${GOOGLE_CLIENT_SECRET_FILE:?GOOGLE_CLIENT_SECRET_FILE must be set in .env}"
-      FORTYTWO_CLIENT_SECRET_FILE: "${FORTYTWO_CLIENT_SECRET_FILE:?FORTYTWO_CLIENT_SECRET_FILE must be set in .env}"
+      PAGE_TITLE: "${PAGE_TITLE:-Nisaba}"
+      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:-http://backend:3001}"
+      BACKEND_PORT: "${BACKEND_PORT:-3001}"
+      BETTER_AUTH_URL: "${BETTER_AUTH_URL:-https://localhost:8443}"
+      POSTGRES_CONTAINER_URL: "${POSTGRES_CONTAINER_URL:-postgres://database:5432}"
+      POSTGRES_DB_FILE: "${POSTGRES_DB_FILE:-/run/secrets/database_name}"
+      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:-/run/secrets/database_user}"
+      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:-/run/secrets/database_password}"
+      BETTER_AUTH_SECRET_FILE: "${BETTER_AUTH_SECRET_FILE:-/run/secrets/better_auth_secret}"
+      GOOGLE_CLIENT_SECRET_FILE: "${GOOGLE_CLIENT_SECRET_FILE:-/run/secrets/google_client_secret}"
+      FORTYTWO_CLIENT_SECRET_FILE: "${FORTYTWO_CLIENT_SECRET_FILE:-/run/secrets/fortytwo_client_secret}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID must be set in .env}"
       FORTYTWO_CLIENT_ID: "${FORTYTWO_CLIENT_ID:?FORTYTWO_CLIENT_ID must be set in .env}"
       GMAIL_ADDRESS: "${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}"
-      GMAIL_APP_PASSWORD_FILE: "${GMAIL_APP_PASSWORD_FILE:?GMAIL_APP_PASSWORD_FILE must be set in .env}"
-      ADMIN_PASSWORD_FILE: "${ADMIN_PASSWORD_FILE:?ADMIN_PASSWORD_FILE must be set in .env}"
+      GMAIL_APP_PASSWORD_FILE: "${GMAIL_APP_PASSWORD_FILE:-/run/secrets/gmail_app_password}"
+      ADMIN_PASSWORD_FILE: "${ADMIN_PASSWORD_FILE:-/run/secrets/admin_password}"
       ADMIN_EMAIL: "${ADMIN_EMAIL:?ADMIN_EMAIL must be set in .env}"
       ADMIN_NAME: "${ADMIN_NAME:?ADMIN_NAME must be set in .env}"
       ADMIN_FULLNAME: "${ADMIN_FULLNAME:?ADMIN_FULLNAME must be set in .env}"
@@ -279,10 +279,10 @@ services:
       dockerfile: ./frontend/Dockerfile
       target: prod
       args:
-        NEXT_PUBLIC_PAGE_TITLE: "${NEXT_PUBLIC_PAGE_TITLE}"
+        NEXT_PUBLIC_PAGE_TITLE: "${NEXT_PUBLIC_PAGE_TITLE:-Nisaba}"
         APP_URL: "${APP_URL:?APP_URL must be set in .env}"
-        NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL}"
-        BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL}"
+        NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:-https://localhost:8443}"
+        BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:-http://backend:3001}"
         FRONTEND_PORT: "${FRONTEND_PORT:-3000}"
     platform: linux/amd64
     # --------------------------------------------------------
@@ -307,10 +307,10 @@ services:
     ## Environment
     environment:
       APP_URL: "${APP_URL:?APP_URL must be set in .env}"
-      NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:?NEXT_PUBLIC_APP_URL must be set in .env}"
-      NEXT_PUBLIC_PAGE_TITLE: "${NEXT_PUBLIC_PAGE_TITLE:?NEXT_PUBLIC_PAGE_TITLE must be set in .env}"
-      FRONTEND_CONTAINER_URL: "${FRONTEND_CONTAINER_URL:?FRONTEND_CONTAINER_URL must be set in .env}"
-      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:?BACKEND_CONTAINER_URL must be set in .env}"
+      NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:-https://localhost:8443}"
+      NEXT_PUBLIC_PAGE_TITLE: "${NEXT_PUBLIC_PAGE_TITLE:-Nisaba}"
+      FRONTEND_CONTAINER_URL: "${FRONTEND_CONTAINER_URL:-http://frontend:3000}"
+      BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:-http://backend:3001}"
     # --------------------------------------------------------
     ## Healthcheck & Logging
     healthcheck:
