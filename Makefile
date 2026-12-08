@@ -15,13 +15,15 @@ INFISICAL_AUTH = auto
 SERVICE =
 DETACH =
 COMPOSE_PROJECT_NAME = ft_transcendence
+# Optional compose --env-file, set by the demo target (e.g. make down COMPOSE_ENV_FILE=.env.demo).
+COMPOSE_ENV_FILE =
 
 # Database backup/restore (see scripts/make/db-*.sh).
 BACKUP_DIR = database_backup
 DB_SERVICE = database
 BACKUP =
 
-ARGS = ENV='$(ENV)' SECRETS='$(SECRETS)' INFISICAL_AUTH='$(INFISICAL_AUTH)' DETACH='$(DETACH)' COMPOSE_PROJECT_NAME='$(COMPOSE_PROJECT_NAME)'
+ARGS = ENV='$(ENV)' SECRETS='$(SECRETS)' INFISICAL_AUTH='$(INFISICAL_AUTH)' DETACH='$(DETACH)' COMPOSE_PROJECT_NAME='$(COMPOSE_PROJECT_NAME)' COMPOSE_ENV_FILE='$(COMPOSE_ENV_FILE)'
 
 all: help
 
@@ -45,6 +47,9 @@ shell: FORCE
 
 env: FORCE
 	$(ARGS) sh scripts/make/env.sh
+
+demo: FORCE
+	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/demo.sh
 
 clean: FORCE
 	$(ARGS) sh scripts/make/clean.sh
@@ -75,6 +80,7 @@ help: FORCE
 		'  logs      follow logs' \
 		'  shell     shell into a service (default: backend)' \
 		'  env       create .env from .env.example if missing' \
+		'  demo      launch production with example secrets and restore newest backup' \
 		'  clean     stop selected env, remove its volumes and host artifacts' \
 		'  fclean    deep cleanup: dev + prod stacks, images, all project volumes' \
 		'  backup         write a timestamped SQL dump to $(BACKUP_DIR)' \

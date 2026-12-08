@@ -21,10 +21,18 @@ if [ "$SECRETS" = infisical ]; then
 	else
 		set -- -f docker-compose.yml "$@"
 	fi
+	if [ -n "$COMPOSE_ENV_FILE" ]; then
+		set -- --env-file "$COMPOSE_ENV_FILE" "$@"
+	fi
 	exec env COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
 		sh scripts/make/infisical.sh docker compose "$@"
 fi
 
 # SECRETS=env: compose interpolates ${...} from .env and the ambient env.
-[ -f .env ] || die "SECRETS=env but .env is missing; run 'make env' first"
+if [ -n "$COMPOSE_ENV_FILE" ]; then
+	[ -f "$COMPOSE_ENV_FILE" ] ||
+		die "SECRETS=env but COMPOSE_ENV_FILE='$COMPOSE_ENV_FILE' is missing"
+else
+	[ -f .env ] || die "SECRETS=env but .env is missing; run 'make env' first"
+fi
 compose "$@"

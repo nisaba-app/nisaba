@@ -15,6 +15,9 @@ node_modules/
 # secrets
 secrets/*
 !secrets/.gitkeep
+# `make demo` runtime artifacts (generated env + throwaway TLS)
+.env.demo
+.demo/
 # Generated CI env, host secret files and throwaway TLS material. Never commit.
 .ci/
 .ci-secrets/
