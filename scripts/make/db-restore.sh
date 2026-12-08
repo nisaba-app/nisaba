@@ -10,21 +10,30 @@
 # every other compose command applies. psql runs *inside* the database
 # container; see scripts/db/restore-inside.sh. Credentials never touch the host.
 #
-# Safety: stop the application first (e.g. `make down`, or
-# `docker compose stop backend`) for a guaranteed-clean restore. WITH (FORCE)
-# disconnects clients, and the backend re-runs idempotent drizzle migrations on
-# container start, but a live app must not reconnect mid-restore.
+# Safety: stop the application first (`make down`, then `make up SERVICE=database
+# DETACH=1`, or `docker compose stop backend`) so nothing reconnects mid-restore. The
+# database service itself must be running: the restore execs into it. WITH
+# (FORCE) disconnects clients, and the backend re-runs idempotent drizzle
+# migrations on container start.
 #
 # Usage: sh scripts/make/db-restore.sh <backup.sql>
+# A bare filename is resolved against $BACKUP_DIR (default database_backup).
 set -eu
 IFS=
 
 . ./scripts/make/lib.sh
 
 DB_SERVICE=${DB_SERVICE:-database}
+BACKUP_DIR=${BACKUP_DIR:-database_backup}
 
 [ "$#" -eq 1 ] || die "usage: make restore BACKUP=path/to/backup.sql"
 backup=$1
+[ -n "$backup" ] || die "no backup given; pass it as BACKUP=..., e.g. 'make restore BACKUP=$BACKUP_DIR/backup_YYYYMMDD_HHMMSS.sql' (or use 'make restore-latest')"
+
+if [ ! -e "$backup" ] && [ -e "$BACKUP_DIR/$backup" ]; then
+	backup=$BACKUP_DIR/$backup
+fi
+
 [ -f "$backup" ] || die "backup file not found: $backup"
 [ -r "$backup" ] || die "backup file not readable: $backup"
 [ -s "$backup" ] || die "backup file is empty: $backup"

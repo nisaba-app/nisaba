@@ -56,7 +56,7 @@ backup: FORCE
 	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/db-backup.sh
 
 restore: FORCE
-	$(ARGS) DB_SERVICE='$(DB_SERVICE)' sh scripts/make/db-restore.sh '$(BACKUP)'
+	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/db-restore.sh '$(BACKUP)'
 
 restore-latest: FORCE
 	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/db-restore-latest.sh
