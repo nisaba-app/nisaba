@@ -111,7 +111,7 @@ export function FilterFields({
         <CollapsibleContent className="md:max-h-none md:opacity-100 md:overflow-visible md:transition-none">
           <div className="flex flex-col md:flex-row gap-2 p-2">
             {filterConfigs.map((field) => (
-              <div key={field.name} className="flex-1 min-w-0 overflow-hidden">
+              <div key={field.name} className="min-w-0 flex-1">
                 <label
                   htmlFor={field.id}
                   className="text-sm font-medium mb-1 block"

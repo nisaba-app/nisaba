@@ -6,6 +6,7 @@ import {
   useFilterOptions,
 } from "@/lib/search/filter-options";
 import { topicIdValues } from "@/lib/search/url-params";
+import { XIcon } from "lucide-react";
 import React from "react";
 import { Combobox } from "../ui/combobox";
 
@@ -81,9 +82,9 @@ export function FacetField({
           type="button"
           aria-label={`Remove ${label} filter`}
           onClick={onRemoveField}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
         >
-          ×
+          <XIcon className="size-4" aria-hidden="true" />
         </button>
       </div>
     </div>
