@@ -4,14 +4,13 @@ import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { cn } from "cn";
 
-import { Button } from "@/components/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react";
+import { ChevronDownIcon, XIcon, CheckIcon, Trash2Icon } from "lucide-react";
 
 const ComboboxRoot = ComboboxPrimitive.Root;
 
@@ -143,7 +142,7 @@ function ComboboxItem({
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex w-full cursor-default items-start gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -151,7 +150,7 @@ function ComboboxItem({
       {children}
       <ComboboxPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
+          <span className="pointer-events-none absolute top-2 right-2 flex size-4 items-center justify-center" />
         }
       >
         <CheckIcon className="pointer-events-none" />
@@ -224,7 +223,7 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        "flex min-h-9 flex-wrap items-center gap-1.5 overflow-hidden rounded-md border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:bg-control dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
+        "flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:bg-control dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         className,
       )}
       {...props}
@@ -237,33 +236,49 @@ function ComboboxChip({
   children,
   showRemove = false,
   removeLabel,
+  onClick,
   ...props
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean;
   removeLabel?: string;
 }) {
+  const content = (
+    <>
+      {children}
+      {showRemove ? (
+        <span
+          aria-hidden="true"
+          data-slot="combobox-chip-remove"
+          className="-mr-0.5 ml-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-[calc(var(--radius)-5px)] text-muted-foreground transition-colors group-hover/combobox-chip:text-destructive-foreground"
+        >
+          <Trash2Icon className="pointer-events-none size-3.5" />
+        </span>
+      ) : null}
+    </>
+  );
+
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
+        "group/combobox-chip flex min-h-7 max-w-full min-w-0 items-center gap-1.5 rounded-sm bg-muted px-2 py-1 text-xs font-medium whitespace-nowrap text-foreground transition-colors has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
         showRemove
-          ? "hover:bg-muted/70"
+          ? "cursor-pointer pr-1.5 hover:bg-destructive hover:text-destructive-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           : "cursor-pointer hover:bg-destructive hover:text-destructive-foreground",
         className,
       )}
+      onClick={onClick}
       {...props}
     >
-      {children}
-      {showRemove && (
+      {showRemove ? (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
-          className="-ml-1 text-muted-foreground hover:bg-background hover:text-foreground"
-          data-slot="combobox-chip-remove"
           aria-label={removeLabel ?? "Remove"}
+          className="inline-flex w-full min-w-0 items-center gap-1.5 text-left outline-none"
         >
-          <XIcon className="pointer-events-none" />
+          {content}
         </ComboboxPrimitive.ChipRemove>
+      ) : (
+        content
       )}
     </ComboboxPrimitive.Chip>
   );
@@ -276,7 +291,10 @@ function ComboboxChipsInput({
   return (
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
-      className={cn("min-w-16 w-full outline-none", className)}
+      className={cn(
+        "min-w-0 flex-1 basis-24 text-ellipsis outline-none",
+        className,
+      )}
       {...props}
     />
   );
@@ -357,10 +375,17 @@ export function Combobox({
                   key={option.value}
                   showRemove
                   removeLabel={`Remove ${option.label}`}
+                  title={
+                    option.parentLabel
+                      ? `${option.label} (${option.parentLabel})`
+                      : option.label
+                  }
                 >
-                  <span className="truncate">{option.label}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {option.label}
+                  </span>
                   {option.parentLabel ? (
-                    <span className="truncate opacity-60">
+                    <span className="min-w-0 max-w-[10rem] shrink truncate text-[10px] opacity-70 transition-opacity group-hover/combobox-chip:opacity-100">
                       {option.parentLabel}
                     </span>
                   ) : null}
@@ -369,13 +394,20 @@ export function Combobox({
             : selectedOptions.map((option) => (
                 <ComboboxChip
                   key={option.value}
+                  title={
+                    option.parentLabel
+                      ? `${option.label} (${option.parentLabel})`
+                      : option.label
+                  }
                   onClick={() =>
                     onValueChange(value.filter((val) => val !== option.value))
                   }
                 >
-                  <span className="truncate">{option.label}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {option.label}
+                  </span>
                   {option.parentLabel ? (
-                    <span className="truncate opacity-60">
+                    <span className="min-w-0 max-w-[10rem] shrink truncate text-[10px] opacity-70 transition-opacity group-hover/combobox-chip:opacity-100">
                       {option.parentLabel}
                     </span>
                   ) : null}
@@ -390,13 +422,20 @@ export function Combobox({
             <ComboboxItem
               key={`${option.value}:${option.label}`}
               value={option}
+              title={
+                option.parentLabel
+                  ? `${option.label} (${option.parentLabel})`
+                  : option.label
+              }
             >
-              <span className="min-w-0 truncate">{option.label}</span>
-              {option.parentLabel ? (
-                <span className="min-w-0 truncate opacity-60">
-                  {option.parentLabel}
-                </span>
-              ) : null}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate">{option.label}</span>
+                {option.parentLabel ? (
+                  <span className="truncate text-xs text-muted-foreground">
+                    {option.parentLabel}
+                  </span>
+                ) : null}
+              </span>
             </ComboboxItem>
           ))}
         </ComboboxList>
