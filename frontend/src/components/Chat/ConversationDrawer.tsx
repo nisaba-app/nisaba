@@ -7,6 +7,8 @@ import ChatPanel from "./ChatPanel";
 import { ChatHeader } from "./ChatHeader";
 import Avatar from "../Avatar/avatar";
 import { cn } from "@/lib/utils";
+import CreateConversationButton from "@/app/(app)/users/[id]/CreateConversationButton";
+import CreateConversationDialog from "./CreateConversationDialog";
 
 type ConversationDrawerProps = {
   open: boolean;
@@ -71,6 +73,7 @@ export function ConversationDrawer({
                   {totalUnread > 99 ? "99" : totalUnread}
                 </Badge>
               )}
+              <CreateConversationDialog />
             </ChatHeader>
 
             <div className="flex-1 overflow-y-auto">
