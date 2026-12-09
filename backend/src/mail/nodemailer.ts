@@ -1,17 +1,19 @@
 import nodemailer from "nodemailer";
 import { getEnv, getSecret } from "@ft/shared/secrets";
 
-/* export const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
+export const transporter = nodemailer.createTransport({
+  host: "smtp.runbox.com",
   port: 465,
   secure: true,
   auth: {
-    user: getEnv("GMAIL_ADDRESS"),
-    pass: getSecret("GMAIL_APP_PASSWORD"),
+    user: "TO DO!!!", // get runbox address from env
+    pass: "TO DO!!!", // get rubox password from secrets
   },
-}); */
+});
 
-const testAccount = await nodemailer.createTestAccount();
+// Uncomment to use a Nodemailer test account:
+
+/* const testAccount = await nodemailer.createTestAccount();
 
 export const transporter = nodemailer.createTransport({
   host: testAccount.smtp.host,
@@ -21,7 +23,7 @@ export const transporter = nodemailer.createTransport({
     user: testAccount.user,
     pass: testAccount.pass,
   },
-});
+}); */
 
 export async function sendEmail({
   to,
@@ -36,7 +38,7 @@ export async function sendEmail({
 }) {
   try {
     const result = await transporter.sendMail({
-      from: `${process.env.PAGE_TITLE} <${getEnv("GMAIL_ADDRESS")}>`,
+      from: `${process.env.PAGE_TITLE} <nisaba@runbox.com>`, // get runbox address from env
       to,
       subject,
       html,
