@@ -129,7 +129,7 @@ export default function CreateConversationDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="ghost" size="sm" arial-label="New conversation">
+          <Button variant="ghost" size="icon-sm" arial-label="New conversation">
             <MessageSquarePlus />
           </Button>
         }
