@@ -24,6 +24,7 @@ type ChatDrawerContextValue = {
   openDrawer: () => void;
   closeDrawer: () => void;
   openConversation: (id: number) => void;
+  reloadConversations: () => Promise<void>;
   activeConversationId: number | null;
   totalUnread: number;
 };
@@ -32,6 +33,7 @@ const ChatDrawerContext = createContext<ChatDrawerContextValue>({
   openDrawer: () => {},
   closeDrawer: () => {},
   openConversation: () => {},
+  reloadConversations: async () => {},
   activeConversationId: null,
   totalUnread: 0,
 });
@@ -183,6 +185,10 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
     [conversations],
   );
 
+  const reloadConversations = useCallback(async () => {
+    await loadConversations();
+  }, [loadConversations]);
+
   const openConversation = useCallback((id: number) => {
     setActiveId(id);
     setDrawerOpen(true);
@@ -204,6 +210,7 @@ export function ChatDrawerProvider({ children }: { children: ReactNode }) {
         openDrawer,
         closeDrawer,
         openConversation,
+        reloadConversations,
         activeConversationId: activeId,
         totalUnread,
       }}
