@@ -19,8 +19,6 @@ import {
   searchEntities,
 } from "./search-engine";
 
-// Actualización del mapa con el operador de cada campo.
-
 const agentSearchFields: Record<string, SearchableField> = {
   name: {
     type: "direct",

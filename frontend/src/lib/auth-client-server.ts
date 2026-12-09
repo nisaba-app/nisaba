@@ -12,7 +12,6 @@ import { getEnv } from "@ft/shared/secrets";
 // network and must never be imported from a Client Component.
 export const authClientServer = createAuthClient({
   plugins: [
-    //inferAdditionalFields<typeof auth>(),
     inferAdditionalFields({ user: { fullName: { type: "string" } } }),
     adminClient({ ac, roles: { admin, user } }),
     twoFactorClient(),

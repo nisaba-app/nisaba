@@ -14,7 +14,6 @@ export async function fetchConversation(cookie: string) {
   return await apiFetch<ConversationWithPartner[]>("conversations", {
     options: {
       headers: { cookie },
-      //      cache: "no-store",
     },
   });
 }

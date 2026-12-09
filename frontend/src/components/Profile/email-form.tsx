@@ -73,8 +73,6 @@ export default function EmailForm({ email }: Pick<User, "email">) {
                   type="email"
                   aria-invalid={fieldState.invalid}
                   autoComplete="off"
-                  //readOnly={!isEditing}
-                  //disabled={!isEditing}
                   field={field}
                   resetField={() => form.resetField(field.name)}
                   isSubmitting={isSubmitting}

@@ -46,7 +46,6 @@ export function FacetField({
   const topicIds = facet === "topics" ? topicIdValues(values) : [];
   const { labels: topicLabels } = useFilterOptionLabels("topics", topicIds);
 
-  // No se ofrece lo que ya está seleccionado.
   const options = React.useMemo(
     () => loaded.filter((option) => !values.includes(option.value)),
     [loaded, values],

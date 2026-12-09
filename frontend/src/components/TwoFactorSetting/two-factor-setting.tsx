@@ -32,9 +32,9 @@ export default function TwoFactorSettings() {
     setError(undefined);
     const { error } = await authClient.twoFactor.verifyTotp({ code });
     if (error) return setError(error.message || "Unexpected error");
-    setTotpURI(undefined); // Aquí se activa
+    setTotpURI(undefined);
     setCode("");
-    await authClient.getSession({ query: { disableCookieCache: true } }); // Forzamos refrescar al final porque authClient.useSession() es una caché del cliente.
+    await authClient.getSession({ query: { disableCookieCache: true } });
   }
 
   async function handleDisable() {
@@ -49,8 +49,6 @@ export default function TwoFactorSettings() {
   return (
     <div className="flex max-w-sm flex-col gap-4">
       {error && <p className="text-sm text-destructive">{error}</p>}
-
-      {/* Estado: desactivado y sin configuración en curso */}
       {!enabled && !totpURI && (
         <>
           <Input
@@ -64,8 +62,6 @@ export default function TwoFactorSettings() {
           <Button onClick={handleEnable}>Enable 2FA</Button>
         </>
       )}
-
-      {/* Estado: configuración en curso */}
       {totpURI && (
         <>
           <p className="text-sm">
@@ -89,8 +85,6 @@ export default function TwoFactorSettings() {
           <Button onClick={handleConfirm}>Confirm and activate</Button>
         </>
       )}
-
-      {/* Estado: activado */}
       {enabled && !totpURI && (
         <>
           <p className="text-sm">2FA is enabled.</p>

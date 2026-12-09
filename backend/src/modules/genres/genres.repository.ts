@@ -69,16 +69,6 @@ export const genresRepository = {
     return row;
   },
 
-  // async getByName(name: string, tx?: Tx): Promise<genreSelect | undefined> {
-  //   const client = tx ?? db;
-  //   const [row] = await client
-  //     .select()
-  //     .from(genres)
-  //     .where(eq(genres.name, name))
-  //     .limit(1);
-  //   return row;
-  // },
-
   async findOrCreateByName(name: string, tx?: Tx): Promise<genreSelect> {
     const client = tx ?? db;
     const [existing] = await client

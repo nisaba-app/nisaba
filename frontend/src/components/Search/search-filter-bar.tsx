@@ -20,7 +20,6 @@ import { FacetField, type FacetName } from "./facet-field";
 
 type FacetKey = "domainValues" | "genreValues" | "topicValues";
 
-/** Categorías que admiten filtros; el resto no muestra la barra. */
 const FILTERABLE_CATEGORIES: readonly string[] = ["Books", "Authors"];
 
 const FIELDS: ReadonlyArray<{
@@ -43,13 +42,11 @@ export function SearchFilterBar({
   state,
   className,
 }: {
-  // Estado `/search` parseado
   state: SearchUrlState;
   className?: string;
 }) {
   const router = useRouter();
 
-  // `draft` copia local de `state`; `setDraft` aplica el cambio al instante y re-sincroniza.
   const stateKey = JSON.stringify(state);
   const [draft, setDraft] = React.useState<SearchUrlState>(state);
   const [seenKey, setSeenKey] = React.useState(stateKey);
@@ -60,7 +57,6 @@ export function SearchFilterBar({
   }
 
   const update = (patch: Partial<SearchUrlState>) => {
-    // Si cambia el criterio se invalida la paginación
     const next: SearchUrlState = {
       ...draft,
       ...patch,
@@ -78,7 +74,6 @@ export function SearchFilterBar({
     0,
   );
 
-  // ---- Campos visibles ----
   const [added, setAdded] = React.useState<FacetKey[]>([]);
   const visible = FIELDS.filter(
     (field) => draft[field.key].length > 0 || added.includes(field.key),
@@ -95,7 +90,6 @@ export function SearchFilterBar({
     if (draft[key].length > 0) setFacet(key, []);
   };
 
-  // ---- Campos disponibles ----
   const [open, setOpen] = React.useState(activeCount > 0);
   const panelId = React.useId();
 

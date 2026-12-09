@@ -20,7 +20,7 @@ import {
 
 type Hop = {
   table: PgTable;
-  on: [PgColumn, PgColumn]; // Enlace entre la columna de la tabla anterior y la columna de la tabla actual.
+  on: [PgColumn, PgColumn];
 };
 
 type Operator =
@@ -31,7 +31,7 @@ type Operator =
   | "arrayContains"
   | "fuzzy"
   | "word_similarity"
-  | "strict_word_similarity"; // Necesitamos que sea el motor y no nostros quien decida que operador usar.
+  | "strict_word_similarity";
 
 export type SearchableField =
   | {
@@ -48,30 +48,22 @@ export type SearchableField =
       threshold?: number;
     };
 
-// Definción para paginar las queries.
-
 export interface PaginationParams {
   page?: number;
   pageSize?: number;
   skipCount?: boolean;
 }
 
-// Definición para ordenación de las queries.
-
 export type SortParams = {
   by?: string;
   dir?: string;
 };
-
-// Definición de los parámetros de búsqueda.
 
 export type SearchParams = {
   filters: Record<string, unknown>;
   pagination?: PaginationParams;
   sort?: SortParams;
 };
-
-// Definición para los parámetros de respuesta.
 
 export type SearchResult<T> = {
   data: T[];
@@ -85,10 +77,7 @@ export type SearchResult<T> = {
   };
 };
 
-// Definición de que ha de hacer el motor con cada operador:
-
 export function buildFieldCondition(field: SearchableField, value: unknown) {
-  //Tenemos que elegir la condición según el operador, sobre la columna final
   let condition: SQL | undefined;
 
   if (Array.isArray(value)) {
@@ -157,21 +146,12 @@ export function buildFieldCondition(field: SearchableField, value: unknown) {
     }
   }
 
-  // Si el campo es directo
   if (field.type == "direct") return condition;
 
-  // Si es una relación hay que crear una subquery con los joins pertinentes.
-  /**
-   *  TypeScript asigna a subquery un tipo muy específico (el de "select desde esta tabla, sin joins"). Cuando luego hacemos
-   *  subquery = subquery.innerJoin(...), el resultado de .innerJoin() es un tipo distinto (el de "select con un join añadido")
-   *  y TypeScript no te deja reasignar esa variable, porque su tipo original no incluye esa forma nueva.
-   *  Cada .innerJoin(), .where(), etc. va cambiando el tipo del objeto query, y por defecto Drizzle no permite "ir mutando"
-   *  la variable con reasignaciones sueltas.
-   */
   let subquery = db
     .select({ id: field.path[0].on[1] })
     .from(field.path[0].table)
-    .$dynamic(); // Es importantísimo añadir $dynamic()
+    .$dynamic();
 
   for (let i = 1; i < field.path.length; i++) {
     const hop = field.path[i];
@@ -183,8 +163,6 @@ export function buildFieldCondition(field: SearchableField, value: unknown) {
 
   return inArray(field.path[0].on[0], subquery);
 }
-
-// Función para recorrer todos los filtros
 
 export function buildConditions(
   fieldsMap: Record<string, SearchableField>,
@@ -218,15 +196,13 @@ export function buildConditions(
   return { conditions, relevance };
 }
 
-// Función para aplicar la paginación.
-
 export function applyPagination<
   T extends { limit: Function; offset: Function },
 >(
   query: T,
   { page = PAGESIZEMIN, pageSize = PAGESIZEMAX }: PaginationParams,
 ): { query: T; page: number; pageSize: number } {
-  const safePageSize = Math.min(pageSize, PAGELIMITSEC); // Límite máximo evitar un ataque de denegación de servicio por peticiones enormes.
+  const safePageSize = Math.min(pageSize, PAGELIMITSEC);
   const safePage = Math.max(page, PAGESIZEMIN);
   const offset = (safePage - 1) * safePageSize;
 
@@ -236,8 +212,6 @@ export function applyPagination<
     pageSize: safePageSize,
   };
 }
-
-// Función para ordenar la salida de datos.
 
 export function applySorting<T extends { orderBy: Function }>(
   query: T,
@@ -264,8 +238,6 @@ export function applySorting<T extends { orderBy: Function }>(
   return query.orderBy(primaryOrder);
 }
 
-// Función para que la base de datos sepa correctamente que columna escoger en base a SearchFields.
-
 export function getSortableColumns(
   fieldsMap: Record<string, SearchableField>,
 ): Record<string, PgColumn | SQL> {
@@ -281,10 +253,6 @@ export function getSortableColumns(
   return sortable;
 }
 
-// Asocia un conteo agregado a cada fila: cuenta filas de `table` agrupadas por
-// `column` (FK al id de la entidad), restringidas a los ids de la página actual,
-// y adjunta cada total (0 si no existe) mediante `attach`. Los agregados se
-// declaran en `EntityDefinition.aggregates`.
 async function attachCounts<T extends { id: number | string }>(
   data: T[],
   countColumn: PgColumn,
@@ -308,10 +276,6 @@ async function attachCounts<T extends { id: number | string }>(
   return data.map((item) => attach(item, totals.get(item.id) ?? 0));
 }
 
-// Resuelve el orden efectivo de una búsqueda. Precedencia: 1) `sort` explícito
-// (`by`/`dir`; `by` sin `dir` usa ascendente); 2) relevancia si hubo búsqueda
-// difusa; 3) `defaultSort` de la entidad (o id ascendente). Un `by` desconocido
-// cae al orden por defecto para evitar paginación no determinista.
 function resolveSort(
   sortable: Record<string, PgColumn | SQL>,
   fallbackSort: SortParams,
@@ -333,8 +297,6 @@ function resolveSort(
   }
   return fallback;
 }
-
-// Función genérica para la generación de queries.
 
 export async function searchEntities<TRaw extends { id: number | string }>(
   entity: EntityDefinition<TRaw>,
@@ -379,8 +341,6 @@ export async function searchEntities<TRaw extends { id: number | string }>(
     pageSize,
   } = applyPagination(query, pagination);
 
-  // Después de obtener la página de contactos cruda se comprueba si esa entidad tiene hydrations configuradas.
-  // Si las tiene se llama a la función que devuelve los datos ya combinados.
   let data = (await paginatedQuery) as TRaw[];
 
   if (entity.hydrations?.length) {
@@ -392,9 +352,6 @@ export async function searchEntities<TRaw extends { id: number | string }>(
     );
   }
 
-  // Adjunta los agregados declarados por la entidad (conteos de comentarios,
-  // discusiones, etc.). La columna de agrupación debe ser una FK al
-  // `idColumn` de la entidad.
   for (const aggregate of entity.aggregates ?? []) {
     data = await attachCounts(
       data,

@@ -11,7 +11,6 @@ const DiscussionSchema = z.strictObject({
   comment: z.string(),
   createdMinAt: z.date(),
   commentCount: z.number(),
-  //comment: CommentInsertSchema,
 });
 
 export const DiscussionInsertSchema = DiscussionSchema.pick({

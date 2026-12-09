@@ -62,7 +62,6 @@ import { ac, admin, user } from "@ft/shared/access-control";
 import { conversations } from "@ft/shared/schema";
 import { and, isNull } from "drizzle-orm";
 import { getAllowedOrigins, getEnv, getSecret } from "@ft/shared/secrets";
-// import { ROLES } from "@/config";
 
 export const auth = betterAuth({
   secret: getSecret("BETTER_AUTH_SECRET"),
@@ -128,7 +127,7 @@ export const auth = betterAuth({
   },
   plugins: [
     twoFactor({
-      issuer: process.env.PAGE_TITLE, // Nombre que aparece en Google Authenticator
+      issuer: process.env.PAGE_TITLE,
       totpOptions: { digits: 6, period: 30 },
     }),
     adminPlugin({ ac, roles: { admin, user } }),

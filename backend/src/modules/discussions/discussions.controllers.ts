@@ -65,11 +65,9 @@ async function createDiscussion(req: Request, res: Response) {
     bookId: Number(req.params.id),
     userId: req.session.user.id,
     title: req.body.title,
-    //...req.body,
     comment: {
       userId: req.session.user.id,
       content: req.body.comment,
-      //content: req.body.comment.content,
     },
   });
   if (discussion) {

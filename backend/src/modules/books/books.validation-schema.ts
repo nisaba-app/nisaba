@@ -8,19 +8,6 @@
 import z from "zod";
 import { QueryParamsSchema } from "../common/zod-schemas";
 import { ImageSourceUrlSchema } from "@/lib/images/image-source";
-// import { createInsertSchema } from "drizzle-zod";
-// import { agents, books } from "../db/schema";
-
-//const AgentFormSchema = createInsertSchema(agents)
-//  .pick({
-//    name: true,
-//  })
-//  .extend({ role: z.string() });
-
-//const BookFormSchema = createInsertSchema(books).pick({
-//  title: true,
-//  description: true,
-//});
 
 const AgentFormSchema = z.object({
   name: z.string().min(1),

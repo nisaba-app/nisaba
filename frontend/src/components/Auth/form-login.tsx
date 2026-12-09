@@ -75,14 +75,10 @@ export default function LoginForm({
       setRootError(error.message);
       return;
     }
-
-    // Usuario con 2FA: todavía no hay sesión, pasamos al paso 2 y salimos
     if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
       setForm?.("two-factor-auth");
       return;
     }
-
-    // Login completo (usuario sin 2FA)
     onSubmitSuccessful?.();
     router.refresh();
   }

@@ -23,8 +23,6 @@ const bookSearchFields: Record<string, SearchableField> = {
   id: { type: "direct", column: books.id, operator: "eq" },
   pgId: { type: "direct", column: books.pgId, operator: "eq" },
 
-  //title: { type: "direct", column: books.title, operator: "ilike" },
-
   title: {
     type: "direct",
     column: books.title,
@@ -188,10 +186,10 @@ export const BookEntity: EntityDefinition<Book> = {
       path: ["agents"],
       as: "contributors",
       fields: [
-        { columns: ["role"] }, // -> "role": "author"
-        { path: ["agent"], columns: ["name"], as: "author" }, // -> "author": "Beaumont, Francis"
-        { path: ["agent"], columns: ["id"], as: "agentId" }, // -> "agentId": 42
-        { path: ["agent"], columns: ["image"], as: "authorImage" }, // -> "authorImage": "https://..."
+        { columns: ["role"] },
+        { path: ["agent"], columns: ["name"], as: "author" },
+        { path: ["agent"], columns: ["id"], as: "agentId" },
+        { path: ["agent"], columns: ["image"], as: "authorImage" },
       ],
     },
     {

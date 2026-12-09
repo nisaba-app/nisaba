@@ -11,7 +11,6 @@ import { ac, admin, user } from "@ft/shared/access-control";
 // public URL into the client bundle.
 export const authClient = createAuthClient({
   plugins: [
-    //inferAdditionalFields<typeof auth>(),
     inferAdditionalFields({ user: { fullName: { type: "string" } } }),
     adminClient({ ac, roles: { admin, user } }),
     twoFactorClient(),

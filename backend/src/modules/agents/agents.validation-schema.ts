@@ -54,25 +54,6 @@ export const AgentQueryParamsSchema = z.strictObject({
   topic: FacetListSchema.optional(),
 });
 
-/* export const AgentQueryParamsSchema2 = QueryParamsSchema.extend({
-  name: z.string().optional(),
-
-  birthDate: z.coerce.date().optional(),
-  deathDate: z.coerce.date().optional(),
-
-  dateStartAfter: z.coerce.date().optional(),
-  dateStartBefore: z.coerce.date().optional(),
-
-  dateEndBefore: z.coerce.date().optional(),
-  dateEndAfter: z.coerce.date().optional(),
-
-  booksTitle: z.string().optional(),
-  genres: z.string().optional(),
-  domain: z.string().optional(),
-
-  topic: z.string().optional(),
-}); */
-
 export type AgentInsertSchema = z.infer<typeof AgentInsertSchema>;
 export type AgentUpdateSchema = z.infer<typeof AgentUpdateSchema>;
 export type AgentQueryParamsSchema = z.infer<typeof AgentQueryParamsSchema>;

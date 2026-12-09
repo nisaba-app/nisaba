@@ -45,4 +45,3 @@ export type CommentQueryParamsSchema = z.infer<typeof CommentQueryParamsSchema>;
 
 export type CommentInsertSchema = z.infer<typeof CommentInsertSchema>;
 export type CommentUpdateSchema = z.infer<typeof CommentUpdateSchema>;
-// export type CommentQueryParamsSchema = z.infer<typeof CommentQueryParamsSchema>;
