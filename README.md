@@ -289,31 +289,58 @@ Book covers and author portraits are downloaded on first request, converted to J
 
 *Complete list of implemented features. Which team member(s) worked on each feature. Brief description of each feature’s functionality.*
 
+## Features List
+
+| Feature | Description | Contributor(s) |
+|---|---|---|
+| Public REST API | Session-secured, permission-controlled REST API with validated requests and typed responses for CRUD access to books, comments, ratings and followers | **aldiaz-u**, **danielji**, **dbarba-v**, **mparra-s** |
+| Advanced search | Declarative, reusable PostgreSQL search engine for Drizzle ORM with whitelisted filtering, fuzzy matching (pg_trgm), relation subqueries, deterministic sorting, safe pagination, batched aggregates and hydrations | **mparra-s** |
+| Database seed (Project Gutenberg, Wikipedia, imágenes…) | | **dbarba-v** |
+| Authentication | User authentication powered by Better Auth: email and password sign-up, optional two-factor authentication, and social login with Google and 42 | **danielji**, **mparra-s** |
+| Role-based authorization | Role-based access control with ownership checks: permissions are defined per resource and action, and enforced on the server so users can only modify their own content while admins can manage everything | **danielji** |
+| User profile | User profile management: update name, email and password, upload an avatar, enable two-factor authentication, and review and terminate active sessions | **danielji** |
+| Chat | | **aldiaz-u** |
+| Comments | Threaded discussions where users can post comments and reply to other replies | **danielji**, **dbarba-v**, **mparra-s** |
+| Nginx | Nginx reverse proxy as the single entry point, hardened with the ModSecurity web application firewall | **danielji**, **dbarba-v** |
+| Secrets vault | | **dbarba-v** |
+| Testing | | **dbarba-v** |
+| GitHub Actions | | **dbarba-v** |
+| GDPR | GDPR-ready: privacy by design with full user data control | **mparra-s** |
+| Ratings | 1-5 star book ratings with an automatically calculated average per book | **danielji** |
+| Followers |  | **aldiaz-u** |
+| Docker | Mencionar dev environment y esas cosas | **dbarba-v** |
+| ... | ... |  |
+| ... | ... |  |
+| ... | ... |  |
+
+
 ## Modules
 
 *List of all chosen modules (Major and Minor). Point calculation (Major = 2pts, Minor = 1pt). Justification for each module choice, especially for custom "Modules of choice". How each module was implemented. Which team member(s) worked on each module.*
 
 #### Major modules (2 points)
 
-- Use a framework for both the frontend and backend
-- Implement real-time features using WebSockets or similar technology
-- Allow users to interact with other users
-- *??? Complete accessibility compliance (WCAG 2.1 AA) with screen reader support, keyboard navigation, and assistive technologies.???*
-- Standard user management and authentication
-- Advanced permissions system
-- *??? Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets ???*
+| Module | Implementation | Contributor(s) |
+|---|---|---|
+| Use a framework for both the frontend and backend | Next.js (React) on the frontend and Express on the backend. Both are widely adopted, well documented and written in TypeScript, so the whole team works in one language and types are consistent across the stack | |
+| Implement real-time features using WebSockets or similar technology | | **aldiaz-u** |
+| Allow users to interact with other users | | **aldiaz-u** |
+| Accessibility compliance (WCAG 2.1 AA) | Interface built on shadcn/ui components, which ship with ARIA attributes, keyboard navigation and focus management, giving us an accessible foundation instead of building it ourselves. | |
+| Standard user management and authentication | Better Auth handles sign-up, login, server-side sessions and profile management. We chose it as a maintained, TypeScript-first solution rather than writing security-critical code ourselves. | **danielji** |
+| Advanced permissions system | Better Auth's admin and access-control plugin, extended with our own per-resource, per-action permissions and ownership checks | **danielji** |
+| *??? Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets ???* | | **dbarba-v** |
 
 #### Minor modules (1 point)
-
-- Use an ORM for the database
-- *??? A complete notification system for all creation, update, and deletion actions ???*
-- Server-Side Rendering (SSR) for improved performance and SEO
-- *??? Custom-made design system with reusable components, including a proper color palette, typography, and icons (minimum: 10 reusable components) ???*
-- Implement advanced search functionality with filters, sorting, and pagination
-- *??? Support for additional browsers ???*
-- Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.)
-- Implement a complete 2FA (Two-Factor Authentication) system for the users
-- *??? GDPR compliance features ???*
+| Module | Implementation | Contributor(s) |
+|---|---|---|
+| Use an ORM for the database | Drizzle ORM with PostgreSQL. The schema is defined in TypeScript and queries are fully typed while staying close to SQL, so we keep control over what is executed. | **mparra-s** |
+| Server-Side Rendering (SSR) for improved performance and SEO | Next.js SSR, plus `robots.txt` and `sitemap.xml`, so public pages are delivered with their content already rendered and are easy for search engines to crawl. | **danielji** |
+| Custom-made design system with reusable components | React, Tailwind CSS and shadcn/ui. Components are copied into our codebase and styled with Tailwind, which gives us a consistent, fully customizable design system without being locked into a rigid library. | **mparra-s** |
+| Implement advanced search functionality with filters, sorting, and pagination | A custom search engine built on PostgreSQL. Using the database's own querying capabilities avoids adding an extra service to the infrastructure. | **mparra-s** |
+| Support for additional browsers | Tested on Firefox and Chrome | |
+| Remote authentication with OAuth 2.0 | Login with Google and 42 through Better Auth | |
+| Two-Factor Authentication | Better Auth's 2FA plugin, which is optional for users and integrates with the existing authentication flow instead of requiring a separate implementation. | **mparra-s** |
+| GDPR compliance features | | **mparra-s** |
 
 ## Individual Contributions
 
