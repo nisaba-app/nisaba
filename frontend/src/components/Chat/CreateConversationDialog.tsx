@@ -33,38 +33,40 @@ export default function CreateConversationDialog() {
   const [following, setFollowing] = useState<FollowUser[]>([]);
   const [followers, setFollowers] = useState<FollowUser[]>([]);
   const [results, setResults] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [searching, setSearching] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [searchedFor, setSearchedFor] = useState("");
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const { data: session } = authClient.useSession();
   const myId = session?.user?.id;
   const { openConversation, reloadConversations } = useChatDrawer();
 
-  const { followingList, followerList, others, match } = useMemo(() => {
+  const loading = open && !!myId && loadedFor !== myId;
+  const searching = open && !!debounced && searchedFor !== debounced;
+  const visibleResults = debounced ? results : [];
+
+  const { followingList, followerList, others } = useMemo(() => {
     const followingIds = new Set(following.map((u) => u.id));
     const followerOnly = followers.filter((u) => !followingIds.has(u.id));
     const knownIds = new Set([
       ...followingIds,
       ...followerOnly.map((u) => u.id),
     ]);
-    const others = results.filter((u) => !knownIds.has(u.id));
+    const others = visibleResults.filter((u) => !knownIds.has(u.id));
     const q = debounced.trim().toLowerCase();
-    const match = (u: { name: string | null; fullName: string | null }) =>
+    const matches = (u: { name: string | null; fullName: string | null }) =>
       !q || `${u.name ?? ""} ${u.fullName ?? ""}`.toLowerCase().includes(q);
 
     return {
-      followingList: following.filter(match),
-      followerList: followerOnly.filter(match),
+      followingList: following.filter(matches),
+      followerList: followerOnly.filter(matches),
       others,
-      match,
     };
-  }, [following, followers, results, debounced]);
+  }, [following, followers, visibleResults, debounced]);
 
   useEffect(() => {
     if (!open || !myId) return;
     let cancelled = false;
-    setLoading(true);
 
     Promise.all([listFollowing(myId), listFollowers(myId)]).then(
       ([followingRes, followerRes]) => {
@@ -75,7 +77,7 @@ export default function CreateConversationDialog() {
         if (followerRes.success) {
           setFollowers((followerRes.data ?? []).filter((u) => u.id !== myId));
         }
-        setLoading(false);
+        setLoadedFor(myId);
       },
     );
     return () => {
@@ -84,10 +86,7 @@ export default function CreateConversationDialog() {
   }, [open, myId]);
 
   useEffect(() => {
-    if (!open || !debounced) {
-      setResults([]);
-      return;
-    }
+    if (!open || !debounced) return;
 
     const controller = new AbortController();
     const params = new URLSearchParams({
@@ -95,15 +94,27 @@ export default function CreateConversationDialog() {
       pageSize: "20",
     });
 
-    setSearching(true);
     fetchUsers(params, { signal: controller.signal }).then((res) => {
       if (controller.signal.aborted) return;
       setResults(
         res.success ? (res.data ?? []).filter((u) => u.id !== myId) : [],
       );
-      setSearching(false);
+      setSearchedFor(debounced);
     });
+    return () => {
+      controller.abort();
+    };
   }, [open, debounced, myId]);
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      setQuery("");
+      setResults([]);
+      setSearchedFor("");
+      setLoadedFor(null);
+    }
+  }
 
   async function select(user: { id: string }) {
     if (pendingId) return;
@@ -120,13 +131,13 @@ export default function CreateConversationDialog() {
     } else if (data) {
       await reloadConversations();
       openConversation(data.id);
-      setOpen(false);
+      handleOpenChange(false);
     }
 
     setPendingId(null);
   }
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
           <Button variant="ghost" size="icon-sm" arial-label="New conversation">
