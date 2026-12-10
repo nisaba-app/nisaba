@@ -586,3 +586,39 @@ FOLLOWERS
 - Frontend Vitest harness and format scripts.
 - Typecheck fixes.
 - GitHub templates, environment/CI documentation, module-level backend documentation.
+
+
+
+<table>
+	<tr>
+		<td width="72" valign="middle">
+			<a href="https://github.com/mparra-s">
+				<img src="https://github.com/mparra-s.png" width="64" height="64" alt="mparra-s" style="border-radius:50%" />
+			</a>
+		</td>
+		<td valign="middle">
+			<strong>mparra-s</strong><br />
+			<a href="https://github.com/mparra-s">mparra-s</a>
+		</td>
+	</tr>
+</table>
+
+#### <img src="docs/assets/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
+- Database design: full PostgreSQL schema with tables, relations, foreign keys, cascading deletes and Drizzle migrations.
+- Books model: array columns (alternative titles), denormalized counters (views, downloads, ratings), timezone-aware timestamps and a language index.
+- Search indexes: GIN trigram index (`pg_trgm`, `gin_trgm_ops`) on book titles to support fuzzy search.
+- Generic search engine: declarative `EntityDefinition` per entity and a single `searchEntities` entry point; whitelisted filters, engine-chosen operators, multi-hop relation subqueries, fuzzy matching with relevance ordering, deterministic sorting and safe pagination.
+- Query layer and hydrations: Drizzle queries behind the search engine, batched relation loading and per-page aggregate counts, avoiding N+1 queries.
+
+#### <img src="docs/assets/readme/lock.svg" width="22" height="22" alt="" /> Authentication & Authorization
+- Two-factor authentication (2FA): Better Auth `twoFactor` plugin with TOTP (6 digits, 30 s) and one-time backup codes.
+- 2FA persistence: `two_factors` table (encrypted secret and backup codes, failed-attempt counter, lockout timestamp) and `two_factor_enabled` flag, with a manual migration.
+- 2FA flows: enable with password, QR setup and first-code confirmation, disable, login verification page with automatic redirect, and credentials-only activation (OAuth users skip it).
+
+#### <img src="docs/assets/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
+- Discussions: page and components for discussions and their comments.
+- Advanced search: search component in the navigation bar.
+- 2FA UI: settings component in the profile page (QR via `qrcode.react`, backup codes) and `/two-factor` verification page.
+
+#### <img src="docs/assets/readme/shield.svg" width="22" height="22" alt="" /> Legal & Compliance
+- GDPR: privacy and data-protection pages.
