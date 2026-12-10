@@ -6,7 +6,7 @@
 #   - .env.demo is generated from the reviewed .env.example template plus
 #     hardcoded example values for the secrets normally injected by the vault.
 #   - A throwaway self-signed TLS certificate is generated under .demo/.
-#   - The newest database_backup/backup_*.sql is restored before the backend
+#   - The newest .database_backups/backup_*.sql is restored before the backend
 #     starts, so migrations run against the restored schema.
 set -eu
 
@@ -23,7 +23,7 @@ DEMO_TLS_DIR=${DEMO_TLS_DIR:-.demo/tls}
 DEMO_WAIT_TIMEOUT=${DEMO_WAIT_TIMEOUT:-300}
 DEMO_PROJECT_NAME=${DEMO_PROJECT_NAME:-${COMPOSE_PROJECT_NAME}_demo}
 DB_SERVICE=${DB_SERVICE:-database}
-BACKUP_DIR=${BACKUP_DIR:-database_backup}
+BACKUP_DIR=${BACKUP_DIR:-.database_backups}
 
 # Always run the production file set, with example secrets and an isolated
 # compose project so a restore never touches the developer's database volume.

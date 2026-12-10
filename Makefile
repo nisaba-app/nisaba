@@ -19,7 +19,7 @@ COMPOSE_PROJECT_NAME = ft_transcendence
 COMPOSE_ENV_FILE =
 
 # Database backup/restore (see scripts/make/db-*.sh).
-BACKUP_DIR = database_backup
+BACKUP_DIR = .database_backups
 DB_SERVICE = database
 BACKUP =
 

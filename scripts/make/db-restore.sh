@@ -17,14 +17,14 @@
 # migrations on container start.
 #
 # Usage: sh scripts/make/db-restore.sh <backup.sql>
-# A bare filename is resolved against $BACKUP_DIR (default database_backup).
+# A bare filename is resolved against $BACKUP_DIR (default .database_backups).
 set -eu
 IFS=
 
 . ./scripts/make/lib.sh
 
 DB_SERVICE=${DB_SERVICE:-database}
-BACKUP_DIR=${BACKUP_DIR:-database_backup}
+BACKUP_DIR=${BACKUP_DIR:-.database_backups}
 
 [ "$#" -eq 1 ] || die "usage: make restore BACKUP=path/to/backup.sql"
 backup=$1
