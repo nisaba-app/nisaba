@@ -83,7 +83,7 @@ Pass the same `ENV` and `SECRETS` values used to start the stack.
 
 | Command | Action |
 | --- | --- |
-| `make backup` | Write a timestamped dump to `database_backup/` |
+| `make backup` | Write a timestamped dump to `.database_backups/` |
 | `make backups` | List available dumps |
 | `make restore BACKUP=<file>` | Restore a specific dump |
 | `make restore-latest` | Restore the newest dump |
