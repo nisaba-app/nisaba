@@ -130,7 +130,7 @@ Everyone also acted as a developer.
 | Member | Assigned role(s) | Responsibilities |
 |---|---|---|
 | **danielji** ([djimenezweb](https://github.com/djimenezweb)) | Technical Lead · Project Manager · Full-stack Developer | Technical leadership and code quality, delivery planning, tech stack recommendations; backend foundation, Better Auth/OAuth, RBAC, admin, ratings, comments, account, shared types |
-| **mparra-s** ([mparra-s](https://github.com/mparra-s)) | Search Engine Architect · Backend Developer · Security & Compliance Engineer | Search engine, Drizzle query layer, indexes/migrations, 2FA, GDPR, design-system components |
+| **mparra-s** ([mparra-s](https://github.com/mparra-s)) | Database Schema Engineer & Search Architect · Backend Developer · Security & Compliance Engineer | Search engine, Drizzle query layer, schema-to-code translation (tables, relations, migrations), 2FA, GDPR, design-system components |
 | **aldiaz-u** ([Adiazufano](https://github.com/Adiazufano)) | Full-stack Developer · Real-time & Social Features · Data model co-author | WebSocket chat, followers, favourites, user profile, data model |
 | **dbarba-v** ([d3bvstack](https://github.com/d3bvstack)) | Architect · Product Owner · DevOps & CI Lead · Data model co-author | Product scope and backlog, system architecture, Docker/Compose, CI, NGINX/WAF, secrets, data model and migrations, seeding, docs |
 
@@ -346,11 +346,11 @@ Book covers and author portraits are downloaded on first request, converted to J
 </table>
 
 #### <img src="docs/assets/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
-- Database implementation: PostgreSQL tables, relations, foreign keys, cascading deletes and Drizzle migrations.
+- Full Database Schema-to-code translation: implemented the data model in Drizzle/PostgreSQL (tables, relations, foreign keys, cascading deletes) and wrote/adjusted migrations.
 - Books model: array columns (alternative titles), denormalized counters (views, downloads, ratings), timezone-aware timestamps and a language index.
 - Search indexes: GIN trigram index (`pg_trgm`, `gin_trgm_ops`) on book titles to support fuzzy search.
 - Generic search engine: declarative `EntityDefinition` per entity and a single `searchEntities` entry point; whitelisted filters, engine-chosen operators, multi-hop relation subqueries, fuzzy matching with relevance ordering, deterministic sorting and safe pagination.
-- Query layer and hydrations: Drizzle queries behind the search engine, batched relation loading and per-page aggregate counts, avoiding N+1 queries.
+- Query layer and hydrations: Drizzle queries behind the search engine, entity-definition/query wiring, batched relation loading and per-page aggregate counts, avoiding N+1 queries.
 
 #### <img src="docs/assets/readme/lock.svg" width="22" height="22" alt="" /> Authentication & Authorization
 - Two-factor authentication (2FA): Better Auth `twoFactor` plugin with TOTP (6 digits, 30 s) and one-time backup codes.
