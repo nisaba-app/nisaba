@@ -21,7 +21,8 @@ No `.env`, secret values, TLS files, or Infisical setup is needed.
 | --- | --- | --- |
 | Start | `make demo` | Production build, example secrets, isolated project, newest backup restored |
 | Open | `https://localhost:8443` | Accept the self-signed certificate |
-| Stop | `make down COMPOSE_PROJECT_NAME=ft_transcendence_demo SECRETS=env COMPOSE_ENV_FILE=.env.demo` | Stops the demo and keeps its volumes |
+| Stop | `make demo-down` | Stops the demo and keeps its volumes |
+| Remove data | `make demo-clean` | Stops the demo and removes its volumes |
 | Busy ports | `APP_HTTP_PORT=18080 APP_HTTPS_PORT=18443 make demo` | Runs the demo on alternate ports |
 
 The demo never touches your normal `.env` or database. Without a backup, the database starts empty.

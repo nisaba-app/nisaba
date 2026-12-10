@@ -49,7 +49,13 @@ env: FORCE
 	$(ARGS) sh scripts/make/env.sh
 
 demo: FORCE
-	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/demo.sh
+	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/demo.sh up
+
+demo-down: FORCE
+	$(ARGS) sh scripts/make/demo.sh down
+
+demo-clean: FORCE
+	$(ARGS) sh scripts/make/demo.sh clean
 
 clean: FORCE
 	$(ARGS) sh scripts/make/clean.sh
@@ -80,7 +86,9 @@ help: FORCE
 		'  logs      follow logs' \
 		'  shell     shell into a service (default: backend)' \
 		'  env       create .env from .env.example if missing' \
-		'  demo      launch production with example secrets and restore newest backup' \
+		'  demo       launch production with example secrets and restore newest backup' \
+		'  demo-down  stop the demo stack (keep demo volumes)' \
+		'  demo-clean stop the demo stack and remove its volumes' \
 		'  clean     stop selected env, remove its volumes and host artifacts' \
 		'  fclean    deep cleanup: dev + prod stacks, images, all project volumes' \
 		'  backup         write a timestamped SQL dump to $(BACKUP_DIR)' \
