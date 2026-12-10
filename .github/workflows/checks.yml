@@ -29,8 +29,8 @@ jobs:
         with:
           generate-tls: "false"
 
-      # - name: Lint
-      #   run: npm run lint
+      - name: Lint
+        run: npm run lint
 
       - name: Format
         run: npm run format
