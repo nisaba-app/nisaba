@@ -68,13 +68,39 @@
 
 The platform combines a browsable book catalog with social features: users can explore books and authors, search and filter the catalog, read and write threaded discussions and reviews, rate books, save favourites, follow other readers, and chat in real time. Accounts support email/password and OAuth (Google and 42) sign-in, optional two-factor authentication, profile management, and role-based moderation through an admin dashboard.
 
-### Key features
+<p align="center">
+  <img src="docs/assets/readme/features-detail@2x.webp" alt="Key features" width="100%" />
+</p>
 
-- **Book discovery** — A seeded catalog of books and authors with rich detail pages, advanced search, filtering, sorting, and pagination.
-- **Community discussions** — Threaded comments and replies on books, plus ratings to share opinions.
-- **Social connections** — User profiles, followers/following, favourites, and one-to-one real-time chat.
-- **Secure accounts** — Email/password and OAuth authentication, optional 2FA, session management, and GDPR-oriented data controls.
-- **Administration & safety** — Role-based permissions, admin user management, and a hardened NGINX/ModSecurity edge.
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <p><strong>Book discovery</strong><br/>
+      Browse a seeded catalog of books and authors through rich detail pages, advanced search, filters, sorting, and pagination.</p>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <p><strong>Community discussions</strong><br/>
+      Start threaded discussions on books, reply in context, and rate titles to share opinions with other readers.</p>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td width="33.33%" align="center" valign="top">
+      <p><strong>Social connections</strong><br/>
+      Follow other readers, save favourites, visit profiles, and chat one-to-one in real time.</p>
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <p><strong>Secure accounts</strong><br/>
+      Sign in with email/password or OAuth (Google and 42), enable optional 2FA, manage sessions, and control personal data.</p>
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <p><strong>Administration &amp; safety</strong><br/>
+      Manage users with role-based permissions and protect public traffic behind a hardened NGINX/ModSecurity edge.</p>
+    </td>
+  </tr>
+</table>
 
 ## Instructions
 
