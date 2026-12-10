@@ -129,7 +129,7 @@ Everyone also acted as a developer.
 
 | Member | Assigned role(s) | Responsibilities |
 |---|---|---|
-| **danielji** ([djimenezweb](https://github.com/djimenezweb)) | Technical Lead · Project Manager · Full-stack Developer | Technical leadership and code quality, delivery planning, tech stack recommendations; backend foundation, Better Auth/OAuth, RBAC, admin, ratings, comments, account, shared types |
+| **danielji** ([djimenezweb](https://github.com/djimenezweb)) | Technical Lead · Project Manager · Full-stack Developer | Technical leadership and code quality, delivery planning, guided framework and web technology choices; backend foundation, Better Auth/OAuth, RBAC, admin, ratings, comments, account, shared types |
 | **mparra-s** ([mparra-s](https://github.com/mparra-s)) | Database Schema Engineer & Search Architect · Backend Developer · Security & Compliance Engineer | Search engine, Drizzle query layer, schema-to-code translation (tables, relations, migrations), 2FA, GDPR, design-system components |
 | **aldiaz-u** ([Adiazufano](https://github.com/Adiazufano)) | Full-stack Developer · Real-time & Social Features · Data model co-author | WebSocket chat, followers, favourites, user profile, data model |
 | **dbarba-v** ([d3bvstack](https://github.com/d3bvstack)) | Architect · Product Owner · DevOps & CI Lead · Data model co-author | Product scope and backlog, system architecture, Docker/Compose, CI, NGINX/WAF, secrets, data model and migrations, seeding, docs |
@@ -326,8 +326,8 @@ Book covers and author portraits are downloaded on first request, converted to J
 - Shared code: response types and error codes in `@ft/shared`.
 
 #### <img src="docs/assets/readme/flask-conical.svg" width="22" height="22" alt="" /> Technical Input
-- Contributed technical stack recommendations during project planning.
-- Advised on project technology choices.
+- Guided the team in choosing frameworks and web technologies during project planning.
+- Provided technical recommendations that shaped the project stack.
 
 <br />
 
