@@ -229,8 +229,8 @@ services:
         uid: "1000"
         gid: "0"
         mode: 0440
-      - source: gmail_app_password
-        target: ${GMAIL_APP_PASSWORD_FILE:-/run/secrets/gmail_app_password}
+      - source: runbox_password
+        target: ${RUNBOX_PASSWORD_FILE:-/run/secrets/runbox_password}
         uid: "1000"
         gid: "0"
         mode: 0440
@@ -257,8 +257,8 @@ services:
       FORTYTWO_CLIENT_SECRET_FILE: "${FORTYTWO_CLIENT_SECRET_FILE:-/run/secrets/fortytwo_client_secret}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID must be set in .env}"
       FORTYTWO_CLIENT_ID: "${FORTYTWO_CLIENT_ID:?FORTYTWO_CLIENT_ID must be set in .env}"
-      GMAIL_ADDRESS: "${GMAIL_ADDRESS:?GMAIL_ADDRESS must be set in .env}"
-      GMAIL_APP_PASSWORD_FILE: "${GMAIL_APP_PASSWORD_FILE:-/run/secrets/gmail_app_password}"
+      RUNBOX_ADDRESS: "${RUNBOX_ADDRESS:?RUNBOX_ADDRESS must be set in .env}"
+      RUNBOX_PASSWORD_FILE: "${RUNBOX_PASSWORD_FILE:-/run/secrets/runbox_password}"
       ADMIN_PASSWORD_FILE: "${ADMIN_PASSWORD_FILE:-/run/secrets/admin_password}"
       ADMIN_EMAIL: "${ADMIN_EMAIL:?ADMIN_EMAIL must be set in .env}"
       ADMIN_NAME: "${ADMIN_NAME:?ADMIN_NAME must be set in .env}"

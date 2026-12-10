@@ -6,8 +6,8 @@ export const transporter = nodemailer.createTransport({
   port: 465,
   secure: true,
   auth: {
-    user: "TO DO!!!", // get runbox address from env
-    pass: "TO DO!!!", // get rubox password from secrets
+    user: getEnv("RUNBOX_ADDRESS"),
+    pass: getSecret("RUNBOX_PASSWORD"),
   },
 });
 
@@ -38,7 +38,7 @@ export async function sendEmail({
 }) {
   try {
     const result = await transporter.sendMail({
-      from: `${process.env.PAGE_TITLE} <nisaba@runbox.com>`, // get runbox address from env
+      from: `${process.env.PAGE_TITLE} <${getEnv("RUNBOX_ADDRESS")}>`,
       to,
       subject,
       html,

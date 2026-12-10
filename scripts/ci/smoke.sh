@@ -26,11 +26,11 @@ POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
 BETTER_AUTH_SECRET_FILE=/run/secrets/better_auth_secret
 GOOGLE_CLIENT_SECRET_FILE=/run/secrets/google_client_secret
 FORTYTWO_CLIENT_SECRET_FILE=/run/secrets/fortytwo_client_secret
-GMAIL_APP_PASSWORD_FILE=/run/secrets/gmail_app_password
+RUNBOX_PASSWORD_FILE=/run/secrets/runbox_password
 ADMIN_PASSWORD_FILE=/run/secrets/admin_password
 export POSTGRES_DB_FILE POSTGRES_USER_FILE POSTGRES_PASSWORD_FILE
 export BETTER_AUTH_SECRET_FILE GOOGLE_CLIENT_SECRET_FILE
-export FORTYTWO_CLIENT_SECRET_FILE GMAIL_APP_PASSWORD_FILE
+export FORTYTWO_CLIENT_SECRET_FILE RUNBOX_PASSWORD_FILE
 export ADMIN_PASSWORD_FILE
 
 dump_diagnostics() {
