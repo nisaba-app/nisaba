@@ -170,46 +170,29 @@ Restore is destructive: stop the application services first and keep the `databa
 - [Local CI validation with `act`](docs/ci.md)
 - [Data access convention](docs/architecture/data-access.md)
 - [Data migrations](docs/architecture/data-migrations.md)
+- [Chat and followers guide](docs/features/chat-and-followers.md)
 - [Curated references](docs/references.md)
 - [README assets and icon licenses](docs/assets/readme/attribution.md)
 
 ## Team Information
 
-*For each team member mentioned at the top of the README.md, you must provide:*
-- *Assigned role(s): PO, PM, Tech Lead, Developers, etc.*
-- *Brief description of their responsibilities.*
+Everyone also acted as a developer.
 
-```
-Your team must assign the following roles (one person can have multiple roles if the team has 4 members):
-
-- Product Owner (PO): Defines the product vision, prioritizes features, and ensures the project meets user needs.
-  - Maintains the product backlog.
-  - Makes decisions on features and priorities.
-  - Validates completed work.
-  - Communicates with stakeholders (evaluators, peers).
-
-- Project Manager (PM) / Scrum Master: Facilitates team coordination and removes obstacles.
-  - Organizes team meetings and planning sessions.
-  - Tracks progress and deadlines.
-  - Ensures team communication.
-  - Manages risks and blockers.
-
-- Technical Lead / Architect: Oversees technical decisions and architecture.
-  - Defines technical architecture.
-  - Makes technology stack decisions.
-  - Ensures code quality and best practices.
-  - Reviews critical code changes.
-
-- Developers (all team members): Implement features and modules.
-  - Write code for assigned features.
-  - Participate in code reviews.
-  - Test their implementations.
-  - Document their work.
-```
+| Member | Assigned role(s) | Responsibilities |
+|---|---|---|
+| **danielji** ([djimenezweb](https://github.com/djimenezweb)) | Technical Lead · Project Manager · Full-stack Developer | Technical leadership and code quality, delivery planning, tech stack recommendations; backend foundation, Better Auth/OAuth, RBAC, admin, ratings, comments, account, shared types |
+| **mparra-s** ([mparra-s](https://github.com/mparra-s)) | Search Engine Architect · Backend Developer · Security & Compliance Engineer | Search engine, Drizzle query layer, indexes/migrations, 2FA, GDPR, design-system components |
+| **aldiaz-u** ([Adiazufano](https://github.com/Adiazufano)) | Full-stack Developer · Real-time & Social Features · Data model co-author | WebSocket chat, followers, favourites, user profile, data model |
+| **dbarba-v** ([d3bvstack](https://github.com/d3bvstack)) | Architect · Product Owner · DevOps & CI Lead · Data model co-author | Product scope and backlog, system architecture, Docker/Compose, CI, NGINX/WAF, secrets, data model and migrations, seeding, docs |
 
 ## Project Management
 
-*How the team organized the work (task distribution, meetings, etc.). Tools used for project management (GitHub Issues, Trello, etc.). Communication channels used (Discord, Slack, etc.).*
+Planning and code review lived on GitHub, discussions were in-person and via Slack.
+
+- [**GitHub Projects**](https://github.com/orgs/testingdb/projects/6/views/1) tracked the backlog and progress across the board.
+- **GitHub Issues** captured every task, bug, and chore, using our issue templates.
+- **Pull Requests** linked to their issue, reviewed by a teammate, and merged only once the CI pipeline passed — the `Checks` workflow (static analysis, tests against PostgreSQL, and a Compose smoke test).
+- **Communication** was mostly in person, with **Slack** for day-to-day coordination, questions, and review requests.
 
 ## Technical Stack
 
@@ -289,180 +272,27 @@ Book covers and author portraits are downloaded on first request, converted to J
 
 *Complete list of implemented features. Which team member(s) worked on each feature. Brief description of each feature’s functionality.*
 
-## Features List
-
 | Feature | Description | Contributor(s) |
 |---|---|---|
 | Public REST API | Session-secured, permission-controlled REST API with validated requests and typed responses for CRUD access to books, comments, ratings and followers | **aldiaz-u**, **danielji**, **dbarba-v**, **mparra-s** |
 | Advanced search | Declarative, reusable PostgreSQL search engine for Drizzle ORM with whitelisted filtering, fuzzy matching (pg_trgm), relation subqueries, deterministic sorting, safe pagination, batched aggregates and hydrations | **mparra-s** |
-| Database seed (Project Gutenberg, Wikipedia, imágenes…) | | **dbarba-v** |
+| Database seed (Project Gutenberg, Wikipedia, imágenes…) | Seeds the catalog from Project Gutenberg data, enriches records with Wikipedia metadata, and downloads book covers and author portraits for local serving | **dbarba-v** |
 | Authentication | User authentication powered by Better Auth: email and password sign-up, optional two-factor authentication, and social login with Google and 42 | **danielji**, **mparra-s** |
 | Role-based authorization | Role-based access control with ownership checks: permissions are defined per resource and action, and enforced on the server so users can only modify their own content while admins can manage everything | **danielji** |
 | User profile | User profile management: update name, email and password, upload an avatar, enable two-factor authentication, and review and terminate active sessions | **danielji** |
-| Chat | One-to-one real-time messaging over WebSocket: saved history, read receipts, unread badges, notifications and online status | **aldiaz-u** |
+| Admin dashboard | Admin-only dashboard for user management: view stats and paginated users, create/edit accounts, and ban/unban or delete users | **danielji** |
+| Chat | One-to-one real-time messaging over WebSocket (`/ws`): persistent conversation inbox and history, read receipts (`✓`/`✓✓`), unread badges, online presence, toast notifications, and HTTP fallback when the socket is unavailable | **aldiaz-u** |
 | Comments | Threaded discussions where users can post comments and reply to other replies | **danielji**, **dbarba-v**, **mparra-s** |
 | Nginx | Nginx reverse proxy as the single entry point, hardened with the ModSecurity web application firewall | **danielji**, **dbarba-v** |
-| Secrets vault | | **dbarba-v** |
-| Testing | | **dbarba-v** |
-| GitHub Actions | | **dbarba-v** |
+| Secrets vault | Centralized secret management with Infisical injection and file-based runtime secrets, plus a local `.env` fallback for manual setups | **dbarba-v** |
+| Testing | Automated coverage with Vitest, including backend integration tests on PGlite and frontend tests, plus full-stack smoke validation | **dbarba-v** |
+| GitHub Actions | CI workflows that run formatting, type checks, builds, tests, and a full-stack Docker Compose smoke test on pull requests | **dbarba-v** |
 | GDPR | GDPR-ready: privacy by design with full user data control | **mparra-s** |
 | Ratings | 1-5 star book ratings with an automatically calculated average per book | **danielji** |
-| Followers | Instagram-style Follow / Following with clickable counters and lists; followed users appear first when starting a chat | **aldiaz-u** |
-| Docker | Mencionar dev environment y esas cosas | **dbarba-v** |
-| ... | ... |  |
-| ... | ... |  |
-| ... | ... |  |
+| Favourites | Save/unsave books to a personal favourites list, with favourite state shown on book/search views and a user favourites listing | **aldiaz-u**, **dbarba-v** |
+| Followers | Instagram-style follow system: follow/unfollow with optimistic updates, clickable follower/following counters and lists, follow-status checks, and followed users prioritized when starting a new chat | **aldiaz-u** |
+| Docker | Containerized dev/prod environments with Docker Compose, multi-stage builds, isolated networks, health checks, and hardened service defaults | **dbarba-v** |
 
-
-## Chat and Followers
-
-*Plain-language guide to what the **chat** and **followers** features actually do, based on the implementation rather than assumptions.*
-
-Think of chat as a very simple WhatsApp and followers as Instagram or X: **chat** is for talking to one person in real time, and **followers** let you keep people close so you can message them easily. They are two separate features, but they meet in one place — the people you follow show up first when you start a new conversation.
-
-### Chat
-
-Chat is **one-to-one only**: no groups, public channels or rooms. Messages are saved in the database, so the full history is still there when you reopen a conversation.
-
-#### The conversation inbox
-
-The chat opens on a list of conversations. Each row shows the other person's **photo and name**, an **online dot** (green = connected, grey = disconnected), a **summary of the last message** (prefixed with `You:` when you sent it) and a **badge with the number of unread messages** (capped at `99`). A second badge at the top shows the **total unread messages** across all conversations, and the most recent conversation comes first.
-
-You can reach it from the **messages button in the top bar**, whose badge shows `99+` when there are many unread messages. Inside the chat, the "new message" button (`✉️`/`+`) lives in the header.
-
-#### Starting a new conversation
-
-The "new message" dialog groups people into three sections:
-
-| Group | Who is in it |
-| --- | --- |
-| Following | People you follow |
-| Followers | People who follow you, but whom you don't follow yet |
-| More users | Everyone else, found through the username search box |
-
-Picking someone creates the conversation (or reopens the existing one). You can also use the **"Message"** button on that person's profile; if you are logged out, the login dialog appears. Two rules apply: you cannot message yourself, and talking to someone again always reuses the existing one-to-one conversation instead of creating a duplicate.
-
-#### Sending messages
-
-| Action | How |
-| --- | --- |
-| Send | Type in the box and press **Enter** or **Ctrl+Enter** |
-| Line break | **Shift+Enter** |
-| Empty message | Ignored — whitespace-only messages are not sent |
-
-Messages are **text only** (minimum one character, not counting spaces at the ends). There are no attachments, no editing or deleting after sending, and no emoji picker, reactions or quotes — type emojis as plain text.
-
-#### Real-time delivery
-
-Chat uses a **WebSocket** at `/ws`, so messages appear instantly without refreshing. Only conversations you have open/subscribed to deliver messages: opening a chat subscribes you and leaving unsubscribes, and the server checks that you are a participant (`FORBIDDEN` otherwise). If the socket is unavailable, sending falls back to plain HTTP — same result, just slightly slower.
-
-#### Read receipts and notifications
-
-The `✓` / `✓✓` marks work like WhatsApp: one check means **sent**, two checks mean **seen**. Each conversation stores how far each participant has read; opening the chat (or returning to the tab) marks everything as read, and that position never moves backwards.
-
-If a message arrives while you are not looking at that chat, a **toast notification** shows the sender's name and a shortened preview of the message. If you are already in the chat, it is simply marked as read, without bothering you.
-
-#### Online status
-
-On connect, the server sends a snapshot of all online users and then broadcasts `online: true` / `online: false` as people come and go. You stay online as long as at least one of your tabs is open. If the connection drops, the client reconnects automatically every 2 seconds. The green dot and the "Online/Offline" text on profiles are visible to others, but not on your own avatar.
-
-#### Chat quick reference
-
-| Want to… | Do this |
-| --- | --- |
-| Open the chat | Messages button in the top bar |
-| Message someone new | `+` → Following, Followers or username search |
-| Send a message | Enter or Ctrl+Enter |
-| Add a line break | Shift+Enter |
-| Check if they read it | `✓` sent, `✓✓` seen |
-| See unread messages | Badges in the list and in the top bar |
-| See who is online | Dot on avatar / "online" in the header |
-| Edit, delete, attach files or create groups | **Not supported** |
-
-### Followers
-
-Following works like Instagram: it is free, needs no permission and anyone can do it. The wording is easy to mix up, so:
-
-- **Followers** = who follows you (your audience).
-- **Following** = who you follow (the people you are interested in).
-
-Both numbers appear side by side on every profile.
-
-#### The Follow / Following button
-
-On another user's profile, the button reads **Follow** (you don't follow them yet) or **Following** (click to unfollow). It updates **instantly** with an optimistic update: if the request fails, the button reverts and an error appears, and the counters update the same way. You must be logged in (otherwise the login dialog appears) and you cannot follow yourself (the button is hidden on your own profile and the server rejects it). The button only appears on the profile page, not in search results or in chat.
-
-The follower and following numbers are **clickable** and open the full list of users (name, photo and a link to their profile), with up to three little avatars next to each count. Duplicate follows are impossible: the database uses a unique key on the pair (follower, followed), so clicking Follow twice or unfollowing when you already don't follow does nothing, and the counts always come from the server.
-
-#### Follow status and the chat connection
-
-Visiting a profile asks "am I following this person?" to decide which label the button shows. This check also works for logged-out visitors (they simply follow nobody), so profiles look right for guests.
-
-This is where the two features meet: the **New conversation** dialog loads your Following and Followers lists first, labelled accordingly, with the username search below. In short, following someone is the fastest way to keep them at hand for a future message.
-
-#### What followers do not do
-
-- No notification when someone follows you.
-- No private accounts and no approval of who follows you.
-- No user blocking and no feed of updates from people you follow.
-- No special badge for mutual follows.
-
-#### Followers quick reference
-
-| Want to… | Do this |
-| --- | --- |
-| Follow someone | **Follow** button on their profile |
-| Unfollow someone | **Following** button → back to Follow |
-| See who follows you | Click the **followers** count |
-| See who you follow | Click the **following** count |
-| Follow while logged out | Not possible — the login dialog appears |
-| Follow yourself | Not possible |
-| Message someone you follow | Chat → `+` → Following |
-| Get an alert when someone follows you | **Does not exist** |
-
-### Cheat sheet
-
-```text
-CHAT
-  ✔ One-to-one (no groups)
-  ✔ Real-time messages, no refreshing
-  ✔ History saved in the database
-  ✔ ✓ sent → ✓✓ seen
-  ✔ Unread badges + floating notifications
-  ✔ Online/offline status
-  ✘ Photos, files, editing, deleting, groups
-
-FOLLOWERS
-  ✔ Follow / Following (one click, instant update)
-  ✔ Followers = follow you | Following = you follow
-  ✔ Clickable counters with little avatars
-  ✔ No duplicates, no self-following
-  ✔ Your people appear first when starting a chat
-  ✘ Notifications, private accounts, blocking, feed
-```
-
-<details>
-<summary>Implementation map</summary>
-
-**Chat**
-
-- Backend WebSocket: `backend/src/modules/chat/chat.ws.ts`
-- HTTP routes: `backend/src/modules/chat/chat.routes.ts`
-- Conversations: `backend/src/modules/chat/conversation.repository.ts`
-- Messages: `backend/src/modules/chat/messages.repository.ts`
-- Tables: `conversations` and `messages` in `packages/shared/src/database/schema/`
-- Frontend: `frontend/src/components/Chat/` (`ChatPanel`, `ChatDrawer`, `ConversationDrawer`, `CreateConversationDialog`)
-- Events: `chat:subscribe`, `chat:unsubscribe`, `chat:send`, `chat:mark-read` (client) and `chat:message`, `chat:read`, `presence:*` (server)
-
-**Followers**
-
-- Backend: `backend/src/modules/followers/` (routes, controllers, repository)
-- Table: `followers` in `packages/shared/src/database/schema/followers.ts` (primary key with both IDs)
-- Frontend: `frontend/src/app/(app)/users/[id]/FollowSection.tsx`, `FollowStats.tsx`, `FollowButton.tsx`, `FollowListDialog.tsx`
-- API helpers: `frontend/src/lib/fetch/followers.ts`
-- Endpoints: `POST/DELETE /api/followers/:userId`, `GET /api/users/:userId/followers`, `GET /api/users/:userId/following`, `GET /api/users/:userId/follow-status`
-
-</details>
 
 ## Modules
 
@@ -472,25 +302,32 @@ FOLLOWERS
 
 | Module | Implementation | Contributor(s) |
 |---|---|---|
-| Use a framework for both the frontend and backend | Next.js (React) on the frontend and Express on the backend. Both are widely adopted, well documented and written in TypeScript, so the whole team works in one language and types are consistent across the stack | |
-| Implement real-time features using WebSockets or similar technology | | **aldiaz-u** |
-| Allow users to interact with other users | | **aldiaz-u** |
-| Accessibility compliance (WCAG 2.1 AA) | Interface built on shadcn/ui components, which ship with ARIA attributes, keyboard navigation and focus management, giving us an accessible foundation instead of building it ourselves. | |
-| Standard user management and authentication | Better Auth handles sign-up, login, server-side sessions and profile management. We chose it as a maintained, TypeScript-first solution rather than writing security-critical code ourselves. | **danielji** |
-| Advanced permissions system | Better Auth's admin and access-control plugin, extended with our own per-resource, per-action permissions and ownership checks | **danielji** |
-| *??? Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets ???* | | **dbarba-v** |
+| Implement real-time features using WebSockets or similar technology | WebSocket endpoint at `/ws` in the same Node.js process as the API for real-time chat: authenticated upgrades, persisted messages, read receipts, presence, and live updates. | **aldiaz-u** |
+| Allow users to interact with other users | Social features built around user profiles: followers/following, favourites, comments/replies, and one-to-one chat. | **All** |
+| Accessibility compliance (WCAG 2.1 AA) | Interface built on accessible UI primitives (shadcn/ui/Base UI patterns), semantic markup, keyboard/focus handling, ARIA labels, and theme/contrast tokens. | **danielji**, **dbarba-v** |
+| Standard user management and authentication | Better Auth handles sign-up, login, server-side sessions, profile management, email verification, and password reset. | **danielji** |
+| Advanced permissions system | Better Auth admin/access-control plugin extended with per-resource, per-action permissions and ownership checks enforced on the server. | **danielji**, **dbarba-v** |
 
 #### Minor modules (1 point)
 | Module | Implementation | Contributor(s) |
 |---|---|---|
-| Use an ORM for the database | Drizzle ORM with PostgreSQL. The schema is defined in TypeScript and queries are fully typed while staying close to SQL, so we keep control over what is executed. | **mparra-s** |
-| Server-Side Rendering (SSR) for improved performance and SEO | Next.js SSR, plus `robots.txt` and `sitemap.xml`, so public pages are delivered with their content already rendered and are easy for search engines to crawl. | **danielji** |
-| Custom-made design system with reusable components | React, Tailwind CSS and shadcn/ui. Components are copied into our codebase and styled with Tailwind, which gives us a consistent, fully customizable design system without being locked into a rigid library. | **mparra-s** |
-| Implement advanced search functionality with filters, sorting, and pagination | A custom search engine built on PostgreSQL. Using the database's own querying capabilities avoids adding an extra service to the infrastructure. | **mparra-s** |
-| Support for additional browsers | Tested on Firefox and Chrome | |
-| Remote authentication with OAuth 2.0 | Login with Google and 42 through Better Auth | |
-| Two-Factor Authentication | Better Auth's 2FA plugin, which is optional for users and integrates with the existing authentication flow instead of requiring a separate implementation. | **mparra-s** |
-| GDPR compliance features | | **mparra-s** |
+| Use a framework for the frontend | Next.js (React). Widely adopted, well documented, and written in TypeScript, so the whole team works in one language and types are consistent across the stack. | **All** |
+| Use a framework for the backend | Express on Node.js. Widely adopted, well documented, and written in TypeScript, so the whole team works in one language and types are consistent across the stack. | **All** |
+| Use an ORM for the database | Drizzle ORM with PostgreSQL. The schema is defined in TypeScript and queries are fully typed while staying close to SQL, so we keep control over what is executed. | **mparra-s**, **dbarba-v** |
+| Server-Side Rendering (SSR) for improved performance and SEO | Next.js SSR, plus page metadata, `robots.txt`, and `sitemap.xml`, so public pages are delivered with rendered content and are easy for search engines to crawl. | **danielji** |
+| Custom-made design system with reusable components | React, Tailwind CSS and shadcn/ui. Components live in our codebase and are styled with Tailwind/semantic tokens for a consistent, customizable design system. | **mparra-s**, **dbarba-v** |
+| Implement advanced search functionality with filters, sorting, and pagination | A custom PostgreSQL search engine with whitelisted filters, fuzzy matching, sorting, and safe pagination, exposed through reusable search UI. | **mparra-s**, **dbarba-v** |
+| Support for additional browsers | Tested on Firefox and Chrome. | **All** |
+| Remote authentication with OAuth 2.0 | Login with Google and 42 through Better Auth. | **danielji** |
+| Two-Factor Authentication | Better Auth's 2FA plugin (TOTP + backup codes), optional for users and integrated into the existing authentication flow. | **mparra-s** |
+| GDPR compliance features | Privacy/data-protection pages and user data controls for account management. | **mparra-s** |
+
+#### Modules of choice
+
+| Module | Implementation | Contributor(s) |
+|---|---|---|
+| Implement WAF/ModSecurity (hardened) | NGINX reverse proxy hardened with ModSecurity and the OWASP Core Rule Set, with tuned exclusions for application traffic. | **dbarba-v** |
+| CI pipeline | GitHub Actions workflows run formatting, type checks, builds, tests, and a full-stack Docker Compose smoke test on pull requests. | **dbarba-v** |
 
 ## Individual Contributions
 
@@ -539,6 +376,77 @@ FOLLOWERS
 - Tooling: Prettier and ESLint configuration.
 - Shared code: response types and error codes in `@ft/shared`.
 
+#### <img src="docs/assets/readme/flask-conical.svg" width="22" height="22" alt="" /> Technical Input
+- Contributed technical stack recommendations during project planning.
+- Advised on project technology choices.
+
+<br />
+
+<table>
+	<tr>
+		<td width="72" valign="middle">
+			<a href="https://github.com/mparra-s">
+				<img src="https://github.com/mparra-s.png" width="64" height="64" alt="mparra-s" style="border-radius:50%" />
+			</a>
+		</td>
+		<td valign="middle">
+			<strong>mparra-s</strong><br />
+			<a href="https://github.com/mparra-s">mparra-s</a>
+		</td>
+	</tr>
+</table>
+
+#### <img src="docs/assets/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
+- Database implementation: PostgreSQL tables, relations, foreign keys, cascading deletes and Drizzle migrations.
+- Books model: array columns (alternative titles), denormalized counters (views, downloads, ratings), timezone-aware timestamps and a language index.
+- Search indexes: GIN trigram index (`pg_trgm`, `gin_trgm_ops`) on book titles to support fuzzy search.
+- Generic search engine: declarative `EntityDefinition` per entity and a single `searchEntities` entry point; whitelisted filters, engine-chosen operators, multi-hop relation subqueries, fuzzy matching with relevance ordering, deterministic sorting and safe pagination.
+- Query layer and hydrations: Drizzle queries behind the search engine, batched relation loading and per-page aggregate counts, avoiding N+1 queries.
+
+#### <img src="docs/assets/readme/lock.svg" width="22" height="22" alt="" /> Authentication & Authorization
+- Two-factor authentication (2FA): Better Auth `twoFactor` plugin with TOTP (6 digits, 30 s) and one-time backup codes.
+- 2FA persistence: `two_factors` table (encrypted secret and backup codes, failed-attempt counter, lockout timestamp) and `two_factor_enabled` flag, with a manual migration.
+- 2FA flows: enable with password, QR setup and first-code confirmation, disable, login verification page with automatic redirect, and credentials-only activation (OAuth users skip it).
+
+#### <img src="docs/assets/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
+- Discussions: page and components for discussions and their comments.
+- Advanced search: search component in the navigation bar.
+- 2FA UI: settings component in the profile page (QR via `qrcode.react`, backup codes) and `/two-factor` verification page.
+
+#### <img src="docs/assets/readme/shield.svg" width="22" height="22" alt="" /> Legal & Compliance
+- GDPR: privacy and data-protection pages.
+
+<br />
+
+<table>
+	<tr>
+		<td width="72" valign="middle">
+			<a href="https://github.com/Adiazufano">
+				<img src="https://github.com/Adiazufano.png" width="64" height="64" alt="Adiazufano" style="border-radius:50%" />
+			</a>
+		</td>
+		<td valign="middle">
+			<strong>aldiaz-u</strong><br />
+			<a href="https://github.com/Adiazufano">Adiazufano</a>
+		</td>
+	</tr>
+</table>
+
+#### <img src="docs/assets/readme/server.svg" width="22" height="22" alt="" /> Real-time & Backend
+- Chat backend: WebSocket `/ws` endpoint with authenticated upgrades, persisted conversations and messages, read receipts, unread message counts, and online presence.
+- Social APIs: followers/following endpoints (follow/unfollow, status checks, lists) and favourites endpoints (save/unsave, per-user favourites listing).
+- Data model contributions: co-authored the data model and contributed followers/favourites schema and migration work integrated into the shared PostgreSQL/Drizzle model.
+
+#### <img src="docs/assets/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
+- Chat UI: conversation inbox, message components, unread badges, online indicators, notifications, and new-conversation flow.
+- User profile: profile view enhancements with avatar/user details, favourites, and discussions sections.
+- Social UI: favourite button/state on book views and follower/following counters, lists, and follow actions.
+
+#### <img src="docs/assets/readme/flask-conical.svg" width="22" height="22" alt="" /> Technical Input
+- Contributed technical recommendations during feature planning and implementation.
+- Advised on real-time chat and social interaction design.
+- Helped shape data-model decisions for chat, followers, and favourites.
+
 <br />
 
 <table>
@@ -586,39 +494,3 @@ FOLLOWERS
 - Frontend Vitest harness and format scripts.
 - Typecheck fixes.
 - GitHub templates, environment/CI documentation, module-level backend documentation.
-
-
-
-<table>
-	<tr>
-		<td width="72" valign="middle">
-			<a href="https://github.com/mparra-s">
-				<img src="https://github.com/mparra-s.png" width="64" height="64" alt="mparra-s" style="border-radius:50%" />
-			</a>
-		</td>
-		<td valign="middle">
-			<strong>mparra-s</strong><br />
-			<a href="https://github.com/mparra-s">mparra-s</a>
-		</td>
-	</tr>
-</table>
-
-#### <img src="docs/assets/readme/database.svg" width="22" height="22" alt="" /> Backend & Data
-- Database design: full PostgreSQL schema with tables, relations, foreign keys, cascading deletes and Drizzle migrations.
-- Books model: array columns (alternative titles), denormalized counters (views, downloads, ratings), timezone-aware timestamps and a language index.
-- Search indexes: GIN trigram index (`pg_trgm`, `gin_trgm_ops`) on book titles to support fuzzy search.
-- Generic search engine: declarative `EntityDefinition` per entity and a single `searchEntities` entry point; whitelisted filters, engine-chosen operators, multi-hop relation subqueries, fuzzy matching with relevance ordering, deterministic sorting and safe pagination.
-- Query layer and hydrations: Drizzle queries behind the search engine, batched relation loading and per-page aggregate counts, avoiding N+1 queries.
-
-#### <img src="docs/assets/readme/lock.svg" width="22" height="22" alt="" /> Authentication & Authorization
-- Two-factor authentication (2FA): Better Auth `twoFactor` plugin with TOTP (6 digits, 30 s) and one-time backup codes.
-- 2FA persistence: `two_factors` table (encrypted secret and backup codes, failed-attempt counter, lockout timestamp) and `two_factor_enabled` flag, with a manual migration.
-- 2FA flows: enable with password, QR setup and first-code confirmation, disable, login verification page with automatic redirect, and credentials-only activation (OAuth users skip it).
-
-#### <img src="docs/assets/readme/layout-dashboard.svg" width="22" height="22" alt="" /> Frontend & UX
-- Discussions: page and components for discussions and their comments.
-- Advanced search: search component in the navigation bar.
-- 2FA UI: settings component in the profile page (QR via `qrcode.react`, backup codes) and `/two-factor` verification page.
-
-#### <img src="docs/assets/readme/shield.svg" width="22" height="22" alt="" /> Legal & Compliance
-- GDPR: privacy and data-protection pages.
