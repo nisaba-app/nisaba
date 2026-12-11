@@ -3,7 +3,7 @@ import { apiFetch, apiPostFetch, apiPatchFetch } from "./fetch";
 import { CreateRating } from "@/schemas";
 
 export async function fetchRating(bookId: string | number) {
-  return await apiFetch<Rating>(`books/${bookId}/ratings`, {
+  return await apiFetch<Rating | null>(`books/${bookId}/ratings`, {
     options: { credentials: "include" },
   });
 }

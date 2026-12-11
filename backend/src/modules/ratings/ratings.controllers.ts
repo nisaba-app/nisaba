@@ -7,7 +7,7 @@ async function getRating(req: Request, res: Response) {
   const bookId = Number(req.params.id);
   const data = await ratingsRepository.getRating(userId, bookId);
   if (data) res.sendSuccess({ data });
-  else res.sendError({ code: "NOT_FOUND" });
+  else res.sendSuccess({ data: null });
 }
 
 async function insertRating(req: Request, res: Response) {

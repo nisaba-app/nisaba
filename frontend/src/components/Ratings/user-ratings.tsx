@@ -169,7 +169,7 @@ export default function UserRatings({ bookId }: { bookId: number | string }) {
           />
         )}
       </div>
-      {rating && (
+      {session && rating?.rating && (
         <span className="flex gap-2 items-center">
           <span>{rating.rating}</span>
           <Button
