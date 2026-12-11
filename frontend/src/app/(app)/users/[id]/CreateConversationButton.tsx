@@ -20,7 +20,6 @@ export default function CreateConversationButton({
     setPending(true);
     const { data, error } = await createConversation(partnerId);
     if (data) openConversation(data.id);
-    if (error) console.log(error.message);
     setPending(false);
   }
 

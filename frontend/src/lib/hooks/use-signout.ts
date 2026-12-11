@@ -14,14 +14,5 @@ export function useSignOut() {
     router.refresh();
   }, []);
 
-  /*   const handleSignOut = useCallback(async () => {
-    setIsSigningOut(true);
-    const { error } = await authClient.signOut();
-    if (error) {
-      setIsSigningOut(false);
-    }
-    router.refresh();
-  }, []); */
-
   return { isSigningOut, handleSignOut };
 }

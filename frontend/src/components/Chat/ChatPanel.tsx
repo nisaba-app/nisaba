@@ -62,9 +62,7 @@ export default function ChatPanel({ conversationId, onBack }: ChatPanelProps) {
       .then((res) => {
         if (!cancelled && res?.success) setConversation(res.data);
       })
-      .catch((e) => {
-        console.log(e);
-      });
+      .catch((e) => {});
     return () => {
       cancelled = true;
     };

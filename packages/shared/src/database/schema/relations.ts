@@ -18,8 +18,6 @@ import { conversations } from "./conversations.ts";
 import { messages } from "./messages.ts";
 import { followers } from "./followers.ts";
 
-// Relación usuarios.
-
 export const usersRelations = relations(users, ({ one, many }) => ({
   agent: one(agents, {
     fields: [users.id],
@@ -59,7 +57,6 @@ export const followersRelations = relations(followers, ({ one }) => ({
     relationName: "user_followers",
   }),
 }));
-// Relación autores.
 
 export const agentsRelations = relations(agents, ({ one, many }) => ({
   user: one(users, {
@@ -69,8 +66,6 @@ export const agentsRelations = relations(agents, ({ one, many }) => ({
 
   books: many(booksContributions),
 }));
-
-// Relación libros.
 
 export const booksRelations = relations(books, ({ one, many }) => ({
   domain: one(domains, {
@@ -91,15 +86,11 @@ export const booksRelations = relations(books, ({ one, many }) => ({
   formats: many(formats),
 }));
 
-// Relación géneros.
-
 export const genresRelations = relations(genres, ({ many }) => ({
   domain: many(domainsGenres),
 
   books: many(booksGenres),
 }));
-
-// Relación bookContributions.
 
 export const booksContributionsRelations = relations(
   booksContributions,
@@ -116,8 +107,6 @@ export const booksContributionsRelations = relations(
   }),
 );
 
-// Relación género de los libros con los libros.
-
 export const booksGenresRelations = relations(booksGenres, ({ one }) => ({
   book: one(books, {
     fields: [booksGenres.bookId],
@@ -129,8 +118,6 @@ export const booksGenresRelations = relations(booksGenres, ({ one }) => ({
     references: [genres.id],
   }),
 }));
-
-// Relación Favourites
 
 export const favouritesRelations = relations(favourites, ({ one }) => ({
   user: one(users, {
@@ -144,16 +131,12 @@ export const favouritesRelations = relations(favourites, ({ one }) => ({
   }),
 }));
 
-// Relación Formatos
-
 export const formatsRelations = relations(formats, ({ one }) => ({
   book: one(books, {
     fields: [formats.bookId],
     references: [books.id],
   }),
 }));
-
-// Relación BookTopics
 
 export const bookTopicsRelations = relations(booksTopics, ({ one }) => ({
   book: one(books, {
@@ -166,8 +149,6 @@ export const bookTopicsRelations = relations(booksTopics, ({ one }) => ({
     references: [topics.id],
   }),
 }));
-
-// Relación Topics
 
 export const topicsRelations = relations(topics, ({ one, many }) => ({
   books: many(booksTopics),
@@ -183,15 +164,11 @@ export const topicsRelations = relations(topics, ({ one, many }) => ({
   }),
 }));
 
-// Relación Domains
-
 export const domainsRelations = relations(domains, ({ many }) => ({
   genres: many(domainsGenres),
 
   books: many(books),
 }));
-
-// Relación Discussion
 
 export const discussionsRelations = relations(discussions, ({ one, many }) => ({
   user: one(users, {
@@ -205,8 +182,6 @@ export const discussionsRelations = relations(discussions, ({ one, many }) => ({
 
   comments: many(comments),
 }));
-
-// Relación Comments
 
 export const commentRelations = relations(comments, ({ one, many }) => ({
   user: one(users, {
@@ -222,17 +197,10 @@ export const commentRelations = relations(comments, ({ one, many }) => ({
     references: [comments.id],
     relationName: "commentReplies",
   }),
-
-  /** "Relation name" permite establecer relaciones bidireccionales. Esto permite que podamos
-   *  recorrer el listado de comentarios tanto hacia arriba como hacia abajo.
-   *  por supuesto el relationName tiene que ser el mismo entre hijos y padres*/
-
   children: many(comments, {
     relationName: "commentReplies",
   }),
 }));
-
-// Relación domainsGenres.
 
 export const domainsGenresRelations = relations(domainsGenres, ({ one }) => ({
   domain: one(domains, {
@@ -245,8 +213,6 @@ export const domainsGenresRelations = relations(domainsGenres, ({ one }) => ({
     references: [genres.id],
   }),
 }));
-
-// Relación Conversations.
 
 export const conversationsRelations = relations(
   conversations,
@@ -266,8 +232,6 @@ export const conversationsRelations = relations(
     message: many(messages),
   }),
 );
-
-// Relación Mensajes.
 
 export const messagesRelations = relations(messages, ({ one }) => ({
   conversation: one(conversations, {
