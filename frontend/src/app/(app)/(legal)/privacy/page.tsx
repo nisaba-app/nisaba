@@ -14,7 +14,7 @@ const sections: LegalSectionData[] = [
     title: "Who we are",
     paragraphs: [
       `${process.env.NEXT_PUBLIC_PAGE_TITLE} is a social platform for readers. This policy explains what personal data we collect, why we collect it, how we use it, and what rights you have over it.`,
-      `You can contact us at {our.web.page@xxxxx.com}.`,
+      `You can contact us at ${process.env.NEXT_PUBLIC_EMAIL_ADDRESS}.`,
     ],
   },
   {
@@ -98,7 +98,7 @@ const sections: LegalSectionData[] = [
     id: "exercise-rights",
     title: "How to exercise your rights",
     paragraphs: [
-      `Send us an email at {our.web.page@xxxxx.com} and we will reply as soon as possible. If you believe we have not handled your data properly, you can lodge a complaint with the Spanish Data Protection Agency (Agencia Española de Protección de Datos, aepd.es) or with the supervisory authority in your country.`,
+      `Send us an email at ${process.env.NEXT_PUBLIC_EMAIL_ADDRESS} and we will reply as soon as possible. If you believe we have not handled your data properly, you can lodge a complaint with the Spanish Data Protection Agency (Agencia Española de Protección de Datos, aepd.es) or with the supervisory authority in your country.`,
     ],
   },
   {

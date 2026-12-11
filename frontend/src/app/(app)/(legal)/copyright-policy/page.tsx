@@ -47,7 +47,7 @@ const sections: LegalSectionData[] = [
     id: "report",
     title: "How to report copyright infringement",
     paragraphs: [
-      `If you believe that something on ${process.env.NEXT_PUBLIC_PAGE_TITLE} infringes your copyright, send a notice to {our.web.page@xxxxx.com} that includes:`,
+      `If you believe that something on ${process.env.NEXT_PUBLIC_PAGE_TITLE} infringes your copyright, send a notice to ${process.env.NEXT_PUBLIC_PAGE_TITLE} that includes:`,
     ],
     list: [
       "Your name and contact details.",
@@ -69,7 +69,7 @@ const sections: LegalSectionData[] = [
     id: "counter-notice",
     title: "If your content was removed by mistake",
     paragraphs: [
-      `If you think your content was removed by mistake or that you have the right to use it, you can reply to the removal message or write to {our.web.page@xxxxx.com}. Tell us which content was removed, why you believe the removal was a mistake, and how we can contact you. We may share your reply with the person who reported the content and, where appropriate, restore the content.`,
+      `If you think your content was removed by mistake or that you have the right to use it, you can reply to the removal message or write to ${process.env.NEXT_PUBLIC_EMAIL_ADDRESS}. Tell us which content was removed, why you believe the removal was a mistake, and how we can contact you. We may share your reply with the person who reported the content and, where appropriate, restore the content.`,
     ],
   },
   {
