@@ -70,7 +70,7 @@ Pass the same `ENV` and `SECRETS` values used to start the stack.
 
 | Command | Action |
 | --- | --- |
-| `make up` | Build and start (dev, foreground) |
+| `make up` | Build and start (restores the newest backup first) |
 | `make up DETACH=1` | Build and start in the background |
 | `make logs SERVICE=backend` | Follow service logs |
 | `make shell SERVICE=backend` | Open a shell in a service |
@@ -87,5 +87,10 @@ Pass the same `ENV` and `SECRETS` values used to start the stack.
 | `make backups` | List available dumps |
 | `make restore BACKUP=<file>` | Restore a specific dump |
 | `make restore-latest` | Restore the newest dump |
+
+`make up` restores the newest `database_backup/backup_*.sql` before starting the
+stack, then the backend migrates on top of the restored schema. With no dump in
+that directory it starts normally. Restore replaces current data, so move
+backups out of the directory when you want to keep a populated database.
 
 Restore is destructive: stop the application services first and keep the `database` service running.
