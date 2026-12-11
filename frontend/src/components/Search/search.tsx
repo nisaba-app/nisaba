@@ -108,6 +108,11 @@ export function BookSearch({
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       // The synthetic Home below comes back through here.
       if (resettingRef.current) return;
+      // Closes the overlay, like a dialog.
+      if (e.key === "Escape") {
+        closeSearch();
+        return;
+      }
       if (e.key === "Home" || e.key === "End") {
         setBrowsing(true);
         return;
@@ -129,7 +134,7 @@ export function BookSearch({
       e.preventDefault();
       handleSubmit();
     },
-    [handleSubmit, browsing],
+    [closeSearch, handleSubmit, browsing],
   );
 
   // Closing the overlay ends the browsing session; the next one opens with

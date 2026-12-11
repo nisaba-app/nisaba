@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import * as React from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BookSearch } from "./search";
 import { SearchProvider } from "./search-store";
@@ -103,5 +104,24 @@ describe("search combobox ARIA", () => {
       container?.querySelector('[data-testid="search-dropdown"]'),
     ).not.toBeNull();
     expectControlledListToExist();
+  });
+});
+
+describe("search dismissal", () => {
+  it("closes the results on Escape without clearing the query", () => {
+    mount();
+    const input = combobox();
+
+    fireEvent.change(input, { target: { value: "dune" } });
+    expect(
+      container?.querySelector('[data-testid="search-dropdown"]'),
+    ).not.toBeNull();
+
+    fireEvent.keyDown(input, { key: "Escape" });
+
+    expect(
+      container?.querySelector('[data-testid="search-dropdown"]'),
+    ).toBeNull();
+    expect(combobox().value).toBe("dune");
   });
 });

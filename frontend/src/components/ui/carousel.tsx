@@ -133,7 +133,11 @@ function Carousel({
     >
       <div
         onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
+        tabIndex={0}
+        className={cn(
+          "relative outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          className,
+        )}
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"

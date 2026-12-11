@@ -155,7 +155,7 @@ function SearchItem({
       <Link
         href={href}
         className={cn(
-          "flex w-full min-w-0",
+          "flex w-full min-w-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           !isUser && "items-center gap-2 px-2 py-1.5",
         )}
         onClick={(e) => {
@@ -221,7 +221,7 @@ function ViewAllResults({
       <Link
         href={href}
         onClick={onDismiss}
-        className="flex w-full items-center justify-center gap-1 border-t border-border/50 px-2 py-3 text-xs text-muted-foreground hover:text-foreground"
+        className="flex w-full items-center justify-center gap-1 rounded-sm border-t border-border/50 px-2 py-3 text-xs text-muted-foreground hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         View all results
       </Link>

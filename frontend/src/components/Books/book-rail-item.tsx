@@ -84,7 +84,7 @@ export function BookRailItem({
     <Link
       href={`${getRoutePrefix("Books")}/${book.id}`}
       aria-label={showTitle ? undefined : book.title}
-      className="shrink-0"
+      className="shrink-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {content}
     </Link>

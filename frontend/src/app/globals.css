@@ -524,3 +524,19 @@
   background-color: transparent;
   color: inherit;
 }
+
+/* Use the theme focus ring for command/search dropdown results (not browser default blue). */
+[cmdk-root] [cmdk-item]:focus-visible,
+[cmdk-root] [cmdk-item] a:focus-visible,
+[cmdk-root] [cmdk-item] button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  [cmdk-root] [cmdk-item]:focus-visible,
+  [cmdk-root] [cmdk-item] a:focus-visible,
+  [cmdk-root] [cmdk-item] button:focus-visible {
+    outline-color: Highlight;
+  }
+}
