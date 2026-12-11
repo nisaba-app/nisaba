@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 import { getEnv, getSecret } from "@ft/shared/secrets";
 
 export const transporter = nodemailer.createTransport({
-  host: "smtp.tutanota.com",
+  host: "smtp.runbox.com",
   port: 465,
   secure: true,
   auth: {
