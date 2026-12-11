@@ -12,6 +12,9 @@ validate_config
 verb=$1
 shift
 
+DB_SERVICE=${DB_SERVICE:-database}
+BACKUP_DIR=${BACKUP_DIR:-database_backup}
+
 case "$verb" in
 	up | down | restart | rebuild | logs | shell) ;;
 	*) die "unknown compose verb: '$verb'" ;;
@@ -25,6 +28,15 @@ case "$verb" in
 			0 | false | no) detach= ;;
 			*) if [ "$ENV" = prod ]; then detach=-d; else detach=; fi ;;
 		esac
+		latest=
+		for candidate in "$BACKUP_DIR"/backup_*.sql; do
+			[ -f "$candidate" ] && latest=$candidate
+		done
+		if [ "$#" -eq 0 ] && [ -n "$latest" ]; then
+			info "restoring $latest before start"
+			sh scripts/make/run.sh up -d --wait "$DB_SERVICE"
+			sh scripts/make/db-restore-latest.sh
+		fi
 		# $detach is deliberately unquoted: empty means "no flag".
 		# shellcheck disable=SC2086
 		sh scripts/make/run.sh up --build $detach "$@"

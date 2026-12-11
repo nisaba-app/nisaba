@@ -28,7 +28,7 @@ ARGS = ENV='$(ENV)' SECRETS='$(SECRETS)' INFISICAL_AUTH='$(INFISICAL_AUTH)' DETA
 all: help
 
 up: FORCE
-	$(ARGS) sh scripts/make/compose.sh up $(SERVICE)
+	$(ARGS) DB_SERVICE='$(DB_SERVICE)' BACKUP_DIR='$(BACKUP_DIR)' sh scripts/make/compose.sh up $(SERVICE)
 
 down: FORCE
 	$(ARGS) sh scripts/make/compose.sh down $(SERVICE)
@@ -79,7 +79,7 @@ help: FORCE
 	@printf '%s\n' \
 		'Usage: make <target> [ENV=dev|prod] [SECRETS=infisical|env] [SERVICE="svc ..."]' \
 		'' \
-		'  up        build and start' \
+		'  up        build and start (restores the newest backup first)' \
 		'  down      stop and remove containers (volumes kept)' \
 		'  restart   restart services' \
 		'  rebuild   rebuild and recreate services' \
