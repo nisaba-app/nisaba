@@ -103,9 +103,19 @@ export default async function AccountPage() {
           <SettingsRow
             id="two-factor"
             title="Two-factor authentication"
-            description="Add a second step at sign-in."
+            description={
+              isOAuth
+                ? "Managed by your OAuth provider."
+                : "Add a second step at sign-in."
+            }
           >
-            <TwoFactorForm />
+            {isOAuth ? (
+              <p className="text-sm text-muted-foreground">
+                Your 2FA is managed by your auth provider.
+              </p>
+            ) : (
+              <TwoFactorForm />
+            )}
           </SettingsRow>
           <SettingsRow
             id="sessions"
