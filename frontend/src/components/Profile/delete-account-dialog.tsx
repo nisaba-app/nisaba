@@ -3,7 +3,6 @@
 import { authClient } from "@/lib/auth-client";
 import { Button } from "../ui/button";
 import { toast } from "../ui/toast";
-import { useRouter } from "next/navigation";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,24 +14,34 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
+import { useState } from "react";
 
 export default function DeleteUserButton() {
-  const router = useRouter();
+  const [open, setOpen] = useState<boolean>(false);
   async function handleDelete() {
     const { data, error } = await authClient.deleteUser();
-    if (error)
+    if (error) {
       toast.add({
         type: "error",
         title: error.statusText,
         description: error.message,
       });
-    else {
-      toast.add({ type: "data", description: data.message });
-      router.refresh();
+    } else {
+      setOpen(false);
+      toast.add({
+        type: "data",
+        title: data.message,
+        description:
+          "To confirm account deletion follow the instructions sent to your email",
+      });
     }
   }
   return (
-    <AlertDialog>
+    <AlertDialog
+      open={open}
+      onOpenChange={setOpen}
+      onOpenChangeComplete={setOpen}
+    >
       <AlertDialogTrigger
         render={
           <Button

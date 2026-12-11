@@ -55,6 +55,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../database/db";
 import { sendEmail } from "../mail/nodemailer";
 import {
+  deleteAccountTemplate,
   emailVerificationTemplate,
   resetPasswordTemplate,
 } from "../mail/templates";
@@ -116,6 +117,9 @@ export const auth = betterAuth({
     },
     deleteUser: {
       enabled: true,
+      sendDeleteAccountVerification: async ({ user, url, token }, request) => {
+        void sendEmail(deleteAccountTemplate(user.email, url, user.name));
+      },
       afterDelete: async () => {
         await db
           .delete(conversations)
