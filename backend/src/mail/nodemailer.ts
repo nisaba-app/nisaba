@@ -2,12 +2,12 @@ import nodemailer from "nodemailer";
 import { getEnv, getSecret } from "@ft/shared/secrets";
 
 export const transporter = nodemailer.createTransport({
-  host: "smtp.runbox.com",
+  host: "smtp.tutanota.com",
   port: 465,
   secure: true,
   auth: {
-    user: getEnv("RUNBOX_ADDRESS"),
-    pass: getSecret("RUNBOX_PASSWORD"),
+    user: getEnv("EMAIL_ADDRESS"),
+    pass: getSecret("EMAIL_PASSWORD"),
   },
 });
 
@@ -38,7 +38,7 @@ export async function sendEmail({
 }) {
   try {
     const result = await transporter.sendMail({
-      from: `${process.env.PAGE_TITLE} <${getEnv("RUNBOX_ADDRESS")}>`,
+      from: `${process.env.PAGE_TITLE} <${getEnv("EMAIL_ADDRESS")}>`,
       to,
       subject,
       html,

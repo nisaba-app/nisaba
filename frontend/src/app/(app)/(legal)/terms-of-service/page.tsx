@@ -140,7 +140,7 @@ const sections: LegalSectionData[] = [
     id: "contact",
     title: "Contact",
     paragraphs: [
-      `Questions about these terms? Write to us at {our.web.page@xxxxx.com}.`,
+      `Questions about these terms? Write to us at ${process.env.NEXT_PUBLIC_EMAIL_ADDRESS}.`,
     ],
   },
 ];

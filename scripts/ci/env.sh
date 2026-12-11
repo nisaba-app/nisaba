@@ -71,8 +71,8 @@ GOOGLE_CLIENT_ID=ci-google-client-id
 GOOGLE_CLIENT_SECRET=ci-google-client-secret
 FORTYTWO_CLIENT_ID=ci-fortytwo-client-id
 FORTYTWO_CLIENT_SECRET=ci-fortytwo-client-secret
-RUNBOX_ADDRESS=ci@example.test
-RUNBOX_PASSWORD=ci-runbox-password
+EMAIL_ADDRESS=ci@example.test
+EMAIL_PASSWORD=ci-email-password
 ADMIN_NAME=ciadmin
 ADMIN_FULLNAME="CI Admin"
 ADMIN_EMAIL=admin@example.test
@@ -85,7 +85,7 @@ write_secret postgres_password "$POSTGRES_PASSWORD"
 write_secret better_auth_secret "$BETTER_AUTH_SECRET"
 write_secret google_client_secret "$GOOGLE_CLIENT_SECRET"
 write_secret fortytwo_client_secret "$FORTYTWO_CLIENT_SECRET"
-write_secret runbox_password "$RUNBOX_PASSWORD"
+write_secret email_password "$EMAIL_PASSWORD"
 write_secret admin_password "$ADMIN_PASSWORD"
 
 # Non-secret settings required by docker-compose.yml and its includes.
@@ -157,8 +157,8 @@ emit GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID"
 emit GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
 emit FORTYTWO_CLIENT_ID "$FORTYTWO_CLIENT_ID"
 emit FORTYTWO_CLIENT_SECRET "$FORTYTWO_CLIENT_SECRET"
-emit RUNBOX_ADDRESS "$RUNBOX_ADDRESS"
-emit RUNBOX_PASSWORD "$RUNBOX_PASSWORD"
+emit EMAIL_ADDRESS "$EMAIL_ADDRESS"
+emit EMAIL_PASSWORD "$EMAIL_PASSWORD"
 emit ADMIN_NAME "$ADMIN_NAME"
 emit ADMIN_FULLNAME "$ADMIN_FULLNAME"
 emit ADMIN_EMAIL "$ADMIN_EMAIL"
@@ -171,7 +171,7 @@ emit POSTGRES_PASSWORD_FILE "$SECRETS_DIR/postgres_password"
 emit BETTER_AUTH_SECRET_FILE "$SECRETS_DIR/better_auth_secret"
 emit GOOGLE_CLIENT_SECRET_FILE "$SECRETS_DIR/google_client_secret"
 emit FORTYTWO_CLIENT_SECRET_FILE "$SECRETS_DIR/fortytwo_client_secret"
-emit RUNBOX_PASSWORD_FILE "$SECRETS_DIR/runbox_password"
+emit EMAIL_PASSWORD_FILE "$SECRETS_DIR/email_password"
 emit ADMIN_PASSWORD_FILE "$SECRETS_DIR/admin_password"
 
 if [ "$GENERATE_TLS" = "1" ]; then

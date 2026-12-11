@@ -229,8 +229,8 @@ services:
         uid: "1000"
         gid: "0"
         mode: 0440
-      - source: runbox_password
-        target: ${RUNBOX_PASSWORD_FILE:-/run/secrets/runbox_password}
+      - source: email_password
+        target: ${EMAIL_PASSWORD_FILE:-/run/secrets/email_password}
         uid: "1000"
         gid: "0"
         mode: 0440
@@ -257,8 +257,8 @@ services:
       FORTYTWO_CLIENT_SECRET_FILE: "${FORTYTWO_CLIENT_SECRET_FILE:-/run/secrets/fortytwo_client_secret}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID must be set in .env}"
       FORTYTWO_CLIENT_ID: "${FORTYTWO_CLIENT_ID:?FORTYTWO_CLIENT_ID must be set in .env}"
-      RUNBOX_ADDRESS: "${RUNBOX_ADDRESS:?RUNBOX_ADDRESS must be set in .env}"
-      RUNBOX_PASSWORD_FILE: "${RUNBOX_PASSWORD_FILE:-/run/secrets/runbox_password}"
+      EMAIL_ADDRESS: "${EMAIL_ADDRESS:?EMAIL_ADDRESS must be set in .env}"
+      EMAIL_PASSWORD_FILE: "${EMAIL_PASSWORD_FILE:-/run/secrets/email_password}"
       ADMIN_PASSWORD_FILE: "${ADMIN_PASSWORD_FILE:-/run/secrets/admin_password}"
       ADMIN_EMAIL: "${ADMIN_EMAIL:?ADMIN_EMAIL must be set in .env}"
       ADMIN_NAME: "${ADMIN_NAME:?ADMIN_NAME must be set in .env}"
@@ -309,6 +309,7 @@ services:
       APP_URL: "${APP_URL:?APP_URL must be set in .env}"
       NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:-https://localhost:8443}"
       NEXT_PUBLIC_PAGE_TITLE: "${NEXT_PUBLIC_PAGE_TITLE:-Nisaba}"
+      NEXT_PUBLIC_EMAIL_ADDRESS: "${NEXT_PUBLIC_EMAIL_ADDRESS:-${EMAIL_ADDRESS:?EMAIL_ADDRESS must be set in .env}}"
       FRONTEND_CONTAINER_URL: "${FRONTEND_CONTAINER_URL:-http://frontend:3000}"
       BACKEND_CONTAINER_URL: "${BACKEND_CONTAINER_URL:-http://backend:3001}"
     # --------------------------------------------------------
