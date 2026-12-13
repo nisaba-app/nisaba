@@ -49,7 +49,6 @@ export default function HomeHero() {
     };
   }, []);
 
-  // Typewriter effect. The SSR output keeps the designed "Poetry" word.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 

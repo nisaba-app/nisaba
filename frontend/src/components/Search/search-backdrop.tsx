@@ -2,10 +2,6 @@
 
 import { useSearchStore } from "./search-store";
 
-/**
- * Dims and blurs the page while the search dropdown is open.
- * Rendered as a sibling of the navbar.
- */
 export function SearchBackdrop() {
   const { dropdownOpen, closeSearch } = useSearchStore();
 

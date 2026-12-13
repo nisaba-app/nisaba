@@ -1,6 +1,5 @@
 import { getCachedImageUrl } from "@ft/shared/config";
 
-/** Agent fields needed to build the same-origin portrait URL. */
 export interface AgentImageSource {
   id: number;
   image?: string | null;

@@ -22,14 +22,11 @@ export interface BookSearchProps {
 const ENTER_OWNS_TARGET =
   'button, a[href], [role="button"], [role="combobox"], input:not([cmdk-input])';
 
-// Whether Enter should run the search, or be left to whatever it was pressed on.
 function enterRunsSearch(target: EventTarget | null): boolean {
   const element = target as Element | null;
   if (element?.closest?.("[cmdk-input]")) return true;
   return !element?.closest?.(ENTER_OWNS_TARGET);
 }
-
-// --- Component ---
 
 /**
  * Presentation only. Query, filters, results, the request itself and the
@@ -66,8 +63,6 @@ export function BookSearch({
   const resetSelection = React.useCallback(() => {
     setBrowsing(false);
   }, []);
-
-  // --- Handlers ---
 
   // Filter changes replace the rows, so whatever was chosen among them is no
   // longer a choice the user made.
@@ -108,7 +103,6 @@ export function BookSearch({
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       // The synthetic Home below comes back through here.
       if (resettingRef.current) return;
-      // Closes the overlay, like a dialog.
       if (e.key === "Escape") {
         closeSearch();
         return;
@@ -227,7 +221,7 @@ export function BookSearch({
               )}
             </div>
           )}
-          {/* The list is always rendered, for aria things */}
+          {/* List stays mounted for cmdk's aria-controls reference. */}
           {!dropdownOpen && <CommandList hidden />}
         </Command>
       </div>

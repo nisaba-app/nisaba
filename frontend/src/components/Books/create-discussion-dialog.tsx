@@ -30,7 +30,6 @@ import { toast } from "@/components/ui/toast";
 import AuthDialog from "../Auth/auth-dialog";
 import { authClient } from "@/lib/auth-client";
 
-// New-discussion flow for the book page: trigger button plus modal form.
 export function CreateDiscussionDialog({
   onSubmit,
   className,
@@ -42,7 +41,6 @@ export function CreateDiscussionDialog({
 }) {
   const [open, setOpen] = useState(false);
   const formId = useId();
-  // Full width on mobile; auto width once there is horizontal room (tablet+).
   const triggerClassName = cn("w-auto phone:w-full", className);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -69,7 +67,6 @@ export function CreateDiscussionDialog({
     });
   }
 
-  // Anonymous visitors get the auth dialog instead of the create form.
   if (!isLoggedIn) {
     return (
       <AuthDialog

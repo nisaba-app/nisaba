@@ -1,11 +1,5 @@
-// -----------------------------------------------------------------------------
-// Discussion URL state
-//
-// `?order=` and `?q=` drive the book-page discussion list. The vocabulary and
-// labels live here (same pattern as search's request-params.ts); the backend
-// mirrors the preset values in its own constants (see the comments on both
-// sides), so edit them together.
-// -----------------------------------------------------------------------------
+// `?order=` and `?q=` drive the book-page discussion list. The backend
+// mirrors these preset values in its own constants, so edit them together.
 
 export const DISCUSSION_ORDERS = {
   Newest: { label: "Newest" },
@@ -21,7 +15,6 @@ export const DISCUSSION_ORDER_LIST = Object.keys(
 export const DEFAULT_DISCUSSION_ORDER: DiscussionOrder = "Newest";
 export const DISCUSSION_PAGE_SIZE = 10;
 
-// Reads `?order=` back; anything unrecognised falls back to the default
 export function parseDiscussionOrder(
   raw: string | null | undefined,
 ): DiscussionOrder {
@@ -37,9 +30,8 @@ export interface DiscussionListQuery {
   page?: number;
 }
 
-// Serializes discussion-list state into the query params the backend
-// expects. Clean defaults are omitted, so both the server render and
-// client-side refetches go through this one rule set:
+// Serializes discussion-list state; clean defaults are omitted so the server
+// render and client refetches share one rule set.
 export function buildDiscussionListQuery({
   order,
   q,

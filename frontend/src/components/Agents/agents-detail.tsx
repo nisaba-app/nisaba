@@ -11,8 +11,6 @@ import {
   parseExternalUrls,
 } from "./agents-bio";
 
-// The agent page's main card.
-
 export function AgentDetail({ agent }: { agent: Agent }) {
   const aliases = (agent.aliases ?? []).filter(Boolean);
   const externalUrls = parseExternalUrls(agent.externalUrls);
@@ -61,7 +59,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
           </section>
         )}
 
-        {/* Metadata — the same muted strip as the book detail footer */}
+        {/* Metadata */}
         <div className="flex flex-col sm:flex-row">
           <AgentLifeDate
             label="Birth date"

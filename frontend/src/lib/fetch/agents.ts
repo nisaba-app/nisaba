@@ -1,7 +1,6 @@
 import { Agent } from "@/types";
 import { apiFetch } from "./fetch";
 
-// Get all agents filtered by query param
 export async function fetchAgent(id: string) {
   return await apiFetch<Agent>(`agents/${id}`, {});
 }
