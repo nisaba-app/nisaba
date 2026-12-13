@@ -1,7 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "../ui/spinner";
@@ -14,13 +14,19 @@ export default function TwoFactorForm({ onSubmitSuccessful }: AuthFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>();
 
+  // Pending: keep submit focusable (aria-disabled) and guard re-submits;
+  // errors move focus back to the code input.
+  const submittingRef = useRef(false);
+
   async function handleVerify(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    const trimmed = code.trim();
+    if (submittingRef.current || !trimmed) return;
+    submittingRef.current = true;
     setLoading(true);
     setError(undefined);
 
     try {
-      const trimmed = code.trim();
       const { error } = useBackup
         ? await authClient.twoFactor.verifyBackupCode({
             code: trimmed,
@@ -33,28 +39,33 @@ export default function TwoFactorForm({ onSubmitSuccessful }: AuthFormProps) {
 
       if (error) {
         setError(error.message || "Invalid code");
+        document.getElementById("two-factor-code")?.focus();
         return;
       }
       onSubmitSuccessful?.();
     } catch {
       setError("Unexpected error, try again");
+      document.getElementById("two-factor-code")?.focus();
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   }
 
   return (
     <form onSubmit={handleVerify} className="flex flex-col items-center gap-6">
-      <h1 className="text-xl font-semibold text-center">
-        Two step verification
-      </h1>
+      {/* No heading here: the dialog title already reads "Two step verification". */}
       <p className="text-sm text-muted-foreground text-center">
         {useBackup
           ? "Introduce one of your backup codes."
           : "Introduce your app authentication code"}
       </p>
       <div className="flex flex-col w-full">
+        <label htmlFor="two-factor-code" className="sr-only">
+          {useBackup ? "Backup code" : "Authentication code"}
+        </label>
         <Input
+          id="two-factor-code"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           type={useBackup ? "text" : "number"}
@@ -72,8 +83,17 @@ export default function TwoFactorForm({ onSubmitSuccessful }: AuthFormProps) {
           Trust this device for 30 days
         </label>
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" disabled={loading || !code.trim()}>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <Button
+        type="submit"
+        disabled={loading || !code.trim()}
+        focusableWhenDisabled
+        className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+      >
         {loading ? <Spinner /> : "Verify"}
       </Button>
       <Button

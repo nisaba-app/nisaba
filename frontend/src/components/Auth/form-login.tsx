@@ -4,14 +4,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import InputEmail from "./input-email";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema as formSchema } from "@/schemas";
 import InputPassword from "./input-password";
 import { Marker, MarkerContent } from "@/components/ui/marker";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { AuthFormProps } from "./auth-forms";
 
@@ -67,23 +72,40 @@ export default function LoginForm({
     });
   }
 
-  async function onSubmit(formData: z.infer<typeof formSchema>) {
-    form.clearErrors();
+  // Pending: keep submit focusable (aria-disabled) — native disabled drops
+  // focus to <body>. Root errors move focus to the alert below.
+  const submittingRef = useRef(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const rootError = errors?.root?.serverError?.message;
+  useEffect(() => {
+    if (rootError) errorRef.current?.focus();
+  }, [rootError]);
 
-    const { data, error } = await authClient.signIn.email(formData);
-    if (error) {
-      setRootError(error.message);
-      return;
+  async function onSubmit(formData: z.infer<typeof formSchema>) {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    try {
+      form.clearErrors();
+
+      const { data, error } = await authClient.signIn.email(formData);
+      if (error) {
+        setRootError(error.message);
+        return;
+      }
+      if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+        setForm?.("two-factor-auth");
+        return;
+      }
+      onSubmitSuccessful?.();
+      router.refresh();
+    } finally {
+      submittingRef.current = false;
     }
-    if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
-      setForm?.("two-factor-auth");
-      return;
-    }
-    onSubmitSuccessful?.();
-    router.refresh();
   }
 
   return (
+    // handleSubmit only stores the callback, so reading the ref is safe.
+    // eslint-disable-next-line react-hooks/refs
     <form id="login" onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup className="gap-3">
         <Controller
@@ -91,6 +113,9 @@ export default function LoginForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="login-email" className="sr-only">
+                Email
+              </FieldLabel>
               <InputEmail
                 {...field}
                 id="login-email"
@@ -108,6 +133,9 @@ export default function LoginForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="login-password" className="sr-only">
+                Password
+              </FieldLabel>
               <InputPassword
                 {...field}
                 id="login-password"
@@ -120,10 +148,22 @@ export default function LoginForm({
           )}
         />
         {errors?.root?.serverError?.message && (
-          <FieldError errors={[{ message: errors.root.serverError.message }]} />
+          <FieldError
+            ref={errorRef}
+            tabIndex={-1}
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+            errors={[{ message: errors.root.serverError.message }]}
+          />
         )}
         <Field>
-          <Button type="submit" form="login" size="xl" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            form="login"
+            size="xl"
+            disabled={isSubmitting}
+            focusableWhenDisabled
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+          >
             {isSubmitting ? <Spinner /> : "Login"}
           </Button>
         </Field>
