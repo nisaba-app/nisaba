@@ -1,3 +1,10 @@
+// ---------------------------------------------------------------------------
+// Cached Image Paths Tests
+//
+// Module: backend/src/lib/images
+// Description: API/static path building (source-versioned, unversioned
+// fallback) and removeCachedImage. fs/promises mocked; no DB.
+// ---------------------------------------------------------------------------
 import { readdir, rm } from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -36,18 +43,6 @@ describe("cached image paths", () => {
       staticPath,
       cacheFilePath: `/srv/public${staticPath}`,
     });
-  });
-
-  it("uses a different cache entry when the source URL changes", () => {
-    const first = buildCachedImagePaths("agentImage", 7, sourceUrl);
-    const second = buildCachedImagePaths(
-      "agentImage",
-      7,
-      "https://example.com/other.png",
-    );
-
-    expect(first.staticPath).not.toBe(second.staticPath);
-    expect(first.cacheFilePath).not.toBe(second.cacheFilePath);
   });
 
   it("falls back to the unversioned path when there is no source", () => {

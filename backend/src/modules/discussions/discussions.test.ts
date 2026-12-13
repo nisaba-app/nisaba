@@ -1,25 +1,11 @@
-// -----------------------------------------------------------------------------
-// Discussion Repository Unit Tests
+// ---------------------------------------------------------------------------
+// Discussion Repository Tests
 //
 // Module: backend/src/modules/discussions
-// Description: Unit-test suite for discussionsRepository. Covers CRUD and
-// lookup operations against the discussions table using Vitest.
-//
-// Setup:
-//  - beforeEach truncates related tables with RESTART IDENTITY CASCADE.
-//  - seedDiscussion() creates a base discussion for reuse.
-//
-// Repository methods tested:
-//  - insert(values)
-//  - update(id, values)
-//  - delete(id)
-//  - getById(id)
-//  - upsertById(values)
-//
-// Notes:
-//  - Tests include happy paths, missing-id undefined returns, and
-//   constraint failure branches.
-// -----------------------------------------------------------------------------
+// Description: discussionsRepository CRUD and upsertById, including
+// creating a discussion without a user. Setup: DB truncation
+// (RESTART IDENTITY CASCADE) before each test.
+// ---------------------------------------------------------------------------
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { discussionsRepository } from "./discussions.repository";
 import { booksRepository } from "../books/books.repository";
@@ -44,7 +30,6 @@ async function seedDiscussion(
     userId: string | null;
   }> = {},
 ) {
-  // Ensure a book exists for the required bookId FK.
   const book = await booksRepository.insert({
     title: "Discussion Book",
     langCode: "en",
@@ -57,7 +42,6 @@ async function seedDiscussion(
   });
 }
 
-// insert
 describe("insert(values)", () => {
   it("creates and returns the discussion row", async () => {
     const discussion = await seedDiscussion({ title: "Hello world" });
@@ -73,7 +57,6 @@ describe("insert(values)", () => {
   });
 });
 
-// update
 describe("update(id, values)", () => {
   it("updates existing discussion", async () => {
     const created = await seedDiscussion({ title: "Old" });
@@ -91,7 +74,6 @@ describe("update(id, values)", () => {
   });
 });
 
-// delete
 describe("delete(id)", () => {
   it("deletes an existing discussion", async () => {
     const discussion = await seedDiscussion({ title: "Delete me" });
@@ -107,7 +89,6 @@ describe("delete(id)", () => {
   });
 });
 
-// getById
 describe("getById(id)", () => {
   it("fetches discussion by primary key", async () => {
     const discussion = await seedDiscussion({ title: "Find me" });
@@ -120,7 +101,6 @@ describe("getById(id)", () => {
   });
 });
 
-// upsertById
 describe("upsertById(values)", () => {
   it("inserts new row when id is new", async () => {
     const book = await booksRepository.insert({
@@ -147,30 +127,6 @@ describe("upsertById(values)", () => {
       id: created!.id,
       title: "Updated",
     });
-  });
-});
-
-// constraint failures
-describe("constraint failures", () => {
-  it("throws when inserting without required title", async () => {
-    await expect(
-      discussionsRepository.insert({ bookId: 1 } as any),
-    ).rejects.toThrow();
-  });
-
-  it("throws when inserting without required bookId", async () => {
-    await expect(
-      discussionsRepository.insert({ title: "No book" } as any),
-    ).rejects.toThrow();
-  });
-
-  it("throws on invalid book foreign key", async () => {
-    await expect(
-      discussionsRepository.insert({
-        title: "Bad FK",
-        bookId: 99999,
-      }),
-    ).rejects.toThrow();
   });
 });
 

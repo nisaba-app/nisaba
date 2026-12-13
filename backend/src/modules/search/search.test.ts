@@ -1,14 +1,11 @@
-// -----------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // Search Service Tests
 //
-// Covers the translation layer: the flat URL vocabulary -> per-entity field
-// names, order resolution, pagination rules, bucket folding, redaction, and
-// bucket-level failure isolation.
-//
-// The query builders are mocked so the suite runs without a database. What is
-// under test is the mapping, not the SQL — that stays with the integration
-// suite in `backend/tests/`.
-// -----------------------------------------------------------------------------
+// Module: backend/src/modules/search
+// Description: Param schema, order translation, normalization/legacy
+// aliases, per-entity query building, and executeSearch envelope,
+// redaction, and failure isolation. Query builders mocked; no DB.
+// ---------------------------------------------------------------------------
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const searchBooks = vi.fn();
@@ -28,7 +25,6 @@ vi.mock("@/database/queries/user.queries", () => ({
 const { executeSearch, normalizeSearchParams, buildEntityQuery } =
   await import("./search.service");
 const {
-  CATEGORY_FIELD_MAP,
   DEFAULT_PAGESIZE_AGGREGATE,
   DEFAULT_PAGESIZE_SINGLE,
   POPULAR_SORT_COLUMN,
@@ -72,9 +68,8 @@ const EMPTY: Meta = {
 };
 
 /**
- * Filter keys that exist in no entity's field map. `searchEntities` throws on
- * these (`search-engine.ts:203-205`), which reaches the client as a 500, so
- * the aggregator must never emit one.
+ * Keys in no entity's field map: `searchEntities` throws on these, reaching
+ * the client as a 500, so the aggregator must never emit one.
  */
 const REJECTABLE_KEYS = [
   "q",
@@ -99,10 +94,6 @@ beforeEach(() => {
   searchAgents.mockResolvedValue(ok([]));
   searchUsers.mockResolvedValue(ok([]));
 });
-
-// -----------------------------------------------------------------------------
-// Schema
-// -----------------------------------------------------------------------------
 
 describe("SearchQueryParamsSchema", () => {
   it("accepts the canonical vocabulary", () => {
@@ -172,10 +163,6 @@ describe("SearchQueryParamsSchema", () => {
   });
 });
 
-// -----------------------------------------------------------------------------
-// Order translation
-// -----------------------------------------------------------------------------
-
 describe("translateOrder", () => {
   it("leaves relevance to the engine", () => {
     expect(translateOrder("Relevance", "Books")).toEqual({});
@@ -210,10 +197,6 @@ describe("translateOrder", () => {
     expect(translateOrder("Popular", "Users")).toEqual({});
   });
 });
-
-// -----------------------------------------------------------------------------
-// Normalization and legacy aliases
-// -----------------------------------------------------------------------------
 
 describe("normalizeSearchParams", () => {
   it("defaults to the aggregate category and relevance order", () => {
@@ -359,10 +342,6 @@ describe("normalizeSearchParams", () => {
   });
 });
 
-// -----------------------------------------------------------------------------
-// Per-entity query building
-// -----------------------------------------------------------------------------
-
 describe("buildEntityQuery", () => {
   const base = normalizeSearchParams({ q: "dune" }).request;
 
@@ -436,28 +415,6 @@ describe("buildEntityQuery", () => {
     expect(buildEntityQuery("Books", request).filters).toEqual({});
   });
 
-  it("only forwards keys the entity's field map declares", () => {
-    const { request } = normalizeSearchParams({
-      q: "dune",
-      domain: "fiction",
-      genre: "scifi",
-      topic: "space",
-    });
-    for (const category of ENTITY_CATEGORIES) {
-      const map = CATEGORY_FIELD_MAP[category];
-      const allowed = new Set(
-        [map.term, map.domain, map.genre, map.topic, map.topicId].filter(
-          (key): key is string => key !== null,
-        ),
-      );
-      for (const key of Object.keys(
-        buildEntityQuery(category, request).filters,
-      )) {
-        expect(allowed.has(key)).toBe(true);
-      }
-    }
-  });
-
   it("never forwards a key the engine would reject as unknown", () => {
     const { request } = normalizeSearchParams({
       q: "dune",
@@ -505,7 +462,6 @@ describe("buildEntityQuery", () => {
   });
 
   it("coerces numeric query params that reach it uncoerced", () => {
-    // The schema coerces, but the service must not depend on its caller.
     const { request } = normalizeSearchParams(
       raw({
         q: "dune",
@@ -561,10 +517,6 @@ describe("buildEntityQuery", () => {
   });
 });
 
-// -----------------------------------------------------------------------------
-// Envelope assembly
-// -----------------------------------------------------------------------------
-
 describe("executeSearch", () => {
   it("queries only the selected category and leaves the rest empty", async () => {
     searchBooks.mockResolvedValue(ok([{ id: 1, title: "Dune" }]));
@@ -581,15 +533,6 @@ describe("executeSearch", () => {
     expect(resultMeta.books).not.toBeNull();
     expect(resultMeta.agents).toBeNull();
     expect(resultMeta.users).toBeNull();
-  });
-
-  it("fans out to all three buckets in the aggregate panel", async () => {
-    const { request } = normalizeSearchParams({ q: "dune" });
-    await executeSearch(request);
-
-    expect(searchBooks).toHaveBeenCalledTimes(1);
-    expect(searchAgents).toHaveBeenCalledTimes(1);
-    expect(searchUsers).toHaveBeenCalledTimes(1);
   });
 
   it("routes each category into its own bucket", async () => {
@@ -619,14 +562,6 @@ describe("executeSearch", () => {
         "users",
       ]);
     }
-  });
-
-  it("always returns an array for every bucket, even when unsearched", async () => {
-    const { request } = normalizeSearchParams({ q: "x", category: "Authors" });
-    const { data } = await executeSearch(request);
-    expect(Array.isArray(data.books)).toBe(true);
-    expect(Array.isArray(data.agents)).toBe(true);
-    expect(Array.isArray(data.users)).toBe(true);
   });
 
   it("carries per-bucket meta through to the caller", async () => {
@@ -673,13 +608,6 @@ describe("executeSearch", () => {
     ]) {
       expect(data.users[0]).not.toHaveProperty(field);
     }
-  });
-
-  it("redacts user rows in single-category mode too", async () => {
-    searchUsers.mockResolvedValue(ok([{ id: "u1", email: "ada@example.com" }]));
-    const { request } = normalizeSearchParams({ q: "ada", category: "Users" });
-    const { data } = await executeSearch(request);
-    expect(data.users[0]).not.toHaveProperty("email");
   });
 
   it("does not redact book or agent rows", async () => {

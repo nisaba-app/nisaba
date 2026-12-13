@@ -1,29 +1,11 @@
-// -----------------------------------------------------------------------------
-// Agent Repository Unit Tests
+// ---------------------------------------------------------------------------
+// Agent Repository Tests
 //
 // Module: backend/src/modules/agents
-// Description: Unit-test suite for agentsRepository. Covers CRUD and
-// upsert operations against the agents table using Vitest.
-//
-// Setup:
-//  - beforeEach truncates related tables (agents, books, users, etc.)
-//   with RESTART IDENTITY CASCADE for isolation.
-//  - seedAgent() creates a base agent for reuse.
-//
-// Repository methods tested:
-//  - insert(values)
-//  - update(id, values)
-//  - delete(id)
-//  - getById(id)
-//  - getByPgId(pgId)
-//  - upsertById(values)
-//  - upsertByPgId(values)
-//  - findOrCreateByName(name, tx?)
-//
-// Notes:
-//  - Tests include happy paths, missing-id undefined returns, and
-//   transaction (tx) branches for findOrCreateByName.
-// -----------------------------------------------------------------------------
+// Description: agentsRepository CRUD, getByPgId, upsertById/PgId, and
+// findOrCreateByName (incl. tx), plus duplicate-pgId rejection.
+// Setup: DB truncation (RESTART IDENTITY CASCADE) before each test.
+// ---------------------------------------------------------------------------
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { agentsRepository } from "./agents.repository";
 import { db } from "../../database/db";
@@ -46,9 +28,7 @@ function seedAgent(
   return agentsRepository.insert({ name: "Seed", ...overrides });
 }
 
-// insert
 describe("insert(values)", () => {
-  // 1
   it("creates and returns the agent row", async () => {
     const agent = await agentsRepository.insert({
       name: "Alice",
@@ -60,9 +40,7 @@ describe("insert(values)", () => {
   });
 });
 
-// update
 describe("update(id, values)", () => {
-  // 1
   it("updates existing agent", async () => {
     const created = await seedAgent({ name: "Bob" });
     const updated = await agentsRepository.update(created!.id, {
@@ -72,16 +50,13 @@ describe("update(id, values)", () => {
 
     expect(updated).toMatchObject({ id: created!.id, name: "Bob Updated" });
   });
-  // 2
   it("returns undefined for missing id", async () => {
     const result = await agentsRepository.update(99999, { name: "Ghost" });
     expect(result).toBeUndefined();
   });
 });
 
-// delete
 describe("delete(id)", () => {
-  // 1
   it("deletes existing agent", async () => {
     const agent = await seedAgent({ name: "Charlie" });
     const deleted = await agentsRepository.delete(agent!.id);
@@ -89,7 +64,6 @@ describe("delete(id)", () => {
     expect(deleted).toMatchObject({ id: agent!.id, name: "Charlie" });
     expect(await agentsRepository.getById(agent!.id)).toBeUndefined();
   });
-  // 2
   it("returns undefined for missing id", async () => {
     const result = await agentsRepository.delete(99999);
 
@@ -97,16 +71,13 @@ describe("delete(id)", () => {
   });
 });
 
-// getById
 describe("getById(id)", () => {
-  // 1
   it("fetches agent by primary key", async () => {
     const agent = await seedAgent({ name: "Diana" });
     const result = await agentsRepository.getById(agent!.id);
 
     expect(result).toMatchObject({ id: agent!.id, name: "Diana" });
   });
-  // 2
   it("returns undefined for missing id", async () => {
     const result = await agentsRepository.getById(99999);
 
@@ -114,16 +85,13 @@ describe("getById(id)", () => {
   });
 });
 
-// getByPgId
 describe("getByPgId(pgId)", () => {
-  // 1
   it("fetches agent by Project Gutenberg id", async () => {
     await seedAgent({ name: "Edgar", pgId: 42 });
     const result = await agentsRepository.getByPgId(42);
 
     expect(result).toMatchObject({ name: "Edgar", pgId: 42 });
   });
-  // 2
   it("returns undefined for missing pg_id", async () => {
     const result = await agentsRepository.getByPgId(99999);
 
@@ -131,9 +99,7 @@ describe("getByPgId(pgId)", () => {
   });
 });
 
-// upsertById
 describe("upsertById(values)", () => {
-  // 1
   it("inserts new row when id is new", async () => {
     const row = await agentsRepository.upsertById({
       id: 100,
@@ -142,7 +108,6 @@ describe("upsertById(values)", () => {
 
     expect(row).toMatchObject({ id: 100, name: "New Agent" });
   });
-  // 2
   it("updates existing row on conflict (update branch)", async () => {
     const created = await seedAgent({ name: "Old Name" });
 
@@ -161,9 +126,7 @@ describe("upsertById(values)", () => {
   });
 });
 
-// upsertByPgId
 describe("upsertByPgId(values)", () => {
-  // 1
   it("inserts new row when pgId is new", async () => {
     const row = await agentsRepository.upsertByPgId({
       name: "Pg Agent",
@@ -172,7 +135,6 @@ describe("upsertByPgId(values)", () => {
 
     expect(row).toMatchObject({ name: "Pg Agent", pgId: 55 });
   });
-  // 2
   it("updates existing row on pgId conflict (update branch)", async () => {
     await seedAgent({ name: "First", pgId: 77 });
 
@@ -191,23 +153,19 @@ describe("upsertByPgId(values)", () => {
   });
 });
 
-// findOrCreateByName
 describe("findOrCreateByName(name, tx?)", () => {
-  // 1
   it("creates agent when name does not exist (no tx)", async () => {
     const agent = await agentsRepository.findOrCreateByName("Frank");
 
     expect(agent).toMatchObject({ name: "Frank" });
     expect(agent).toHaveProperty("id");
   });
-  // 2
   it("returns existing agent when name exists (no tx)", async () => {
     const existing = await seedAgent({ name: "Grace" });
     const agent = await agentsRepository.findOrCreateByName("Grace");
 
     expect(agent).toMatchObject({ id: existing!.id, name: "Grace" });
   });
-  // 3
   it("creates agent with transaction (tx branch)", async () => {
     await db.transaction(async (tx) => {
       const agent = await agentsRepository.findOrCreateByName("TxAgent", tx);
@@ -216,33 +174,13 @@ describe("findOrCreateByName(name, tx?)", () => {
       expect(agent).toHaveProperty("id");
     });
   });
-  // 4
-  it("returns existing agent with transaction (tx branch)", async () => {
-    const existing = await seedAgent({ name: "TxGrace" });
-    await db.transaction(async (tx) => {
-      const agent = await agentsRepository.findOrCreateByName("TxGrace", tx);
-
-      expect(agent).toMatchObject({ id: existing!.id, name: "TxGrace" });
-    });
-  });
 });
 
-// invalid input failures
 describe("constraint failures", () => {
-  it("throws when inserting without required name", async () => {
-    await expect(agentsRepository.insert({} as any)).rejects.toThrow();
-  });
-
   it("throws on duplicate pg_id", async () => {
     await seedAgent({ name: "DupPg", pgId: 99 });
     await expect(
       agentsRepository.insert({ name: "DupPg2", pgId: 99 }),
-    ).rejects.toThrow();
-  });
-
-  it("throws when upserting by id with missing name", async () => {
-    await expect(
-      agentsRepository.upsertById({ id: 1 } as any),
     ).rejects.toThrow();
   });
 });

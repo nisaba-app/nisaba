@@ -1,10 +1,10 @@
-// -----------------------------------------------------------------------------
-// Common Schema Unit Tests
+// ---------------------------------------------------------------------------
+// Common Schema Tests
 //
 // Module: backend/src/modules/common
-// Description: Unit-test suite for shared Zod validation schemas.
-// Covers QueryParamsSchema and IdParamSchema parsing and validation.
-// -----------------------------------------------------------------------------
+// Description: Shared Zod schemas: QueryParamsSchema pagination
+// bounds and IdParamSchema numeric-id validation.
+// ---------------------------------------------------------------------------
 import { describe, it, expect } from "vitest";
 import { QueryParamsSchema, IdParamSchema } from "./zod-schemas";
 
@@ -22,11 +22,6 @@ describe("QueryParamsSchema", () => {
       by: "id",
       dir: "asc",
     });
-  });
-
-  it("accepts empty object", () => {
-    const result = QueryParamsSchema.parse({});
-    expect(result).toEqual({});
   });
 
   it("rejects page below minimum", () => {

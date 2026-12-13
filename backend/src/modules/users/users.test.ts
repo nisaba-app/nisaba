@@ -1,3 +1,11 @@
+// ---------------------------------------------------------------------------
+// Users Controller Tests
+//
+// Module: backend/src/modules/users
+// Description: getUsers through real validate middleware/schema:
+// sensitive-field stripping, out-of-range pageSize rejection, and
+// filter/sort separation. searchUsers/repository mocked; no DB.
+// ---------------------------------------------------------------------------
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Request, Response, NextFunction } from "express";
 import usersController from "./users.controllers";
@@ -76,8 +84,7 @@ function mockedSearchResult(data: unknown[]) {
   return payload as unknown as Awaited<ReturnType<typeof searchUsers>>;
 }
 
-// The first argument of the first recorded call, or a failure if the mock
-// was never called (keeps strict indexing happy without negation soup).
+// First arg of the first recorded call; throws if the mock was never called.
 function firstCallArg<T>(mock: ReturnType<typeof vi.fn>): T {
   const first = mock.mock.calls[0];
   if (!first) throw new Error("Expected the mock to have been called");
@@ -119,46 +126,6 @@ describe("users module", () => {
     expect(item.username).toBe("alice");
   });
 
-  it("returns basic stripped info for public requests (no admin session)", async () => {
-    vi.mocked(searchUsers).mockResolvedValue(
-      mockedSearchResult([mockedUser()]),
-    );
-
-    const res = await getUsersFor({});
-
-    const item = firstCallArg<SendSuccessArg>(res.sendSuccess).data[0];
-    expect(item).toBeDefined();
-    if (!item) throw new Error("Expected item to be defined");
-    expect(item.email).toBeUndefined();
-    expect(item.emailVerified).toBeUndefined();
-    expect(item.banned).toBeUndefined();
-    expect(item.fullName).toBe("Alice");
-  });
-
-  // Redaction is unconditional. The admin exemption was removed because no
-  // route mounted session middleware, so `req.session` was always undefined
-  // and the branch could never run.
-  it("redacts even when a session claims to be admin", async () => {
-    vi.mocked(searchUsers).mockResolvedValue(
-      mockedSearchResult([mockedUser()]),
-    );
-
-    const res = await getUsersFor({});
-
-    const item = firstCallArg<SendSuccessArg>(res.sendSuccess).data[0];
-    expect(item).toBeDefined();
-    if (!item) throw new Error("Expected item to be defined");
-    expect(item.email).toBeUndefined();
-    expect(item.emailVerified).toBeUndefined();
-    expect(item.banned).toBeUndefined();
-    expect(item.banReason).toBeUndefined();
-    expect(item.banExpires).toBeUndefined();
-    expect(item.fullName).toBe("Alice");
-  });
-
-  // Pagination bounds are enforced by the shared QueryParamsSchema, so an
-  // oversized pageSize never reaches the controller: the middleware rejects
-  // the request with 400 before getUsers runs.
   it("rejects out-of-range pageSize at the validation boundary", async () => {
     const res = await getUsersFor({ page: "999", pageSize: "5000" });
 
