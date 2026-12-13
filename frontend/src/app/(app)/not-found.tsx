@@ -14,8 +14,11 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="relative shrink-0 grow flex w-full h-full items-center justify-center">
-      <p className="absolute top-1/2 w-full text-center text-[40vh] leading-0 font-serif text-muted-foreground/10">
+    <div className="relative shrink-0 grow flex w-full h-full max-w-full overflow-hidden items-center justify-center">
+      <p
+        className="absolute top-1/2 w-full max-w-full overflow-hidden text-center text-[40vh] leading-0 font-serif text-muted-foreground/10"
+        aria-hidden="true"
+      >
         404
       </p>
       <Item
@@ -26,7 +29,9 @@ export default function NotFound() {
           <FileQuestionMark />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>Not found</ItemTitle>
+          <ItemTitle>
+            <h1>Not found</h1>
+          </ItemTitle>
           <ItemDescription>
             Could not find the requested resource
           </ItemDescription>

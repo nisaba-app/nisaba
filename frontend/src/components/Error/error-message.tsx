@@ -18,11 +18,15 @@ const errorIcon: Record<string, React.ReactNode> = {
 export default function ErrorMessage({
   message,
   status,
+  headingLevel = 1,
 }: {
   message?: string;
   status: number;
+  /** `1` when this replaces the page (default); `2` under an existing page h1. */
+  headingLevel?: 1 | 2;
 }) {
   if (status == 404) return notFound();
+  const Heading = headingLevel === 2 ? "h2" : "h1";
   return (
     <div className="shrink-0 grow flex w-full h-full flex-col gap-6 items-center justify-center">
       <Item
@@ -33,7 +37,9 @@ export default function ErrorMessage({
           {status in errorIcon ? errorIcon[status] : errorIcon.default}
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>Error</ItemTitle>
+          <ItemTitle>
+            <Heading>Error</Heading>
+          </ItemTitle>
           <ItemDescription>{message || "Unexpected error"}</ItemDescription>
         </ItemContent>
       </Item>

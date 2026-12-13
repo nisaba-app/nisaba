@@ -1,6 +1,6 @@
 import { Book } from "@ft/shared";
 import Link from "next/link";
-import { H1 } from "../Headings/headings";
+import { H2 } from "../Headings/headings";
 import { getBookCoverUrl } from "@/lib/search/book-adapter";
 
 export default function BookHeader({ book }: { book: Book }) {
@@ -19,9 +19,9 @@ export default function BookHeader({ book }: { book: Book }) {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,color-mix(in_oklch,var(--foreground)_6%,transparent),transparent_70%)]" />
 
         <div className="relative z-10 flex h-full flex-col items-center justify-center">
-          <H1 variant="serif" size="2xl" italic className="m-0 text-foreground">
+          <H2 variant="serif" size="2xl" italic className="m-0 text-foreground">
             {book.title}
-          </H1>
+          </H2>
         </div>
       </div>
     </Link>

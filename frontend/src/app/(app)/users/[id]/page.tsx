@@ -36,8 +36,8 @@ export async function generateMetadata({
   const { id } = await params;
   const { data: user } = await fetchUserById(id);
   return {
-    title: `${user?.name}'s profile` || "User not found",
-    description: `${user?.name}'s profile page` || "No description",
+    title: user ? `${user.name}'s profile` : "User not found",
+    description: user ? `${user.name}'s profile page` : "No description",
   };
 }
 
