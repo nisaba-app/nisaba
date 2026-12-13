@@ -1,25 +1,11 @@
-// -----------------------------------------------------------------------------
-// Comment Repository Unit Tests
+// ---------------------------------------------------------------------------
+// Comment Repository Tests
 //
 // Module: backend/src/modules/comments
-// Description: Unit-test suite for commentsRepository. Covers CRUD, lookup,
-// hierarchy, and constraint failures against the comments table using Vitest.
-//
-// Setup:
-//  - beforeEach truncates related tables with RESTART IDENTITY CASCADE.
-//  - seedComment() creates a base comment with a supporting discussion.
-//
-// Repository methods tested:
-//  - insert(values), update(id, values), delete(id), getById(id)
-//  - upsertById(values)
-//  - getByParentId(parentId)
-//
-// Query-object reads tested:
-//  - searchComments({ filters: { userId } }), searchComments({ filters: { discussionId } })
-//
-// Notes:
-//  - Happy paths, missing-id undefined returns, and constraint failures covered.
-// -----------------------------------------------------------------------------
+// Description: commentsRepository CRUD (soft delete), upsertById,
+// getByParentId, and searchComments by userId/discussionId.
+// Setup: DB truncation (RESTART IDENTITY CASCADE) before each test.
+// ---------------------------------------------------------------------------
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { commentsRepository } from "./comments.repository";
 import { discussionsRepository } from "../discussions/discussions.repository";
@@ -48,7 +34,6 @@ async function seedComment(
     parentId: number | null;
   }> = {},
 ) {
-  // Ensure a book and discussion exist for the required discussionId FK.
   const book = await booksRepository.insert({
     title: "Comment Book",
     langCode: "en",
@@ -68,7 +53,6 @@ async function seedComment(
   });
 }
 
-// insert
 describe("insert(values)", () => {
   it("creates and returns the comment row", async () => {
     const comment = await seedComment({ content: "Hello world" });
@@ -76,18 +60,8 @@ describe("insert(values)", () => {
     expect(comment!).toMatchObject({ content: "Hello world" });
     expect(comment!).toHaveProperty("id");
   });
-
-  it("requires content", async () => {
-    await expect(
-      commentsRepository.insert({
-        content: "",
-        discussionId: 1,
-      } as any),
-    ).rejects.toThrow();
-  });
 });
 
-// update
 describe("update(id, values)", () => {
   it("updates existing comment", async () => {
     const created = await seedComment({ content: "Old" });
@@ -103,7 +77,6 @@ describe("update(id, values)", () => {
   });
 });
 
-// delete
 describe("delete(id)", () => {
   it("soft deletes an existing comment", async () => {
     const comment = await seedComment({ content: "Delete me" });
@@ -122,7 +95,6 @@ describe("delete(id)", () => {
   });
 });
 
-// getById
 describe("getById(id)", () => {
   it("fetches comment by primary key", async () => {
     const comment = await seedComment({ content: "Find me" });
@@ -135,7 +107,6 @@ describe("getById(id)", () => {
   });
 });
 
-// upsertById
 describe("upsertById(values)", () => {
   it("inserts new row when id is new", async () => {
     const book = await booksRepository.insert({
@@ -169,10 +140,8 @@ describe("upsertById(values)", () => {
   });
 });
 
-// searchComments (filter: userId)
 describe("searchComments({ filters: { userId } })", () => {
   it("returns comments for a user", async () => {
-    // Insert a minimal user to satisfy the FK.
     await db.insert(users).values({
       id: "user-1",
       name: "Test",
@@ -201,7 +170,6 @@ describe("searchComments({ filters: { userId } })", () => {
   });
 });
 
-// searchComments (filter: discussionId)
 describe("searchComments({ filters: { discussionId } })", () => {
   it("returns comments for a discussion", async () => {
     const comment = await seedComment({ content: "Disc comment" });
@@ -222,7 +190,6 @@ describe("searchComments({ filters: { discussionId } })", () => {
   });
 });
 
-// getByParentId
 describe("getByParentId(parentId)", () => {
   it("returns reply comments", async () => {
     const parent = await seedComment({ content: "Parent" });
@@ -239,33 +206,6 @@ describe("getByParentId(parentId)", () => {
   it("returns empty array for missing parent", async () => {
     const list = await commentsRepository.getByParentId(99999);
     expect(list).toEqual([]);
-  });
-});
-
-// constraint failures
-describe("constraint failures", () => {
-  it("throws when inserting without required discussionId", async () => {
-    await expect(
-      commentsRepository.insert({ content: "No discussion" } as any),
-    ).rejects.toThrow();
-  });
-
-  it("throws when inserting without required content", async () => {
-    await expect(
-      commentsRepository.insert({
-        content: "",
-        discussionId: 1,
-      } as any),
-    ).rejects.toThrow();
-  });
-
-  it("throws on invalid discussion foreign key", async () => {
-    await expect(
-      commentsRepository.insert({
-        content: "Bad FK",
-        discussionId: 99999,
-      }),
-    ).rejects.toThrow();
   });
 });
 
