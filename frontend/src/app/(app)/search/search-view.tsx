@@ -5,6 +5,7 @@ import { ResultCard } from "@/components/Results/result-card";
 import { ResultCardCompact } from "@/components/Results/result-card-compact";
 import { UserResultRow } from "@/components/Results/user-result-row";
 import Pagination from "@/components/Pagination/pagination";
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   CATEGORY_CONFIG,
@@ -151,7 +152,12 @@ export function SearchResultsView({
       ))}
 
       {activeMeta && activeMeta.totalPages > 1 && (
-        <Pagination page={activeMeta.page} totalPages={activeMeta.totalPages} />
+        <Suspense>
+          <Pagination
+            page={activeMeta.page}
+            totalPages={activeMeta.totalPages}
+          />
+        </Suspense>
       )}
     </div>
   );
