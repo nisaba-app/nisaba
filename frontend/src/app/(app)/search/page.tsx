@@ -11,7 +11,9 @@ import {
   buildSearchParams,
   hasSearchIntent,
   parseSearchParams,
+  toSearchParams,
   topicIdValues,
+  type SearchParamsInput,
 } from "@/lib/search/url-params";
 import { SearchResultsView } from "./search-view";
 import { SearchFilterBar } from "@/components/Search/search-filter-bar";
@@ -25,33 +27,8 @@ export const metadata: Metadata = {
 /** Rows per page for a single-category search. */
 const RESULTS_PAGE_SIZE = 20;
 
-/**
- * The shape Next.js actually delivers for `searchParams`: repeated params
- * arrive as arrays, absent ones as `undefined`.
- */
-type SearchParamsInput = Record<string, string | string[] | undefined>;
-
 function emptyMeta() {
   return { books: null, agents: null, users: null } as const;
-}
-
-/**
- * Next.js hands `searchParams` to a page as a plain record, not a
- * `URLSearchParams`, and collapses repeated params into an array. Rebuilding
- * the instance here keeps `parseSearchParams` and `hasSearchIntent` on one
- * input type.
- */
-function toSearchParams(input: SearchParamsInput): URLSearchParams {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(input)) {
-    if (value === undefined) continue;
-    if (Array.isArray(value)) {
-      for (const entry of value) params.append(key, entry);
-    } else {
-      params.set(key, value);
-    }
-  }
-  return params;
 }
 
 /**
