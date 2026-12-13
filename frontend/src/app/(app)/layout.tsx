@@ -20,8 +20,18 @@ export default function Layout({
 }>) {
   return (
     <div className="min-h-screen flex flex-col">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-100 focus:rounded-sm focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+      >
+        Skip to content
+      </a>
       <NavBar />
-      <main className="shrink-0 grow w-full">
+      <main
+        id="content"
+        tabIndex={-1}
+        className="shrink-0 grow w-full focus:outline-none"
+      >
         <div className="pt-(--header-height) pb-10 w-full max-w-6xl mx-auto px-6 phone:px-2 flex flex-col gap-3">
           <div className="hidden md:block">
             <BackNavigation />

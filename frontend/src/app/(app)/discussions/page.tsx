@@ -2,6 +2,7 @@ import DiscussionHeatTable from "@/components/Discussions/discussions-heat-table
 import ErrorMessage from "@/components/Error/error-message";
 import { fetchAllDiscussions } from "@/lib/fetch";
 import { Metadata } from "next";
+import { H1 } from "@/components/Headings/headings";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,9 @@ export default async function DiscussionPage() {
 
   return (
     <section>
+      <H1 variant="serif" size="3xl" className="mt-0">
+        Discussions
+      </H1>
       <DiscussionHeatTable items={discussions} />
     </section>
   );

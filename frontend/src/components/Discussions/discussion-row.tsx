@@ -40,9 +40,9 @@ export default function DiscussionRow({
         )}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="min-w-0 flex-1 truncate font-eb-garamond text-xl font-medium leading-snug tracking-normal text-foreground group-has-[[data-row-overlay]:hover]/row:underline">
+            <h2 className="min-w-0 flex-1 truncate font-eb-garamond text-xl font-medium leading-snug tracking-normal text-foreground group-has-[[data-row-overlay]:hover]/row:underline">
               {item.title}
-            </h3>
+            </h2>
             <Badge
               variant={commentCount === 0 ? "outline" : "default"}
               className="flex shrink-0 gap-1 rounded-sm"

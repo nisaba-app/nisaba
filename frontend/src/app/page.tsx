@@ -30,8 +30,14 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-100 focus:rounded-sm focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+      >
+        Skip to content
+      </a>
       <NavBar animateEntrance />
-      <main>
+      <main id="content" tabIndex={-1} className="focus:outline-none">
         <HomeHero />
         {books.length > 0 && (
           <div className="rail-enter relative -mt-20 md:px-16 lg:px-24 xl:px-32 z-10">

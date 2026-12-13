@@ -47,12 +47,18 @@ function H2({
   className,
   variant = "sans",
   size = "2xl",
+  italic = false,
+  bold = false,
   children,
   ...props
-}: React.ComponentProps<"h2"> & VariantProps<typeof headingVariants>) {
+}: React.ComponentProps<"h2"> &
+  VariantProps<typeof headingVariants> & { italic?: boolean; bold?: boolean }) {
   return (
     <h2
-      className={cn(headingVariants({ variant, size, className }))}
+      className={cn(
+        { italic: italic, "font-bold": bold },
+        headingVariants({ variant, size, className }),
+      )}
       {...props}
     >
       {children}

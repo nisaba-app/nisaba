@@ -58,6 +58,7 @@ export default async function AdminPage({
 
   return (
     <section>
+      <h1 className="sr-only">Administration</h1>
       <Stats />
       <UsersTable users={users} />
       <Suspense>
