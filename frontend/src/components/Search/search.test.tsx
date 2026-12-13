@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import * as React from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { fireEvent } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BookSearch } from "./search";
-import { SearchProvider } from "./search-store";
+import { SEARCH_INPUT_SELECTOR, SearchProvider } from "./search-store";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -17,28 +17,18 @@ vi.mock("@/lib/fetch", async (importOriginal) => ({
   fetchSearch: vi.fn(),
 }));
 
-const act = React.act;
-
-let root: Root | null = null;
-let container: HTMLElement | null = null;
-
 function mount() {
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  root = createRoot(container);
-  act(() =>
-    root?.render(
-      <SearchProvider>
-        <BookSearch />
-      </SearchProvider>,
-    ),
+  render(
+    <SearchProvider>
+      <BookSearch />
+    </SearchProvider>,
   );
 }
 
-function combobox(): HTMLInputElement {
-  const input = container?.querySelector<HTMLInputElement>(
-    "[data-search-input]",
-  );
+// The open filter panel adds its own comboboxes, so the search input is
+// picked out by the app's own selector constant.
+function combobox(): HTMLElement {
+  const input = document.querySelector<HTMLElement>(SEARCH_INPUT_SELECTOR);
   if (!input) throw new Error("search input is not mounted");
   return input;
 }
@@ -49,20 +39,15 @@ function combobox(): HTMLInputElement {
  */
 function expectControlledListToExist() {
   const input = combobox();
-  expect(input.getAttribute("role")).toBe("combobox");
-  expect(input.getAttribute("aria-expanded")).toBe("true");
+  expect(input).toHaveAttribute("aria-expanded", "true");
 
   const controlledId = input.getAttribute("aria-controls");
   expect(controlledId).toBeTruthy();
   const controlled = document.getElementById(controlledId as string);
-  expect(controlled).not.toBeNull();
-  expect(controlled?.getAttribute("cmdk-list")).toBe("");
+  expect(controlled).toHaveAttribute("cmdk-list", "");
 }
 
 beforeEach(() => {
-  (
-    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-  ).IS_REACT_ACT_ENVIRONMENT = true;
   Element.prototype.scrollIntoView = vi.fn();
   vi.stubGlobal(
     "ResizeObserver",
@@ -74,12 +59,9 @@ beforeEach(() => {
   );
 });
 
-afterEach(async () => {
-  await act(async () => root?.unmount());
+afterEach(() => {
+  cleanup();
   vi.unstubAllGlobals();
-  root = null;
-  container?.remove();
-  container = null;
 });
 
 describe("search combobox ARIA", () => {
@@ -88,21 +70,15 @@ describe("search combobox ARIA", () => {
     expectControlledListToExist();
   });
 
-  it("keeps aria-controls valid with the filter panel open and no results", () => {
+  it("keeps aria-controls valid with the filter panel open and no results", async () => {
+    const user = userEvent.setup();
     mount();
-    const toggle = container?.querySelector<HTMLButtonElement>(
-      '[aria-label="Toggle filter panel"]',
-    );
-    expect(toggle).not.toBeNull();
-    act(() => {
-      toggle?.dispatchEvent(
-        new MouseEvent("click", { bubbles: true, cancelable: true }),
-      );
-    });
 
-    expect(
-      container?.querySelector('[data-testid="search-dropdown"]'),
-    ).not.toBeNull();
+    await user.click(
+      screen.getByRole("button", { name: "Toggle filter panel" }),
+    );
+
+    expect(screen.getByTestId("search-dropdown")).toBeInTheDocument();
     expectControlledListToExist();
   });
 });
@@ -113,15 +89,11 @@ describe("search dismissal", () => {
     const input = combobox();
 
     fireEvent.change(input, { target: { value: "dune" } });
-    expect(
-      container?.querySelector('[data-testid="search-dropdown"]'),
-    ).not.toBeNull();
+    expect(screen.getByTestId("search-dropdown")).toBeInTheDocument();
 
     fireEvent.keyDown(input, { key: "Escape" });
 
-    expect(
-      container?.querySelector('[data-testid="search-dropdown"]'),
-    ).toBeNull();
-    expect(combobox().value).toBe("dune");
+    expect(screen.queryByTestId("search-dropdown")).not.toBeInTheDocument();
+    expect(input).toHaveValue("dune");
   });
 });

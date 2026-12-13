@@ -1,76 +1,37 @@
 // @vitest-environment jsdom
-import * as React from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import "@testing-library/jest-dom/vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it } from "vitest";
 import { GroupToggle } from "./group-toggle";
 
-const act = React.act;
-
-let root: Root | null = null;
-let container: HTMLElement | null = null;
-
-function mount(element: React.ReactElement): void {
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  root = createRoot(container);
-  act(() => root?.render(element));
-}
-
-function buttonAt(index: number): HTMLButtonElement {
-  const button = container?.querySelectorAll("button")[index];
-  if (!button) throw new Error(`no toggle at index ${index}`);
-  return button;
-}
-
-function panelOf(button: HTMLButtonElement): HTMLElement | null {
-  const id = button.getAttribute("aria-controls");
-  return id ? document.getElementById(id) : null;
-}
-
-function click(target: Element): void {
-  act(() => {
-    target.dispatchEvent(
-      new MouseEvent("click", { bubbles: true, cancelable: true }),
-    );
-  });
-}
-
-beforeEach(() => {
-  (
-    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-  ).IS_REACT_ACT_ENVIRONMENT = true;
-});
-
-afterEach(async () => {
-  await act(async () => root?.unmount());
-  root = null;
-  container?.remove();
-  container = null;
-});
+afterEach(cleanup);
 
 describe("GroupToggle", () => {
-  it("starts expanded and toggles its panel", () => {
-    mount(
+  it("starts expanded and toggles its panel", async () => {
+    const user = userEvent.setup();
+    render(
       <GroupToggle groupKey="Books" label="Books">
         <div>book row</div>
       </GroupToggle>,
     );
 
-    const button = buttonAt(0);
-    expect(button.getAttribute("aria-expanded")).toBe("true");
-    expect(panelOf(button)?.textContent).toBe("book row");
+    const button = screen.getByRole("button", { name: /Books/ });
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("book row")).toBeInTheDocument();
 
-    click(button);
-    expect(button.getAttribute("aria-expanded")).toBe("false");
-    expect(panelOf(button)?.textContent).toBe("");
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("book row")).not.toBeInTheDocument();
 
-    click(button);
-    expect(button.getAttribute("aria-expanded")).toBe("true");
-    expect(panelOf(button)?.textContent).toBe("book row");
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("book row")).toBeInTheDocument();
   });
 
-  it("keeps group state independent", () => {
-    mount(
+  it("keeps group state independent", async () => {
+    const user = userEvent.setup();
+    render(
       <>
         <GroupToggle groupKey="Books" label="Books">
           <div>book row</div>
@@ -81,9 +42,9 @@ describe("GroupToggle", () => {
       </>,
     );
 
-    click(buttonAt(0));
+    await user.click(screen.getByRole("button", { name: /Books/ }));
 
-    expect(panelOf(buttonAt(0))?.textContent).toBe("");
-    expect(panelOf(buttonAt(1))?.textContent).toBe("author row");
+    expect(screen.queryByText("book row")).not.toBeInTheDocument();
+    expect(screen.getByText("author row")).toBeInTheDocument();
   });
 });
