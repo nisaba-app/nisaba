@@ -105,7 +105,7 @@ export function ExpandableText({
         <Button
           variant="link"
           size="xs"
-          className="h-auto w-fit gap-1 self-start p-0 text-sm transition-colors duration-200"
+          className="min-h-11 w-fit gap-1 self-start p-0 text-sm transition-colors duration-200"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
           aria-controls={contentId}

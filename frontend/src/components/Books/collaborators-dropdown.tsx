@@ -47,7 +47,7 @@ export function CollaboratorRow({
             (contributor.agentId ? (
               <Link
                 href={`/agents/${contributor.agentId}`}
-                className="truncate text-sm font-medium text-foreground transition-colors hover:text-primary hover:underline"
+                className="inline-flex min-h-6 min-w-6 items-center truncate text-sm font-medium text-foreground transition-colors hover:text-primary hover:underline"
               >
                 {name}
               </Link>

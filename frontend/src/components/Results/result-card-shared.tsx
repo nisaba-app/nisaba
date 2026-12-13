@@ -251,7 +251,7 @@ export function ContributorLink({
         href={href}
         aria-label={`View agent: ${label}`}
         className={cn(
-          "relative z-10 inline-flex items-center gap-1 font-medium text-primary hover:underline group/link truncate focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+          "relative z-10 inline-flex min-h-11 items-center gap-1 font-medium text-primary hover:underline group/link truncate focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
           className,
         )}
       >

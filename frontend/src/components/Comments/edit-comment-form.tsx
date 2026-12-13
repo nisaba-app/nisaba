@@ -5,7 +5,12 @@ import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Textarea } from "@/components/ui/textarea";
 import { editCommentSchema as formSchema } from "@/schemas";
-import { FieldGroup, Field, FieldError } from "@/components/ui/field";
+import {
+  FieldGroup,
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { useEffect, useId, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -33,6 +38,8 @@ export default function EditCommentForm({
 
   useEffect(() => {
     if (!textareaRef.current) return;
+    // Focus explicitly on open; the form mounts after its Edit trigger.
+    textareaRef.current.focus();
     const end = comment.content.length;
     textareaRef.current.setSelectionRange(end, end);
   }, []);
@@ -49,7 +56,7 @@ export default function EditCommentForm({
   }
 
   return (
-    <div className="w-full border rounded-xl">
+    <div className="w-full border rounded-xl focus-within:border-ring focus-within:ring-2 focus-within:ring-ring">
       <form id={formId} onSubmit={form.handleSubmit(onSubmit)}>
         <FieldGroup>
           <Controller
@@ -57,13 +64,15 @@ export default function EditCommentForm({
             control={form.control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={`${formId}-comment`} className="sr-only">
+                  Edit comment
+                </FieldLabel>
                 <Textarea
                   {...field}
                   ref={(element) => {
                     field.ref(element);
                     textareaRef.current = element;
                   }}
-                  autoFocus={true}
                   className="border-none focus-visible:ring-0 text-inherit"
                   id={`${formId}-comment`}
                   aria-invalid={fieldState.invalid}

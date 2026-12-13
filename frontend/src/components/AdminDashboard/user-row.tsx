@@ -24,13 +24,16 @@ export default function UserRow({ user }: { user: User }) {
       <TableCell>
         <Item className="p-0">
           <ItemMedia>
-            <Avatar user={user} link size="lg" />
+            <Avatar user={user} size="lg" />
           </ItemMedia>
           <ItemContent className="gap-0">
-            <ItemTitle>
-              <Link href={`/users/${user.id}`}>{user.name}</Link>
-            </ItemTitle>
-            <ItemDescription>{user.email}</ItemDescription>
+            <Link
+              href={`/users/${user.id}`}
+              className="flex min-h-11 flex-col justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ItemTitle>{user.name}</ItemTitle>
+              <ItemDescription>{user.email}</ItemDescription>
+            </Link>
           </ItemContent>
         </Item>
       </TableCell>
