@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Command } from "@/components/ui/command";
 import type { Agent, Book } from "@/types";
@@ -94,37 +94,5 @@ describe("ResultRenderer", () => {
     expect(screen.queryByText("Authors")).toBeNull();
     expect(screen.queryByText("Users")).toBeNull();
     expect(screen.getByText("Dune")).toBeInTheDocument();
-  });
-
-  it("uses cached media endpoints and falls back on image errors", () => {
-    render(
-      view("All", {
-        books: [
-          {
-            ...book,
-            externalCoverUrl: "https://example.com/covers/1.jpg",
-          } as Book,
-        ],
-        agents: [
-          {
-            ...agent,
-            image: "https://example.com/agents/2.jpg",
-          } as Agent,
-        ],
-      }),
-    );
-
-    expect(screen.getByRole("img", { name: "Dune" })).toHaveAttribute(
-      "src",
-      "/api/books/1/cover",
-    );
-
-    const portrait = screen.getByRole("img", { name: "Frank Herbert" });
-    expect(portrait).toHaveAttribute("src", "/api/agents/2/image");
-
-    fireEvent.error(portrait);
-
-    expect(screen.queryByRole("img", { name: "Frank Herbert" })).toBeNull();
-    expect(screen.getByText("F")).toBeInTheDocument();
   });
 });

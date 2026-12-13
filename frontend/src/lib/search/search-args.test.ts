@@ -38,11 +38,14 @@ describe("filtersFromUrlState", () => {
     expect(
       filtersFromUrlState(
         urlState({
+          query: "dune",
           category: "Books",
           order: "Alphabetical",
           domainValues: ["fantasy"],
           genreValues: ["scifi", "space"],
           topicValues: ["war"],
+          page: 4,
+          pageSize: 20,
         }),
       ),
     ).toEqual({
@@ -53,47 +56,28 @@ describe("filtersFromUrlState", () => {
       topicValues: ["war"],
     });
   });
-
-  it("drops the page-only params the overlay has no use for", () => {
-    const result = filtersFromUrlState(urlState({ page: 4, pageSize: 20 }));
-
-    expect(result).toEqual(filters());
-    expect("page" in result).toBe(false);
-    expect("pageSize" in result).toBe(false);
-  });
 });
 
 describe("sameFilters", () => {
-  it("compares facet arrays by value, not identity", () => {
+  it("compares facet arrays by value and separates any difference", () => {
     expect(
       sameFilters(
         filters({ genreValues: ["scifi"] }),
-        filters({
-          genreValues: ["scifi"],
-        }),
+        filters({ genreValues: ["scifi"] }),
       ),
     ).toBe(true);
-  });
-
-  it("is sensitive to order within a facet array", () => {
     expect(
       sameFilters(
         filters({ genreValues: ["scifi", "space"] }),
         filters({ genreValues: ["space", "scifi"] }),
       ),
     ).toBe(false);
-  });
-
-  it("separates different lengths of the same facet", () => {
     expect(
       sameFilters(
         filters({ topicValues: ["scifi"] }),
         filters({ topicValues: ["scifi", "space"] }),
       ),
     ).toBe(false);
-  });
-
-  it("separates different categories and orders", () => {
     expect(sameFilters(filters(), filters({ category: "Books" }))).toBe(false);
     expect(sameFilters(filters(), filters({ order: "Popular" }))).toBe(false);
   });
@@ -106,7 +90,9 @@ describe("query helpers", () => {
     expect(isSearchableQuery("  dune  ")).toBe(true);
   });
 
-  it("counts a category or an order as an active filter", () => {
+  // A category, an order or a lone facet each narrow the search on their
+  // own; without this the overlay would treat them as inert.
+  it("counts any narrowing as an active filter", () => {
     expect(hasActiveFilters({ ...filters(), query: "" })).toBe(false);
     expect(
       hasActiveFilters({ ...filters({ category: "Books" }), query: "" }),
@@ -114,11 +100,6 @@ describe("query helpers", () => {
     expect(
       hasActiveFilters({ ...filters({ order: "Popular" }), query: "" }),
     ).toBe(true);
-  });
-
-  // A facet is a narrowing on its own. The overlay otherwise treats a
-  // facet-only URL as inert — no request, no badge, a dead submit.
-  it("counts a lone facet as an active filter", () => {
     expect(
       hasActiveFilters({ ...filters({ genreValues: ["scifi"] }), query: "" }),
     ).toBe(true);
@@ -131,9 +112,5 @@ describe("query helpers", () => {
     expect(
       hasActiveFilters({ ...filters({ topicValues: ["war"] }), query: "" }),
     ).toBe(true);
-  });
-
-  it("stays inactive for the untouched aggregate defaults", () => {
-    expect(hasActiveFilters({ ...filters(), query: "" })).toBe(false);
   });
 });

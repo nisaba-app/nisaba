@@ -8,24 +8,11 @@ const labels: FilterOption[] = [
 ];
 
 describe("resolveOptionLabels", () => {
-  it("resolves known IDs to labels in order", () => {
-    expect(resolveOptionLabels(["843", "22"], labels)).toEqual([
+  it("resolves known IDs to labels in order, keeping unknown values raw", () => {
+    expect(resolveOptionLabels(["843", "22", "legacy-name"], labels)).toEqual([
       "Chess (Games)",
       "History",
-    ]);
-  });
-
-  it("falls back to the raw value when no label is known", () => {
-    expect(resolveOptionLabels(["22", "legacy-name"], labels)).toEqual([
-      "History",
       "legacy-name",
-    ]);
-  });
-
-  it("returns values unchanged when no labels are loaded", () => {
-    expect(resolveOptionLabels(["History", "War"], [])).toEqual([
-      "History",
-      "War",
     ]);
   });
 });

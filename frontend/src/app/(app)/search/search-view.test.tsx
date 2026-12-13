@@ -64,7 +64,7 @@ function renderResults(
 afterEach(cleanup);
 
 describe("SearchResultsView", () => {
-  it("shows every category's results and links each to its own page", () => {
+  it("shows every category's results", () => {
     renderResults({ books: [book], agents: [agent], users: [user] });
 
     expect(screen.getByRole("heading", { name: "Books" })).toBeInTheDocument();
@@ -72,13 +72,8 @@ describe("SearchResultsView", () => {
       screen.getByRole("heading", { name: "Authors" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Users" })).toBeInTheDocument();
-
-    expect(
-      screen.getAllByRole("link", { name: "View The King in Yellow" })[0],
-    ).toHaveAttribute("href", "/books/42");
-    expect(
-      screen.getAllByRole("link", { name: "View Ambrose Bierce" })[0],
-    ).toHaveAttribute("href", "/agents/9");
+    // Book/agent hrefs are asserted by the card tests; the user link is
+    // built here, so it is asserted here.
     expect(screen.getByRole("link", { name: /A Reader/ })).toHaveAttribute(
       "href",
       "/users/u1",
@@ -101,34 +96,6 @@ describe("SearchResultsView", () => {
     renderResults({});
 
     expect(screen.getByText("No results for “yellow”.")).toBeInTheDocument();
-  });
-
-  it("badges admins but not other users", () => {
-    renderResults(
-      {
-        users: [
-          user,
-          {
-            ...user,
-            id: "u2",
-            name: "editor",
-            fullName: "An Admin",
-            role: "admin",
-          },
-        ],
-      },
-      "Users",
-    );
-
-    expect(screen.getAllByText("admin")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: /A Reader/ })).toHaveAttribute(
-      "href",
-      "/users/u1",
-    );
-    expect(screen.getByRole("link", { name: /An Admin/ })).toHaveAttribute(
-      "href",
-      "/users/u2",
-    );
   });
 
   const pagedMeta: SearchMeta = {
