@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, type MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import {
   Pagination as RootPagination,
   PaginationContent,
@@ -12,6 +12,9 @@ import {
 } from "@/components/ui/pagination";
 import { useCreateQuery } from "@/lib/hooks/use-create-query";
 
+/* Uses `useCreateQuery` (`useSearchParams`): callers must wrap this in
+   <Suspense>. A boundary inside this component would be below the hook
+   call, so it cannot catch the CSR bailout. */
 export default function Pagination({
   totalPages,
   page,
@@ -47,50 +50,48 @@ export default function Pagination({
   const pages = Array.from({ length: end - start + 1 }, (_, i) => start + i);
 
   return (
-    <Suspense>
-      <RootPagination>
-        <PaginationContent>
+    <RootPagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious {...pageProps(page - 1)} disabled={page <= 1} />
+        </PaginationItem>
+        {ellipsis && !pages.includes(1) && (
           <PaginationItem>
-            <PaginationPrevious {...pageProps(page - 1)} disabled={page <= 1} />
+            <PaginationLink {...pageProps(1)} isActive={page == 1}>
+              1
+            </PaginationLink>
           </PaginationItem>
-          {ellipsis && !pages.includes(1) && (
-            <PaginationItem>
-              <PaginationLink {...pageProps(1)} isActive={page == 1}>
-                1
-              </PaginationLink>
-            </PaginationItem>
-          )}
-          {ellipsis && !pages.includes(1) && pages[0] != 2 && (
-            <PaginationEllipsis />
-          )}
-          {pages.map((p) => (
-            <PaginationItem key={p}>
-              <PaginationLink {...pageProps(p)} isActive={page == p}>
-                {p}
-              </PaginationLink>
-            </PaginationItem>
-          ))}
-          {ellipsis &&
-            !pages.includes(totalPages) &&
-            pages.at(-1) != totalPages - 1 && <PaginationEllipsis />}
-          {ellipsis && !pages.includes(totalPages) && (
-            <PaginationItem>
-              <PaginationLink
-                {...pageProps(totalPages)}
-                isActive={page == totalPages}
-              >
-                {totalPages}
-              </PaginationLink>
-            </PaginationItem>
-          )}
+        )}
+        {ellipsis && !pages.includes(1) && pages[0] != 2 && (
+          <PaginationEllipsis />
+        )}
+        {pages.map((p) => (
+          <PaginationItem key={p}>
+            <PaginationLink {...pageProps(p)} isActive={page == p}>
+              {p}
+            </PaginationLink>
+          </PaginationItem>
+        ))}
+        {ellipsis &&
+          !pages.includes(totalPages) &&
+          pages.at(-1) != totalPages - 1 && <PaginationEllipsis />}
+        {ellipsis && !pages.includes(totalPages) && (
           <PaginationItem>
-            <PaginationNext
-              {...pageProps(page + 1)}
-              disabled={page == totalPages}
-            />
+            <PaginationLink
+              {...pageProps(totalPages)}
+              isActive={page == totalPages}
+            >
+              {totalPages}
+            </PaginationLink>
           </PaginationItem>
-        </PaginationContent>
-      </RootPagination>
-    </Suspense>
+        )}
+        <PaginationItem>
+          <PaginationNext
+            {...pageProps(page + 1)}
+            disabled={page == totalPages}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </RootPagination>
   );
 }

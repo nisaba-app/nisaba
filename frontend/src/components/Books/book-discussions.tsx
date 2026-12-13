@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useId } from "react";
+import { Suspense, useEffect, useState, useId } from "react";
 import { usePathname } from "next/navigation";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { cn } from "@/lib/utils";
@@ -260,11 +260,13 @@ export function BookDiscussions({
       </div>
       {!isLoading && totalPages > 1 && (
         <div className="flex justify-center py-4">
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-          />
+          <Suspense>
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={onPageChange}
+            />
+          </Suspense>
         </div>
       )}
     </div>

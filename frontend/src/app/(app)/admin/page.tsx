@@ -7,6 +7,7 @@ import { User } from "@/types";
 import ErrorMessage from "@/components/Error/error-message";
 import Stats from "@/components/AdminDashboard/stats";
 import { Metadata } from "next";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Admin page",
@@ -59,7 +60,9 @@ export default async function AdminPage({
     <section>
       <Stats />
       <UsersTable users={users} />
-      <Pagination totalPages={totalPages} page={currentPage} ellipsis />
+      <Suspense>
+        <Pagination totalPages={totalPages} page={currentPage} ellipsis />
+      </Suspense>
     </section>
   );
 }

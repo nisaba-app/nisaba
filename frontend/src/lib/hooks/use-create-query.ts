@@ -3,13 +3,9 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
-/* IMPORTANT:
-This hook uses `useSearchParams`.
-In the Next.js App Router, using useSearchParams in a client component without
-a <Suspense> boundary can force the whole page into client-side rendering and,
-in production builds, error out for statically rendered routes. If you’ve seen
-a build warning about this, wrap the component that uses the hook in
-<Suspense>. */
+/* Uses `useSearchParams`: without a <Suspense> boundary Next can force
+   client-side rendering and, in production, error on statically rendered
+   routes. Wrap callers in <Suspense>. */
 
 export function useCreateQuery(
   staticName?: string,
