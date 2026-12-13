@@ -4,10 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { registerSchema as formSchema } from "@/schemas";
+import { useEffect, useRef } from "react";
 import InputEmail from "./input-email";
 import InputPassword from "./input-password";
 import { AuthFormProps } from "./auth-forms";
@@ -26,24 +32,41 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
     },
   });
 
+  // Pending: keep submit focusable (aria-disabled) and guard re-submits;
+  // root errors focus the alert (RHF focuses field errors itself).
+  const submittingRef = useRef(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const rootError = errors?.root?.serverError?.message;
+  useEffect(() => {
+    if (rootError) errorRef.current?.focus();
+  }, [rootError]);
+
   async function onSubmit(formData: z.infer<typeof formSchema>) {
-    form.clearErrors();
-    const { data, error } = await authClient.signUp.email({
-      ...formData,
-      callbackURL: location.href,
-    });
-    if (data) {
-      setProp && setProp(formData.fullName);
-      setForm && setForm("post-register");
-    } else if (error) {
-      form.setError("root.serverError", {
-        message: error.message || "Unexpected error",
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    try {
+      form.clearErrors();
+      const { data, error } = await authClient.signUp.email({
+        ...formData,
+        callbackURL: location.href,
       });
-      return;
+      if (data) {
+        setProp && setProp(formData.fullName);
+        setForm && setForm("post-register");
+      } else if (error) {
+        form.setError("root.serverError", {
+          message: error.message || "Unexpected error",
+        });
+        return;
+      }
+    } finally {
+      submittingRef.current = false;
     }
   }
 
   return (
+    // handleSubmit only stores the callback, so reading the ref is safe.
+    // eslint-disable-next-line react-hooks/refs
     <form id="register" onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup className="gap-3">
         <Controller
@@ -51,6 +74,9 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="register-full_name" className="sr-only">
+                Full name
+              </FieldLabel>
               <Input
                 {...field}
                 id="register-full_name"
@@ -68,6 +94,9 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="register-name" className="sr-only">
+                Username
+              </FieldLabel>
               <Input
                 {...field}
                 id="register-name"
@@ -84,6 +113,9 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="register-email" className="sr-only">
+                Email
+              </FieldLabel>
               <InputEmail
                 {...field}
                 id="register-email"
@@ -100,6 +132,9 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="register-password" className="sr-only">
+                Password
+              </FieldLabel>
               <InputPassword
                 {...field}
                 id="register-password"
@@ -112,7 +147,12 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
           )}
         />
         {errors?.root?.serverError.message && (
-          <FieldError errors={[{ message: errors.root.serverError.message }]} />
+          <FieldError
+            ref={errorRef}
+            tabIndex={-1}
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+            errors={[{ message: errors.root.serverError.message }]}
+          />
         )}
         <Field>
           <Button
@@ -120,6 +160,8 @@ export default function RegisterForm({ setForm, setProp }: AuthFormProps) {
             form="register"
             size="xl"
             disabled={isSubmitting || isSubmitSuccessful}
+            focusableWhenDisabled
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
           >
             Create account
           </Button>
