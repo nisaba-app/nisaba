@@ -30,15 +30,13 @@ export default function CommentActions({
   const user = data?.user;
   return (
     <div className="flex items-center gap-2">
-      <div
-        className="min-w-8 min-h-8 text-muted-foreground"
-        onMouseEnter={() => setState({ ...state, isHover: true })}
-        onMouseLeave={() => setState({ ...state, isHover: false })}
-        onFocus={() => setState({ ...state, isHover: true })}
-        onBlur={() => setState({ ...state, isHover: false })}
-      >
+      <div className="min-w-8 min-h-8 text-muted-foreground">
         {hasReplies && (
           <Button
+            onMouseEnter={() => setState({ ...state, isHover: true })}
+            onMouseLeave={() => setState({ ...state, isHover: false })}
+            onFocus={() => setState({ ...state, isHover: true })}
+            onBlur={() => setState({ ...state, isHover: false })}
             className={cn(
               hasHiddenRepliesMobile && "hidden sm:inline-flex",
               hasHiddenReplies && "hidden",
