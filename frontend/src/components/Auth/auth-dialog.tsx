@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogTrigger,
@@ -8,8 +7,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useState } from "react";
-import AuthModeSwitch, { getAuthMode } from "./auth-mode-switch";
-import { authForms, FormState } from "./auth-forms";
+import AuthFormContent from "./auth-form-content";
+import { FormState } from "./auth-forms";
 
 export default function AuthDialog({
   trigger,
@@ -24,40 +23,31 @@ export default function AuthDialog({
 }) {
   const [form, setForm] = useState<FormState>("login");
   const [prop, setProp] = useState<string>("");
-  const Form = authForms[form].form;
-  const footer = authForms[form].footer;
-  const authMode = getAuthMode(form);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={(nextOpen) => {
+        // Reset to the login form for the next open.
+        if (!nextOpen) setForm("login");
+      }}
+    >
       {trigger && <DialogTrigger render={trigger} />}
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{authForms[form].title}</DialogTitle>
-          <DialogDescription>{authForms[form].description}</DialogDescription>
-        </DialogHeader>
-        {authMode && <AuthModeSwitch mode={authMode} onModeChange={setForm} />}
-        <Form
-          onSubmitSuccessful={onSubmitSuccessful}
+        <AuthFormContent
+          form={form}
           setForm={setForm}
-          setProp={setProp}
           prop={prop}
+          setProp={setProp}
+          onSubmitSuccessful={onSubmitSuccessful}
+          renderHeader={(title, description) => (
+            <DialogHeader>
+              <DialogTitle>{title}</DialogTitle>
+              <DialogDescription>{description}</DialogDescription>
+            </DialogHeader>
+          )}
         />
-        {footer && (
-          <footer className="flex flex-col items-center gap-1">
-            {footer.title && <p>{footer.title}</p>}
-            {footer.buttons.map((b) => (
-              <Button
-                key={b.label}
-                type="button"
-                variant="link"
-                onClick={() => setForm(b.show)}
-              >
-                {b.label}
-              </Button>
-            ))}
-          </footer>
-        )}
       </DialogContent>
     </Dialog>
   );
