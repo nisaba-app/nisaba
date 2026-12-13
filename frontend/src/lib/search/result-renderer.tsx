@@ -276,8 +276,8 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
       currentArgs.query.trim().length === 0 &&
       !hasActiveFilters(currentArgs)
     ) {
-      // cmdk's input always references its listbox through `aria-controls`.
-      // so need to keep a hidden listbox in the DOM even when the dropdown is closed.
+      // cmdk's input always references its listbox via `aria-controls`, so a
+      // hidden listbox stays mounted even when the dropdown is closed.
       return <CommandList hidden ref={listRef} />;
     }
     return (
@@ -289,7 +289,6 @@ export function ResultRenderer({ status, selection }: ResultRendererProps) {
     );
   }
 
-  // `All` shows every non-empty bucket; a specific category shows just its own.
   const groups =
     category === AGGREGATE_CATEGORY
       ? ENTITY_CATEGORIES.map((key) => ({

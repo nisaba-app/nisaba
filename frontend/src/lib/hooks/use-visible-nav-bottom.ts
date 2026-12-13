@@ -2,7 +2,6 @@
 
 import * as React from "react";
 
-// Tracks the bottom edge of the navbar that is currently on screen.
 export function useVisibleNavBottom(fallback: string) {
   const [top, setTop] = React.useState<string | number>(fallback);
 

@@ -10,7 +10,6 @@ import {
 import { apiFetch, apiPostFetch, apiPatchFetch } from "./fetch";
 import { EditComment, EditDiscussion } from "@/schemas";
 
-// Get all discussions
 export async function fetchAllDiscussions(params: DiscussionListParams = {}) {
   const qs = new URLSearchParams();
 
@@ -22,12 +21,10 @@ export async function fetchAllDiscussions(params: DiscussionListParams = {}) {
   return await apiFetch<DiscussionWithUser[]>(`discussions/${suffix}`);
 }
 
-// Get one discussion by its id
 export async function fetchDiscussionById(discussionId: string) {
   return await apiFetch<DiscussionWithComments>(`discussions/${discussionId}`);
 }
 
-// Get all discussions from a single book
 export async function fetchDiscussions(
   bookId: string,
   query?: URLSearchParams,
@@ -37,12 +34,10 @@ export async function fetchDiscussions(
   });
 }
 
-// Get all comments from a single discussion
 export async function fetchCommentsByDiscussionId(discussionId: string) {
   return await apiFetch<Comment[]>(`discussions/${discussionId}/comments`);
 }
 
-// Post new discussion
 export async function createDiscussion(
   bookId: string | number,
   body: CreateDiscussion,
@@ -53,7 +48,6 @@ export async function createDiscussion(
   );
 }
 
-// Edit discussion
 export async function editDiscussion(
   discussionId: string | number,
   body: EditDiscussion,

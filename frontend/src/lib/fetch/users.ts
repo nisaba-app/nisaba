@@ -7,7 +7,6 @@ import type {
 import { apiFetch } from "./fetch";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 
-// Get all users filtered by search params
 export async function fetchUsers(
   query?: URLSearchParams,
   init?: { signal?: AbortSignal },

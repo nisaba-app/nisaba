@@ -9,7 +9,6 @@ import type { SearchCategory } from "./request-params";
  */
 export type SearchResults = SearchEnvelope<Book, Agent, User>;
 
-/** The buckets alone, for consumers that only need the rows. */
 export type SearchRows = SearchResults["data"];
 
 export interface FilterFieldGroup {

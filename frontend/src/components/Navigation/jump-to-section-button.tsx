@@ -16,7 +16,6 @@ export interface JumpToSectionButtonProps {
   icon: keyof typeof icons;
 }
 
-/** Floating shortcut that appears when the target section is off-screen. */
 export function JumpToSectionButton({
   targetId,
   label,

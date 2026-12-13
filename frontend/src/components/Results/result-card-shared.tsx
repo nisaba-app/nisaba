@@ -20,8 +20,6 @@ import { Button } from "@/components/ui/button";
 import { registerBookDownload } from "@/lib/fetch/books";
 import { cn } from "@/lib/utils";
 
-// --- Types & Data Helpers ---
-
 export type BookFormat = NonNullable<Book["formats"]>[number];
 
 export interface ResultCardTag {
@@ -154,8 +152,6 @@ export async function copyPathToClipboard(path: string): Promise<boolean> {
     return false;
   }
 }
-
-// --- Shared Subcomponents ---
 
 /** `label` is the muted "No cover" / "No portrait" box; `initial` a letter. */
 export type CardMediaFallback = "label" | "initial";
@@ -401,7 +397,6 @@ export function CardOverlayLink({
   );
 }
 
-/** Picks the EPUB rendition, the only format the download button offers. */
 export function getEpubFormat(formats: BookFormat[]): BookFormat | undefined {
   return formats.find(
     (format) =>

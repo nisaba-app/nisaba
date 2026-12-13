@@ -1,4 +1,3 @@
-// app/guidelines/page.tsx
 import type { Metadata } from "next";
 import LegalPage, {
   type LegalSectionData,
