@@ -34,13 +34,21 @@ type Snapshot = Pick<SearchStore, "query" | "filters" | "currentArgs">;
 
 /** Publishes the store so tests interact with the DOM, not a captured object. */
 function Probe() {
-  const { query, filters, currentArgs, setQuery, updateFilter } =
+  const { query, filters, currentArgs, setQuery, updateFilter, dropdownOpen } =
     useSearchStore();
   return (
     <div>
       <span data-testid="snapshot">
         {JSON.stringify({ query, filters, currentArgs } satisfies Snapshot)}
       </span>
+      <span data-testid="panel">{dropdownOpen ? "open" : "closed"}</span>
+      <div data-search-root="">
+        <button data-testid="inside-search" type="button" />
+      </div>
+      <div data-base-ui-portal="">
+        <button data-testid="inside-portal" type="button" />
+      </div>
+      <button data-testid="outside-search" type="button" />
       <button
         data-testid="type-dune"
         type="button"
@@ -72,6 +80,10 @@ let view: ReturnType<typeof render>;
 
 function mount() {
   view = render(tree());
+}
+
+function panel(): string {
+  return screen.getByTestId("panel").textContent ?? "";
 }
 
 function snapshot(): Snapshot {
@@ -205,6 +217,22 @@ describe("search store", () => {
     });
 
     expect(snapshot().filters.genreValues).toEqual(["space"]);
+  });
+
+  it("closes the dropdown when focus leaves the search root, but not before", async () => {
+    mount();
+    await settle();
+
+    click("type-dune");
+    expect(panel()).toBe("open");
+
+    fireEvent.focusIn(screen.getByTestId("inside-search"));
+    expect(panel()).toBe("open");
+    fireEvent.focusIn(screen.getByTestId("inside-portal"));
+    expect(panel()).toBe("open");
+
+    fireEvent.focusIn(screen.getByTestId("outside-search"));
+    expect(panel()).toBe("closed");
   });
 
   it("ignores other routes' query strings and re-adopts on return", async () => {

@@ -227,6 +227,16 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
       }
       closeSearch();
     };
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as Element | null;
+      if (
+        target?.closest?.(SEARCH_ROOT_SELECTOR) ||
+        target?.closest?.(SEARCH_PORTAL_SELECTOR)
+      ) {
+        return;
+      }
+      closeSearch();
+    };
     const onFocusRequest = (event: Event) => {
       const { category } =
         (event as CustomEvent<SearchFocusDetail>).detail ?? {};
@@ -237,9 +247,11 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     };
 
     document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("focusin", onFocusIn);
     window.addEventListener(SEARCH_FOCUS_EVENT, onFocusRequest);
     return () => {
       document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("focusin", onFocusIn);
       window.removeEventListener(SEARCH_FOCUS_EVENT, onFocusRequest);
     };
   }, [closeSearch]);

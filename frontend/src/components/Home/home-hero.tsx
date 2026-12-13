@@ -34,6 +34,9 @@ export default function HomeHero() {
   const [display, setDisplay] = useState<string>(FIRST_WORD);
   const [deleting, setDeleting] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // Freeze the rotating word while the user interacts with it, so its
+  // link target cannot change underneath them.
+  const [paused, setPaused] = useState(false);
 
   // Wait for a painted frame at the initial hidden state before flipping to
   // the visible state; otherwise fast hydration can skip the transitions.
@@ -50,6 +53,7 @@ export default function HomeHero() {
   }, []);
 
   useEffect(() => {
+    if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const word = WORDS[index];
@@ -76,7 +80,7 @@ export default function HomeHero() {
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [display, deleting, index]);
+  }, [display, deleting, index, paused]);
 
   const genre = HERO_WORDS[WORDS[index]];
   const isWordComplete = !deleting && display === WORDS[index];
@@ -102,13 +106,13 @@ export default function HomeHero() {
         <div className="hero-backdrop absolute inset-0" />
       </div>
       <div
-        className={`pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[clamp(260px,31.15vw,598px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-hero-ring transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[300ms] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:scale-100 ${
+        className={`hero-ring-decor pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[clamp(260px,31.15vw,598px)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-hero-ring transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[300ms] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:scale-100 ${
           loaded ? "scale-100 opacity-100" : "scale-[0.78] opacity-0"
         }`}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1200px]">
+      <div className="hero-copy relative z-10 mx-auto w-full max-w-[1200px]">
         <p
           className={`mb-[30px] font-sans text-xs font-medium uppercase tracking-[0.3em] text-hero-kicker ${fadeIn} delay-[300ms] ${
             loaded ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
@@ -118,7 +122,7 @@ export default function HomeHero() {
         </p>
 
         <h1
-          className={`font-eb-garamond text-[clamp(3rem,8vw,7.5rem)] font-medium leading-[0.95] tracking-[-0.03em] text-hero-foreground ${fadeIn} delay-[500ms] ${
+          className={`hero-title font-eb-garamond text-[clamp(3rem,8vw,7.5rem)] font-medium leading-[0.95] tracking-[-0.03em] text-hero-foreground ${fadeIn} delay-[500ms] ${
             loaded ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
           }`}
         >
@@ -129,6 +133,10 @@ export default function HomeHero() {
             <Link
               href={genreHref}
               aria-label={`Search ${genre}`}
+              onFocus={() => setPaused(true)}
+              onBlur={() => setPaused(false)}
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
               className="underline decoration-hero-accent decoration-[clamp(2px,0.156vw,3px)] underline-offset-[clamp(6px,0.625vw,12px)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hero-kicker"
             >
               {display}
