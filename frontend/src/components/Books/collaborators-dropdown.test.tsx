@@ -33,6 +33,13 @@ describe("CollaboratorsDropdown", () => {
     expect(
       screen.getByRole("link", { name: "Carroll, Lewis" }),
     ).toHaveAttribute("href", "/agents/7");
+    // WCAG 2.5.8: the byline link must be at least 24px tall.
+    expect(screen.getByRole("link", { name: "Carroll, Lewis" })).toHaveClass(
+      "inline-flex",
+      "min-h-6",
+      "min-w-6",
+      "items-center",
+    );
     expect(screen.getByText("Author")).toBeInTheDocument();
     expect(screen.queryAllByText("Dodgson, Charles")).toHaveLength(0);
 

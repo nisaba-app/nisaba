@@ -5,9 +5,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { editDiscussionSchema as formSchema } from "@/schemas";
-import { FieldGroup, Field, FieldError } from "@/components/ui/field";
+import {
+  FieldGroup,
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { editDiscussion } from "@/lib/fetch";
 import { Input } from "../ui/input";
@@ -31,6 +36,12 @@ export default function EditTitleForm({
     },
   });
   const formId = useId();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  // Explicit focus-on-open (instead of autoFocus) when editing starts.
+  useEffect(() => {
+    if (isEditing) inputRef.current?.focus();
+  }, [isEditing]);
 
   async function onSubmit(formData: z.infer<typeof formSchema>) {
     const { data, error } = await editDiscussion(discussion.id, formData);
@@ -61,7 +72,7 @@ export default function EditTitleForm({
     <form
       id={formId}
       onSubmit={form.handleSubmit(onSubmit)}
-      className="border rounded-xl"
+      className="border rounded-xl focus-within:border-ring focus-within:ring-2 focus-within:ring-ring"
     >
       <FieldGroup className="flex flex-row justify-between gap-2">
         <Controller
@@ -69,9 +80,15 @@ export default function EditTitleForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={`${formId}-discussion`} className="sr-only">
+                Discussion title
+              </FieldLabel>
               <Input
                 {...field}
-                autoFocus={true}
+                ref={(element) => {
+                  field.ref(element);
+                  inputRef.current = element;
+                }}
                 className="h-lh p-0 border-none focus-visible:ring-0 text-3xl md:text-3xl font-bold font-serif"
                 id={`${formId}-discussion`}
                 aria-invalid={fieldState.invalid}

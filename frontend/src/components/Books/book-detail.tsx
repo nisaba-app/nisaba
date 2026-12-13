@@ -40,7 +40,7 @@ export function BookDetail({
           <img
             src={coverUrl}
             alt={book.title}
-            className="block h-auto w-full rounded-sm overflow-hidden"
+            className="block aspect-[2/3] h-auto w-full rounded-sm overflow-hidden object-cover"
             onError={onCoverError}
           />
         ) : (
@@ -95,9 +95,9 @@ export function BookDetail({
       {/*Details*/}
       <div className="flex flex-1 flex-col min-w-0 border-t sm:border-t-0 sm:border-l">
         <div className="flex p-4 gap-2 flex-col ">
-          <h6 className=" font-sans text-foreground/80 text-xs pt-1 pb-3">
+          <p className=" font-sans text-foreground/80 text-xs pt-1 pb-3">
             Last edited: {formatDateUTC(book.createdAt)}
-          </h6>
+          </p>
           <BookRatings
             ratingCount={book.ratingCount}
             ratingTotal={book.ratingTotal}
@@ -155,7 +155,7 @@ export function BookDetail({
             <p className="text-sm text-muted-foreground font-sans">Language</p>
             <Link
               href={`/search?category=Books&langCode=${encodeURIComponent(book.langCode || "")}`}
-              className="text-base font-semibold text-foreground tracking-tight underline underline-offset-4 decoration-dotted decoration-foreground/30 hover:text-foreground/80 transition-colors"
+              className="inline-flex min-h-6 min-w-6 items-center text-base font-semibold text-foreground tracking-tight underline underline-offset-4 decoration-dotted decoration-foreground/30 hover:text-foreground/80 transition-colors"
             >
               {book.langCode ? book.langCode.toUpperCase() : "—"}
             </Link>
@@ -166,7 +166,7 @@ export function BookDetail({
             </p>
             <Link
               href={`/search?category=Users&favouritedBookId=${book.id}`}
-              className="text-base font-semibold text-foreground tracking-tight underline underline-offset-4 decoration-dotted decoration-foreground/30 hover:text-foreground/80 transition-colors"
+              className="inline-flex min-h-6 min-w-6 items-center text-base font-semibold text-foreground tracking-tight underline underline-offset-4 decoration-dotted decoration-foreground/30 hover:text-foreground/80 transition-colors"
             >
               {book.favouritesCount !== undefined
                 ? `${book.favouritesCount} users`
