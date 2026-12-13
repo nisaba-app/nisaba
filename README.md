@@ -108,9 +108,9 @@ See [Setup and running](docs/setup.md) for prerequisites, quick demo, manual set
 
 ## Resources
 
-*Classic references related to the topic (documentation, articles, tutorials, etc.), as well as a description of how AI was used —specifying for which tasks and which parts of the project.*
-
 - [Curated references](docs/references.md)
+
+AI tools supported the team in several ways. They helped with learning new technologies, code review, refactoring, bug finding, test coverage, accessibility checks, reviewable commits, and documentation. See [AI usage](docs/ai-usage.md) for details by task and project area.
 
 ## Documentation
 
@@ -121,6 +121,7 @@ See [Setup and running](docs/setup.md) for prerequisites, quick demo, manual set
 - [Data migrations](docs/architecture/data-migrations.md)
 - [Chat and followers guide](docs/features/chat-and-followers.md)
 - [Curated references](docs/references.md)
+- [AI usage](docs/ai-usage.md)
 - [README assets and icon licenses](docs/assets/readme/attribution.md)
 
 ## Team Information
