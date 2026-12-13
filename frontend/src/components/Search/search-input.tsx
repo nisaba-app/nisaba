@@ -11,10 +11,11 @@ import type { SearchCategory } from "@/lib/search/request-params";
 
 export interface SearchInputFlatProps extends Omit<
   React.ComponentPropsWithoutRef<"div">,
-  "onChange"
+  "onChange" | "onKeyDown"
 > {
   query: string;
   onQueryChange: (q: string) => void;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
   category?: SearchCategory;
   filterActive?: boolean;
   onFilterToggle?: (active: boolean) => void;
@@ -43,7 +44,7 @@ export interface SearchInputLegacyProps {
     hasActiveFilters: boolean;
     resultsCount?: number;
     onSearch: () => void;
-    onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => void;
+    onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   };
   className?: string;
   inputRef?: React.Ref<HTMLInputElement>;
@@ -108,7 +109,6 @@ export function SearchInput(rawProps: SearchInputProps) {
         disabled && "opacity-50 pointer-events-none",
         className,
       )}
-      onKeyDown={onKeyDown}
       {...rest}
     >
       {/* Filter Disclosure Toggle */}
@@ -154,6 +154,7 @@ export function SearchInput(rawProps: SearchInputProps) {
         data-search-input=""
         value={query}
         onValueChange={onQueryChange}
+        onKeyDown={onKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
         disabled={disabled}

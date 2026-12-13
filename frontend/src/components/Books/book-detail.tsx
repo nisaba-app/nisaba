@@ -59,7 +59,9 @@ export function BookDetail({
             <Button
               size="xl"
               nativeButton={false}
-              render={<a href={epub.fileUrl} download />}
+              render={
+                <a href={epub.fileUrl} download aria-label="Download EPUB" />
+              }
               className="w-full gap-2"
             >
               <ArrowDownToLine data-icon="inline-start" />

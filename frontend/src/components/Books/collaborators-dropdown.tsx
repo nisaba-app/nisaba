@@ -137,10 +137,10 @@ export function CollaboratorsDropdown({
           )}
         >
           <div className="overflow-hidden">
-            <ul role="list" className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-1">
               {expanded &&
                 rest.map((contributor, index) => (
-                  <li key={`${contributor.author}-${index}`} role="listitem">
+                  <li key={`${contributor.author}-${index}`}>
                     <CollaboratorRow contributor={contributor} />
                   </li>
                 ))}
