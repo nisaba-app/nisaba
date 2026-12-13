@@ -1,29 +1,17 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Agent, Book } from "@/types";
 import { ResultCard } from "./result-card";
 
-const mocks = vi.hoisted(() => ({
-  useSession: vi.fn(),
-  createFavourite: vi.fn(),
-  deleteFavourite: vi.fn(),
-  toastAdd: vi.fn(),
-}));
-
+// Favouriting itself is covered by favourite-button.test.tsx; the card only
+// needs a logged-out session so its favourite button renders inertly.
 vi.mock("@/lib/auth-client", () => ({
-  authClient: { useSession: mocks.useSession },
-}));
-
-vi.mock("@/lib/fetch/favourite", () => ({
-  createFavourite: mocks.createFavourite,
-  deleteFavourite: mocks.deleteFavourite,
-}));
-
-vi.mock("@/components/ui/toast", () => ({
-  toast: { add: mocks.toastAdd },
+  authClient: {
+    useSession: () => ({ data: null, isPending: false }),
+  },
 }));
 
 const book = {
@@ -39,15 +27,7 @@ const book = {
 const agent = {
   id: 9,
   name: "Ambrose Bierce",
-  aliases: ["Sarcastic Ghost"],
 } as unknown as Agent;
-
-beforeEach(() => {
-  vi.resetAllMocks();
-  mocks.useSession.mockReturnValue({ data: null, isPending: false });
-  mocks.createFavourite.mockResolvedValue({ error: null });
-  mocks.deleteFavourite.mockResolvedValue({ error: null });
-});
 
 afterEach(cleanup);
 
@@ -97,46 +77,5 @@ describe("ResultCard", () => {
     expect(writeText).toHaveBeenCalledWith(
       `${window.location.origin}/books/42`,
     );
-  });
-
-  it("requires login before favouriting", async () => {
-    const user = userEvent.setup();
-    render(<ResultCard item={book} />);
-
-    await user.click(
-      screen.getByRole("button", { name: "Favourite The King in Yellow" }),
-    );
-
-    expect(mocks.createFavourite).not.toHaveBeenCalled();
-    expect(mocks.toastAdd).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Log in required" }),
-    );
-  });
-
-  it("toggles a favourite for a logged-in user", async () => {
-    const user = userEvent.setup();
-    mocks.useSession.mockReturnValue({
-      data: { user: { id: "u1" } },
-      isPending: false,
-    });
-
-    render(<ResultCard item={book} />);
-
-    await user.click(
-      screen.getByRole("button", { name: "Favourite The King in Yellow" }),
-    );
-    await waitFor(() => expect(mocks.createFavourite).toHaveBeenCalledWith(42));
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", {
-          name: "Unfavourite The King in Yellow",
-        }),
-      ).toHaveAttribute("aria-pressed", "true"),
-    );
-
-    await user.click(
-      screen.getByRole("button", { name: "Unfavourite The King in Yellow" }),
-    );
-    await waitFor(() => expect(mocks.deleteFavourite).toHaveBeenCalledWith(42));
   });
 });
