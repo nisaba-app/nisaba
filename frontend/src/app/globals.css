@@ -485,6 +485,22 @@
   .border-input {
     border-color: CanvasText;
   }
+
+  .hero-photo,
+  .hero-backdrop,
+  .hero-ring-decor {
+    display: none !important;
+  }
+
+  .hero-copy,
+  .hero-title {
+    color: CanvasText;
+    background-color: Canvas;
+  }
+
+  .hero-title {
+    overflow: visible;
+  }
 }
 
 @media (prefers-contrast: more) {

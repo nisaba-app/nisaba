@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Book } from "@/lib/books";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,39 @@ export interface BooksRailProps {
   viewMoreHref?: string;
   className?: string;
   itemProps?: Omit<BookRailItemProps, "book">;
+}
+
+function RailControls() {
+  const { scrollPrev, scrollNext, canScrollPrev, canScrollNext } =
+    useCarousel();
+  if (!canScrollPrev && !canScrollNext) return null;
+
+  return (
+    <div className="flex items-center gap-1">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Previous books"
+        onClick={scrollPrev}
+        disabled={!canScrollPrev}
+        className="rounded-sm"
+      >
+        <ChevronLeft className="size-4" aria-hidden="true" />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Next books"
+        onClick={scrollNext}
+        disabled={!canScrollNext}
+        className="rounded-sm"
+      >
+        <ChevronRight className="size-4" aria-hidden="true" />
+      </Button>
+    </div>
+  );
 }
 
 function ProgressBar() {
@@ -58,6 +92,7 @@ export function BooksRail({
 
   return (
     <Carousel
+      aria-label={title}
       opts={{ align: "start", loop: false, slidesToScroll: 1, dragFree: true }}
       className={cn(
         "flex w-full flex-col overflow-hidden rounded-sm border bg-card",
@@ -74,16 +109,19 @@ export function BooksRail({
           )}
         </div>
 
-        {viewMoreHref ? (
-          <Button
-            variant="ghost"
-            nativeButton={false}
-            render={<Link href={viewMoreHref} />}
-            className="h-9 rounded-sm bg-muted px-4 text-foreground hover:bg-muted/80"
-          >
-            View all
-          </Button>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-2">
+          <RailControls />
+          {viewMoreHref ? (
+            <Button
+              variant="ghost"
+              nativeButton={false}
+              render={<Link href={viewMoreHref} />}
+              className="h-9 rounded-sm bg-muted px-4 text-foreground hover:bg-muted/80"
+            >
+              View all
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <CarouselContent className="px-4 py-4">
