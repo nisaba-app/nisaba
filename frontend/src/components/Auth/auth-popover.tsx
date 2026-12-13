@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import {
   Popover,
+  PopoverClose,
   PopoverContent,
   PopoverDescription,
   PopoverHeader,
@@ -8,66 +9,70 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useState } from "react";
-import { User } from "lucide-react";
-import { authForms, FormState } from "./auth-forms";
-import AuthModeSwitch, { getAuthMode } from "./auth-mode-switch";
-import { Spinner } from "../ui/spinner";
-import { cn } from "cn";
+import { XIcon } from "lucide-react";
+import AuthFormContent from "./auth-form-content";
+import { FormState } from "./auth-forms";
 
-export default function AuthPopover({ isPending }: { isPending: boolean }) {
+/** Navbar auth popover: anchored, but modal="trap-focus" so Tab cannot
+ * escape and focus returns to the trigger on close (F5). The Close button
+ * inside the popup is what enables trapping. */
+export default function AuthPopover({
+  trigger,
+  onSubmitSuccessful,
+  open,
+  onOpenChange,
+}: {
+  trigger?: React.ReactElement;
+  onSubmitSuccessful: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const [form, setForm] = useState<FormState>("login");
   const [prop, setProp] = useState<string>("");
-  const Form = authForms[form].form;
-  const footer = authForms[form].footer;
-  const authMode = getAuthMode(form);
 
   return (
-    <Popover onOpenChangeComplete={() => setForm("login")}>
-      <PopoverTrigger
-        render={
-          <Button
-            disabled={isPending}
-            size="icon-xl"
-            className={cn(
-              "rounded-sm",
-              !isPending &&
-                "desktop:w-auto desktop:px-4 desktop:gap-2 desktop:text-base",
-            )}
-            aria-label="Log in"
-          >
-            {isPending ? (
-              <Spinner className="size-6" />
-            ) : (
-              <>
-                <User className="size-4 desktop:hidden" />
-                <span className="hidden desktop:inline">Log in</span>
-              </>
-            )}
-          </Button>
-        }
-      />
-      <PopoverContent align="center" className="w-80">
-        <PopoverHeader>
-          <PopoverTitle>{authForms[form].title}</PopoverTitle>
-          <PopoverDescription>{authForms[form].description}</PopoverDescription>
-        </PopoverHeader>
-        {authMode && <AuthModeSwitch mode={authMode} onModeChange={setForm} />}
-        <Form setForm={setForm} setProp={setProp} prop={prop} />
-        {footer && (
-          <footer className="flex flex-col items-center gap-1">
-            {footer.title && <p>{footer.title}</p>}
-            {footer.buttons.map((b) => (
-              <Button
-                key={b.label}
-                type="button"
-                variant="link"
-                onClick={() => setForm(b.show)}
-              >
-                {b.label}
-              </Button>
-            ))}
-          </footer>
-        )}
+    <Popover
+      modal="trap-focus"
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={(nextOpen) => {
+        // Reset to the login form for the next open.
+        if (!nextOpen) setForm("login");
+      }}
+    >
+      {trigger && <PopoverTrigger render={trigger} />}
+      <PopoverContent
+        align="end"
+        sideOffset={4}
+        className="relative w-[min(20rem,calc(100vw-2rem))]"
+        // Focus the email field first, not the mode switch before it.
+        initialFocus={() => document.getElementById("login-email") ?? true}
+      >
+        <AuthFormContent
+          form={form}
+          setForm={setForm}
+          prop={prop}
+          setProp={setProp}
+          onSubmitSuccessful={onSubmitSuccessful}
+          renderHeader={(title, description) => (
+            <PopoverHeader className="pr-10">
+              <PopoverTitle>{title}</PopoverTitle>
+              <PopoverDescription>{description}</PopoverDescription>
+            </PopoverHeader>
+          )}
+        />
+        <PopoverClose
+          render={
+            <Button
+              variant="ghost"
+              className="absolute top-2 right-2"
+              size="icon-sm"
+            />
+          }
+        >
+          <XIcon aria-hidden />
+          <span className="sr-only">Close</span>
+        </PopoverClose>
       </PopoverContent>
     </Popover>
   );
