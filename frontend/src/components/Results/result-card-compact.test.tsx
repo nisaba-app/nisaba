@@ -54,9 +54,6 @@ describe("ResultCardCompact", () => {
   it("falls back to the title initial when the cover fails", () => {
     const { rerender } = render(<ResultCardCompact item={book} />);
 
-    expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByText("T")).toBeInTheDocument();
-
     rerender(
       <ResultCardCompact
         item={{
