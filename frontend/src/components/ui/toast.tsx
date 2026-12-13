@@ -24,10 +24,15 @@ function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
   return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
 }
 
-function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
+function ToastViewport({
+  className,
+  "aria-label": ariaLabel = "Notifications",
+  ...props
+}: ToastPrimitive.Viewport.Props) {
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
+      aria-label={ariaLabel}
       className={cn(
         "pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
         className,
@@ -177,19 +182,39 @@ function ToastIcon({ type }: { type: string | undefined }) {
 function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager();
 
-  return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
-      <ToastContent>
-        <ToastIcon type={toastItem.type} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <ToastTitle />
-          <ToastDescription />
-        </div>
-        <ToastAction />
-        <ToastClose />
-      </ToastContent>
-    </Toast>
-  ));
+  return toasts.map((toastItem) => {
+    // Toast roots are role="dialog" named only by their title, so a
+    // title-less toast would be unnamed. Fall back to the description,
+    // then "Notification"; a rendered title still wins via aria-labelledby.
+    const titleText =
+      typeof toastItem.title === "string" ? toastItem.title.trim() : "";
+    const descriptionText =
+      typeof toastItem.description === "string"
+        ? toastItem.description.trim()
+        : "";
+    const hasUsableTitle =
+      titleText.length > 0 ||
+      (typeof toastItem.title !== "string" && Boolean(toastItem.title));
+
+    return (
+      <Toast
+        key={toastItem.id}
+        toast={toastItem}
+        aria-label={titleText || descriptionText || "Notification"}
+        {...(hasUsableTitle ? {} : { "aria-labelledby": undefined })}
+      >
+        <ToastContent>
+          <ToastIcon type={toastItem.type} />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <ToastTitle />
+            <ToastDescription />
+          </div>
+          <ToastAction />
+          <ToastClose />
+        </ToastContent>
+      </Toast>
+    );
+  });
 }
 
 function Toaster({

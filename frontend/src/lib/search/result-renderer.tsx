@@ -108,7 +108,8 @@ function ItemThumbnail({ info }: { info: ItemDisplay }) {
   return (
     <img
       src={cover}
-      alt={info.title}
+      // Decorative: the adjacent visible title already names the link.
+      alt=""
       className={cn(box, "shrink-0 rounded object-cover")}
       width={52}
       height={info.kind === "book" ? 83 : 52}

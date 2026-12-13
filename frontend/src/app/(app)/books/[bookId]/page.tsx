@@ -11,6 +11,7 @@ import {
   parseDiscussionOrder,
 } from "@/lib/discussions/order";
 import { Metadata } from "next";
+import { truncateText } from "@/lib/utils";
 
 export async function generateMetadata({
   params,
@@ -21,7 +22,9 @@ export async function generateMetadata({
   const { data: book } = await fetchBook(bookId);
   return {
     title: book?.title || "Book not found",
-    description: book?.description || "No description",
+    description: book?.description
+      ? truncateText(book.description)
+      : "No description",
     //openGraph: {
     //  images: [book?.smCoverImageUrl, book?.mdCoverImageUrl],
     //},

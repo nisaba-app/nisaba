@@ -40,7 +40,7 @@ function Stat({
       size="sm"
       className="h-auto justify-start bg-primary/5 px-3 py-2 text-muted-foreground hover:bg-muted"
       onClick={onOpen}
-      aria-label={`View ${count} ${label}`}
+      aria-label={`${count} ${label} — view ${label}`}
     >
       <span className="flex h-6 items-center gap-1.5">
         <Icon className="size-4 shrink-0" aria-hidden="true" />
