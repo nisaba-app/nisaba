@@ -189,6 +189,29 @@ export function buildFacetHref(
   });
 }
 
+/** The shape Next.js actually delivers for `searchParams`: repeated params
+ * arrive as arrays, absent ones as `undefined`. */
+export type SearchParamsInput = Record<string, string | string[] | undefined>;
+
+/**
+ * Next.js hands `searchParams` to a page as a plain record, not a
+ * `URLSearchParams`, and collapses repeated params into an array. Rebuilding
+ * the instance here keeps `parseSearchParams` and `hasSearchIntent` on one
+ * input type.
+ */
+export function toSearchParams(input: SearchParamsInput): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(input)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const entry of value) params.append(key, entry);
+    } else {
+      params.set(key, value);
+    }
+  }
+  return params;
+}
+
 /**
  * Whether a `/search` href carries any search intent at all.
  *
