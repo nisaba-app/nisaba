@@ -57,7 +57,11 @@ export default function Pagination({
         </PaginationItem>
         {ellipsis && !pages.includes(1) && (
           <PaginationItem>
-            <PaginationLink {...pageProps(1)} isActive={page == 1}>
+            <PaginationLink
+              {...pageProps(1)}
+              isActive={page == 1}
+              aria-label="Page 1"
+            >
               1
             </PaginationLink>
           </PaginationItem>
@@ -67,7 +71,11 @@ export default function Pagination({
         )}
         {pages.map((p) => (
           <PaginationItem key={p}>
-            <PaginationLink {...pageProps(p)} isActive={page == p}>
+            <PaginationLink
+              {...pageProps(p)}
+              isActive={page == p}
+              aria-label={`Page ${p}`}
+            >
               {p}
             </PaginationLink>
           </PaginationItem>
@@ -80,6 +88,7 @@ export default function Pagination({
             <PaginationLink
               {...pageProps(totalPages)}
               isActive={page == totalPages}
+              aria-label={`Page ${totalPages}`}
             >
               {totalPages}
             </PaginationLink>

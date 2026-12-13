@@ -13,6 +13,7 @@ import EditOriginalComment from "@/components/Discussions/edit-original-comment"
 import DiscussionHeader from "@/components/Discussions/discussion-header";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
+import { truncateText } from "@/lib/utils";
 import { Suspense } from "react";
 
 export function buildTree(
@@ -53,7 +54,9 @@ export async function generateMetadata({
   const { data: discussion } = await fetchDiscussionById(discussionId);
   return {
     title: discussion?.title || "Discussion not found",
-    description: discussion?.comments[0].content || "No description",
+    description: discussion?.comments?.[0]?.content
+      ? truncateText(discussion.comments[0].content)
+      : "No description",
   };
 }
 

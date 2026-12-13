@@ -6,6 +6,7 @@ import { BooksRail } from "@/components/Books/book-rail";
 import { JumpToSectionButton } from "@/components/Navigation/jump-to-section-button";
 import { buildSearchHref } from "@/lib/search/url-params";
 import { Metadata } from "next";
+import { truncateText } from "@/lib/utils";
 
 export async function generateMetadata({
   params,
@@ -16,7 +17,7 @@ export async function generateMetadata({
   const { data } = await fetchAgent(agentId);
   return {
     title: data?.name || "Agent not found",
-    description: data?.bio || "No description",
+    description: data?.bio ? truncateText(data.bio) : "No description",
   };
 }
 

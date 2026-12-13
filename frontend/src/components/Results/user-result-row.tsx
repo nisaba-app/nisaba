@@ -33,7 +33,8 @@ export function getUserLabel(user: UserResultRowUser): string {
 export function UserResultRow({ user, className }: UserResultRowProps) {
   return (
     <Item size="sm" className={cn("flex-nowrap gap-3 px-2 py-1.5", className)}>
-      <ItemMedia>
+      {/* Decorative: the visible title already names the row. */}
+      <ItemMedia aria-hidden="true">
         <Avatar user={user} size="xl" />
       </ItemMedia>
       <ItemContent className="flex-row items-center gap-2">
