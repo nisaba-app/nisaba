@@ -45,11 +45,7 @@ export default function AdminActions({ user }: { user: User }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-11 sm:size-8"
-            >
+            <Button variant="ghost" size="icon" className="size-11 sm:size-8">
               <MoreHorizontalIcon />
               <span className="sr-only">Open menu for {user.name}</span>
             </Button>

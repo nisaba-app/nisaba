@@ -6,11 +6,7 @@ export default function DialogMenuItem({
   ...props
 }: React.ComponentProps<typeof DropdownMenuItem> & { onSelect: () => void }) {
   return (
-    <DropdownMenuItem
-      onSelect={onSelect}
-      onClick={onSelect}
-      {...props}
-    >
+    <DropdownMenuItem onSelect={onSelect} onClick={onSelect} {...props}>
       {children}
     </DropdownMenuItem>
   );
