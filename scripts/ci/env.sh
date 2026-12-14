@@ -138,7 +138,7 @@ emit ANOMALY_OUTBOUND 2
 emit MODSEC_REQ_BODY_ACCESS on
 emit MODSEC_RESP_BODY_ACCESS on
 emit MODSEC_AUDIT_ENGINE RelevantOnly
-emit MODSEC_AUDIT_LOG /var/log/modsecurity/audit.log
+emit MODSEC_AUDIT_LOG /var/log/modsecurity/audit/audit.log
 emit MODSEC_AUDIT_LOG_FORMAT JSON
 emit MODSEC_AUDIT_LOG_TYPE Serial
 emit MODSEC_AUDIT_LOG_PARTS ABIJDEFHZ
