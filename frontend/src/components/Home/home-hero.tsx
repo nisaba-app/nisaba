@@ -102,7 +102,7 @@ export default function HomeHero() {
         }`}
         aria-hidden="true"
       >
-        <div className="hero-photo absolute inset-0 motion-reduce:animate-none" />
+        <div className="hero-photo absolute inset-0" />
         <div className="hero-backdrop absolute inset-0" />
       </div>
       <div

@@ -391,25 +391,13 @@
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
 
-/* Decorative photograph: slow, subtle breathing zoom around its focal point. */
-@keyframes hero-zoom {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
+/* Decorative photograph: static fill, cropped to the hero. */
 @utility hero-photo {
   background-color: var(--hero-accent);
   background-image: url("/hero-books.avif");
   background-position: 50% 42%;
   background-size: cover;
-  animation: hero-zoom 18s ease-in-out infinite;
-  transform-origin: 50% 42%;
-  will-change: transform;
+  background-repeat: no-repeat;
 }
 
 /* Navbar: settle into its normal position on entry. */
