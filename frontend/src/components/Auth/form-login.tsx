@@ -32,19 +32,30 @@ function ProviderLoginButton({
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleLogin() {
+    if (isLoading) return;
     setIsLoading(true);
-    const { data, error } = await authClient.signIn.social({
+    // Return to current page incl. query, minus ?error=… (trips CRS 932190).
+    const callback = new URL(window.location.href);
+    callback.searchParams.delete("error");
+    const { error } = await authClient.signIn.social({
       provider,
-      callbackURL: `${window.location}`,
+      callbackURL: callback.href,
     });
     if (error) {
       setRootError(error.message);
+      setIsLoading(false);
     }
-    setIsLoading(false);
+    // Success redirects to the provider: keep the spinner until navigation.
   }
 
   return (
-    <Button type="button" {...props} onClick={handleLogin}>
+    <Button
+      type="button"
+      {...props}
+      disabled={isLoading || props.disabled}
+      aria-busy={isLoading}
+      onClick={handleLogin}
+    >
       {isLoading ? <Spinner /> : children}
     </Button>
   );
