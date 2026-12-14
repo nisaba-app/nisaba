@@ -33,6 +33,11 @@ export default function AdminActions({ user }: { user: User }) {
     router.refresh();
   }
 
+  function openDialog(dialog: "ban" | "delete" | "edit") {
+    setDialog(dialog);
+    setOpen(true);
+  }
+
   const { id, email, banned } = user;
 
   return (
@@ -40,7 +45,11 @@ export default function AdminActions({ user }: { user: User }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon" className="size-8">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-11 sm:size-8"
+            >
               <MoreHorizontalIcon />
               <span className="sr-only">Open menu for {user.name}</span>
             </Button>
@@ -76,28 +85,32 @@ export default function AdminActions({ user }: { user: User }) {
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuSeparator className="sm:hidden" />
-          <DialogMenuItem onSelect={() => setDialog("edit")}>
+          <DialogMenuItem onSelect={() => openDialog("edit")}>
             <SquarePen /> Edit user
           </DialogMenuItem>
 
           {banned ? (
             <UnbanMenuItem id={id} email={email} />
           ) : (
-            <DialogMenuItem onSelect={() => setDialog("ban")}>
+            <DialogMenuItem onSelect={() => openDialog("ban")}>
               <UserX /> Ban user
             </DialogMenuItem>
           )}
 
           <DialogMenuItem
-            onSelect={() => setDialog("delete")}
+            onSelect={() => openDialog("delete")}
             variant="destructive"
           >
             <Trash /> Delete user
           </DialogMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {open && dialog == "delete" && <DeleteUserDialog id={id} email={email} />}
-      {open && dialog == "ban" && <BanUserDialog id={id} email={email} />}
+      {open && dialog == "delete" && (
+        <DeleteUserDialog id={id} email={email} closeDialog={closeDialog} />
+      )}
+      {open && dialog == "ban" && (
+        <BanUserDialog id={id} email={email} closeDialog={closeDialog} />
+      )}
       {open && dialog == "edit" && (
         <EditUserDialog user={user} closeDialog={closeDialog} />
       )}

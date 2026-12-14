@@ -38,10 +38,15 @@ function formatBanTime(seconds: number) {
   return `for ${Number(Math.floor(seconds / 86400))} days`;
 }
 
+type BanUserDialogProps = Pick<User, "id" | "email"> & {
+  closeDialog: () => void;
+};
+
 export default function BanUserDialog({
   id: userId,
   email,
-}: Pick<User, "id" | "email">) {
+  closeDialog,
+}: BanUserDialogProps) {
   const router = useRouter();
 
   async function handleBan(
@@ -49,10 +54,14 @@ export default function BanUserDialog({
     userId: string,
   ) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const banReason = String(formData.get("banReason") ?? "");
+    const banExpiresIn = Number(formData.get("banExpiresIn") ?? 0);
     const { data, error } = await authClient.admin.banUser({
       userId,
-      banReason: e.target.banReason.value,
-      banExpiresIn: Number(e.target.banExpiresIn.value),
+      banReason,
+      banExpiresIn,
     });
     if (error)
       toast.add({
@@ -61,11 +70,11 @@ export default function BanUserDialog({
         description: error.message,
       });
     else if (data) {
-      router.refresh();
+      closeDialog();
       toast.add({
         type: "success",
         title: "Banned user",
-        description: `User ${email} has been banned ${formatBanTime(e.target.banExpiresIn.value)}`,
+        description: `User ${email} has been banned ${formatBanTime(banExpiresIn)}`,
       });
     }
   }
