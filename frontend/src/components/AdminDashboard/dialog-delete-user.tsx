@@ -12,10 +12,15 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { User } from "@/types";
 
+type DeleteUserDialogProps = Pick<User, "id" | "email"> & {
+  closeDialog: () => void;
+};
+
 export default function DeleteUserAlertDialog({
   id,
   email,
-}: Pick<User, "id" | "email">) {
+  closeDialog,
+}: DeleteUserDialogProps) {
   const router = useRouter();
 
   async function handleDelete(
@@ -31,7 +36,7 @@ export default function DeleteUserAlertDialog({
         description: error.message,
       });
     else if (data) {
-      router.refresh();
+      closeDialog();
       toast.add({
         type: "success",
         title: "Deleted user",

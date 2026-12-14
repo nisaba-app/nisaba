@@ -133,7 +133,7 @@ export default function EditUserForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid} orientation="horizontal">
-              <FieldLabel htmlFor="edit-user-user-name" className="w-full">
+              <FieldLabel htmlFor="edit-user-name" className="w-full">
                 Username:
               </FieldLabel>
               <Input

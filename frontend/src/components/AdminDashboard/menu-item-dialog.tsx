@@ -1,4 +1,3 @@
-import { AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 export default function DialogMenuItem({
@@ -7,13 +6,12 @@ export default function DialogMenuItem({
   ...props
 }: React.ComponentProps<typeof DropdownMenuItem> & { onSelect: () => void }) {
   return (
-    <AlertDialogTrigger
-      nativeButton={false}
-      render={
-        <DropdownMenuItem onClick={onSelect} {...props}>
-          {children}
-        </DropdownMenuItem>
-      }
-    />
+    <DropdownMenuItem
+      onSelect={onSelect}
+      onClick={onSelect}
+      {...props}
+    >
+      {children}
+    </DropdownMenuItem>
   );
 }
