@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/testingdb/ft_transcendence/actions/workflows/ci.yml"><img src="https://github.com/testingdb/ft_transcendence/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/nisaba-app/nisaba/actions/workflows/ci.yml"><img src="https://github.com/nisaba-app/nisaba/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 <p align="center">
@@ -139,7 +139,7 @@ Everyone also acted as a developer.
 
 Planning and code review lived on GitHub, discussions were in-person and via Slack.
 
-- [**GitHub Projects**](https://github.com/orgs/testingdb/projects/6/views/1) tracked the backlog and progress across the board.
+- [**GitHub Projects**](https://github.com/orgs/nisaba-app/projects/6/views/1) tracked the backlog and progress across the board.
 - **GitHub Issues** captured every task, bug, and chore, using our issue templates.
 - **Pull Requests** linked to their issue, reviewed by a teammate, and merged only once the CI pipeline passed — the `Checks` workflow (static analysis, tests against PostgreSQL, and a Compose smoke test).
 - **Communication** was mostly in person, with **Slack** for day-to-day coordination, questions, and review requests.
