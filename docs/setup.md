@@ -88,7 +88,10 @@ Pass the same `ENV` and `SECRETS` values used to start the stack.
 | `make restore BACKUP=<file>` | Restore a specific dump (a bare filename is resolved in `.database_backups/`) |
 | `make restore-latest` | Restore the newest dump |
 
-`make up` restores the newest `.database_backups/backup_*.sql` before starting the
+Dumps live in `.database_backups/` (override: `BACKUP_DIR=<dir>`); `make backup` writes `backup_YYYYMMDD_HHMMSS.sql`.
+Newest = greatest trailing `_YYYYMMDD_HHMMSS` stamp (any prefix, never mtime); other files ignored, ties to greatest filename.
+
+`make up` restores the newest dump in `.database_backups/` before starting the
 stack, then the backend migrates on top of the restored schema. With no dump in
 that directory it starts normally. Restore replaces current data, so move
 backups out of the directory when you want to keep a populated database.

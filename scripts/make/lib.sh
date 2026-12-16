@@ -61,6 +61,34 @@ compose() {
 	fi
 }
 
+# Print newest backup in $1: greatest trailing _YYYYMMDD_HHMMSS stamp (any
+# prefix), never mtime. Ties: greatest basename; other files ignored.
+latest_backup() {
+	newest_backup=
+	newest_stamp=
+	for candidate in "$1"/*; do
+		[ -f "$candidate" ] || continue
+		name=${candidate##*/}
+		time_part=${name##*_}
+		time_part=${time_part%%.*}
+		date_part=${name%_*}
+		date_part=${date_part##*_}
+		case "$date_part$time_part" in
+			*[!0-9]*) continue ;;
+		esac
+		[ "${#date_part}" -eq 8 ] && [ "${#time_part}" -eq 6 ] || continue
+		stamp="${date_part}_${time_part}"
+		if [ -z "$newest_backup" ] || [ "$stamp" \> "$newest_stamp" ] ||
+			[ "$stamp" = "$newest_stamp" ]; then
+			newest_backup=$candidate
+			newest_stamp=$stamp
+		fi
+	done
+
+	[ -n "$newest_backup" ] && printf '%s\n' "$newest_backup"
+	return 0
+}
+
 # Host-generated artifacts. Container-side node_modules live in named volumes
 # and are removed by `down -v`.
 remove_host_artifacts() {
