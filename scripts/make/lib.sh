@@ -63,6 +63,8 @@ compose() {
 
 # Print newest backup in $1: greatest trailing _YYYYMMDD_HHMMSS stamp (any
 # prefix), never mtime. Ties: greatest basename; other files ignored.
+# Git LFS pointer files (demo backup committed but not yet fetched with
+# `git lfs pull`) are ignored: replaying one would feed pointer text to psql.
 latest_backup() {
 	newest_backup=
 	newest_stamp=
@@ -77,6 +79,9 @@ latest_backup() {
 			*[!0-9]*) continue ;;
 		esac
 		[ "${#date_part}" -eq 8 ] && [ "${#time_part}" -eq 6 ] || continue
+		case "$(head -n 1 "$candidate" 2>/dev/null)" in
+			"version https://git-lfs.github.com/spec/v1") continue ;;
+		esac
 		stamp="${date_part}_${time_part}"
 		if [ -z "$newest_backup" ] || [ "$stamp" \> "$newest_stamp" ] ||
 			[ "$stamp" = "$newest_stamp" ]; then

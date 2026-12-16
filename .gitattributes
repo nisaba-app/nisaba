@@ -1,0 +1,1 @@
+.database_backups/demo_*.sql filter=lfs diff=lfs merge=lfs -text

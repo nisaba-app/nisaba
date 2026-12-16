@@ -40,7 +40,9 @@ pnpm-debug.log*
 *.pem
 
 # database backups (keep generated dumps out of git; backups are large & secret)
+# Exception: the sanitized demo backup is versioned via Git LFS (.gitattributes).
 .database_backups/*
+!.database_backups/demo_*.sql
 !.database_backups/.gitkeep
 
 local-archives/**

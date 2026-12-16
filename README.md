@@ -106,6 +106,8 @@ The platform combines a browsable book catalog with social features: users can e
 
 See [Setup and running](docs/setup.md) for prerequisites, quick demo, manual setup, common commands, and backups.
 
+The quick demo (`make demo`) restores a sanitized demo database backup versioned with [Git LFS](https://git-lfs.github.com) (`.database_backups/demo_*.sql`): book catalog, seeded discussions, and demo-only users — no real accounts or live sessions. Fetch it after cloning with `git lfs pull` (or install Git LFS before cloning); without it the demo starts with an empty database. Local `backup_*.sql` dumps always stay out of git via `.gitignore`; see [Demo backup](docs/setup.md#demo-backup-git-lfs) for how the demo dump is sanitized, regenerated, and published.
+
 ## Resources
 
 - [Curated references](docs/references.md)
