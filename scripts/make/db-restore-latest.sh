@@ -8,7 +8,7 @@ IFS=
 
 . ./scripts/make/lib.sh
 
-BACKUP_DIR=${BACKUP_DIR:-database_backup}
+BACKUP_DIR=${BACKUP_DIR:-.database_backups}
 
 # `ls` sorts; -r reverses. Unmatched glob -> no backups.
 newest=$(ls -1r "$BACKUP_DIR"/backup_*.sql 2>/dev/null | sed -n '1p')

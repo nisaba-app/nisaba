@@ -13,7 +13,7 @@ verb=$1
 shift
 
 DB_SERVICE=${DB_SERVICE:-database}
-BACKUP_DIR=${BACKUP_DIR:-database_backup}
+BACKUP_DIR=${BACKUP_DIR:-.database_backups}
 
 case "$verb" in
 	up | down | restart | rebuild | logs | shell) ;;
