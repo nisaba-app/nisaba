@@ -28,10 +28,7 @@ case "$verb" in
 			0 | false | no) detach= ;;
 			*) if [ "$ENV" = prod ]; then detach=-d; else detach=; fi ;;
 		esac
-		latest=
-		for candidate in "$BACKUP_DIR"/backup_*.sql; do
-			[ -f "$candidate" ] && latest=$candidate
-		done
+		latest=$(latest_backup "$BACKUP_DIR")
 		if [ "$#" -eq 0 ] && [ -n "$latest" ]; then
 			info "restoring $latest before start"
 			sh scripts/make/run.sh up -d --wait "$DB_SERVICE"

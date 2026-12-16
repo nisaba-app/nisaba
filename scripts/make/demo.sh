@@ -6,7 +6,7 @@
 #   - .env.demo is generated from the reviewed .env.example template plus
 #     hardcoded example values for the secrets normally injected by the vault.
 #   - A throwaway self-signed TLS certificate is generated under .demo/.
-#   - The newest .database_backups/backup_*.sql is restored before the backend
+#   - Newest .database_backups/ backup is restored before the backend
 #     starts, so migrations run against the restored schema.
 set -eu
 
@@ -111,7 +111,7 @@ case "$action" in
 		info "starting '$DB_SERVICE' for restore"
 		sh scripts/make/run.sh up -d --wait --wait-timeout "$DEMO_WAIT_TIMEOUT" "$DB_SERVICE"
 
-		latest=$(ls -1r "$BACKUP_DIR"/backup_*.sql 2>/dev/null | sed -n '1p')
+		latest=$(latest_backup "$BACKUP_DIR")
 
 		if [ -n "$latest" ]; then
 			info "restoring latest database backup: $latest"
