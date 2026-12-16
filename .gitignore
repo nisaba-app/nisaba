@@ -40,7 +40,7 @@ pnpm-debug.log*
 *.pem
 
 # database backups (keep generated dumps out of git; backups are large & secret)
-database_backup/*
-!database_backup/.gitkeep
+.database_backups/*
+!.database_backups/.gitkeep
 
 local-archives/**

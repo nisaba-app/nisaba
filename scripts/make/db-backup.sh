@@ -16,7 +16,7 @@ IFS=
 . ./scripts/make/lib.sh
 
 DB_SERVICE=${DB_SERVICE:-database}
-BACKUP_DIR=${BACKUP_DIR:-database_backup}
+BACKUP_DIR=${BACKUP_DIR:-.database_backups}
 
 stamp=$(date +%Y%m%d_%H%M%S)
 name="backup_${stamp}.sql"
